@@ -48,3 +48,17 @@ class TrialTests(unittest.TestCase):
         from tools.nav_trials import export
         with self.assertRaisesRegex(ValueError,'固定路线'):
             export(Path('demo/route.gpx'),None)
+
+
+class BranchDrift(unittest.TestCase):
+    def test_interpolation_uses_route_distance_not_chord(self):
+        import numpy as np
+        from unittest.mock import patch
+        from tools.nav_trials import jumps
+        points = np.array([[0,0],[0,0],[0,400],[300,400],[300,0]],dtype=float)
+        with patch('tools.nav_trials.JUMPS',((399,1050),(930,10))):
+            np.testing.assert_allclose(jumps(points),[
+                [399,1050,0,399,300,50,1,400],
+                [930,10,300,170,0,10,300,168]])
+            with self.assertRaisesRegex(ValueError,'短于'):
+                jumps(points[:-1])

@@ -22,6 +22,24 @@ def expected(name, raw):
     return commands(raw,names=(*KEYS[:n],'stop'),schedule=(*SCHEDULE[:n],('stop',119)))
 
 
+def two_lap_issues(fit,actions,clock,trace):
+    """两圈短回放的通用检查。计时对照、定位和摘要告警分别保留。"""
+    problems = list(fit['timeline']['issues']) + fit['duration_sources']['issues']
+    if actions['missing'] or actions['extra'] or actions.get('order_conflicts'):
+        problems.append('FIT 事件与主机指令未按时依序配对')
+    if clock['outside_tolerance']:
+        problems.append('净计时、累计暂停或经过时间与主机指令相差超过 2 秒')
+    if trace['matched']<.95*trace['timer_gps']:
+        problems.append('输入点唯一配对不足 95%')
+    if fit['lap_positions']['status']=='earlier':
+        problems.append('活动摘要终点只与较早一圈重合')
+    laps = fit['lap_check']
+    if (laps['observed']!=2 or
+            not all(laps[k] for k in ('count_ok','ordered','timer_s_ok','distance_m_ok'))):
+        problems.append('圈次、时序或合计异常')
+    return problems
+
+
 def review(folder):
     gpx = folder/'bend.gpx'
     if digest(gpx)!=BEND_SHA:
@@ -38,19 +56,7 @@ def review(folder):
         actions,clock = compare_clocks(expected(name,sent),fit)
         trace = report(path,track,timeline=True,explain=True)
         traces[name] = trace
-        problems = list(fit['timeline']['issues']) + fit['duration_sources']['issues']
-        if actions['missing'] or actions['extra'] or actions.get('order_conflicts'):
-            problems.append('FIT 事件与主机指令未按时依序配对')
-        if clock['outside_tolerance']:
-            problems.append('净计时、累计暂停或经过时间与主机指令相差超过 2 秒')
-        if trace['matched']<.95*trace['timer_gps']:
-            problems.append('输入点唯一配对不足 95%')
-        if fit['lap_positions']['status']=='earlier':
-            problems.append('活动摘要终点只与较早一圈重合')
-        laps = fit['lap_check']
-        if (laps['observed']!=2 or
-                not all(laps[k] for k in ('count_ok','ordered','timer_s_ok','distance_m_ok'))):
-            problems.append('圈次、时序或合计异常')
+        problems = two_lap_issues(fit,actions,clock,trace)
         trials[name] = dict(decoded=decoded,commands_ms=sent,operations=actions,clock=clock,
                             issues=problems,matched=trace['matched'],unresolved=trace['unresolved'],
                             gaps=trace['gaps'],fixes=trace['fixes'],

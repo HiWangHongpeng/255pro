@@ -51,6 +51,21 @@ def return_distances(route,sites):
             for _,_,x,y,nx,ny in sites]
 
 
+# 同一香港 GPX 上空间接近但里程相差很大的位置，单位为米。
+JUMPS = ((375,51320),(14815,17420),(17340,14900),(51315,390))
+
+
+def jumps(route):
+    distance = np.r_[0,np.cumsum(np.linalg.norm(np.diff(route,axis=0),axis=1))]
+    if max(max(pair) for pair in JUMPS)>distance[-1]:
+        raise ValueError('路线短于漂移测试位置')
+    samples = []
+    for start,other in JUMPS:
+        points = np.stack([np.interp([start,other,start+2],distance,col) for col in route.T],axis=1)
+        samples.append([start,other,*points.ravel().tolist()])
+    return samples
+
+
 def export(path,target):
     if hashlib.sha256(path.read_bytes()).hexdigest()!='a668f55a2fa09d29874fcf240446669654ebf19829b794fc550fa29d4c2158b1':
         raise ValueError('请先运行 make hk 获取固定路线')
@@ -60,7 +75,8 @@ def export(path,target):
         return ',\n'.join('['+','.join(map(str,row))+']' for row in values)
     expected = return_distances(route,sites)
     target.write_text('(:test)\nclass TrialSites {\n static function points() { return [\n'+
-                      rows(sites)+'\n ]; }\n static function offsets() { return '+str(list(OFFSETS))+
+                      rows(sites)+'\n ]; }\n static function jumps() { return [\n'+rows(jumps(route))+
+                      '\n ]; }\n static function offsets() { return '+str(list(OFFSETS))+
                       '; }\n static function distances() { return [\n'+rows(expected)+'\n ]; }\n}\n')
     for row in sites:
         print('GPX 线段',row[0],'起测里程',row[1],'米')

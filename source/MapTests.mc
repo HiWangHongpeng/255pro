@@ -289,6 +289,26 @@ function coverageTest(logger) {
 // 同一路面对应相隔约四公里的去程和回程。先有一次可靠定位，再模拟中断。
 (:test)
 function branchHistoryTest(logger) {
+    // 接近另一条支路时保留最近一次可靠进度。持续停在新支路时，历史到期后允许重定位。
+    var spike=new Navigation();
+    spike.lines=[0,0,200,0,0,200,0,40,200,0,5000,200];
+    spike.matchPoint(100.0,0.0,0);
+    for (var sec=1; sec<60; sec++) {
+        spike.matchPoint(100.0,40.0,sec*1000);
+        Test.assert(spike.uncertain && spike.progress==100 && spike.matched==0);
+        Test.assert(spike.distance==0 && !spike.off);
+        Test.assertEqual("ROUTE ?",spike.label(sec*1000));
+    }
+    spike.matchPoint(100.0,40.0,60000);
+    Test.assert(!spike.uncertain && spike.progress==5100);
+    // 里程与坐标位移一致时，稀疏定位的大步进和沿原路返回均可确认。
+    var straight=new Navigation();
+    straight.lines=[0,0,300,0,0,300];
+    straight.matchPoint(0.0,0.0,0);
+    straight.matchPoint(250.0,0.0,1000);
+    Test.assert(!straight.uncertain && straight.progress==250);
+    straight.matchPoint(0.0,0.0,2000);
+    Test.assert(!straight.uncertain && straight.progress==0);
     for (var reverse=0; reverse<2; reverse++) {
         var nav=new Navigation();
         nav.lines=reverse==0 ? [0,0,200,0,1000,200] : [200,0,-200,0,5000,200];

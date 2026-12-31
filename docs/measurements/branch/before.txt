@@ -1,0 +1,27 @@
+Connect IQ Compiler version: 9.3.0
+BUILD SUCCESSFUL
+------------------------------------------------------------------------------
+Executing test branchSpikeTest...
+SPIKE start=375 other=51320 selected=51319.558594 hidden=false next=51319.558594 uncertain=true
+SPIKE start=14815 other=17420 selected=17420.255859 hidden=false next=14817.238281 uncertain=false
+SPIKE start=17340 other=14900 selected=14899.578125 hidden=false next=17341.955078 uncertain=false
+SPIKE start=51315 other=390 selected=390.284576 hidden=false next=51316.566406 uncertain=false
+SPIKE total=4 wrong=4 held=0 recovered=3
+
+Error: Unhandled Exception
+Exception: ASSERTION FAILED
+Stack:
+  - API code 0x30000203
+  - API code 0x30000174
+  - branchSpikeTest() at /tmp/before/source/NavTrials.mc:28 0x10000254
+  - evaluate_test_entries_0_to_1() at /tmp/before/gen/006-B3992-00/source/UnitTests.mcgen:51 0x10012b18
+  - runTest() at /tmp/before/gen/006-B3992-00/source/UnitTests.mcgen:66 0x10012bca
+ERROR
+
+==============================================================================
+RESULTS
+Test:                               Status:
+branchSpikeTest                     ERROR
+Ran 1 test
+
+FAILED (passed=0, failed=0, errors=1)

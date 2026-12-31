@@ -179,3 +179,31 @@ function loopRejoinTest(logger) {
     System.println("REJOIN first="+confirmed+" progress="+nav.progress+" label="+nav.label(120000));
     return true;
 }
+
+// 误定位 1 秒落在同一 GPX 的遥远里程上，下一秒回到正常路线。
+(:test)
+function branchSpikeTest(logger) {
+    var cases=TrialSites.jumps() as Toybox.Lang.Array;
+    var wrong=0;
+    var held=0;
+    var returned=0;
+    for (var i=0; i<cases.size(); i++) {
+        var p=cases[i] as Toybox.Lang.Array;
+        var nav=new Navigation();
+        nav.update(p[2],p[3],0);
+        Test.assert(!nav.uncertain && (nav.progress-p[0]).abs()<=2);
+        var start=nav.progress;
+        nav.update(p[4],p[5],1000);
+        var after=nav.progress;
+        if (!nav.uncertain && (after-p[0]).abs()>150) { wrong++; }
+        if (nav.uncertain && start==after && nav.matched==0) { held++; }
+        var suppressed=nav.uncertain;
+        nav.update(p[6],p[7],2000);
+        if (!nav.uncertain && (nav.progress-p[0]-2).abs()<=2) { returned++; }
+        System.println("SPIKE start="+p[0]+" other="+p[1]+" selected="+after+" hidden="+suppressed+" next="+nav.progress+" uncertain="+nav.uncertain);
+        Test.assert(!nav.off);
+    }
+    System.println("SPIKE total="+cases.size()+" wrong="+wrong+" held="+held+" recovered="+returned);
+    Test.assert(cases.size()==4 && wrong==0 && held==4 && returned==4);
+    return true;
+}

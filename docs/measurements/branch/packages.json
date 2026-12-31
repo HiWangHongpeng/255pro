@@ -1,0 +1,28 @@
+{
+  "old": {
+    "archive": "0087881ea6ff6503a4bbe7b51ce7948ce4fde0605801506bd701cdb5f2c73cc6",
+    "programs": {
+      "field.prg": {
+        "bytes": 658524,
+        "sha256": "027424972d8bf8e574ad03644a2626e6eaf00907e660c4baf3bfdb6bf201cf75"
+      },
+      "app.prg": {
+        "bytes": 660364,
+        "sha256": "8cdfd980ab489bc275d0b3cf41349e88c14b8f8586126c2e093b7bbe62f2fdbe"
+      }
+    }
+  },
+  "new": {
+    "archive": "149c4ea029557be818590e9c044289136e752c07b1bea5792920f3233123a2f8",
+    "programs": {
+      "field.prg": {
+        "bytes": 658684,
+        "sha256": "c09a3bbf4803cdef7dff49b7938f348b9761a6f99efbeac1b555bef19ac04e2d"
+      },
+      "app.prg": {
+        "bytes": 660524,
+        "sha256": "c055e23eeb04e7272c86675051c784c317a002514c351fb1751a3d1fd340399a"
+      }
+    }
+  }
+}

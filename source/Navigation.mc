@@ -214,6 +214,14 @@ class Navigation {
         } else {
             trial=null;
         }
+        // 相邻山径可能在里程上相隔数公里。一次横向漂移不应切换圈次。
+        // 保留原始定位和几何偏航判定，仅暂缓不可信的里程及爬坡更新。
+        if (prior && !ambiguous && nearest<=50) {
+            var jump=(along-progress).abs();
+            if (jump>150 && jump>expected+30+(now-matched)*0.006) {
+                ambiguous=true;
+            }
+        }
         uncertain=ambiguous || nearest>50;
         if (!uncertain) {
             recentPeak=reference!=null && reference>along ? reference : along;
