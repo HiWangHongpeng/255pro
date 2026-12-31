@@ -177,8 +177,7 @@ def raster(tiles, col, row):
     return image
 
 
-def export(params, tiles, replay, dem):
-    target = Path('build')
+def export(params, tiles, replay, dem, target=Path('build')):
     target.mkdir(exist_ok=True)
     lon, lat, sx, sy = params
     code = f'module Offline {{\n const LON={lon}d; const LAT={lat}d; const SX={sx}d; const SY={sy}d;\n'

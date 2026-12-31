@@ -4,6 +4,7 @@ import gzip
 import hashlib
 import json
 import math
+import os
 from pathlib import Path
 import shutil
 import subprocess
@@ -13,7 +14,8 @@ import xml.etree.ElementTree as ET
 import numpy as np
 from hgt import crop
 from maps import compile_map, export, tracks
-
+from bundle import compile_programs, capacity, digest, publish, summary, TARGETS
+from tools.check_corridor import check_route
 
 
 def bounds_for(route, corridor):
@@ -40,16 +42,14 @@ def fetch(path, url, offline, query=None):
         return
     if offline:
         raise ValueError(f"本地缓存缺少 {path.name}")
-    args = ['curl','-fsSL','--retry','2','--max-time','150','-A','FR255Pro/0.4 offline maps']
+    args = ['curl','-fsSL','--retry','2','--max-time','150','-A','FR255Pro/0.7 offline maps']
     if query:
         args += ['-G','--data-urlencode','data='+query]
     with TemporaryDirectory(dir=path.parent) as tmp:
         temp = Path(tmp)/'response'
         subprocess.run(args+[url,'-o',str(temp)],check=True)
         if query:
-            root = ET.parse(temp).getroot()
-            if root.tag!='osm' or root.find('remark') is not None or root.find('way') is None:
-                raise ValueError("未获得完整 OSM 道路，请缩小范围或使用本地数据")
+            validate_osm(temp)
         else:
             with gzip.open(temp) as stream:
                 if len(stream.read(3601*3601*2+1)) not in (1201*1201*2,3601*3601*2):
@@ -85,72 +85,110 @@ def mosaic(bounds, cache, offline):
     return np.vstack(rows), [left,box[1],box[2],top], files
 
 
-def digest(path):
-    return hashlib.sha256(path.read_bytes()).hexdigest()
+def validate_osm(path):
+    root = ET.parse(path).getroot()
+    if root.tag!='osm' or root.find('remark') is not None:
+        raise ValueError("OSM 响应不完整，请清除对应缓存后重试")
+    nodes = {node.get('id') for node in root.findall('node')}
+    roads = root.findall("way/tag[@k='highway']/..")
+    if not roads:
+        raise ValueError("未获得 OSM 道路，无法核实所需图层")
+    for way in roads:
+        refs = way.findall('nd')
+        if len(refs)<2 or any(ref.get('ref') not in nodes for ref in refs):
+            raise ValueError("OSM 道路缺少节点，拒绝生成断线地图")
 
 
-def prepare(gpx, corridor, offline, build):
-    routes = list(tracks(gpx))
-    if len(routes)!=1:
+def prepare(gpx, corridor, offline, build, target='both', free_kib=None, output=None, progress=print):
+    if target not in TARGETS or (free_kib is not None and (free_kib<0 or not build)):
+        raise ValueError('请确认安装类型和可用空间，容量只能在编译时核对')
+    progress('正在检查 GPX 轨迹')
+    gpx = Path(gpx)
+    fingerprint = digest(gpx)
+    doc = ET.parse(gpx).getroot()
+    if doc.tag.split('}')[-1]!='gpx' or sum(p.tag.split('}')[-1] in ('trkseg','rte') for p in doc.iter())!=1:
         raise ValueError("自动打包需要一个连续轨迹段，不会跨断点连线")
+    try:
+        routes = list(tracks(gpx))
+    except (KeyError,ValueError) as exc:
+        raise ValueError('轨迹点缺失经纬度或坐标不是数字') from exc
+    if len(routes)!=1 or len(set(routes[0]))<2:
+        raise ValueError("需要至少两个不同的轨迹点")
     route = routes[0]
     bounds = bounds_for(route,corridor)
     w,s,e,n = bounds
     cache = Path('build/cache')
     cache.mkdir(parents=True,exist_ok=True)
+    progress('正在读取高程瓦片')
     z, area, files = mosaic(bounds,cache,offline)
     query = f'[out:xml][timeout:60];way[highway]({s},{w},{n},{e});out body qt;>;out skel qt;'
     osm = cache/(hashlib.sha256(query.encode()).hexdigest()[:20]+'.osm')
+    progress('正在读取 OSM 路网')
     fetch(osm,'https://overpass-api.de/api/interpreter',offline,query)
-    root = Path('build/packages' if build else 'build/maps')
+    validate_osm(osm)
+    root = Path(output) if output else Path('build/packages' if build else 'build/maps')
     root.mkdir(parents=True,exist_ok=True)
     # 构建失败时清理本次临时文件，保留之前已验证的安装包。
     with TemporaryDirectory(dir=root) as tmp:
         dest = Path(tmp)/'output'
         dest.mkdir()
-        report = write_package(dest,gpx,corridor,build,route,bounds,files,osm,z,area)
-        final = root/f'{digest(gpx)[:16]}-{corridor}-{Path(tmp).name}'
+        progress('正在生成地图并检查路线覆盖')
+        local = Path(tmp)/'route.gpx'
+        shutil.copyfile(gpx,local)
+        if digest(local)!=fingerprint:
+            raise ValueError('GPX 在处理过程中已更改，请重试')
+        report = write_package(dest,local,corridor,build,route,bounds,files,osm,z,area,target,free_kib,progress)
+        final = root/f'FR255-{fingerprint[:8]}-{corridor}m-{Path(tmp).name[3:]}'
         dest.rename(final)
-    print(final,report['programs'])
+    progress('生成完成')
     return final
 
 
-def write_package(dest,gpx,corridor,build,route,bounds,files,osm,z,area):
-    dem = dest/'dem.npz'
+def write_package(dest,gpx,corridor,build,route,bounds,files,osm,z,area,target,free_kib,progress):
+    work = dest.parent
+    dem = work/'dem.npz'
     np.savez(dem,z=z,bounds=area)
     params,tiles = compile_map(gpx,dem,osm,40,4,1,corridor)
-    export(params,tiles,route,dem)
-    report = dict(gpx=digest(gpx),bounds=bounds,corridor_m=corridor,scale_m=4,interval_m=40,
+    generated = work/'build'
+    export(params,tiles,route,dem,generated)
+    coverage = check_route(generated,route,corridor)
+    report = dict(device="fr255",coverage=coverage,dem_missing=0,
+                  sources=dict(osm='https://overpass-api.de/api/interpreter',
+                               dem='https://s3.amazonaws.com/elevation-tiles-prod/skadi/'),
+                  gpx=digest(gpx),bounds=bounds,corridor_m=corridor,scale_m=4,interval_m=40,
                   points=len(route),tiles=len(tiles),segments=sum(map(len,tiles.values())),
                   inputs={p.name:digest(p) for p in files+[osm]},programs={})
     sx,sy = params[2:]
     report['distance_m'] = round(sum(math.hypot((x-u)*sx,(y-v)*sy)*4
                                      for (x,y),(u,v) in zip(route,route[1:])),1)
-    report["elevation"] = json.loads(Path("build/climbs.json").read_text())
+    report["elevation"] = json.loads((generated/"climbs.json").read_text())
     report['max_segments_per_tile'] = max(map(len,tiles.values()))
     report['layers'] = {name:sum((line>>28)==kind for tile in tiles.values() for line in tile)
                         for kind,name in enumerate(('contour','road','trail','route'))}
-    shutil.copyfile('build/preview.png',dest/'preview.png')
+    shutil.copyfile(generated/'preview.png',dest/'preview.png')
     if build:
-        # 构建所用输入路径固定在工作区内，避免把外部文件名插入 Make 命令。
-        local = dest/'route.gpx'
-        if gpx.resolve()!=local.resolve():
-            shutil.copyfile(gpx,local)
-        subprocess.run(['bash','tools/cloud-build.sh',f'GPX={local}',f'DEM={dem}',f'OSM={osm}',
-                        f'CORRIDOR={corridor}','SCALE=4','INTERVAL=40','TOLERANCE=1'],check=True)
-        for name in ['field.prg','app.prg']:
-            output = dest/name
-            shutil.copyfile(Path('build')/name,output)
-            report['programs'][name] = dict(bytes=output.stat().st_size,sha256=digest(output))
-    (dest/'report.json').write_text(json.dumps(report,indent=2)+'\n')
+        progress('正在编译 fr255 程序')
+        report['programs'] = compile_programs(work,dest,target)
+        report['signature'] = 'developer' if os.environ.get('CIQ_KEY') else 'temporary'
+        report['capacity'] = capacity(report['programs'],free_kib)
+    progress('正在写入报告和校验安装包')
+    publish(dest,report)
     return report
 
 
 if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('gpx',type=Path)
-    parser.add_argument('--corridor',type=int,default=250)
-    parser.add_argument('--offline',action='store_true')
-    parser.add_argument('--build',action='store_true')
+    parser.add_argument('--corridor',type=int,default=250,help='单侧米数，默认 250')
+    parser.add_argument('--offline',action='store_true',help='只读取已下载的数据')
+    parser.add_argument('--build',action='store_true',help='编译并生成 ZIP，默认只预览')
+    parser.add_argument('--target',choices=TARGETS,default='both',help='选择数据字段、独立应用或两者')
+    parser.add_argument('--free-kib',type=int,help='手表可用空间，单位 KiB')
+    parser.add_argument('--output',type=Path,help='保存结果的父目录')
     args = parser.parse_args()
-    prepare(**vars(args))
+    try:
+        final = prepare(**vars(args))
+        print(summary(json.loads((final/'report.json').read_text(encoding='utf-8'))))
+        print(final.resolve())
+    except (ValueError,KeyError,OSError,EOFError,ET.ParseError,subprocess.CalledProcessError) as exc:
+        parser.exit(1,f'生成失败，{exc}\n')

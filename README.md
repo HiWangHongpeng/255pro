@@ -6,6 +6,12 @@
 
 [技术研究](docs/research.md) · [路线图](ROADMAP.md) · [验证记录](PROGRESS.md)
 
+## 导入自己的路线
+
+[中文地图管理工具与安装说明](docs/v07.md) · 已配置依赖时运行 `python map_manager.py`，选择 GPX，默认生成保留原厂活动记录的 Data Field。无桌面时可运行 `python prepare.py my-route.gpx --build --target field`。生成的 ZIP 可用 `python bundle.py /path/to/FR255-Pro.zip` 校验。仍需真机确认兼容性和容量。
+
+## 样本和实测记录
+
 [第三阶段实测报告与模拟器截图](docs/phase3.md) · 使用 `make real` 获取真实样本，`make real-build` 构建，`make real-sim` 运行两组模拟器测试。默认 make map 仍使用合成地图。
 
 10 km 样本可执行 `make long` 生成地图，`make long-build` 构建，`make long-sim` 连续回放三遍。更换地图后，之前生成的程序需重新编译。使用自己的路线时可给 make map 等命令追加 `CORRIDOR=250`，单位为路线单侧米数。需准备覆盖整个走廊的 DEM 和 OSM XML。

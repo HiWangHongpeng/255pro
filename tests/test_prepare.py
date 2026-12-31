@@ -50,7 +50,8 @@ class PreparationTests(unittest.TestCase):
             route = Path('sample.gpx')
             route.write_text('<gpx><trk><trkseg><trkpt lon=".2" lat=".2"/><trkpt lon=".21" lat=".2"/></trkseg></trk></gpx>')
             def cached_osm(path, *args):
-                path.write_text('<osm/>')
+                path.write_text('<osm><node id="1" lon=".2" lat=".2"/><node id="2" lon=".21" lat=".2"/>'
+                                '<way><nd ref="1"/><nd ref="2"/><tag k="highway" v="path"/></way></osm>')
             with patch('prepare.mosaic',return_value=(np.zeros((20,20)),[0,0,1,1],[])), patch('prepare.fetch',side_effect=cached_osm):
                 first = prepare(route,250,True,False)
                 report = json.loads((first/'report.json').read_text())
@@ -59,8 +60,79 @@ class PreparationTests(unittest.TestCase):
                 self.assertFalse(report['programs'])
                 self.assertTrue(report["elevation"]["low_relief"])
                 self.assertEqual(report["elevation"]["climbs"],[])
-                with patch('prepare.subprocess.run',side_effect=subprocess.CalledProcessError(1,'make')):
+                with patch('prepare.compile_programs',side_effect=subprocess.CalledProcessError(1,'make')):
                     with self.assertRaises(subprocess.CalledProcessError):
                         prepare(route,250,True,True)
                 self.assertEqual(list(Path('build/packages').iterdir()),[])
                 self.assertTrue((first/'preview.png').is_file())
+
+    def test_capacity(self):
+        from bundle import capacity
+        programs = {'field.prg':{'bytes':768},'app.prg':{'bytes':256}}
+        self.assertFalse(capacity(programs,None)['checked'])
+        self.assertEqual(capacity(programs,1)['required_bytes'],1024)
+        programs['app.prg']['bytes'] += 1
+        with self.assertRaisesRegex(ValueError,'空间不足'):
+            capacity(programs,1)
+
+    def test_missing_road_node(self):
+        from prepare import validate_osm
+        with tempfile.TemporaryDirectory() as temp:
+            path = Path(temp)/'roads.osm'
+            path.write_text('<osm><node id="1"/><way><nd ref="1"/><nd ref="2"/>'
+                            '<tag k="highway" v="path"/></way></osm>')
+            with self.assertRaisesRegex(ValueError,'缺少节点'):
+                validate_osm(path)
+            path.write_text('<osm><remark>timeout</remark></osm>')
+            with self.assertRaisesRegex(ValueError,'不完整'):
+                validate_osm(path)
+
+    def test_incomplete_segments(self):
+        from prepare import prepare
+        with tempfile.TemporaryDirectory() as temp:
+            path = Path(temp)/'route.gpx'
+            path.write_text('<gpx><trk><trkseg><trkpt lon="1" lat="2"/><trkpt lon="1" lat="3"/>'
+                            '</trkseg><trkseg/></trk></gpx>')
+            with self.assertRaisesRegex(ValueError,'断点'):
+                prepare(path,250,True,False)
+
+    def test_field_archive(self):
+        from contextlib import chdir
+        import json
+        import zipfile
+        from unittest.mock import patch
+        from prepare import prepare
+        from bundle import digest
+
+        def osm(path,*args):
+            path.write_text('<osm><node id="1" lon=".2" lat=".2"/><node id="2" lon=".21" lat=".2"/>'
+                            '<way><nd ref="1"/><nd ref="2"/><tag k="highway" v="path"/></way></osm>')
+
+        def compile_field(work,dest,target):
+            self.assertEqual(target,'field')
+            path = dest/'field.prg'
+            path.write_bytes(b'x'*1025)
+            return {path.name:dict(bytes=1025,sha256=digest(path))}
+
+        with tempfile.TemporaryDirectory() as temp, chdir(temp):
+            route = Path('路线 带空格.gpx')
+            route.write_text('<gpx><rte><rtept lon=".2" lat=".2"/><rtept lon=".21" lat=".2"/></rte></gpx>')
+            root = Path('输出 文件')
+            with patch('prepare.mosaic',return_value=(np.zeros((20,20)),[0,0,1,1],[])), \
+                 patch('prepare.fetch',side_effect=osm),patch('prepare.compile_programs',side_effect=compile_field):
+                folder = prepare(route,250,True,True,'field',2,root)
+                with zipfile.ZipFile(folder/'FR255-Pro.zip') as archive:
+                    self.assertEqual(set(archive.namelist()),{'field.prg','说明.txt','report.json','preview.png'})
+                    report = json.loads(archive.read('report.json'))
+                    self.assertGreater(report['coverage']['probes'],0)
+                    self.assertTrue(report['capacity']['checked'])
+                with self.assertRaisesRegex(ValueError,'空间不足'):
+                    prepare(route,250,True,True,'field',1,root)
+                self.assertEqual(list(root.iterdir()),[folder])
+                self.assertFalse(Path('build/tiles').exists())
+                from bundle import verify_archive
+                with zipfile.ZipFile(folder/'FR255-Pro.zip') as original, zipfile.ZipFile('damaged.zip','w') as changed:
+                    for name in original.namelist():
+                        changed.writestr(name,b'y'*1025 if name=='field.prg' else original.read(name))
+                with self.assertRaisesRegex(ValueError,'程序校验'):
+                    verify_archive('damaged.zip')
