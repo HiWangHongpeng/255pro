@@ -39,27 +39,64 @@ def remaining_gain(h):
     return np.r_[np.cumsum(np.maximum(0,np.diff(h))[::-1])[::-1],0]
 
 
+def repeated_slopes(z,base):
+    """在约 500 米窗口内检查前后两个约 100 米坡段是否反向。"""
+    def mean(v):
+        return np.convolve(np.pad(v,10,mode='reflect'),np.ones(21)/21,'valid')
+
+    delta = base[4:]-base[:-4]
+    a,b = delta[:-4],delta[4:]
+    power = mean(a*a+b*b)/2
+    reversal = -mean(a*b)/np.maximum(power,1e-9)
+    # 少量起伏、微小噪声不应改变全程的滤波方式。
+    dense = (reversal>.1) & (power>=9)
+    if np.mean(dense)<.7:
+        # 混合路线只在连续约两公里以反复短坡为主时局部启用。
+        if len(dense)<81:
+            return None
+        local = np.convolve(dense & (power>=36),np.ones(81)/81,'valid')
+        if local.max()<.7:
+            return None
+        coverage = np.pad(local,40,mode='edge')
+        blend = np.clip((coverage-.3)/.4,0,1)
+    else:
+        blend = None
+    weight = np.clip(reversal*1.8,0,.9)*np.clip((np.sqrt(power)-2)/2,0,1)
+    # 五点二次 Savitzky-Golay。局部反向越明显，保留的峰谷越多。
+    window = np.lib.stride_tricks.sliding_window_view(np.pad(z,2,mode='edge'),5)
+    curve = window @ (np.array([-3,12,17,12,-3])/35)
+    curve = np.clip(curve,window.min(axis=1),window.max(axis=1))
+    detail = base+np.pad(weight,4,mode='edge')*(curve-base)
+    if blend is None:
+        result = detail
+    else:
+        flat = np.clip((3-np.sqrt(power))/1.5,0,1)
+        background = base+np.pad(flat,4,mode='edge')*(smooth(z,5)-base)
+        result = background+np.pad(blend,4,mode='edge')*(detail-background)
+    result[0],result[-1] = z[0],z[-1]
+    return result, "short_slopes" if blend is None else "mixed_slopes"
+
+
 def analyze(x,z,*,diagnostics=None):
     z = np.asarray(z,dtype=float)
     if not np.isfinite(z).all() or np.min(z)<-500 or np.max(z)>9000:
         raise ValueError('高程缺测或无效')
     base = smooth(z,2)
-    # 低高差不必然意味着噪声。仅在五点平滑已去掉超过三分之一的
-    # 正高差，且路线容得下四个完整的 250 米窗口时扩大平滑范围。
+    # 先判定密集短坡，再沿用原来的全程低起伏降噪规则。
     low = bool(np.ptp(base)<30)
     raw_up = remaining_gain(z)[0]
     base_up = remaining_gain(base)[0]
     unstable = raw_up>0 and base_up<raw_up*2/3
-    radius = 2
-    if low and unstable and len(z)>=41 and x[-1]>=1000:
-        # 保住反复出现的短坡。在约 100 米或 200 米的跨度内，
-        # 高差绝对值的 P90 达到 10 米时不扩大窗口。
-        if all(np.quantile(abs(base[n:]-base[:-n]),.9)<10 for n in (4,8)):
-            radius = 5
-    h = smooth(z,radius) if radius==5 else base
+    h,mode = base,'triangle5'
+    if low and len(z)>=41 and x[-1]>=1000:
+        short = repeated_slopes(z,base)
+        if short is not None:
+            h,mode = short
+        elif unstable and all(np.quantile(abs(base[n:]-base[:-n]),.9)<10 for n in (4,8)):
+            h,mode = smooth(z,5),'triangle11'
     remaining = remaining_gain(h)
     if diagnostics is not None:
-        diagnostics.update(low_relief=low,filter_points=radius*2+1,
+        diagnostics.update(low_relief=low,filter_mode=mode,filter_points=11 if mode in ("triangle11","mixed_slopes") else 5,
                            raw_ascent_m=round(float(raw_up)),baseline_ascent_m=round(base_up))
     lo,hi = np.maximum(0,x-50),np.minimum(x[-1],x+50)
     grade = 100*(np.interp(hi,x,h)-np.interp(lo,x,h))/(hi-lo)

@@ -125,3 +125,40 @@ class ClimbTests(unittest.TestCase):
         x = np.arange(0,1001,25)
         analyze(x,np.arange(len(x),0,-1,dtype=np.uint16),diagnostics=stats)
         self.assertEqual(stats['raw_ascent_m'],0)
+
+    def test_dense_slopes(self):
+        from tools.relief_benchmark import trials
+        for noise in (1,2):
+            result = trials(250,noise)
+            self.assertEqual(result['within'],[0,100])
+            self.assertLess(result['mae_m'][1],15)
+
+    def test_short_slope_symmetry(self):
+        x = np.arange(0,10001,25)
+        for start,mode in [(0,'short_slopes'),(200,'mixed_slopes')]:
+            z = 10*np.sin(2*np.pi*x/250)
+            z[:start] = 0
+            z += np.random.default_rng(89).normal(0,1,len(z))
+            info = {}
+            h,up,_,_ = analyze(x,z,diagnostics=info)
+            self.assertEqual(info['filter_mode'],mode)
+            self.assertTrue(info['low_relief'])
+            self.assertTrue((np.diff(up)<=0).all())
+            self.assertEqual(up[-1],0)
+            np.testing.assert_array_equal(h[[0,-1]],z[[0,-1]])
+            reverse,down,_,_ = analyze(x,z[::-1])
+            np.testing.assert_allclose(h,reverse[::-1],atol=1e-10)
+            self.assertAlmostEqual(up[0]-down[0],z[-1]-z[0])
+            self.assertGreaterEqual(min(h),min(z))
+            self.assertLessEqual(max(h),max(z))
+
+    def test_random_short_slope_controls(self):
+        from tools.short_slopes import compare
+        for shape in ('flat','long'):
+            result = compare(shape,25)
+            self.assertEqual(result['active'],0)
+            self.assertEqual(*result['all_four'])
+        for shape in ('sine','mixed','correlated'):
+            old,new = compare(shape,25)['all_four']
+            self.assertGreater(new,old)
+            self.assertGreaterEqual(new,20)
