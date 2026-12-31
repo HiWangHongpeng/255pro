@@ -70,3 +70,15 @@ class PauseTrials(unittest.TestCase):
                     self.assertEqual(row['ordinal']['samples'],40)
                     self.assertLess(row['ordinal']['max_m'],0.02)
                     self.assertEqual(set(row['ordinal']['offsets_s']),{0,1})
+
+    def test_paired_gaps(self):
+        data = json.loads(Path('docs/measurements/pause-trials.json').read_text())
+        for field,total in [('map',8),('timer',7)]:
+            gaps = [row for case in data.values() for row in case['gaps'][field]]
+            self.assertEqual(len(gaps),total)
+            self.assertEqual(sum(row['kind']=='shared' for row in gaps),6)
+            self.assertEqual(data['smooth']['gaps'][field][-1]['kind'],'unresolved')
+            self.assertEqual(data['stress']['gaps'][field],[])
+        split = data['before']['gaps']['map'][-1]
+        self.assertEqual(split,dict(source_indices=[19,25],timer_s=6,kind='split',
+                                   other_inside=[20],other_intervals_s=[1,5]))

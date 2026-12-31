@@ -101,3 +101,40 @@ class Gaps(TestCase):
             data = report(path,route)
             self.assertEqual(data['matched'],401)
             self.assertEqual(data['gaps'],[])
+
+
+class PairedGaps(TestCase):
+    def classify(self, fixes, windows=((0,20),), paused=False):
+        from tools.replay_gaps import classify
+        gap = dict(source_indices=[2,9],timer_s=7)
+        if not paused:
+            gap['source_span_s'] = 7
+        target = dict(fixes=[(2,2),(9,9)],gaps=[gap])
+        return classify(target,dict(fixes=fixes,windows=windows))[0]
+
+    def test_threshold(self):
+        self.assertEqual(self.classify([(2,2),(9,9)])['kind'],'shared')
+        self.assertEqual(self.classify([(3,2),(8,9)])['kind'],'timing_only')
+        row = self.classify([(2,2),(4,4),(9,9)])
+        self.assertEqual(row['kind'],'split')
+        self.assertEqual(row['other_inside'],[4])
+        self.assertEqual(row['other_intervals_s'],[2,5])
+        self.assertEqual(self.classify([(2,2),(3,3),(9,9)])['kind'],'still_long')
+
+    def test_uncertain_samples(self):
+        for points in [[2,3],[3,9],[2,2,9],[2,None,9],[2,5,4,9],[9,2],[2,3,9,9]]:
+            with self.subTest(points=points):
+                self.assertEqual(self.classify(list(enumerate(points)))['kind'],'unresolved')
+
+    def test_cross_pause(self):
+        fixes = [(2,2),(4,4),(9,9)]
+        self.assertEqual(self.classify(fixes,paused=True)['kind'],'unresolved')
+        self.assertEqual(self.classify(fixes,[(0,4),(7,12)])['kind'],'unresolved')
+        self.assertEqual(self.classify(fixes,[(0,9),(12,15)])['kind'],'split')
+
+    def test_repeated_target_endpoint(self):
+        from tools.replay_gaps import classify
+        gap = dict(source_indices=[2,9],timer_s=7,source_span_s=7)
+        target = dict(fixes=[(1,2),(2,2),(9,9)],gaps=[gap])
+        reference = dict(fixes=[(2,2),(9,9)],windows=[(0,10)])
+        self.assertEqual(classify(target,reference)[0]['kind'],'unresolved')

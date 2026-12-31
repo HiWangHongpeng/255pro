@@ -79,6 +79,51 @@
       "pause_s": 24,
       "resume_s": 35,
       "stop_s": 40
+    },
+    "gaps": {
+      "map": [
+        {
+          "source_indices": [
+            3,
+            10
+          ],
+          "timer_s": 7.0,
+          "kind": "shared",
+          "other_inside": [],
+          "other_intervals_s": [
+            7.0
+          ]
+        },
+        {
+          "source_indices": [
+            19,
+            25
+          ],
+          "timer_s": 6.0,
+          "kind": "split",
+          "other_inside": [
+            20
+          ],
+          "other_intervals_s": [
+            1.0,
+            5.0
+          ]
+        }
+      ],
+      "timer": [
+        {
+          "source_indices": [
+            3,
+            10
+          ],
+          "timer_s": 7.0,
+          "kind": "shared",
+          "other_inside": [],
+          "other_intervals_s": [
+            7.0
+          ]
+        }
+      ]
     }
   },
   "during": {
@@ -157,6 +202,60 @@
       "pause_s": 12,
       "resume_s": 23,
       "stop_s": 40
+    },
+    "gaps": {
+      "map": [
+        {
+          "source_indices": [
+            3,
+            10
+          ],
+          "timer_s": 7.0,
+          "kind": "shared",
+          "other_inside": [],
+          "other_intervals_s": [
+            7.0
+          ]
+        },
+        {
+          "source_indices": [
+            23,
+            30
+          ],
+          "timer_s": 7.0,
+          "kind": "shared",
+          "other_inside": [],
+          "other_intervals_s": [
+            7.0
+          ]
+        }
+      ],
+      "timer": [
+        {
+          "source_indices": [
+            3,
+            10
+          ],
+          "timer_s": 7.0,
+          "kind": "shared",
+          "other_inside": [],
+          "other_intervals_s": [
+            7.0
+          ]
+        },
+        {
+          "source_indices": [
+            23,
+            30
+          ],
+          "timer_s": 7.0,
+          "kind": "shared",
+          "other_inside": [],
+          "other_intervals_s": [
+            7.0
+          ]
+        }
+      ]
     }
   },
   "short": {
@@ -235,6 +334,60 @@
       "pause_s": 12,
       "resume_s": 23,
       "stop_s": 40
+    },
+    "gaps": {
+      "map": [
+        {
+          "source_indices": [
+            3,
+            10
+          ],
+          "timer_s": 7.0,
+          "kind": "shared",
+          "other_inside": [],
+          "other_intervals_s": [
+            8.0
+          ]
+        },
+        {
+          "source_indices": [
+            31,
+            38
+          ],
+          "timer_s": 7.0,
+          "kind": "shared",
+          "other_inside": [],
+          "other_intervals_s": [
+            7.0
+          ]
+        }
+      ],
+      "timer": [
+        {
+          "source_indices": [
+            3,
+            10
+          ],
+          "timer_s": 8.0,
+          "kind": "shared",
+          "other_inside": [],
+          "other_intervals_s": [
+            7.0
+          ]
+        },
+        {
+          "source_indices": [
+            31,
+            38
+          ],
+          "timer_s": 7.0,
+          "kind": "shared",
+          "other_inside": [],
+          "other_intervals_s": [
+            7.0
+          ]
+        }
+      ]
     }
   },
   "smooth": {
@@ -313,6 +466,52 @@
       "pause_s": 12,
       "resume_s": 23,
       "stop_s": 40
+    },
+    "gaps": {
+      "map": [
+        {
+          "source_indices": [
+            3,
+            10
+          ],
+          "timer_s": 8.0,
+          "kind": "shared",
+          "other_inside": [],
+          "other_intervals_s": [
+            7.0
+          ]
+        },
+        {
+          "source_indices": [
+            23,
+            30
+          ],
+          "timer_s": 7.0,
+          "kind": "unresolved"
+        }
+      ],
+      "timer": [
+        {
+          "source_indices": [
+            3,
+            10
+          ],
+          "timer_s": 7.0,
+          "kind": "shared",
+          "other_inside": [],
+          "other_intervals_s": [
+            8.0
+          ]
+        },
+        {
+          "source_indices": [
+            22,
+            29
+          ],
+          "timer_s": 7.0,
+          "kind": "unresolved"
+        }
+      ]
     }
   },
   "stress": {
@@ -519,6 +718,10 @@
       "pause_s": 12,
       "resume_s": 23,
       "stop_s": 40
+    },
+    "gaps": {
+      "map": [],
+      "timer": []
     }
   }
 }

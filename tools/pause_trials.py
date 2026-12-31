@@ -9,6 +9,7 @@ import xml.etree.ElementTree as ET
 import numpy as np
 
 from tools.activity_fit import distance_m
+from tools.replay_gaps import paired_gaps
 
 SAMPLE = 'a668f55a2fa09d29874fcf240446669654ebf19829b794fc550fa29d4c2158b1'
 START = 44763
@@ -114,6 +115,8 @@ def report(source,folder):
         path = source/f'pause-{track}.gpx'
         pairs[name]['input'] = dict(track=track,sha256=hashlib.sha256(path.read_bytes()).hexdigest(),
                                     step_18_m=jumps[track],pause_s=pause,resume_s=pause+11,stop_s=40)
+    for name,(track,_) in cases.items():
+        pairs[name]['gaps'] = paired_gaps(source/track,folder/f'{name}-map.fit',folder/f'{name}-timer.fit')
     return pairs
 
 
