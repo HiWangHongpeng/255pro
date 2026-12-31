@@ -77,6 +77,6 @@ class SpeedTrials(unittest.TestCase):
 
     def test_unknown_pixels_do_not_produce_a_peak(self):
         values = list(templates().values())
-        self.assertTrue({5.3, 116.8, 117.6}.issubset(values))
-        self.assertEqual(summarize(values)['max_displayed_kB'], 117.6)
+        self.assertTrue({5.3, 116.8, 117.6, 118.7}.issubset(values))
+        self.assertEqual(summarize(values)['max_displayed_kB'], max(values))
         self.assertIsNone(summarize([*values, None])['max_displayed_kB'])

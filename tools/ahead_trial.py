@@ -103,16 +103,17 @@ def frame_mode(target,n):
     return '1x' if n<11 else ('2x' if n<23 else '4x')
 
 
-def read_schedule(path,target):
+def read_schedule(path,target,*,plan=None,seconds=SECONDS):
     events = [s.split() for s in path.read_text().splitlines()]
     zero, = [int(r[1]) for r in events if r[0]=='play']
     stamps = [int(t)-zero for key,t,*_ in events if key=='sample']
     actions = {key:int(t)-zero for key,t,*_ in events if key!='sample'}
-    plan = COMMANDS[target]
+    if plan is None:
+        plan = COMMANDS[target]
     if ([key for key,*_ in events if key!='sample']!=list(plan) or
             any(abs(actions[key]-planned)>500 for key,planned in plan.items())):
         raise ValueError('模拟器操作顺序不符或与计划相差超过 500 毫秒')
-    if (len(stamps)!=SECONDS*4 or any(b<a for a,b in zip(stamps,stamps[1:]))
+    if (len(stamps)!=seconds*4 or any(b<a for a,b in zip(stamps,stamps[1:]))
             or any(abs(t-250*i-125)>1000 for i,t in enumerate(stamps))):
         raise ValueError('采样时间异常或与计划相差超过 1 秒')
     return zero, actions, stamps

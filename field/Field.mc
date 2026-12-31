@@ -11,6 +11,7 @@ class FieldApp extends Application.AppBase {
 class TrailField extends WatchUi.DataField {
     var chart = null;
     var seconds = null;
+    var memory = null;
 
     function initialize() {
         DataField.initialize();
@@ -25,6 +26,14 @@ class TrailField extends WatchUi.DataField {
             chart = new TrailMap();
         } catch (e) {
             chart = null;
+        }
+        memory = null;
+        if (chart!=null) {
+            try {
+                memory = new FieldMemory();
+            } catch (e) {
+                memory = null;
+            }
         }
     }
 
@@ -60,6 +69,7 @@ class TrailField extends WatchUi.DataField {
         } catch (e) {
             chart = null;
         }
+        if (chart!=null && memory!=null) { memory.sample(); }
     }
 
     function timerText() {
@@ -72,10 +82,21 @@ class TrailField extends WatchUi.DataField {
         if (chart!=null) {
             try {
                 chart.render(dc);
-                return;
             } catch (e) {
                 chart = null;
             }
+        }
+        if (chart!=null) {
+            // 与地图异常隔离，附加读数绘制失败不关闭地图。
+            if (memory!=null) {
+                try {
+                    memory.sample();
+                    if (chart.paused) { memory.draw(dc); }
+                } catch (e) {
+                    memory = null;
+                }
+            }
+            return;
         }
         // 清除可能只画了一半的地图，避免留下过期位置。计时来自原厂活动。
         dc.setColor(Graphics.COLOR_WHITE,Graphics.COLOR_BLACK);

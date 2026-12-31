@@ -9,7 +9,7 @@ import zlib
 import stop_display as ui
 
 
-def run(start, target, seconds, *, memory=False, ahead=False):
+def run(start, target, seconds, *, memory=False, ahead=False, meter=False):
     ui.display = c.c_void_p(ui.x.XOpenDisplay(b':1'))
     if not ui.display or target not in ('field', 'app') or start < time.monotonic():
         raise ValueError('需要独立 Xvfb、程序类型和将来时刻')
@@ -21,7 +21,9 @@ def run(start, target, seconds, *, memory=False, ahead=False):
     if target == 'field':
         events += [(-.4, 'start', 660, 295), (seconds, 'stop', 660, 295),
                    (seconds+.4, 'save', 865, 297)]
-    if ahead:
+    if meter:
+        events += [(115,'pause2',752,296),(125,'resume2',752,296)]
+    if ahead or meter:
         if target == 'field':
             events += [(13,'lap',753,341),(26,'pause',752,296),(35,'resume',752,296)]
         else:
@@ -55,4 +57,4 @@ if __name__ == '__main__':
                 print(round(time.monotonic()*1000), line.strip(), flush=True)
     else:
         run(float(sys.argv[1]), sys.argv[2], int(sys.argv[3]), memory='--memory' in sys.argv[4:],
-            ahead='--ahead' in sys.argv[4:])
+            ahead='--ahead' in sys.argv[4:], meter='--meter' in sys.argv[4:])

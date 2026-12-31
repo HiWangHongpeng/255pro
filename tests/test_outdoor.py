@@ -26,6 +26,18 @@ class Outdoor(unittest.TestCase):
             with self.subTest(key=key):
                 self.assertTrue(review(self.row,{**self.fit,key:value}))
 
+    def test_optional_memory_table(self):
+        fit = dict(self.fit,timer_segments=[dict(start_s=0,end_s=60),dict(start_s=83,end_s=36023)])
+        with tempfile.TemporaryDirectory() as folder, patch('tools.outdoor.inspect',return_value=fit):
+            root = Path(folder)
+            (root/'a.fit').write_bytes(b'sample')
+            (root/'a.ram.csv').write_text('at_s,used_bytes,samples\n70,209921,125\n')
+            run = audit([self.row],root)['runs'][0]
+            self.assertEqual(run['fit']['field_memory']['max_observed_bytes'],209921)
+            self.assertTrue(any('205 KiB' in issue for issue in run['review']))
+            with self.assertRaisesRegex(ValueError,'无字段'):
+                audit([dict(self.row,mode='stock',map_s='0')],root)
+
     def test_repeat_review(self):
         for delta in (None,0,0.01,25):
             fit = dict(self.fit,repeated_positions=[dict(recorded_delta_m=delta)])

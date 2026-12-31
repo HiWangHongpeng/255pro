@@ -190,3 +190,81 @@ function pauseNavigationTest(logger) {
     Test.assert(!view.chart.paused && view.chart.nav.progress==null);
     return true;
 }
+
+(:test)
+class MockMemory extends FieldMemory {
+    var reading = 0;
+    var calls = 0;
+    var draws = 0;
+    var reject = false;
+
+    function initialize() { FieldMemory.initialize(); }
+
+    function readBytes() {
+        calls++;
+        if (reject) { throw new Toybox.Lang.Exception(); }
+        return reading;
+    }
+
+    function draw(dc) {
+        draws++;
+        if (reject) { throw new Toybox.Lang.Exception(); }
+        FieldMemory.draw(dc);
+    }
+}
+
+(:test)
+function sampleMemoryTest(logger) {
+    var meter = new MockMemory();
+    meter.reading = 105000;
+    for (var i=0; i<72000; i++) {
+        meter.reading = i==45000 ? 209920 : 105000;
+        meter.sample();
+    }
+    Test.assert(meter.available && meter.high==205*1024 && meter.samples==72000);
+    meter.reading = 209921;
+    meter.sample();
+    Test.assert(meter.high==209921 && meter.samples==72001);
+    meter.reject = true;
+    meter.sample();
+    meter.reject = false;
+    meter.sample();
+    Test.assert(!meter.available && meter.samples==72001 && meter.calls==72002);
+    meter = new MockMemory();
+    meter.sample();
+    Test.assert(!meter.available && meter.samples==0);
+    return true;
+}
+
+(:test)
+function pausedMemoryTest(logger) {
+    var target = new ReplayTarget();
+    var view = target.view;
+    var buf = Toybox.Graphics.createBufferedBitmap({:width=>260,:height=>260});
+    var dc = buf.get().getDc();
+    var meter = new MockMemory();
+    view.memory = meter;
+    meter.reading=120000;
+    target.inject(null,Toybox.Position.QUALITY_NOT_AVAILABLE);
+    meter.reading=110000;
+    view.onUpdate(dc);
+    Test.assert(meter.samples==2 && meter.draws==0 && meter.high==120000);
+    view.onTimerPause();
+    view.onUpdate(dc);
+    Test.assert(meter.samples==3 && meter.draws==1);
+    view.onTimerResume();
+    view.onUpdate(dc);
+    Test.assert(meter.samples==4 && meter.draws==1);
+    view.onTimerStop();
+    meter.reject=true;
+    view.onUpdate(dc);
+    Test.assert(view.chart!=null && view.memory==null && meter.draws==2);
+    view.onTimerStart();
+    view.onUpdate(dc);
+    Test.assert(view.chart!=null && !view.chart.paused);
+    view.onTimerReset();
+    Test.assert(view.memory!=null && view.memory.high==0 && view.memory.samples==0);
+    view.onUpdate(dc);
+    Test.assert(view.memory.samples==1 && view.memory.high>0);
+    return true;
+}

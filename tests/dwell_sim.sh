@@ -1,9 +1,9 @@
 #!/usr/bin/env bash
-# 每轮四个独立断网模拟器。停留试验跑两轮，变速、重复位置和末段试验各跑一轮。
+# 每轮使用两个或四个独立断网模拟器。--meter 的第三个参数传入旧版地图字段。
 set -euo pipefail
 root=${1:?请提供新的输出目录}
 test -s "${2:?请提供普通地图字段}"
-test -s "${3:?请提供纯计时字段}"
+test -s "${3:?请提供对照字段}"
 mkdir -- "$root"
 cp "$2" "$root/map.prg"
 cp "$3" "$root/control.prg"
@@ -14,13 +14,15 @@ ext=gpx
 case "${4:-}" in
   "") module=tools.dwell; seconds=84 ;;
   --speed) module=tools.speed_trial; seconds=160; extra=(--memory) ;;
+  --meter) module=tools.meter_trial; seconds=144; extra=(--meter --memory) ;;
   --tail) module=tools.tail_trial; seconds=84; extra=(--ahead --memory) ;;
   --repeat) module=tools.repeat_trial; seconds=84; ext=fit; prepare=(--fit) ;;
-  *) echo '第四个参数只支持 --speed、--repeat 或 --tail' >&2; exit 2 ;;
+  *) echo '第四个参数只支持 --speed、--repeat、--tail 或 --meter' >&2; exit 2 ;;
 esac
 python -m "$module" "$root" --generate
 prefix=fr255-dwell-$(python -c 'import uuid;print(uuid.uuid4().hex)')-
 slots=(still-map moving-map still-control moving-control)
+if [[ "$module" == tools.meter_trial ]]; then slots=(new old); fi
 image=$(sed -n 's/^image=//p' tests/simulator.sh)
 cleanup() {
   for slot in "${slots[@]}"; do
@@ -78,6 +80,11 @@ run_trials() {
     docker cp "$c:$file" "$root/$tag.fit"
   done
 }
+if [[ "$module" == tools.meter_trial ]]; then
+  run_trials meter-map meter-control
+  python -m "$module" "$root" --screens "$root/screens" > "$root/report.json"
+  exit 0
+fi
 if [[ "$module" == tools.tail_trial ]]; then
   run_trials ended-map continuous-map ended-control continuous-control
   python -m "$module" "$root" --screens "$root/screens" --html "$root/report.html" > "$root/report.json"

@@ -72,6 +72,31 @@ def repeat_section(records):
             '里程增加的区段不能作为连续定位的依据。</p>'+''.join(lines)+'</details>')
 
 
+def ram_section(records):
+    tables = []
+    for name,run in records.items():
+        data = run['fit'].get('field_memory')
+        if not data:
+            continue
+        high = data['max_observed_bytes']
+        status = '没有有效读数' if high is None else f'最高读数 {high:,} B'
+        title = f'<strong>{escape(name)}</strong>　{status}'
+        lines = []
+        for r in data['readings']:
+            match = '无法配对' if r['pause'] is None else f'暂停 {r["pause"]}'
+            used = '--' if r['used_bytes'] is None else f'{r["used_bytes"]:,} B'
+            lines.append(f'<li>第 {r["at_s"]:g} 秒 · {match} · RAM {used} · N {r["samples"]}</li>')
+        issues = ''.join(f'<p>{escape(text)}</p>' for text in data['issues'])
+        tables.append(f'<div>{title}<ul>{"".join(lines)}</ul>{issues}</div>')
+    if not tables:
+        return ''
+    return ('<details><summary>地图字段暂停页内存读数</summary>'
+            '<p>RAM 是字段加载或重置后采样的最高已用字节数，N 是采样次数。'
+            '按启动后的经过秒数与 FIT 暂停配对。超过 209,920 B 时告警，'
+            '采样可能漏掉瞬时峰值。没有抄录的活动不列入本表。</p>'
+            +''.join(tables)+'</details>')
+
+
 def render(report, *, synthetic=False):
     data = report.get('gap_comparison')
     if data is None:
@@ -117,7 +142,7 @@ div{{padding:8px 0;border-top:1px solid #d8e2e4}}details p,div{{font-size:15px}}
 <h1>定位间隔对照</h1>
 <p>地图组 {len(data["field_runs"])} 趟，原厂基线 {len(data["control_runs"])} 趟。按地点比较超过 5 秒的计时内定位间隔。</p>
 <aside>优先核查表示所有可比基线在该路段都未见长间隔，仍需查明原因。基线附近有长间隔也不能排除地图组的问题。</aside>
-{repeat_section(records)}
+{repeat_section(records)}{ram_section(records)}
 {buttons}<section>{cards}</section>
 <p>点击条目查看各趟次的经过时间。时间从该趟启动计时算起，包含暂停。右侧秒数已扣除暂停。基线区间包含前后参照位置。</p>
 {lap_report.section((name,row['fit']) for name,row in records.items())}

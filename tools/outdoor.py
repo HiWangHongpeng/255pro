@@ -113,6 +113,7 @@ def review(row, fit):
     if comparison and comparison.get('order_conflicts'):
         issues.append('已配对的操作顺序与 FIT 相反，请核对 order_conflicts')
     issues.extend(fit.get('observer',{}).get('issues',[]))
+    issues.extend(fit.get('field_memory',{}).get('issues',[]))
     for key in fit.get('clock_check',{}).get('outside_tolerance',[]):
         label = {'elapsed_s':'经过时长','paused_s':'累计暂停','timer_s':'净计时'}[key]
         issues.append('活动摘要与现场操作表的'+label+'相差超过 2 秒，请核对 clock_check')
@@ -242,6 +243,12 @@ def audit(rows,folder,observations=None):
             tracks[name].repeats = [(r['start_s'], r['end_s'])
                                     for r in fit.get('repeated_positions',())
                                     if (r['recorded_delta_m'] or 0)>0]
+        ram_path = path.with_suffix('.ram.csv')
+        if ram_path.exists():
+            if row['mode']=='stock':
+                raise ValueError('原厂无字段基线不应有地图字段内存表')
+            from tools.ram_check import read as read_ram
+            fit['field_memory'] = read_ram(ram_path,fit)
         actions,observer = read_observations(path)
         if actions is not None:
             fit['action_check'],fit['clock_check'] = compare_clocks(actions,fit)

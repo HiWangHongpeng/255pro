@@ -1,0 +1,20 @@
+{
+  "readings": [
+    {
+      "at_s": 31.484,
+      "used_bytes": 121432,
+      "samples": 122,
+      "pause": 1
+    },
+    {
+      "at_s": 120.486,
+      "used_bytes": 122776,
+      "samples": 300,
+      "pause": 2
+    }
+  ],
+  "max_observed_bytes": 122776,
+  "limit_bytes": 209920,
+  "pause_tolerance_s": 2,
+  "issues": []
+}
