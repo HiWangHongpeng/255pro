@@ -85,6 +85,12 @@ def run(*,gaps=False):
         for key,value in counts.items():
             if fit[key]!=value:
                 raise ValueError(f'{key} 实际 {fit[key]}，预期 {value}')
+        clock = fit['clock_check']
+        if (clock['outside_tolerance'] or clock['pause_deltas_s'] != [0]
+                or clock['observed'] != clock['events']
+                or clock['observed']['timer_s'] != counts['timer_s']
+                or any(clock['summary_minus_observed'].values())):
+            raise ValueError('合成 FIT 的操作表、事件和活动摘要计时不一致')
         samples = fit['event_samples']
         pause, resume = [s for s in samples if s['kind'] in ('pause', 'resume')]
         delay = 4 if gaps else 1

@@ -1,0 +1,558 @@
+{
+  "cc7f8e524dced49030c3f67b3399bea607f4ad03fe6335f7c84e3fddfd50b986": {
+    "trial": "boundary34/slow-control.fit",
+    "durations": {
+      "lap_pauses_ms": [
+        0,
+        11001,
+        0,
+        11003,
+        0
+      ],
+      "session_pause_ms": 22004,
+      "lap_sum_minus_session_ms": 0,
+      "activity_minus_session_ms": 0,
+      "issues": []
+    },
+    "issues": [],
+    "comparison": {
+      "observed": {
+        "elapsed_s": 152.041,
+        "paused_s": 24.021,
+        "timer_s": 128.02,
+        "pauses_s": [
+          12.015,
+          12.006
+        ]
+      },
+      "events": {
+        "elapsed_s": 152.0,
+        "paused_s": 22.0,
+        "timer_s": 130.0,
+        "pauses_s": [
+          11.0,
+          11.0
+        ]
+      },
+      "summary": {
+        "elapsed_s": 152.043,
+        "timer_s": 130.039,
+        "paused_s": 22.004
+      },
+      "summary_minus_observed": {
+        "elapsed_s": 0.002,
+        "paused_s": -2.017,
+        "timer_s": 2.019
+      },
+      "summary_minus_events": {
+        "elapsed_s": 0.043,
+        "paused_s": 0.004,
+        "timer_s": 0.039
+      },
+      "pause_deltas_s": [
+        -1.015,
+        -1.006
+      ],
+      "outside_tolerance": [
+        "paused_s",
+        "timer_s"
+      ]
+    }
+  },
+  "7348d86c14496cd5cba23253a3b4cbe9aedde5f41761e402ca7ba8831171ce28": {
+    "trial": "boundary34/slow-map.fit",
+    "durations": {
+      "lap_pauses_ms": [
+        0,
+        11000,
+        0,
+        10999,
+        0
+      ],
+      "session_pause_ms": 21999,
+      "lap_sum_minus_session_ms": 0,
+      "activity_minus_session_ms": 0,
+      "issues": []
+    },
+    "issues": [],
+    "comparison": {
+      "observed": {
+        "elapsed_s": 151.999,
+        "paused_s": 24.001,
+        "timer_s": 127.998,
+        "pauses_s": [
+          11.993,
+          12.008
+        ]
+      },
+      "events": {
+        "elapsed_s": 153.0,
+        "paused_s": 22.0,
+        "timer_s": 131.0,
+        "pauses_s": [
+          11.0,
+          11.0
+        ]
+      },
+      "summary": {
+        "elapsed_s": 152.001,
+        "timer_s": 130.002,
+        "paused_s": 21.999
+      },
+      "summary_minus_observed": {
+        "elapsed_s": 0.002,
+        "paused_s": -2.002,
+        "timer_s": 2.004
+      },
+      "summary_minus_events": {
+        "elapsed_s": -0.999,
+        "paused_s": -0.001,
+        "timer_s": -0.998
+      },
+      "pause_deltas_s": [
+        -0.993,
+        -1.008
+      ],
+      "outside_tolerance": [
+        "paused_s",
+        "timer_s"
+      ]
+    }
+  },
+  "5c2292964a32eb03812580e5684a96d269d3e4397501bc2d6c66421268c296a6": {
+    "trial": "coexist29/continuous-control.fit",
+    "durations": {
+      "lap_pauses_ms": [
+        0
+      ],
+      "session_pause_ms": 0,
+      "lap_sum_minus_session_ms": 0,
+      "activity_minus_session_ms": 0,
+      "issues": []
+    },
+    "issues": []
+  },
+  "9126307652da9ac39813af856cf859c2108e36e1df1e5edd7ba21e18ace21cfd": {
+    "trial": "coexist29/continuous-map.fit",
+    "durations": {
+      "lap_pauses_ms": [
+        0
+      ],
+      "session_pause_ms": 0,
+      "lap_sum_minus_session_ms": 0,
+      "activity_minus_session_ms": 0,
+      "issues": []
+    },
+    "issues": []
+  },
+  "e51affe09db6aa692c6b80965e61d6e9b92dfe0dd7bb005b79790085266fc98e": {
+    "trial": "coexist29/interrupted-control.fit",
+    "durations": {
+      "lap_pauses_ms": [
+        7968,
+        0
+      ],
+      "session_pause_ms": 7968,
+      "lap_sum_minus_session_ms": 0,
+      "activity_minus_session_ms": 0,
+      "issues": []
+    },
+    "issues": []
+  },
+  "0a2e65daa6ce0c8a9f3280c1f2acb6ac45dd63acb59151f29216acb1740fd52e": {
+    "trial": "coexist29/interrupted-map.fit",
+    "durations": {
+      "lap_pauses_ms": [
+        9999,
+        0
+      ],
+      "session_pause_ms": 9999,
+      "lap_sum_minus_session_ms": 0,
+      "activity_minus_session_ms": 0,
+      "issues": []
+    },
+    "issues": []
+  },
+  "098c68e903e75078663d2cc1f494976b4410cb8538737e990853d736f7a9e5f9": {
+    "trial": "coexist29/pause-control.fit",
+    "durations": {
+      "lap_pauses_ms": [
+        8995,
+        0
+      ],
+      "session_pause_ms": 8995,
+      "lap_sum_minus_session_ms": 0,
+      "activity_minus_session_ms": 0,
+      "issues": []
+    },
+    "issues": []
+  },
+  "d8bfdb92733eef616ce479a5de90718fd0754a2a04d5632ef5e05022c4ff03af": {
+    "trial": "coexist29/pause-map.fit",
+    "durations": {
+      "lap_pauses_ms": [
+        8990,
+        0
+      ],
+      "session_pause_ms": 8990,
+      "lap_sum_minus_session_ms": 0,
+      "activity_minus_session_ms": 0,
+      "issues": []
+    },
+    "issues": []
+  },
+  "e706ab4d7205e908e51ceedaa4e3ef023b7fa650ad81c92b38814e8e1058e39b": {
+    "trial": "coexist29/repeat-control.fit",
+    "durations": {
+      "lap_pauses_ms": [
+        9997,
+        0
+      ],
+      "session_pause_ms": 9997,
+      "lap_sum_minus_session_ms": 0,
+      "activity_minus_session_ms": 0,
+      "issues": []
+    },
+    "issues": []
+  },
+  "0c6f61c00bb8bfc4844c297affc9fca5fa24d89db1da81a057e0c56d4fefffd8": {
+    "trial": "coexist29/repeat-map.fit",
+    "durations": {
+      "lap_pauses_ms": [
+        9000,
+        0
+      ],
+      "session_pause_ms": 9000,
+      "lap_sum_minus_session_ms": 0,
+      "activity_minus_session_ms": 0,
+      "issues": []
+    },
+    "issues": []
+  },
+  "3efe425fc3fa1933a4a5aa93d7808031870627d5f7dae9e20df656ca5b06537c": {
+    "trial": "finish30/a-control.fit",
+    "durations": {
+      "lap_pauses_ms": [
+        0,
+        0
+      ],
+      "session_pause_ms": 0,
+      "lap_sum_minus_session_ms": 0,
+      "activity_minus_session_ms": 0,
+      "issues": []
+    },
+    "issues": [
+      "第 2 圈经过时长缺失或与事件不符",
+      "最后一圈与停止计时不一致"
+    ]
+  },
+  "e89204cb0ddecd4ca05ca7f8d5e2dbc9e5c5983fe2e8a8204cc9ec30e6bf0bb7": {
+    "trial": "finish30/a-map.fit",
+    "durations": {
+      "lap_pauses_ms": [
+        0,
+        0
+      ],
+      "session_pause_ms": 0,
+      "lap_sum_minus_session_ms": 0,
+      "activity_minus_session_ms": 0,
+      "issues": []
+    },
+    "issues": []
+  },
+  "1adce951709154de7f0218ec2ca3d28396fd07f05b8ae5da699ac43a03ee8ec7": {
+    "trial": "finish30/b-control.fit",
+    "durations": {
+      "lap_pauses_ms": [
+        0,
+        0
+      ],
+      "session_pause_ms": 0,
+      "lap_sum_minus_session_ms": 0,
+      "activity_minus_session_ms": 0,
+      "issues": []
+    },
+    "issues": []
+  },
+  "e4ac97e4dcc4d256f33bf78ea30cea95a0cde2b45b7cacf8a1655224f720d03e": {
+    "trial": "finish30/b-map.fit",
+    "durations": {
+      "lap_pauses_ms": [
+        0,
+        0
+      ],
+      "session_pause_ms": 0,
+      "lap_sum_minus_session_ms": 0,
+      "activity_minus_session_ms": 0,
+      "issues": []
+    },
+    "issues": [
+      "最后一圈与停止计时不一致"
+    ]
+  },
+  "1db4736717ed3783cc3592494b2694bd8d27f1c2238d4791bb8fa336ea411b6b": {
+    "trial": "finish30/c-control.fit",
+    "durations": {
+      "lap_pauses_ms": [
+        0,
+        0
+      ],
+      "session_pause_ms": 0,
+      "lap_sum_minus_session_ms": 0,
+      "activity_minus_session_ms": 0,
+      "issues": []
+    },
+    "issues": []
+  },
+  "7824186cafbfb5880732aff3f130718e6e868cbef702d91467273c3d7a6310c1": {
+    "trial": "finish30/c-map.fit",
+    "durations": {
+      "lap_pauses_ms": [
+        0,
+        0
+      ],
+      "session_pause_ms": 0,
+      "lap_sum_minus_session_ms": 0,
+      "activity_minus_session_ms": 0,
+      "issues": []
+    },
+    "issues": [
+      "最后一圈与停止计时不一致"
+    ]
+  },
+  "daed715005208299ae0fcc44f569b27688365dbac8f91e6d99f9c7b0a995ad59": {
+    "trial": "finish30/cold/b-control.fit",
+    "durations": {
+      "lap_pauses_ms": [
+        0,
+        0
+      ],
+      "session_pause_ms": 0,
+      "lap_sum_minus_session_ms": 0,
+      "activity_minus_session_ms": 0,
+      "issues": []
+    },
+    "issues": []
+  },
+  "57add28a7c2736474ea253ba8ec85ced011f49c77938fba49ea63b802fc2bf6f": {
+    "trial": "finish30/cold/b-map.fit",
+    "durations": {
+      "lap_pauses_ms": [
+        0,
+        0
+      ],
+      "session_pause_ms": 0,
+      "lap_sum_minus_session_ms": 0,
+      "activity_minus_session_ms": 0,
+      "issues": []
+    },
+    "issues": [
+      "第 2 圈经过时长缺失或与事件不符",
+      "最后一圈与停止计时不一致"
+    ]
+  },
+  "e15d71c738392059596ea774926c458ddcfeaead2f931286d3e796ecf82b7d61": {
+    "trial": "finish30/cold/c-control.fit",
+    "durations": {
+      "lap_pauses_ms": [
+        0,
+        0
+      ],
+      "session_pause_ms": 0,
+      "lap_sum_minus_session_ms": 0,
+      "activity_minus_session_ms": 0,
+      "issues": []
+    },
+    "issues": []
+  },
+  "a4c6ace93f03d6fa415a462e7756a2344f16776c2d58610c51af0bc754de4171": {
+    "trial": "finish30/cold/c-map.fit",
+    "durations": {
+      "lap_pauses_ms": [
+        0,
+        0
+      ],
+      "session_pause_ms": 0,
+      "lap_sum_minus_session_ms": 0,
+      "activity_minus_session_ms": 0,
+      "issues": []
+    },
+    "issues": [
+      "最后一圈与停止计时不一致"
+    ]
+  },
+  "9efe0d5dbabb8793add33f179bf9538d467adb9e1471811b50d0874c8fbaf4c3": {
+    "trial": "finish30/cold/d-control.fit",
+    "durations": {
+      "lap_pauses_ms": [
+        0,
+        0
+      ],
+      "session_pause_ms": 0,
+      "lap_sum_minus_session_ms": 0,
+      "activity_minus_session_ms": 0,
+      "issues": []
+    },
+    "issues": [
+      "最后一圈与停止计时不一致"
+    ]
+  },
+  "d98999507cc0f36f5d9b7bca1f2a37de5376fc4d2a6ee8bc7903830fd3fde29b": {
+    "trial": "finish30/cold/d-map.fit",
+    "durations": {
+      "lap_pauses_ms": [
+        0,
+        0
+      ],
+      "session_pause_ms": 0,
+      "lap_sum_minus_session_ms": 0,
+      "activity_minus_session_ms": 0,
+      "issues": []
+    },
+    "issues": []
+  },
+  "2641a109f1f396ea8e33e77e8449e4434c4a73e0370dd4caef560ad1ca942da7": {
+    "trial": "finish30/d-control.fit",
+    "durations": {
+      "lap_pauses_ms": [
+        0,
+        0
+      ],
+      "session_pause_ms": 0,
+      "lap_sum_minus_session_ms": 0,
+      "activity_minus_session_ms": 0,
+      "issues": []
+    },
+    "issues": [
+      "最后一圈与停止计时不一致"
+    ]
+  },
+  "c8e7972a522a9b113ca3ba153618d4d0ca865c306a29be1e8ab4b02ed913938b": {
+    "trial": "finish30/d-map.fit",
+    "durations": {
+      "lap_pauses_ms": [
+        0,
+        0
+      ],
+      "session_pause_ms": 0,
+      "lap_sum_minus_session_ms": 0,
+      "activity_minus_session_ms": 0,
+      "issues": []
+    },
+    "issues": []
+  },
+  "3abc5865eab8923e0a9c993761dd6e6b79c24c54e5177a19f280deef62f4e7e4": {
+    "trial": "hold35/new.fit",
+    "durations": {
+      "lap_pauses_ms": [
+        20001,
+        9729
+      ],
+      "session_pause_ms": 29730,
+      "lap_sum_minus_session_ms": 0,
+      "activity_minus_session_ms": 0,
+      "issues": []
+    },
+    "issues": [],
+    "comparison": {
+      "observed": {
+        "elapsed_s": 122.476,
+        "paused_s": 32.103,
+        "timer_s": 90.373,
+        "pauses_s": [
+          21.004,
+          11.099
+        ]
+      },
+      "events": {
+        "elapsed_s": 122.0,
+        "paused_s": 29.0,
+        "timer_s": 93.0,
+        "pauses_s": [
+          20.0,
+          9.0
+        ]
+      },
+      "summary": {
+        "elapsed_s": 122.636,
+        "timer_s": 92.906,
+        "paused_s": 29.73
+      },
+      "summary_minus_observed": {
+        "elapsed_s": 0.16,
+        "paused_s": -2.373,
+        "timer_s": 2.533
+      },
+      "summary_minus_events": {
+        "elapsed_s": 0.636,
+        "paused_s": 0.73,
+        "timer_s": -0.094
+      },
+      "pause_deltas_s": [
+        -1.004,
+        -2.099
+      ],
+      "outside_tolerance": [
+        "paused_s",
+        "timer_s"
+      ]
+    }
+  },
+  "7b5e2e09077f076c49732a36020ee5bd9ec23eccec5dadda25a30000dc8138fa": {
+    "trial": "hold35/old.fit",
+    "durations": {
+      "lap_pauses_ms": [
+        19923,
+        10104
+      ],
+      "session_pause_ms": 30027,
+      "lap_sum_minus_session_ms": 0,
+      "activity_minus_session_ms": 0,
+      "issues": []
+    },
+    "issues": [],
+    "comparison": {
+      "observed": {
+        "elapsed_s": 122.419,
+        "paused_s": 32.046,
+        "timer_s": 90.373,
+        "pauses_s": [
+          21.007,
+          11.039
+        ]
+      },
+      "events": {
+        "elapsed_s": 123.0,
+        "paused_s": 30.0,
+        "timer_s": 93.0,
+        "pauses_s": [
+          20.0,
+          10.0
+        ]
+      },
+      "summary": {
+        "elapsed_s": 122.633,
+        "timer_s": 92.606,
+        "paused_s": 30.027
+      },
+      "summary_minus_observed": {
+        "elapsed_s": 0.214,
+        "paused_s": -2.019,
+        "timer_s": 2.233
+      },
+      "summary_minus_events": {
+        "elapsed_s": -0.367,
+        "paused_s": 0.027,
+        "timer_s": -0.394
+      },
+      "pause_deltas_s": [
+        -1.007,
+        -1.039
+      ],
+      "outside_tolerance": [
+        "paused_s",
+        "timer_s"
+      ]
+    }
+  }
+}

@@ -14,13 +14,14 @@ def check_timing(decoded, messages):
 
     coordinates = ('position_lat','position_long')
     endpoints = tuple(prefix+name for prefix in ('start_','end_') for name in coordinates)
-    for kind in ('record','event','lap','session'):
+    for kind in ('record','event','lap','session','activity'):
         left = decoded.get(kind+'_mesgs',[])
         right = [m for m in messages if m.name==kind]
         if len(left)!=len(right):
             raise ValueError(f'两套解码器 {kind} 条数不一致')
         fields = {'record':(*coordinates,'distance'),
-                  'event':('event','event_type'), 'session':('total_distance',*endpoints),
+                  'event':('event','event_type'), 'activity':('total_timer_time',),
+                  'session':('total_distance','start_time','total_elapsed_time','total_timer_time',*endpoints),
                   'lap':('start_time','lap_trigger','message_index','total_elapsed_time',
                          'total_timer_time','total_distance',*endpoints)}[kind]
         for n,(raw,msg) in enumerate(zip(left,right),1):

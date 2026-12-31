@@ -84,17 +84,25 @@ class Outdoor(unittest.TestCase):
             self.fit['sensors']['heart_rate'][key] = 0
 
     def test_observed_actions(self):
-        self.fit['timeline']['actions'] = [dict(kind='stop',at_s=36010)]
+        self.fit['elapsed_s'] = 36010
+        self.fit['timeline']['actions'] = [dict(kind='pause',at_s=120),dict(kind='resume',at_s=130),
+                                           dict(kind='stop',at_s=36010)]
         with tempfile.TemporaryDirectory() as folder, patch('tools.outdoor.inspect',return_value=self.fit):
             root = Path(folder)
             (root/'a.fit').write_bytes(b'fixture')
             path = root/'a.events.csv'
-            path.write_text('kind,at_s\nmanual,100\nstop,36010\n')
+            path.write_text('kind,at_s\nmanual,100\npause,120\nresume,130\nstop,36010\n')
             run = audit([self.row],root)['runs'][0]
             self.assertEqual(run['fit']['action_check']['missing'],[dict(kind='manual',observed_s=100)])
             self.assertTrue(run['review'])
-            path.write_text('kind,at_s\nstop,36010\n')
-            self.assertFalse(audit([self.row],root)['runs'][0]['review'])
+            path.write_text('kind,at_s\npause,120\nresume,130\nstop,36010\n')
+            ok = audit([self.row],root)['runs'][0]
+            self.assertFalse(ok['review'])
+            self.assertEqual(ok['fit']['clock_check']['pause_deltas_s'], [0])
+            path.write_text('kind,at_s\npause,118\nresume,132\nstop,36010\n')
+            errors = audit([self.row],root)['runs'][0]['review']
+            self.assertEqual(len(errors), 2)
+            self.assertTrue(all('clock_check' in e for e in errors))
             self.fit['timeline']['issues'].append('分圈异常')
             self.assertIn('分圈异常',review(self.row,self.fit))
 

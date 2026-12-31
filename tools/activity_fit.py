@@ -291,6 +291,44 @@ def lap_summary(laps,session):
     return result
 
 
+def duration_sources(laps, session, activity):
+    """交叉检查单项目 FIT 的毫秒级时长。整秒时间戳另由 event_timeline 复核。"""
+    def millis(value):
+        if value is None or not math.isfinite(value) or value < 0:
+            return None
+        return round(value*1000)
+
+    def paused(message):
+        elapsed = millis(message.total_elapsed_time)
+        timer = millis(message.total_timer_time)
+        if elapsed is not None and timer is not None:
+            return elapsed-timer
+
+    issues = []
+    durations = [paused(lap) for lap in laps]
+    session_pause = paused(session)
+    total_delta = None
+    if not laps or session_pause is None or None in durations:
+        issues.append('分圈或活动摘要缺少有效时长，无法比较累计暂停')
+    else:
+        if session_pause < 0 or min(durations) < 0:
+            issues.append('分圈或活动摘要的净计时超过经过时长')
+        total_delta = sum(durations)-session_pause
+        # 每次相减使用两个毫秒字段，各允许一个最小刻度。
+        if abs(total_delta) > 2*(len(laps)+1):
+            issues.append('各圈暂停时长合计与活动摘要不符')
+    activity_time = millis(activity.total_timer_time)
+    session_time = millis(session.total_timer_time)
+    timer_delta = None
+    if activity_time is not None and session_time is not None:
+        timer_delta = activity_time-session_time
+        if abs(timer_delta) > 2:
+            issues.append('activity 与 session 的净计时不符')
+    return dict(lap_pauses_ms=durations, session_pause_ms=session_pause,
+                lap_sum_minus_session_ms=total_delta, activity_minus_session_ms=timer_delta,
+                issues=issues)
+
+
 def event_timeline(laps, windows):
     """用分圈时间和计时区间独立推算每圈计时，不使用活动的汇总计时。"""
     origin = windows[0][0]
@@ -452,6 +490,8 @@ def inspect(path,markers=None,replay=None,prefix=None,after=None,*,source_batch=
     result['gap_context'] = gap_context(result['position_gaps'],windows,times,losses)
     result['distance_m'] = session.total_distance
     result['lap_check'] = lap_summary(lap_records,session)
+    activity = next(m for m in messages if m.name=='activity')
+    result['duration_sources'] = duration_sources(lap_records,session,activity)
     result['timeline'] = event_timeline(lap_records,windows)
     result['event_samples'] = event_samples(records,windows,result['timeline']['actions'])
     result['laps'] = [dict(trigger=m.lap_trigger,distance_m=m.total_distance,timer_s=m.total_timer_time)
@@ -513,3 +553,5 @@ if __name__=='__main__':
         parser.exit(1,'未检出距离自动分圈\n')
     if args.markers and not result['ends_ok']:
         parser.exit(1,'首尾至少一处偏差超过 30 米\n')
+    if result['duration_sources']['issues']:
+        parser.exit(1,'活动时长有待复核项，请检查 duration_sources。\n')

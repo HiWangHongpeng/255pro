@@ -50,8 +50,45 @@ def compare_actions(rows, actions, tolerance=2):
     return dict(tolerance_s=tolerance,matched=matched,missing=missing,extra=extra)
 
 
+def compare_clocks(rows, fit):
+    """将独立操作表、FIT 整秒事件、活动摘要分别折算为经过、暂停、净计时。"""
+    observed = list(rows)
+    events = fit['timeline']['actions']
+    matched = compare_actions(observed, events)
+
+    def totals(actions):
+        times = {kind: [float(r['at_s']) for r in actions if r['kind']==kind]
+                 for kind in ('pause','resume','stop')}
+        pauses = [end-start for start,end in zip(times['pause'],times['resume'],strict=True)]
+        elapsed, = times['stop']
+        paused = math.fsum(pauses)
+        return dict(elapsed_s=elapsed, paused_s=paused, timer_s=elapsed-paused,
+                    pauses_s=pauses)
+
+    def delta(a,b):
+        return {key:round(a[key]-b[key],3) for key in ('elapsed_s','paused_s','timer_s')}
+
+    def display(values):
+        return {k: [round(t,3) for t in v] if k=='pauses_s' else round(v,3)
+                for k,v in values.items()}
+
+    host, timer = totals(observed), totals(events)
+    summary = dict(elapsed_s=fit['elapsed_s'], timer_s=fit['timer_s'],
+                   paused_s=fit['elapsed_s']-fit['timer_s'])
+    diff = delta(summary,host)
+    report = dict(observed=display(host), events=display(timer), summary=display(summary),
+                  summary_minus_observed=diff, summary_minus_events=delta(summary,timer))
+    # 未配对时不能按序号把不同的暂停相减。
+    if not any(r['kind'] in ('pause','resume') for r in matched['missing']+matched['extra']):
+        report['pause_deltas_s'] = [round(b-a,3) for a,b in
+                                    zip(host['pauses_s'],timer['pauses_s'],strict=True)]
+    report['outside_tolerance'] = [k for k,v in diff.items() if abs(v)>matched['tolerance_s']]
+    return matched,report
+
+
 def review(row, fit):
     issues = list(fit['timeline']['issues'])
+    issues.extend(fit.get('duration_sources',{}).get('issues',[]))
     if 'source' not in fit:
         issues.append('缺少 FIT 来源核查结果')
     else:
@@ -63,6 +100,9 @@ def review(row, fit):
     comparison = fit.get('action_check')
     if comparison and (comparison['missing'] or comparison['extra']):
         issues.append('现场操作与 FIT 未逐一对应，请核对 action_check')
+    for key in fit.get('clock_check',{}).get('outside_tolerance',[]):
+        label = {'elapsed_s':'经过时长','paused_s':'累计暂停','timer_s':'净计时'}[key]
+        issues.append('活动摘要与现场操作表的'+label+'相差超过 2 秒，请核对 clock_check')
     if abs(float(row['timer_s'])-fit['timer_s'])>1:
         issues.append('表格计时与 FIT 差异超过 1 秒')
     if fit['distance_m'] is None or abs(float(row['distance_km'])*1000-fit['distance_m'])>10:
@@ -141,7 +181,7 @@ def audit(rows,folder,observations=None):
         actions = folder/(name+'.events.csv')
         if actions.exists():
             with actions.open(encoding='utf-8-sig',newline='') as src:
-                fit['action_check'] = compare_actions(csv.DictReader(src),fit['timeline']['actions'])
+                fit['action_check'],fit['clock_check'] = compare_clocks(csv.DictReader(src),fit)
         runs.append(dict(run_id=name,mode=row['mode'],sha256=digest,fit=fit,review=review(row,fit)))
     return dict(power=power,runs=runs)
 
