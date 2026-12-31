@@ -12,6 +12,10 @@ class TrailField extends WatchUi.DataField {
         DataField.initialize();
         chart = new TrailMap();
     }
+    function onTimerReset() as Void {
+        chart.locate(null);
+        chart.nav = new Navigation();
+    }
     function compute(info) {
         chart.locate(info.currentLocation);
     }

@@ -6,6 +6,7 @@ import Toybox.Math;
 class TrailMap {
     var index as Lang.Dictionary;
     var cache as Lang.Dictionary = {};
+    var nav;
     var loads = 0;
     var rasterMode = true;
     var lastFix = 0;
@@ -20,6 +21,7 @@ class TrailMap {
     var panY = 0;
 
     function initialize() {
+        nav = new Navigation();
         index = Offline.images();
     }
 
@@ -30,6 +32,10 @@ class TrailMap {
             var ll = location.toDegrees();
             fix = [128 + (ll[1]-Offline.LON)*Offline.SX,
                    128 + (Offline.LAT-ll[0])*Offline.SY];
+            nav.update(((fix[0]-128)*Offline.MPP).toFloat(),
+                       ((fix[1]-128)*Offline.MPP).toFloat(),lastFix);
+        } else {
+            nav.missing();
         }
     }
 
@@ -75,7 +81,7 @@ class TrailMap {
             index = rasterMode ? Offline.images() : Offline.index();
         }
         var scale = zoom;
-        if (fix != null && Toybox.System.getTimer()-lastFix >= 5000) { fix = null; }
+        if (fix != null && Toybox.System.getTimer()-lastFix >= 5000) { locate(null); }
         var cx = Offline.START_X;
         var cy = Offline.START_Y;
         var inside = fix != null && covered(fix[0],fix[1]);
@@ -131,12 +137,16 @@ class TrailMap {
             dc.setColor(Graphics.COLOR_WHITE, Graphics.COLOR_BLACK);
             dc.drawText(w/2,h/2,Graphics.FONT_XTINY,"NO MAP",Graphics.TEXT_JUSTIFY_CENTER);
         }
+        if (fix!=null && w>=150 && h>=120) {
+            dc.setColor(nav.off ? Graphics.COLOR_YELLOW : Graphics.COLOR_WHITE, Graphics.COLOR_BLACK);
+            dc.drawText(w/2,h/9,Graphics.FONT_XTINY,nav.label(Toybox.System.getTimer()),Graphics.TEXT_JUSTIFY_CENTER);
+        }
         if (inside) {
             dc.setColor(Graphics.COLOR_RED, Graphics.COLOR_BLACK);
             dc.fillCircle((w/2-panX*scale).toNumber(), (h/2-panY*scale).toNumber(), 5);
         } else {
             dc.setColor(Graphics.COLOR_WHITE, Graphics.COLOR_BLACK);
-            dc.drawText(w/2, h/6, Graphics.FONT_XTINY, fix==null ? "NO GPS" : "OUT", Graphics.TEXT_JUSTIFY_CENTER);
+            dc.drawText(w/2, h/4, Graphics.FONT_XTINY, fix==null ? "NO GPS" : "OUT", Graphics.TEXT_JUSTIFY_CENTER);
         }
     }
 }

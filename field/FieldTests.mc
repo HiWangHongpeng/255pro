@@ -21,5 +21,6 @@ class ReplayTarget {
     function finish() {
         view.onTimerStop();
         view.onTimerReset();
+        Test.assert(chart.nav.progress==null && !chart.nav.off && chart.fix==null);
     }
 }

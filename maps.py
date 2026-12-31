@@ -5,6 +5,7 @@ from pathlib import Path
 import xml.etree.ElementTree as ET
 from PIL import Image, ImageDraw
 from terrain import contours
+from navigation import export_navigation
 
 
 def point(node):
@@ -188,6 +189,8 @@ def export(params, tiles, replay=()):
     images = []
     folder = target/'tiles'
     folder.mkdir(exist_ok=True)
+    nav,distances = export_navigation(folder,params,replay)
+    code += nav
     for i, ((x,y), lines) in enumerate(tiles.items()):
         resources.append(f'<jsonData id="tile{i}">{lines}</jsonData>')
         index.append(f'{y*10000+x} => Rez.JsonData.tile{i}')
@@ -201,9 +204,9 @@ def export(params, tiles, replay=()):
     code += ' function images() { return {\n' + ',\n'.join(images) + '\n}; }\n'
     code += ' function index() { return {\n' + ',\n'.join(index) + '\n}; }\n}\n'
     samples = []
-    for x, y in replay:
+    for (x, y),distance in zip(replay,distances):
         px, py = round(128+(x-lon)*sx), round(128+(lat-y)*sy)
-        samples.append(f"[{x}d,{y}d,{px},{py}]")
+        samples.append(f"[{x}d,{y}d,{px},{py},{round(distance)}]")
     # 测试夹具分页，避免整条 GPX 坐标数组掩盖地图缓存的内存变化。
     code += "(:test)\nclass ReplayData {\n"
     code += f" static function count() {{ return {len(samples)}; }}\n"

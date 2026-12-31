@@ -2,14 +2,13 @@
 from collections import Counter
 import math
 from pathlib import Path
-import sys
 import xml.etree.ElementTree as ET
 
 from fit_tool.fit_file import FitFile
 from fit_tool.utils.crc import crc16
 
 
-def verify(path, gpx):
+def verify(path, gpx, offset=False):
     data = path.read_bytes()
     if crc16(data[:-2]) != int.from_bytes(data[-2:], 'little'):
         raise ValueError('FIT CRC 校验失败')
@@ -36,6 +35,33 @@ def verify(path, gpx):
         raise ValueError('缺少手动分圈')
     if len(records) < 2:
         raise ValueError('未找到连续位置记录')
+    if offset:
+        # 偏航样本来回经过相同坐标。按时间核对两个平台的转换，不能用最近点索引。
+        if len(points)!=95 or len(records)<3:
+            raise ValueError('仅支持 hk_offset.py 的 95 秒回放')
+        start = next(m.timestamp for m in messages if m.name=='event' and m.event==0)
+        changes = []
+        prior = None
+        gap = 0
+        for ts,lat,lon in records:
+            distances = [math.hypot((lat-y)*111320,(lon-x)*111320*math.cos(math.radians(lat)))
+                         for y,x in (points[0],points[12])]
+            if min(distances)>5:
+                raise ValueError('偏航回放坐标超出测试位置')
+            state = distances[1]<distances[0]
+            if prior is not None:
+                gap = max(gap,ts-prior)
+                if ts<=prior:
+                    raise ValueError('记录时间顺序异常')
+            if not changes or changes[-1][0]!=state:
+                changes.append((state,(ts-start)/1000))
+            prior=ts
+        print('偏航状态与活动秒数',changes,'最大坐标间隔(ms)',gap)
+        if ([s for s,_ in changes]!=[False,True,False] or
+                any(abs(t-ref)>5 for (_,t),ref in zip(changes,[0,12,54])) or
+                (records[-1][0]-start)<90000 or gap>5000):
+            raise ValueError('偏航测试未完整覆盖预定时段或转换异常')
+        return
     errors = []
     indices = []
     for ts, lat, lon in records:
@@ -52,4 +78,9 @@ def verify(path, gpx):
 
 
 if __name__ == '__main__':
-    verify(Path(sys.argv[1]), Path(sys.argv[2]))
+    import argparse
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('path',type=Path)
+    parser.add_argument('gpx',type=Path)
+    parser.add_argument('--offset',action='store_true',help='仅检查 hk_offset.py 固定偏航场景')
+    verify(**vars(parser.parse_args()))

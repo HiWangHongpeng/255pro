@@ -43,7 +43,7 @@ function renderTest(logger) {
 function replayTest(logger) {
     var target = new ReplayTarget();
     var size = ReplayData.count();
-    var samples = [];
+    var samples = [] as Toybox.Lang.Array;
     var buffer = Graphics.createBufferedBitmap({:width => 260, :height => 260});
     var dc = buffer.get().getDc();
     var high = 0;
@@ -52,9 +52,12 @@ function replayTest(logger) {
     var prev = [0,0];
     var peak = 0;
     var maxSwap = 0;
+    var maxError = 0;
+    var unknown = 0;
     var durations = new [size*3];
     for (var pass=0; pass<3; pass++) {
         target.chart.mode = 0;
+        target.chart.nav = new Navigation();
         target.chart.zoom = 1;
         for (var i=0; i<size; i++) {
             if (i%32==0) { samples = ReplayData.page(i); }
@@ -69,6 +72,13 @@ function replayTest(logger) {
             target.step(new Position.Location({
                 :longitude => p[0], :latitude => p[1], :format => :degrees
             }), i);
+            var nav = target.chart.nav;
+            Test.assert(nav.distance<=2 && !nav.off);
+            if (nav.uncertain) { unknown++; }
+            else {
+                var err = (nav.progress-p[4]).abs();
+                if (err>maxError) { maxError=err; }
+            }
             var fix = target.chart.fix as Toybox.Lang.Array;
             Test.assert(fix != null && fix[0] >= p[2]-1 && fix[0] <= p[2]+1 &&
                         fix[1] >= p[3]-1 && fix[1] <= p[3]+1);
@@ -88,11 +98,48 @@ function replayTest(logger) {
         Toybox.System.println("pass="+pass+" used="+Toybox.System.getSystemStats().usedMemory+" loads="+target.chart.loads);
     }
     target.finish();
+    Toybox.System.println("maxProgressError="+maxError+" uncertain="+unknown);
+    Test.assert(maxError<=25 && unknown<=size*3/100);
     durations.sort(null);
     var p95 = durations[(durations.size()*95+99)/100-1];
     Toybox.System.println("peakTiles="+peak+" swapMaxMs="+maxSwap+" p95Ms="+p95);
     Test.assert(p95<=2000);
     Toybox.System.println("frames="+durations.size()+" moves="+changed+" maxUsed="+high+" minFree="+low+" total="+Toybox.System.getSystemStats().totalMemory);
     Test.assert(changed>0 && high>0 && low>0);
+    return true;
+}
+
+(:test)
+function navigationTest(logger) {
+    var nav = new Navigation();
+    nav.lines=[0,0,200,0,0,200];
+    nav.matchPoint(10.0,50.0,0);
+    Test.assert(nav.since==null && !nav.off);
+    for (var j=0; j<10; j++) {
+        var base=1000+j*30000;
+        for (var s=0; s<=15; s++) {
+            nav.matchPoint(10.0,51.0,base+s*1000);
+            Test.assert(nav.off==(s==15));
+        }
+        Test.assertEqual("OFF 51m N",nav.label(base+15000));
+        nav.matchPoint(10.0,26.0,base+16000);
+        Test.assert(nav.since==null && nav.off);
+        for (var k=0; k<=10; k++) {
+            nav.matchPoint(10.0,25.0,base+17000+k*1000);
+            Test.assert(nav.off==(k<10));
+        }
+        Test.assertEqual("ON ROUTE",nav.label(base+27000));
+    }
+    nav.matchPoint(20.0,80.0,301000);
+    nav.missing();
+    nav.matchPoint(20.0,80.0,320000);
+    Test.assert(!nav.off && nav.since==320000);
+    nav.matchPoint(20.0,0.0,321000);
+    Test.assertEqual("GPS OK",nav.label(321000));
+    nav.lines=[0,0,200,0,0,200,200,0,-200,0,1000,200];
+    nav.matchPoint(50.0,0.0,322000);
+    Test.assert(!nav.uncertain && nav.progress==50);
+    nav.matchPoint(50.0,0.0,400000);
+    Test.assert(nav.uncertain);
     return true;
 }
