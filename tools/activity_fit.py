@@ -218,6 +218,28 @@ def timer_segments(active, windows):
     return result
 
 
+def gap_distances(rows, start, end):
+    """同一计时段内的两端位移和记录里程变化。缺测位置不插值，不推断是否静止。"""
+    left = [r for r in rows if r.timestamp == start and
+            r.position_lat is not None and r.position_long is not None]
+    right = [r for r in rows if r.timestamp == end and
+             r.position_lat is not None and r.position_long is not None]
+    if len(left) != 1 or len(right) != 1:
+        return {}
+    a, b = left[0], right[0]
+    meters = distance_m((a.position_lat, a.position_long), (b.position_lat, b.position_long))
+    result = dict(displacement_m=round(meters, 2))
+    values = [getattr(r, 'distance', None) for r in rows]
+    known = [d for d in values if d is not None]
+    # 首尾同一秒若有额外的无坐标记录，无法确定应选哪一个里程值。
+    if (rows[1].timestamp != start and rows[-2].timestamp != end
+            and values[0] is not None and values[-1] is not None
+            and all(math.isfinite(d) and d >= 0 for d in known)
+            and all(x <= y for x, y in zip(known, known[1:]))):
+        result['recorded_delta_m'] = round(values[-1]-values[0], 2)
+    return result
+
+
 def position_gaps(active, windows):
     """列出超过 5 秒的计时定位间隙。输入按时间排序且已排除暂停记录。"""
     from bisect import bisect_left, bisect_right
@@ -249,6 +271,9 @@ def position_gaps(active, windows):
                              records_inside=len(inside),
                              heart_inside=sum((m.heart_rate or 0)>0 for m in inside),
                              cadence_inside=sum((m.cadence or 0)>0 for m in inside)))
+            if windows[i][0] <= previous and t <= windows[i][1]:
+                rows = active[bisect_left(stamps, previous):bisect_right(stamps, t)]
+                gaps[-1].update(gap_distances(rows, previous, t))
         previous = t
         previous_elapsed = elapsed
     return gaps

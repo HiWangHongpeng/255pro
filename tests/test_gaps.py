@@ -26,6 +26,39 @@ class Gaps(TestCase):
                  records_inside=1,heart_inside=1,cadence_inside=0)])
         self.assertEqual(position_gaps([sample(10000),sample(20000)],windows)[-1]['timer_s'],10)
 
+    def test_position_gap_distances(self):
+        first, inside, last = sample(0), sample(3000, False), sample(8000)
+        first.position_long, last.position_long = 179.99999, -179.99999
+        first.distance, inside.distance, last.distance = 100.5, 104, 110
+        gap, = position_gaps([first, inside, last], [(0, 8000)])
+        self.assertAlmostEqual(gap['displacement_m'], 2.06, places=2)
+        self.assertEqual(gap['recorded_delta_m'], 9.5)
+        extra = sample(0, False)
+        extra.distance = 101
+        same, = position_gaps([first, extra, last], [(0, 8000)])
+        self.assertIn('displacement_m', same)
+        self.assertNotIn('recorded_delta_m', same)
+        # 里程回退、中途重置、缺端点里程时都保留有效的坐标位移。
+        for mid, end in [(101, 99), (3, 110), (105, None), (103, float('nan'))]:
+            inside.distance, last.distance = mid, end
+            gap, = position_gaps([first, inside, last], [(0, 8000)])
+            self.assertIn('displacement_m', gap)
+            self.assertNotIn('recorded_delta_m', gap)
+
+    def test_no_guessing_position_gap_endpoints(self):
+        for records, windows in [
+            ([sample(0), sample(0), sample(8000)], [(0, 8000)]),
+            ([sample(0), sample(8000), sample(8000)], [(0, 8000)]),
+            ([sample(0)], [(0, 8000)]), ([sample(8000)], [(0, 8000)]),
+            ([sample(0), sample(8000)], [(0, 4000), (4000, 8000)]),
+            ([sample(0), sample(8000)], [(0, 3000), (4000, 8000)])]:
+            gap, = position_gaps(records, windows)
+            self.assertNotIn('displacement_m', gap)
+            self.assertNotIn('recorded_delta_m', gap)
+        gap, = position_gaps([sample(0), sample(8000)], [(0, 8000)])
+        self.assertEqual(gap['displacement_m'], 0)
+        self.assertNotIn('recorded_delta_m', gap)
+
     def test_totals_against_coverage(self):
         rng = Random(255)
         windows = [(0,8000),(8000,15000),(18000,21500),(40000,56000)]

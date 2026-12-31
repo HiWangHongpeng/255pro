@@ -105,6 +105,10 @@ class MatchGaps(TestCase):
         rows[0]['review'] = ['<warning>']
         data = compare_runs(rows,dict(f=self.target,a=line()))
         page = render(dict(runs=rows,gap_comparison=data))
+        self.assertNotIn('两端直线距离', page)
+        rows[0]['fit']['position_gaps'] = [dict(GAP, displacement_m=2.02, recorded_delta_m=9.7)]
+        page = render(dict(runs=rows,gap_comparison=data))
+        self.assertIn('两端直线距离 2.0 米，FIT 累计里程增加 9.7 米', page)
         self.assertIn('只有一趟基线',page)
         self.assertIn('00:01:00',page)
         self.assertIn('&lt;warning&gt;',page)

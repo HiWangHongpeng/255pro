@@ -1,0 +1,83 @@
+#!/usr/bin/env bash
+# 两轮均在相互隔离的无网络模拟器内运行，每轮四个实例。第二轮对调字段与桌面。
+set -euo pipefail
+root=${1:?请提供新的输出目录}
+test -s "${2:?请提供普通地图字段}"
+test -s "${3:?请提供纯计时字段}"
+mkdir -- "$root"
+cp "$2" "$root/map.prg"
+cp "$3" "$root/control.prg"
+if cmp -s "$root/map.prg" "$root/control.prg"; then exit 2; fi
+python -m tools.dwell "$root" --generate
+prefix=fr255-dwell-$(python -c 'import uuid;print(uuid.uuid4().hex)')-
+slots=(still-map moving-map still-control moving-control)
+image=$(sed -n 's/^image=//p' tests/simulator.sh)
+cleanup() {
+  for slot in "${slots[@]}"; do
+    docker rm -f "$prefix$slot" >/dev/null 2>&1 || true
+  done
+}
+trap cleanup EXIT
+for slot in "${slots[@]}"; do
+  docker run -d --rm --name "$prefix$slot" --network none -e DISPLAY=:1 --entrypoint bash "$image" \
+    -c 'Xvfb :1 -screen 0 1280x1024x24 & wait' &
+  ids+=($!)
+done
+for pid in "${ids[@]}"; do wait "$pid"; done
+for slot in "${slots[@]}"; do
+  docker exec -d "$prefix$slot" bash -c 'simulator >/tmp/sim 2>&1'
+done
+sleep 10
+
+run_trials() {
+  local tags=("$@") workers=() i c tag input program pid start file
+  for i in "${!slots[@]}"; do
+    c=$prefix${slots[i]}
+    tag=${tags[i]}
+    input=$root/${tag%-*}.gpx
+    program=$root/${tag#*-}.prg
+    docker cp tests/stop_display.py "$c:/tmp/stop_display.py"
+    docker cp tests/stationary_display.py "$c:/tmp/test.py"
+    docker cp "$program" "$c:/tmp/f.prg"
+    docker cp "$input" "$c:/tmp/a.gpx"
+    docker exec "$c" sha256sum /tmp/f.prg /tmp/a.gpx > "$root/$tag.sha256"
+    cmp <(awk '{print $1}' "$root/$tag.sha256") <(sha256sum "$program" "$input" | awk '{print $1}')
+    docker exec -d "$c" bash -c 'monkeydo /tmp/f.prg fr255 >/tmp/program.log 2>&1'
+  done
+  sleep 18
+  for slot in "${slots[@]}"; do
+    docker exec "$prefix$slot" python3 /tmp/stop_display.py prepare &
+    workers+=($!)
+  done
+  for pid in "${workers[@]}"; do wait "$pid"; done
+  workers=()
+  start=$(python -c 'import time;print(time.monotonic()+6)')
+  echo "开始 ${tags[*]} $(date -u)"
+  for i in "${!slots[@]}"; do
+    docker exec "$prefix${slots[i]}" python3 /tmp/test.py "$start" field 84 >"$root/${tags[i]}.ui" &
+    workers+=($!)
+  done
+  for pid in "${workers[@]}"; do wait "$pid"; done
+  sleep 3
+  for i in "${!slots[@]}"; do
+    c=$prefix${slots[i]}
+    tag=${tags[i]}
+    docker cp "$c:/tmp/samples" "$root/$tag"
+    docker cp "$c:/tmp/program.log" "$root/$tag.log"
+    file=$(docker exec "$c" bash -ec 'set -- /tmp/com.garmin.connectiq/GARMIN/Activities/*.fit;test "$#" = 1; test -s "$1"; echo "$1"')
+    docker cp "$c:$file" "$root/$tag.fit"
+  done
+}
+run_trials "${slots[@]}"
+for slot in "${slots[@]}"; do
+  docker exec "$prefix$slot" bash -ec 'kill -TERM "$(pgrep -x simulator)"
+    mv /tmp/samples /tmp/first
+    mv /tmp/com.garmin.connectiq/GARMIN/Activities/*.fit /tmp/first.fit'
+done
+sleep 4
+for slot in "${slots[@]}"; do
+  docker exec -d "$prefix$slot" bash -c 'simulator >/tmp/sim 2>&1'
+done
+sleep 10
+run_trials short-control long-control short-map long-map
+python -m tools.dwell "$root" > "$root/report.json"

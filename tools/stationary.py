@@ -43,7 +43,7 @@ def generate(source, folder):
         ET.ElementTree(root).write(folder/f'{name}.gpx', encoding='utf-8', xml_declaration=True)
 
 
-def screen(lines, field):
+def screen(lines, field, *, control=False):
     commands, samples = {}, []
     for line in lines:
         key, stamp, *values = line.split()
@@ -61,7 +61,10 @@ def screen(lines, field):
     if (len(samples) != 336 or samples[0][0] < zero or samples[-1][0]-zero < 83000
             or any(b[0] < a[0] for a, b in zip(samples, samples[1:]))):
         raise ValueError('需要完整的 84 秒屏幕采样')
-    if not any(red for _, red in samples) or samples[-1][1]:
+    if control:
+        if not field or any(red for _, red in samples):
+            raise ValueError('纯计时组意外出现定位红点或未开启计时')
+    elif not any(red for _, red in samples) or samples[-1][1]:
         raise ValueError('缺少屏幕定位红点或输入结束后红点仍未消失')
     changes = []
     for ms, red in samples:
@@ -110,7 +113,7 @@ def trace(lines, zero):
                 expiry_ms=expired, fixes=fixes, snapshots=snapshots, draws=draws)
 
 
-def recording(path, route):
+def recording(path, route, *, include_gaps=False):
     cross = check(path)
     result = inspect(path)
     _, messages, _, windows = read_activity(path)
@@ -122,7 +125,8 @@ def recording(path, route):
             # 空间匹配保留所有候选。重复记录无法说明最后一次接收 GPS 的时间。
             matches.append([(row.timestamp-windows[0][0])/1000,
                             [i for i, p in enumerate(route) if distance_m(p, point) <= 1]])
-    return dict(crosscheck=cross, matches=matches, **{k: result[k] for k in
+    extra = dict(position_gaps=result['position_gaps']) if include_gaps else {}
+    return dict(crosscheck=cross, matches=matches, **extra, **{k: result[k] for k in
                 ('crc', 'timer_s', 'timer_gps', 'max_gap_s', 'over_5s', 'distance_m')})
 
 

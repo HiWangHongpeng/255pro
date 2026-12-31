@@ -1,0 +1,1742 @@
+{
+  "programs": {
+    "map": "3888ee70e6921585d700a709cf33da9cab7a06fd77a16800a1b6ea3829c2868a",
+    "control": "1a8323fdedbd7c96b474f339fe93f9805c7b6b1115c3fd8a3424997ef7b22305"
+  },
+  "inputs": {
+    "still": "b646d4c7f3c5322881a9e588d315469c1080fe11cad970264b8a483938e81b42",
+    "moving": "1129990cdfbc5ec235509593e68b242d5678ac9821c664372a4d73b54cc4b850",
+    "short": "9e4601ca76a6f6cf80e13d59bc28368e23e2f093f36b89a4682a16d677f8e843",
+    "long": "3bc578c3c8d3767182d37aa515de91b5587f971875cb02b8826203b815562f21"
+  },
+  "pairs": {
+    "still": {
+      "play_skew_ms": 0,
+      "comparisons": [
+        {
+          "anchor": 11,
+          "hold_s": 15,
+          "comparable": true,
+          "map_s": 13.0,
+          "control_s": 13.0,
+          "delta_s": 0.0
+        },
+        {
+          "anchor": 23,
+          "hold_s": 15,
+          "comparable": true,
+          "map_s": 14.0,
+          "control_s": 14.0,
+          "delta_s": 0.0
+        }
+      ]
+    },
+    "moving": {
+      "play_skew_ms": 2,
+      "comparisons": [
+        {
+          "anchor": 11,
+          "hold_s": 0,
+          "comparable": false
+        },
+        {
+          "anchor": 23,
+          "hold_s": 0,
+          "comparable": false
+        }
+      ]
+    },
+    "short": {
+      "play_skew_ms": 2,
+      "comparisons": [
+        {
+          "anchor": 11,
+          "hold_s": 5,
+          "comparable": true,
+          "map_s": 3.0,
+          "control_s": 3.0,
+          "delta_s": 0.0
+        },
+        {
+          "anchor": 23,
+          "hold_s": 25,
+          "comparable": true,
+          "map_s": 24.0,
+          "control_s": 24.0,
+          "delta_s": 0.0
+        }
+      ]
+    },
+    "long": {
+      "play_skew_ms": 1,
+      "comparisons": [
+        {
+          "anchor": 11,
+          "hold_s": 25,
+          "comparable": true,
+          "map_s": 23.0,
+          "control_s": 23.0,
+          "delta_s": 0.0
+        },
+        {
+          "anchor": 23,
+          "hold_s": 5,
+          "comparable": true,
+          "map_s": 4.0,
+          "control_s": 4.0,
+          "delta_s": 0.0
+        }
+      ]
+    }
+  },
+  "runs": {
+    "still": {
+      "map": {
+        "ui": {
+          "actions_ms": {
+            "start": -392,
+            "play": 0,
+            "stop": 84000,
+            "save": 84400
+          },
+          "red_ms": [
+            [138, 0],
+            [1125, 1],
+            [72127, 0]
+          ],
+          "max_sample_gap_ms": 343
+        },
+        "fit": {
+          "crosscheck": {
+            "sha256": "a27bf6ed8c6736fd29b48f1a89b9dd76229b10713db2abb907d490af58608e00",
+            "records": 11,
+            "laps": 1,
+            "timer_events": 2,
+            "pauses": 0,
+            "timing_agrees": true,
+            "issues": [],
+            "actions": {
+              "pause": [],
+              "resume": [],
+              "manual": [],
+              "distance": [],
+              "stop": [84.0]
+            },
+            "heart_rate": {
+              "present": 0,
+              "positive": 0
+            },
+            "cadence": {
+              "present": 0,
+              "positive": 0
+            }
+          },
+          "position_gaps": [
+            {
+              "start_s": 3.0,
+              "end_s": 14.0,
+              "timer_s": 11.0,
+              "paused_s": 0.0,
+              "records_inside": 0,
+              "heart_inside": 0,
+              "cadence_inside": 0,
+              "displacement_m": 15.98,
+              "recorded_delta_m": 17.12
+            },
+            {
+              "start_s": 14.0,
+              "end_s": 27.0,
+              "timer_s": 13.0,
+              "paused_s": 0.0,
+              "records_inside": 0,
+              "heart_inside": 0,
+              "cadence_inside": 0,
+              "displacement_m": 2.0,
+              "recorded_delta_m": 2.15
+            },
+            {
+              "start_s": 30.0,
+              "end_s": 40.0,
+              "timer_s": 10.0,
+              "paused_s": 0.0,
+              "records_inside": 0,
+              "heart_inside": 0,
+              "cadence_inside": 0,
+              "displacement_m": 15.94,
+              "recorded_delta_m": 17.21
+            },
+            {
+              "start_s": 40.0,
+              "end_s": 54.0,
+              "timer_s": 14.0,
+              "paused_s": 0.0,
+              "records_inside": 0,
+              "heart_inside": 0,
+              "cadence_inside": 0,
+              "displacement_m": 2.0,
+              "recorded_delta_m": 2.16
+            },
+            {
+              "start_s": 56.0,
+              "end_s": 66.0,
+              "timer_s": 10.0,
+              "paused_s": 0.0,
+              "records_inside": 0,
+              "heart_inside": 0,
+              "cadence_inside": 0,
+              "displacement_m": 19.9,
+              "recorded_delta_m": 21.62
+            },
+            {
+              "start_s": 66.0,
+              "end_s": 73.0,
+              "timer_s": 7.0,
+              "paused_s": 0.0,
+              "records_inside": 0,
+              "heart_inside": 0,
+              "cadence_inside": 0,
+              "displacement_m": 9.98,
+              "recorded_delta_m": 10.8
+            },
+            {
+              "start_s": 73.0,
+              "end_s": 84.0,
+              "timer_s": 11.0,
+              "paused_s": 0.0,
+              "records_inside": 0,
+              "heart_inside": 0,
+              "cadence_inside": 0
+            }
+          ],
+          "crc": true,
+          "timer_s": 84.404,
+          "timer_gps": 11,
+          "max_gap_s": 14.0,
+          "over_5s": 7,
+          "distance_m": 88.17
+        },
+        "boundary_s": [0.0, 11.0],
+        "crossings": [
+          {
+            "anchor": 11,
+            "hold_s": 15,
+            "exact": true,
+            "interval": {
+              "start_s": 14.0,
+              "end_s": 27.0,
+              "gap_s": 13.0,
+              "steps": [11, 12],
+              "advance": 1
+            }
+          },
+          {
+            "anchor": 23,
+            "hold_s": 15,
+            "exact": true,
+            "interval": {
+              "start_s": 40.0,
+              "end_s": 54.0,
+              "gap_s": 14.0,
+              "steps": [23, 24],
+              "advance": 1
+            }
+          }
+        ],
+        "fixes": [
+          [0.0, 0],
+          [1.0, 1],
+          [3.0, 3],
+          [14.0, 11],
+          [27.0, 12],
+          [30.0, 15],
+          [40.0, 23],
+          [54.0, 24],
+          [56.0, 26],
+          [66.0, 36],
+          [73.0, 41]
+        ],
+        "max_advance": 10,
+        "long": [
+          {
+            "start_s": 3.0,
+            "end_s": 14.0,
+            "gap_s": 11.0,
+            "steps": [3, 11],
+            "advance": 8
+          },
+          {
+            "start_s": 14.0,
+            "end_s": 27.0,
+            "gap_s": 13.0,
+            "steps": [11, 12],
+            "advance": 1
+          },
+          {
+            "start_s": 30.0,
+            "end_s": 40.0,
+            "gap_s": 10.0,
+            "steps": [15, 23],
+            "advance": 8
+          },
+          {
+            "start_s": 40.0,
+            "end_s": 54.0,
+            "gap_s": 14.0,
+            "steps": [23, 24],
+            "advance": 1
+          },
+          {
+            "start_s": 56.0,
+            "end_s": 66.0,
+            "gap_s": 10.0,
+            "steps": [26, 36],
+            "advance": 10
+          },
+          {
+            "start_s": 66.0,
+            "end_s": 73.0,
+            "gap_s": 7.0,
+            "steps": [36, 41],
+            "advance": 5
+          }
+        ]
+      },
+      "control": {
+        "ui": {
+          "actions_ms": {
+            "start": -389,
+            "play": 0,
+            "stop": 83999,
+            "save": 84401
+          },
+          "red_ms": [
+            [181, 0]
+          ],
+          "max_sample_gap_ms": 558
+        },
+        "fit": {
+          "crosscheck": {
+            "sha256": "1cfe1abcb6d29d2858524aeebbbf615f053f81e5b345d91214345209514d5330",
+            "records": 11,
+            "laps": 1,
+            "timer_events": 2,
+            "pauses": 0,
+            "timing_agrees": true,
+            "issues": [],
+            "actions": {
+              "pause": [],
+              "resume": [],
+              "manual": [],
+              "distance": [],
+              "stop": [85.0]
+            },
+            "heart_rate": {
+              "present": 0,
+              "positive": 0
+            },
+            "cadence": {
+              "present": 0,
+              "positive": 0
+            }
+          },
+          "position_gaps": [
+            {
+              "start_s": 4.0,
+              "end_s": 15.0,
+              "timer_s": 11.0,
+              "paused_s": 0.0,
+              "records_inside": 0,
+              "heart_inside": 0,
+              "cadence_inside": 0,
+              "displacement_m": 15.98,
+              "recorded_delta_m": 17.12
+            },
+            {
+              "start_s": 15.0,
+              "end_s": 28.0,
+              "timer_s": 13.0,
+              "paused_s": 0.0,
+              "records_inside": 0,
+              "heart_inside": 0,
+              "cadence_inside": 0,
+              "displacement_m": 2.0,
+              "recorded_delta_m": 2.15
+            },
+            {
+              "start_s": 31.0,
+              "end_s": 41.0,
+              "timer_s": 10.0,
+              "paused_s": 0.0,
+              "records_inside": 0,
+              "heart_inside": 0,
+              "cadence_inside": 0,
+              "displacement_m": 15.94,
+              "recorded_delta_m": 17.21
+            },
+            {
+              "start_s": 41.0,
+              "end_s": 55.0,
+              "timer_s": 14.0,
+              "paused_s": 0.0,
+              "records_inside": 0,
+              "heart_inside": 0,
+              "cadence_inside": 0,
+              "displacement_m": 2.0,
+              "recorded_delta_m": 2.16
+            },
+            {
+              "start_s": 57.0,
+              "end_s": 67.0,
+              "timer_s": 10.0,
+              "paused_s": 0.0,
+              "records_inside": 0,
+              "heart_inside": 0,
+              "cadence_inside": 0,
+              "displacement_m": 19.9,
+              "recorded_delta_m": 21.62
+            },
+            {
+              "start_s": 67.0,
+              "end_s": 74.0,
+              "timer_s": 7.0,
+              "paused_s": 0.0,
+              "records_inside": 0,
+              "heart_inside": 0,
+              "cadence_inside": 0,
+              "displacement_m": 9.98,
+              "recorded_delta_m": 10.8
+            },
+            {
+              "start_s": 74.0,
+              "end_s": 85.0,
+              "timer_s": 11.0,
+              "paused_s": 0.0,
+              "records_inside": 0,
+              "heart_inside": 0,
+              "cadence_inside": 0
+            }
+          ],
+          "crc": true,
+          "timer_s": 84.394,
+          "timer_gps": 10,
+          "max_gap_s": 14.0,
+          "over_5s": 7,
+          "distance_m": 88.17
+        },
+        "boundary_s": [2.0, 11.0],
+        "crossings": [
+          {
+            "anchor": 11,
+            "hold_s": 15,
+            "exact": true,
+            "interval": {
+              "start_s": 15.0,
+              "end_s": 28.0,
+              "gap_s": 13.0,
+              "steps": [11, 12],
+              "advance": 1
+            }
+          },
+          {
+            "anchor": 23,
+            "hold_s": 15,
+            "exact": true,
+            "interval": {
+              "start_s": 41.0,
+              "end_s": 55.0,
+              "gap_s": 14.0,
+              "steps": [23, 24],
+              "advance": 1
+            }
+          }
+        ],
+        "fixes": [
+          [2.0, 1],
+          [4.0, 3],
+          [15.0, 11],
+          [28.0, 12],
+          [31.0, 15],
+          [41.0, 23],
+          [55.0, 24],
+          [57.0, 26],
+          [67.0, 36],
+          [74.0, 41]
+        ],
+        "max_advance": 10,
+        "long": [
+          {
+            "start_s": 4.0,
+            "end_s": 15.0,
+            "gap_s": 11.0,
+            "steps": [3, 11],
+            "advance": 8
+          },
+          {
+            "start_s": 15.0,
+            "end_s": 28.0,
+            "gap_s": 13.0,
+            "steps": [11, 12],
+            "advance": 1
+          },
+          {
+            "start_s": 31.0,
+            "end_s": 41.0,
+            "gap_s": 10.0,
+            "steps": [15, 23],
+            "advance": 8
+          },
+          {
+            "start_s": 41.0,
+            "end_s": 55.0,
+            "gap_s": 14.0,
+            "steps": [23, 24],
+            "advance": 1
+          },
+          {
+            "start_s": 57.0,
+            "end_s": 67.0,
+            "gap_s": 10.0,
+            "steps": [26, 36],
+            "advance": 10
+          },
+          {
+            "start_s": 67.0,
+            "end_s": 74.0,
+            "gap_s": 7.0,
+            "steps": [36, 41],
+            "advance": 5
+          }
+        ]
+      }
+    },
+    "moving": {
+      "map": {
+        "ui": {
+          "actions_ms": {
+            "start": -380,
+            "play": 0,
+            "stop": 84002,
+            "save": 84403
+          },
+          "red_ms": [
+            [234, 0],
+            [626, 1],
+            [71627, 0]
+          ],
+          "max_sample_gap_ms": 561
+        },
+        "fit": {
+          "crosscheck": {
+            "sha256": "878686a2fee76a5c9c1591c9edc9bfdbaa8c09324b976921960ade6266ba621d",
+            "records": 13,
+            "laps": 1,
+            "timer_events": 2,
+            "pauses": 0,
+            "timing_agrees": true,
+            "issues": [],
+            "actions": {
+              "pause": [],
+              "resume": [],
+              "manual": [],
+              "distance": [],
+              "stop": [85.0]
+            },
+            "heart_rate": {
+              "present": 0,
+              "positive": 0
+            },
+            "cadence": {
+              "present": 0,
+              "positive": 0
+            }
+          },
+          "position_gaps": [
+            {
+              "start_s": 4.0,
+              "end_s": 14.0,
+              "timer_s": 10.0,
+              "paused_s": 0.0,
+              "records_inside": 0,
+              "heart_inside": 0,
+              "cadence_inside": 0,
+              "displacement_m": 19.98,
+              "recorded_delta_m": 21.4
+            },
+            {
+              "start_s": 14.0,
+              "end_s": 24.0,
+              "timer_s": 10.0,
+              "paused_s": 0.0,
+              "records_inside": 0,
+              "heart_inside": 0,
+              "cadence_inside": 0,
+              "displacement_m": 19.92,
+              "recorded_delta_m": 21.49
+            },
+            {
+              "start_s": 26.0,
+              "end_s": 36.0,
+              "timer_s": 10.0,
+              "paused_s": 0.0,
+              "records_inside": 0,
+              "heart_inside": 0,
+              "cadence_inside": 0,
+              "displacement_m": 19.91,
+              "recorded_delta_m": 21.62
+            },
+            {
+              "start_s": 40.0,
+              "end_s": 50.0,
+              "timer_s": 10.0,
+              "paused_s": 0.0,
+              "records_inside": 0,
+              "heart_inside": 0,
+              "cadence_inside": 0,
+              "displacement_m": 19.97,
+              "recorded_delta_m": 21.61
+            },
+            {
+              "start_s": 50.0,
+              "end_s": 60.0,
+              "timer_s": 10.0,
+              "paused_s": 0.0,
+              "records_inside": 0,
+              "heart_inside": 0,
+              "cadence_inside": 0,
+              "displacement_m": 19.91,
+              "recorded_delta_m": 21.53
+            },
+            {
+              "start_s": 62.0,
+              "end_s": 72.0,
+              "timer_s": 10.0,
+              "paused_s": 0.0,
+              "records_inside": 0,
+              "heart_inside": 0,
+              "cadence_inside": 0,
+              "displacement_m": 19.94,
+              "recorded_delta_m": 21.37
+            },
+            {
+              "start_s": 72.0,
+              "end_s": 81.0,
+              "timer_s": 9.0,
+              "paused_s": 0.0,
+              "records_inside": 0,
+              "heart_inside": 0,
+              "cadence_inside": 0,
+              "displacement_m": 0.0,
+              "recorded_delta_m": 0.0
+            }
+          ],
+          "crc": true,
+          "timer_s": 84.389,
+          "timer_gps": 12,
+          "max_gap_s": 10.0,
+          "over_5s": 7,
+          "distance_m": 152.66
+        },
+        "boundary_s": [2.0, 4.0],
+        "crossings": [
+          {
+            "anchor": 11,
+            "hold_s": 0,
+            "exact": false,
+            "interval": {
+              "start_s": 4.0,
+              "end_s": 14.0,
+              "gap_s": 10.0,
+              "steps": [3, 13],
+              "advance": 10
+            }
+          },
+          {
+            "anchor": 23,
+            "hold_s": 0,
+            "exact": false,
+            "interval": {
+              "start_s": 24.0,
+              "end_s": 26.0,
+              "gap_s": 2.0,
+              "steps": [23, 25],
+              "advance": 2
+            }
+          }
+        ],
+        "fixes": [
+          [2.0, 1],
+          [4.0, 3],
+          [14.0, 13],
+          [24.0, 23],
+          [26.0, 25],
+          [36.0, 35],
+          [40.0, 39],
+          [50.0, 49],
+          [60.0, 59],
+          [62.0, 61],
+          [72.0, 71],
+          [81.0, 71]
+        ],
+        "max_advance": 10,
+        "long": [
+          {
+            "start_s": 4.0,
+            "end_s": 14.0,
+            "gap_s": 10.0,
+            "steps": [3, 13],
+            "advance": 10
+          },
+          {
+            "start_s": 14.0,
+            "end_s": 24.0,
+            "gap_s": 10.0,
+            "steps": [13, 23],
+            "advance": 10
+          },
+          {
+            "start_s": 26.0,
+            "end_s": 36.0,
+            "gap_s": 10.0,
+            "steps": [25, 35],
+            "advance": 10
+          },
+          {
+            "start_s": 40.0,
+            "end_s": 50.0,
+            "gap_s": 10.0,
+            "steps": [39, 49],
+            "advance": 10
+          },
+          {
+            "start_s": 50.0,
+            "end_s": 60.0,
+            "gap_s": 10.0,
+            "steps": [49, 59],
+            "advance": 10
+          },
+          {
+            "start_s": 62.0,
+            "end_s": 72.0,
+            "gap_s": 10.0,
+            "steps": [61, 71],
+            "advance": 10
+          },
+          {
+            "start_s": 72.0,
+            "end_s": 81.0,
+            "gap_s": 9.0,
+            "steps": [71, 71],
+            "advance": 0
+          }
+        ]
+      },
+      "control": {
+        "ui": {
+          "actions_ms": {
+            "start": -385,
+            "play": 0,
+            "stop": 84002,
+            "save": 84407
+          },
+          "red_ms": [
+            [237, 0]
+          ],
+          "max_sample_gap_ms": 351
+        },
+        "fit": {
+          "crosscheck": {
+            "sha256": "d09ab46a31fdb7db51bf090d4de78bf290a730d36ae0b3aacfa6e5843a287d22",
+            "records": 14,
+            "laps": 1,
+            "timer_events": 2,
+            "pauses": 0,
+            "timing_agrees": true,
+            "issues": [],
+            "actions": {
+              "pause": [],
+              "resume": [],
+              "manual": [],
+              "distance": [],
+              "stop": [84.0]
+            },
+            "heart_rate": {
+              "present": 0,
+              "positive": 0
+            },
+            "cadence": {
+              "present": 0,
+              "positive": 0
+            }
+          },
+          "position_gaps": [
+            {
+              "start_s": 3.0,
+              "end_s": 13.0,
+              "timer_s": 10.0,
+              "paused_s": 0.0,
+              "records_inside": 0,
+              "heart_inside": 0,
+              "cadence_inside": 0,
+              "displacement_m": 19.98,
+              "recorded_delta_m": 21.4
+            },
+            {
+              "start_s": 13.0,
+              "end_s": 23.0,
+              "timer_s": 10.0,
+              "paused_s": 0.0,
+              "records_inside": 0,
+              "heart_inside": 0,
+              "cadence_inside": 0,
+              "displacement_m": 19.92,
+              "recorded_delta_m": 21.49
+            },
+            {
+              "start_s": 25.0,
+              "end_s": 36.0,
+              "timer_s": 11.0,
+              "paused_s": 0.0,
+              "records_inside": 0,
+              "heart_inside": 0,
+              "cadence_inside": 0,
+              "displacement_m": 19.91,
+              "recorded_delta_m": 21.62
+            },
+            {
+              "start_s": 39.0,
+              "end_s": 48.0,
+              "timer_s": 9.0,
+              "paused_s": 0.0,
+              "records_inside": 0,
+              "heart_inside": 0,
+              "cadence_inside": 0,
+              "displacement_m": 19.98,
+              "recorded_delta_m": 21.62
+            },
+            {
+              "start_s": 48.0,
+              "end_s": 59.0,
+              "timer_s": 11.0,
+              "paused_s": 0.0,
+              "records_inside": 0,
+              "heart_inside": 0,
+              "cadence_inside": 0,
+              "displacement_m": 19.9,
+              "recorded_delta_m": 21.54
+            },
+            {
+              "start_s": 62.0,
+              "end_s": 72.0,
+              "timer_s": 10.0,
+              "paused_s": 0.0,
+              "records_inside": 0,
+              "heart_inside": 0,
+              "cadence_inside": 0,
+              "displacement_m": 19.94,
+              "recorded_delta_m": 21.37
+            },
+            {
+              "start_s": 72.0,
+              "end_s": 81.0,
+              "timer_s": 9.0,
+              "paused_s": 0.0,
+              "records_inside": 0,
+              "heart_inside": 0,
+              "cadence_inside": 0,
+              "displacement_m": 0.0,
+              "recorded_delta_m": 0.0
+            }
+          ],
+          "crc": true,
+          "timer_s": 84.363,
+          "timer_gps": 14,
+          "max_gap_s": 11.0,
+          "over_5s": 7,
+          "distance_m": 152.66
+        },
+        "boundary_s": [0.0, 0.0],
+        "crossings": [
+          {
+            "anchor": 11,
+            "hold_s": 0,
+            "exact": false,
+            "interval": {
+              "start_s": 3.0,
+              "end_s": 13.0,
+              "gap_s": 10.0,
+              "steps": [3, 13],
+              "advance": 10
+            }
+          },
+          {
+            "anchor": 23,
+            "hold_s": 0,
+            "exact": false,
+            "interval": {
+              "start_s": 23.0,
+              "end_s": 25.0,
+              "gap_s": 2.0,
+              "steps": [23, 25],
+              "advance": 2
+            }
+          }
+        ],
+        "fixes": [
+          [0.0, 0],
+          [1.0, 1],
+          [3.0, 3],
+          [13.0, 13],
+          [23.0, 23],
+          [25.0, 25],
+          [36.0, 35],
+          [39.0, 38],
+          [48.0, 48],
+          [59.0, 58],
+          [62.0, 61],
+          [72.0, 71],
+          [81.0, 71],
+          [84.0, 71]
+        ],
+        "max_advance": 10,
+        "long": [
+          {
+            "start_s": 3.0,
+            "end_s": 13.0,
+            "gap_s": 10.0,
+            "steps": [3, 13],
+            "advance": 10
+          },
+          {
+            "start_s": 13.0,
+            "end_s": 23.0,
+            "gap_s": 10.0,
+            "steps": [13, 23],
+            "advance": 10
+          },
+          {
+            "start_s": 25.0,
+            "end_s": 36.0,
+            "gap_s": 11.0,
+            "steps": [25, 35],
+            "advance": 10
+          },
+          {
+            "start_s": 39.0,
+            "end_s": 48.0,
+            "gap_s": 9.0,
+            "steps": [38, 48],
+            "advance": 10
+          },
+          {
+            "start_s": 48.0,
+            "end_s": 59.0,
+            "gap_s": 11.0,
+            "steps": [48, 58],
+            "advance": 10
+          },
+          {
+            "start_s": 62.0,
+            "end_s": 72.0,
+            "gap_s": 10.0,
+            "steps": [61, 71],
+            "advance": 10
+          },
+          {
+            "start_s": 72.0,
+            "end_s": 81.0,
+            "gap_s": 9.0,
+            "steps": [71, 71],
+            "advance": 0
+          }
+        ]
+      }
+    },
+    "short": {
+      "map": {
+        "ui": {
+          "actions_ms": {
+            "start": -395,
+            "play": 0,
+            "stop": 84009,
+            "save": 84400
+          },
+          "red_ms": [
+            [124, 1],
+            [72124, 0]
+          ],
+          "max_sample_gap_ms": 403
+        },
+        "fit": {
+          "crosscheck": {
+            "sha256": "afc513863246ac73610465be88f38b728212151938b39aa860c9f383cc0acb28",
+            "records": 13,
+            "laps": 1,
+            "timer_events": 2,
+            "pauses": 0,
+            "timing_agrees": true,
+            "issues": [],
+            "actions": {
+              "pause": [],
+              "resume": [],
+              "manual": [],
+              "distance": [],
+              "stop": [84.0]
+            },
+            "heart_rate": {
+              "present": 0,
+              "positive": 0
+            },
+            "cadence": {
+              "present": 0,
+              "positive": 0
+            }
+          },
+          "position_gaps": [
+            {
+              "start_s": 3.0,
+              "end_s": 15.0,
+              "timer_s": 12.0,
+              "paused_s": 0.0,
+              "records_inside": 0,
+              "heart_inside": 0,
+              "cadence_inside": 0,
+              "displacement_m": 17.98,
+              "recorded_delta_m": 19.25
+            },
+            {
+              "start_s": 21.0,
+              "end_s": 31.0,
+              "timer_s": 10.0,
+              "paused_s": 0.0,
+              "records_inside": 0,
+              "heart_inside": 0,
+              "cadence_inside": 0,
+              "displacement_m": 15.94,
+              "recorded_delta_m": 17.21
+            },
+            {
+              "start_s": 31.0,
+              "end_s": 55.0,
+              "timer_s": 24.0,
+              "paused_s": 0.0,
+              "records_inside": 0,
+              "heart_inside": 0,
+              "cadence_inside": 0,
+              "displacement_m": 2.0,
+              "recorded_delta_m": 2.16
+            },
+            {
+              "start_s": 57.0,
+              "end_s": 65.0,
+              "timer_s": 8.0,
+              "paused_s": 0.0,
+              "records_inside": 0,
+              "heart_inside": 0,
+              "cadence_inside": 0,
+              "displacement_m": 15.93,
+              "recorded_delta_m": 17.29
+            },
+            {
+              "start_s": 66.0,
+              "end_s": 74.0,
+              "timer_s": 8.0,
+              "paused_s": 0.0,
+              "records_inside": 0,
+              "heart_inside": 0,
+              "cadence_inside": 0,
+              "displacement_m": 11.99,
+              "recorded_delta_m": 12.97
+            },
+            {
+              "start_s": 74.0,
+              "end_s": 84.0,
+              "timer_s": 10.0,
+              "paused_s": 0.0,
+              "records_inside": 0,
+              "heart_inside": 0,
+              "cadence_inside": 0,
+              "displacement_m": 0.0,
+              "recorded_delta_m": 0.0
+            }
+          ],
+          "crc": true,
+          "timer_s": 84.383,
+          "timer_gps": 13,
+          "max_gap_s": 24.0,
+          "over_5s": 6,
+          "distance_m": 88.17
+        },
+        "boundary_s": [0.0, 0.0],
+        "crossings": [
+          {
+            "anchor": 11,
+            "hold_s": 5,
+            "exact": true,
+            "interval": {
+              "start_s": 15.0,
+              "end_s": 18.0,
+              "gap_s": 3.0,
+              "steps": [11, 12],
+              "advance": 1
+            }
+          },
+          {
+            "anchor": 23,
+            "hold_s": 25,
+            "exact": true,
+            "interval": {
+              "start_s": 31.0,
+              "end_s": 55.0,
+              "gap_s": 24.0,
+              "steps": [23, 24],
+              "advance": 1
+            }
+          }
+        ],
+        "fixes": [
+          [0.0, 0],
+          [1.0, 1],
+          [3.0, 2],
+          [15.0, 11],
+          [18.0, 12],
+          [21.0, 15],
+          [31.0, 23],
+          [55.0, 24],
+          [57.0, 26],
+          [65.0, 34],
+          [66.0, 35],
+          [74.0, 41],
+          [84.0, 41]
+        ],
+        "max_advance": 9,
+        "long": [
+          {
+            "start_s": 3.0,
+            "end_s": 15.0,
+            "gap_s": 12.0,
+            "steps": [2, 11],
+            "advance": 9
+          },
+          {
+            "start_s": 21.0,
+            "end_s": 31.0,
+            "gap_s": 10.0,
+            "steps": [15, 23],
+            "advance": 8
+          },
+          {
+            "start_s": 31.0,
+            "end_s": 55.0,
+            "gap_s": 24.0,
+            "steps": [23, 24],
+            "advance": 1
+          },
+          {
+            "start_s": 57.0,
+            "end_s": 65.0,
+            "gap_s": 8.0,
+            "steps": [26, 34],
+            "advance": 8
+          },
+          {
+            "start_s": 66.0,
+            "end_s": 74.0,
+            "gap_s": 8.0,
+            "steps": [35, 41],
+            "advance": 6
+          },
+          {
+            "start_s": 74.0,
+            "end_s": 84.0,
+            "gap_s": 10.0,
+            "steps": [41, 41],
+            "advance": 0
+          }
+        ]
+      },
+      "control": {
+        "ui": {
+          "actions_ms": {
+            "start": -392,
+            "play": 0,
+            "stop": 84006,
+            "save": 84402
+          },
+          "red_ms": [
+            [124, 0]
+          ],
+          "max_sample_gap_ms": 425
+        },
+        "fit": {
+          "crosscheck": {
+            "sha256": "4e5ac520893b2fff8b1860eea64d4d005fa567dd1f4f80865ca891e50e0c5036",
+            "records": 11,
+            "laps": 1,
+            "timer_events": 2,
+            "pauses": 0,
+            "timing_agrees": true,
+            "issues": [],
+            "actions": {
+              "pause": [],
+              "resume": [],
+              "manual": [],
+              "distance": [],
+              "stop": [84.0]
+            },
+            "heart_rate": {
+              "present": 0,
+              "positive": 0
+            },
+            "cadence": {
+              "present": 0,
+              "positive": 0
+            }
+          },
+          "position_gaps": [
+            {
+              "start_s": 3.0,
+              "end_s": 14.0,
+              "timer_s": 11.0,
+              "paused_s": 0.0,
+              "records_inside": 0,
+              "heart_inside": 0,
+              "cadence_inside": 0,
+              "displacement_m": 15.98,
+              "recorded_delta_m": 17.12
+            },
+            {
+              "start_s": 20.0,
+              "end_s": 30.0,
+              "timer_s": 10.0,
+              "paused_s": 0.0,
+              "records_inside": 0,
+              "heart_inside": 0,
+              "cadence_inside": 0,
+              "displacement_m": 15.94,
+              "recorded_delta_m": 17.21
+            },
+            {
+              "start_s": 30.0,
+              "end_s": 54.0,
+              "timer_s": 24.0,
+              "paused_s": 0.0,
+              "records_inside": 0,
+              "heart_inside": 0,
+              "cadence_inside": 0,
+              "displacement_m": 2.0,
+              "recorded_delta_m": 2.16
+            },
+            {
+              "start_s": 56.0,
+              "end_s": 66.0,
+              "timer_s": 10.0,
+              "paused_s": 0.0,
+              "records_inside": 0,
+              "heart_inside": 0,
+              "cadence_inside": 0,
+              "displacement_m": 19.9,
+              "recorded_delta_m": 21.62
+            },
+            {
+              "start_s": 66.0,
+              "end_s": 73.0,
+              "timer_s": 7.0,
+              "paused_s": 0.0,
+              "records_inside": 0,
+              "heart_inside": 0,
+              "cadence_inside": 0,
+              "displacement_m": 9.98,
+              "recorded_delta_m": 10.8
+            },
+            {
+              "start_s": 73.0,
+              "end_s": 84.0,
+              "timer_s": 11.0,
+              "paused_s": 0.0,
+              "records_inside": 0,
+              "heart_inside": 0,
+              "cadence_inside": 0
+            }
+          ],
+          "crc": true,
+          "timer_s": 84.456,
+          "timer_gps": 11,
+          "max_gap_s": 24.0,
+          "over_5s": 6,
+          "distance_m": 88.17
+        },
+        "boundary_s": [0.0, 11.0],
+        "crossings": [
+          {
+            "anchor": 11,
+            "hold_s": 5,
+            "exact": true,
+            "interval": {
+              "start_s": 14.0,
+              "end_s": 17.0,
+              "gap_s": 3.0,
+              "steps": [11, 12],
+              "advance": 1
+            }
+          },
+          {
+            "anchor": 23,
+            "hold_s": 25,
+            "exact": true,
+            "interval": {
+              "start_s": 30.0,
+              "end_s": 54.0,
+              "gap_s": 24.0,
+              "steps": [23, 24],
+              "advance": 1
+            }
+          }
+        ],
+        "fixes": [
+          [0.0, 0],
+          [1.0, 1],
+          [3.0, 3],
+          [14.0, 11],
+          [17.0, 12],
+          [20.0, 15],
+          [30.0, 23],
+          [54.0, 24],
+          [56.0, 26],
+          [66.0, 36],
+          [73.0, 41]
+        ],
+        "max_advance": 10,
+        "long": [
+          {
+            "start_s": 3.0,
+            "end_s": 14.0,
+            "gap_s": 11.0,
+            "steps": [3, 11],
+            "advance": 8
+          },
+          {
+            "start_s": 20.0,
+            "end_s": 30.0,
+            "gap_s": 10.0,
+            "steps": [15, 23],
+            "advance": 8
+          },
+          {
+            "start_s": 30.0,
+            "end_s": 54.0,
+            "gap_s": 24.0,
+            "steps": [23, 24],
+            "advance": 1
+          },
+          {
+            "start_s": 56.0,
+            "end_s": 66.0,
+            "gap_s": 10.0,
+            "steps": [26, 36],
+            "advance": 10
+          },
+          {
+            "start_s": 66.0,
+            "end_s": 73.0,
+            "gap_s": 7.0,
+            "steps": [36, 41],
+            "advance": 5
+          }
+        ]
+      }
+    },
+    "long": {
+      "map": {
+        "ui": {
+          "actions_ms": {
+            "start": -382,
+            "play": 0,
+            "stop": 84002,
+            "save": 84398
+          },
+          "red_ms": [
+            [122, 0],
+            [1142, 1],
+            [72125, 0]
+          ],
+          "max_sample_gap_ms": 451
+        },
+        "fit": {
+          "crosscheck": {
+            "sha256": "dc3fad61324ba8c0a534e6a8914ee40e4da152b93b4fd3c273220b5618864c21",
+            "records": 12,
+            "laps": 1,
+            "timer_events": 2,
+            "pauses": 0,
+            "timing_agrees": true,
+            "issues": [],
+            "actions": {
+              "pause": [],
+              "resume": [],
+              "manual": [],
+              "distance": [],
+              "stop": [85.0]
+            },
+            "heart_rate": {
+              "present": 0,
+              "positive": 0
+            },
+            "cadence": {
+              "present": 0,
+              "positive": 0
+            }
+          },
+          "position_gaps": [
+            {
+              "start_s": 4.0,
+              "end_s": 15.0,
+              "timer_s": 11.0,
+              "paused_s": 0.0,
+              "records_inside": 0,
+              "heart_inside": 0,
+              "cadence_inside": 0,
+              "displacement_m": 15.98,
+              "recorded_delta_m": 17.12
+            },
+            {
+              "start_s": 15.0,
+              "end_s": 38.0,
+              "timer_s": 23.0,
+              "paused_s": 0.0,
+              "records_inside": 0,
+              "heart_inside": 0,
+              "cadence_inside": 0,
+              "displacement_m": 2.0,
+              "recorded_delta_m": 2.15
+            },
+            {
+              "start_s": 41.0,
+              "end_s": 51.0,
+              "timer_s": 10.0,
+              "paused_s": 0.0,
+              "records_inside": 0,
+              "heart_inside": 0,
+              "cadence_inside": 0,
+              "displacement_m": 15.94,
+              "recorded_delta_m": 17.21
+            },
+            {
+              "start_s": 57.0,
+              "end_s": 67.0,
+              "timer_s": 10.0,
+              "paused_s": 0.0,
+              "records_inside": 0,
+              "heart_inside": 0,
+              "cadence_inside": 0,
+              "displacement_m": 19.9,
+              "recorded_delta_m": 21.62
+            },
+            {
+              "start_s": 67.0,
+              "end_s": 74.0,
+              "timer_s": 7.0,
+              "paused_s": 0.0,
+              "records_inside": 0,
+              "heart_inside": 0,
+              "cadence_inside": 0,
+              "displacement_m": 9.98,
+              "recorded_delta_m": 10.8
+            },
+            {
+              "start_s": 74.0,
+              "end_s": 85.0,
+              "timer_s": 11.0,
+              "paused_s": 0.0,
+              "records_inside": 0,
+              "heart_inside": 0,
+              "cadence_inside": 0,
+              "displacement_m": 0.0,
+              "recorded_delta_m": 0.0
+            }
+          ],
+          "crc": true,
+          "timer_s": 84.373,
+          "timer_gps": 12,
+          "max_gap_s": 23.0,
+          "over_5s": 6,
+          "distance_m": 88.17
+        },
+        "boundary_s": [0.0, 0.0],
+        "crossings": [
+          {
+            "anchor": 11,
+            "hold_s": 25,
+            "exact": true,
+            "interval": {
+              "start_s": 15.0,
+              "end_s": 38.0,
+              "gap_s": 23.0,
+              "steps": [11, 12],
+              "advance": 1
+            }
+          },
+          {
+            "anchor": 23,
+            "hold_s": 5,
+            "exact": true,
+            "interval": {
+              "start_s": 51.0,
+              "end_s": 55.0,
+              "gap_s": 4.0,
+              "steps": [23, 24],
+              "advance": 1
+            }
+          }
+        ],
+        "fixes": [
+          [0.0, 0],
+          [1.0, 1],
+          [4.0, 3],
+          [15.0, 11],
+          [38.0, 12],
+          [41.0, 15],
+          [51.0, 23],
+          [55.0, 24],
+          [57.0, 26],
+          [67.0, 36],
+          [74.0, 41],
+          [85.0, 41]
+        ],
+        "max_advance": 10,
+        "long": [
+          {
+            "start_s": 4.0,
+            "end_s": 15.0,
+            "gap_s": 11.0,
+            "steps": [3, 11],
+            "advance": 8
+          },
+          {
+            "start_s": 15.0,
+            "end_s": 38.0,
+            "gap_s": 23.0,
+            "steps": [11, 12],
+            "advance": 1
+          },
+          {
+            "start_s": 41.0,
+            "end_s": 51.0,
+            "gap_s": 10.0,
+            "steps": [15, 23],
+            "advance": 8
+          },
+          {
+            "start_s": 57.0,
+            "end_s": 67.0,
+            "gap_s": 10.0,
+            "steps": [26, 36],
+            "advance": 10
+          },
+          {
+            "start_s": 67.0,
+            "end_s": 74.0,
+            "gap_s": 7.0,
+            "steps": [36, 41],
+            "advance": 5
+          },
+          {
+            "start_s": 74.0,
+            "end_s": 85.0,
+            "gap_s": 11.0,
+            "steps": [41, 41],
+            "advance": 0
+          }
+        ]
+      },
+      "control": {
+        "ui": {
+          "actions_ms": {
+            "start": -393,
+            "play": 0,
+            "stop": 83998,
+            "save": 84397
+          },
+          "red_ms": [
+            [125, 0]
+          ],
+          "max_sample_gap_ms": 421
+        },
+        "fit": {
+          "crosscheck": {
+            "sha256": "0dec5348e52ed6f799f9e947299f85246f81abb22e11c05fd8c6d50bc292e734",
+            "records": 11,
+            "laps": 1,
+            "timer_events": 2,
+            "pauses": 0,
+            "timing_agrees": true,
+            "issues": [],
+            "actions": {
+              "pause": [],
+              "resume": [],
+              "manual": [],
+              "distance": [],
+              "stop": [85.0]
+            },
+            "heart_rate": {
+              "present": 0,
+              "positive": 0
+            },
+            "cadence": {
+              "present": 0,
+              "positive": 0
+            }
+          },
+          "position_gaps": [
+            {
+              "start_s": 4.0,
+              "end_s": 15.0,
+              "timer_s": 11.0,
+              "paused_s": 0.0,
+              "records_inside": 0,
+              "heart_inside": 0,
+              "cadence_inside": 0,
+              "displacement_m": 15.98,
+              "recorded_delta_m": 17.12
+            },
+            {
+              "start_s": 15.0,
+              "end_s": 38.0,
+              "timer_s": 23.0,
+              "paused_s": 0.0,
+              "records_inside": 0,
+              "heart_inside": 0,
+              "cadence_inside": 0,
+              "displacement_m": 2.0,
+              "recorded_delta_m": 2.15
+            },
+            {
+              "start_s": 41.0,
+              "end_s": 51.0,
+              "timer_s": 10.0,
+              "paused_s": 0.0,
+              "records_inside": 0,
+              "heart_inside": 0,
+              "cadence_inside": 0,
+              "displacement_m": 15.94,
+              "recorded_delta_m": 17.21
+            },
+            {
+              "start_s": 57.0,
+              "end_s": 67.0,
+              "timer_s": 10.0,
+              "paused_s": 0.0,
+              "records_inside": 0,
+              "heart_inside": 0,
+              "cadence_inside": 0,
+              "displacement_m": 19.9,
+              "recorded_delta_m": 21.62
+            },
+            {
+              "start_s": 67.0,
+              "end_s": 74.0,
+              "timer_s": 7.0,
+              "paused_s": 0.0,
+              "records_inside": 0,
+              "heart_inside": 0,
+              "cadence_inside": 0,
+              "displacement_m": 9.98,
+              "recorded_delta_m": 10.8
+            },
+            {
+              "start_s": 74.0,
+              "end_s": 85.0,
+              "timer_s": 11.0,
+              "paused_s": 0.0,
+              "records_inside": 0,
+              "heart_inside": 0,
+              "cadence_inside": 0
+            }
+          ],
+          "crc": true,
+          "timer_s": 84.366,
+          "timer_gps": 10,
+          "max_gap_s": 23.0,
+          "over_5s": 6,
+          "distance_m": 88.17
+        },
+        "boundary_s": [2.0, 11.0],
+        "crossings": [
+          {
+            "anchor": 11,
+            "hold_s": 25,
+            "exact": true,
+            "interval": {
+              "start_s": 15.0,
+              "end_s": 38.0,
+              "gap_s": 23.0,
+              "steps": [11, 12],
+              "advance": 1
+            }
+          },
+          {
+            "anchor": 23,
+            "hold_s": 5,
+            "exact": true,
+            "interval": {
+              "start_s": 51.0,
+              "end_s": 55.0,
+              "gap_s": 4.0,
+              "steps": [23, 24],
+              "advance": 1
+            }
+          }
+        ],
+        "fixes": [
+          [2.0, 1],
+          [4.0, 3],
+          [15.0, 11],
+          [38.0, 12],
+          [41.0, 15],
+          [51.0, 23],
+          [55.0, 24],
+          [57.0, 26],
+          [67.0, 36],
+          [74.0, 41]
+        ],
+        "max_advance": 10,
+        "long": [
+          {
+            "start_s": 4.0,
+            "end_s": 15.0,
+            "gap_s": 11.0,
+            "steps": [3, 11],
+            "advance": 8
+          },
+          {
+            "start_s": 15.0,
+            "end_s": 38.0,
+            "gap_s": 23.0,
+            "steps": [11, 12],
+            "advance": 1
+          },
+          {
+            "start_s": 41.0,
+            "end_s": 51.0,
+            "gap_s": 10.0,
+            "steps": [15, 23],
+            "advance": 8
+          },
+          {
+            "start_s": 57.0,
+            "end_s": 67.0,
+            "gap_s": 10.0,
+            "steps": [26, 36],
+            "advance": 10
+          },
+          {
+            "start_s": 67.0,
+            "end_s": 74.0,
+            "gap_s": 7.0,
+            "steps": [36, 41],
+            "advance": 5
+          }
+        ]
+      }
+    }
+  }
+}

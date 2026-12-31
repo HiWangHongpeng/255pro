@@ -37,6 +37,11 @@ def card(row, fit):
             f'<time>{span(row)}</time> <em>{row["timer_s"]:g} 秒</em></summary>',
             f'<p>间隔内部有 {gap["records_inside"]} 条运动记录，其中 {gap["heart_inside"]} 条含心率，'
             f'{gap["cadence_inside"]} 条含步频。已扣除暂停 {gap["paused_s"]:g} 秒。</p>']
+    if 'displacement_m' in gap:
+        movement = f'两端直线距离 {gap["displacement_m"]:.1f} 米'
+        if 'recorded_delta_m' in gap:
+            movement += f'，FIT 累计里程增加 {gap["recorded_delta_m"]:.1f} 米'
+        text.append('<p>'+movement+'。两端接近也可能是折返，无法单凭距离确认静止。</p>')
     if 'reason' in row:
         text.append('<p>地图组或两侧参照区域'+REASONS[row['reason']]+'，未配对。</p>')
     for name,item in row.get('controls',{}).items():
