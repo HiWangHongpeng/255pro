@@ -2,7 +2,14 @@
 # 每轮使用二至四个独立断网模拟器。--meter 的第三个参数传入旧版地图字段。
 set -euo pipefail
 root=${1:?请提供新的输出目录}
-if [[ "${2:-}" == --writes ]]; then
+if [[ "${2:-}" == --tempo ]]; then
+  # 第三个参数为上轮跨块证据目录，第四个参数为同一普通地图字段。
+  mkdir -- "$root"
+  cp "$3"/{cross.gpx,layers.z,positions.json} "$root/"
+  cp "$4" "$root/map.prg"
+  slots=(fast slow)
+  scenario=--tempo
+elif [[ "${2:-}" == --writes ]]; then
   profiles=${3:?请提供四组 FIT 写入诊断程序目录}
   slots=(permission register session record)
   for slot in "${slots[@]}"; do test -s "$profiles/$slot.prg"; done
@@ -30,6 +37,11 @@ prepare=()
 ext=gpx
 case "$scenario" in
   "") module=tools.dwell; seconds=84 ;;
+  --tempo)
+    module=tools.tempo_trial
+    seconds=$(python -c 'from tools.tempo_trial import prepare,Path; import sys; print(prepare(Path(sys.argv[1])))' "$root")
+    extra=(--memory --frames)
+    prepare=(--checked) ;;
   --speed) module=tools.speed_trial; seconds=160; extra=(--memory) ;;
   --writes) module=tools.pulse_trial; seconds=163; extra=(--ahead --memory) ;;
   --pulse|--counter|--counter-check)
@@ -50,7 +62,7 @@ case "$scenario" in
   --repeat) module=tools.repeat_trial; seconds=84; ext=fit; prepare=(--fit) ;;
   *) echo '写入试验请在第二个参数使用 --writes。其他试验的第四个参数只支持 --counter-check、--counter、--pulse、--turn、--arrival、--speed、--drift、--transition、--endpoint、--return-guard、--repeat、--tail、--laps 或 --meter' >&2; exit 2 ;;
 esac
-python -m "$module" "$root" --generate
+if [[ "$scenario" != --tempo ]]; then python -m "$module" "$root" --generate; fi
 prefix=fr255-dwell-$(python -c 'import uuid;print(uuid.uuid4().hex)')-
 if [[ "$module" == tools.meter_trial ]]; then slots=(new old); fi
 if [[ "$module" == tools.lap_clock_trial ]]; then slots=(map control); fi
@@ -93,7 +105,7 @@ run_trials() {
     docker exec -d "$c" bash -c 'monkeydo /tmp/f.prg fr255 >/tmp/program.log 2>&1'
   done
   case "$module" in
-    tools.endpoint_trial|tools.transition_trial|tools.return_guard_trial|tools.drift_trial|tools.arrival_trial|tools.turn_trial|tools.pulse_trial)
+    tools.tempo_trial|tools.endpoint_trial|tools.transition_trial|tools.return_guard_trial|tools.drift_trial|tools.arrival_trial|tools.turn_trial|tools.pulse_trial)
       sleep 28 ;;
     *) sleep 18 ;;
   esac
@@ -126,6 +138,11 @@ run_trials() {
     docker cp "$c:$file" "$root/$tag.fit"
   done
 }
+if [[ "$scenario" == --tempo ]]; then
+  run_trials fast-map slow-map
+  python -m "$module" "$root" --screens "$root/screens" --html "$root/report.html" > "$root/report.json"
+  exit 0
+fi
 if [[ "$scenario" == --endpoint || "$scenario" == --transition || "$scenario" == --drift || "$scenario" == --return-guard ]]; then
   if [[ "$scenario" == --endpoint ]]; then
     run_trials "${slots[@]}"

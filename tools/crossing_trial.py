@@ -132,11 +132,11 @@ def seams(center, ref, actual):
     return stats.tolist()
 
 
-def scan(folder, stamps, masks, rows):
+def scan(folder, stamps, masks, rows, *, tag='map'):
     sizes = (masks!=0).sum(axis=(1,2))
     seen = {}
     for n,stamp in enumerate(stamps):
-        rgb = np.asarray(screenshot(folder,'map',n))
+        rgb = np.asarray(screenshot(folder,tag,n))
         red = bool(np.all(rgb[128:133,128:133]==[255,0,0]))
         roi = rgb[130+Y,130+X]
         key = roi.tobytes()
