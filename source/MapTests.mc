@@ -19,7 +19,7 @@ function locationTest(logger) {
 (:test)
 function renderTest(logger) {
     var chart = new TrailMap();
-    Test.assert(chart.index.size()>0 && chart.cache.size()==0);
+    Test.assert(chart.covered(Offline.START_X,Offline.START_Y) && chart.cache.size()==0);
     var buffer = Graphics.createBufferedBitmap({:width => 260, :height => 260});
     var dc = buffer.get().getDc();
     chart.render(dc);

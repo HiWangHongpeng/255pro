@@ -6,6 +6,7 @@ import xml.etree.ElementTree as ET
 from PIL import Image, ImageDraw
 from terrain import contours
 from navigation import export_navigation
+from resource_index import lookup
 from climbs import export_climbs
 
 
@@ -186,23 +187,20 @@ def export(params, tiles, replay, dem, target=Path('build')):
     resources = ['<jsonDataResources>']
     index = []
     bitmaps = ['<drawables>']
-    images = []
     folder = target/'tiles'
     folder.mkdir(exist_ok=True)
     nav,distances = export_navigation(folder,params,replay)
     code += nav + export_climbs(folder,dem,replay,distances)
     for i, ((x,y), lines) in enumerate(tiles.items()):
         resources.append(f'<jsonData id="tile{i}">{lines}</jsonData>')
-        index.append(f'{y*10000+x} => Rez.JsonData.tile{i}')
+        index.append((y*10000+x,f'vector ? Rez.JsonData.tile{i} : Rez.Drawables.b{i}'))
         raster(tiles, x, y).save(folder/f'b{i}.png')
         bitmaps.append(f'<bitmap compress="true" automaticPalette="true" id="b{i}" filename="b{i}.png"/>')
-        images.append(f'{y*10000+x} => Rez.Drawables.b{i}')
     bitmaps.append('</drawables>')
     (folder/'bitmaps.xml').write_text('\n'.join(bitmaps))
     resources.append('</jsonDataResources>')
     (target/'tiles/tiles.xml').write_text('\n'.join(resources))
-    code += ' function images() { return {\n' + ',\n'.join(images) + '\n}; }\n'
-    code += ' function index() { return {\n' + ',\n'.join(index) + '\n}; }\n}\n'
+    code += lookup('tile',index,vector=True)+'}\n'
     samples = []
     for (x, y),distance in zip(replay,distances):
         px, py = round(128+(x-lon)*sx), round(128+(lat-y)*sy)

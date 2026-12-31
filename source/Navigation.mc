@@ -2,7 +2,6 @@ import Toybox.Math;
 import Toybox.WatchUi;
 
 class Navigation {
-    var pages as Toybox.Lang.Dictionary;
     var matched;
     var backX;
     var backY;
@@ -19,10 +18,6 @@ class Navigation {
     var distance;
     var recovered;
     var lost = false;
-
-    function initialize() {
-        pages = Offline.navigation();
-    }
 
     function missing() {
         lost = last != null;
@@ -48,7 +43,8 @@ class Navigation {
     function update(x,y,now) {
         var id = Math.floor(y/256.0).toNumber()*10000+Math.floor(x/256.0).toNumber();
         if (key!=id) {
-            lines = pages.hasKey(id) ? WatchUi.loadResource(pages[id]) : [];
+            var resource = Offline.navigation(id);
+            lines = resource!=null ? WatchUi.loadResource(resource) : [];
             key=id;
         }
         matchPoint(x,y,now);

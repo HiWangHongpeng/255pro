@@ -20,8 +20,9 @@ def check_route(build,route,corridor,minimum=0):
     pad = corridor/4 + min(.5,corridor*.01/4)
     source = (build/'generated/Offline.mc').read_text()
     coords = {name: float(value) for name, value in re.findall(r'const (\w+)=([^;]+)d;',source)}
-    index = {name:int(key) for key,name in re.findall(r'(-?\d+) => Rez.JsonData.(tile\d+)',source)}
-    bitmap_index = {name:int(key) for key,name in re.findall(r'(-?\d+) => Rez.Drawables.(b\d+)',source)}
+    rows = re.findall(r'key==(-?\d+)\) \{ return vector \? Rez\.JsonData\.(tile\d+) : Rez\.Drawables\.(b\d+);',source)
+    index = {name:int(key) for key,name,_ in rows}
+    bitmap_index = {name:int(key) for key,_,name in rows}
     pixels = set()
     for name,key in bitmap_index.items():
         row = (key+5000)//10000

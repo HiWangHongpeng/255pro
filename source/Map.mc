@@ -4,7 +4,6 @@ import Toybox.WatchUi;
 import Toybox.Math;
 
 class TrailMap {
-    var index as Lang.Dictionary;
     var cache as Lang.Dictionary = {};
     var nav;
     var plan;
@@ -24,7 +23,6 @@ class TrailMap {
     function initialize() {
         nav = new Navigation();
         plan = new ClimbPlan();
-        index = Offline.images();
     }
 
     function locate(location as Toybox.Position.Location or Null) as Void {
@@ -47,7 +45,7 @@ class TrailMap {
 
     function covered(x,y) {
         return x>=-262080 && x<262144 && y>=-262080 && y<262144 &&
-            index.hasKey(cell(y)*10000+cell(x));
+            Offline.tile(cell(y)*10000+cell(x),!rasterMode)!=null;
     }
 
     function refresh(l,t,r,b) {
@@ -64,8 +62,10 @@ class TrailMap {
         for (var cy=t; cy<=b; cy++) {
             for (var cx=l; cx<=r; cx++) {
                 var key = cy*10000+cx;
-                if (index.hasKey(key) && !cache.hasKey(key)) {
-                    cache[key] = WatchUi.loadResource(index[key]);
+                if (!cache.hasKey(key)) {
+                    var resource = Offline.tile(key,!rasterMode);
+                    if (resource==null) { continue; }
+                    cache[key] = WatchUi.loadResource(resource);
                     loads++;
                 }
             }
@@ -80,7 +80,6 @@ class TrailMap {
             rasterMode = zoom==1;
             cache = {};
             left = null;
-            index = rasterMode ? Offline.images() : Offline.index();
         }
         var scale = zoom;
         if (fix != null && Toybox.System.getTimer()-lastFix >= 5000) { locate(null); }

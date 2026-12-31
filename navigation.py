@@ -1,5 +1,6 @@
 """将原始 GPX 线段按米分区。导航与简化后的显示线独立。"""
 import math
+from resource_index import lookup
 
 
 def pages(params, route):
@@ -31,9 +32,9 @@ def export_navigation(folder,params,route):
     entries = []
     for i,(key,page) in enumerate(sorted(grid.items())):
         resources.append(f'<jsonData id="nav{i}">{page}</jsonData>')
-        entries.append(f'{key} => Rez.JsonData.nav{i}')
+        entries.append((key,f'Rez.JsonData.nav{i}'))
     resources.append('</jsonDataResources>')
     (folder/'navigation.xml').write_text('\n'.join(resources))
     code = f' const LENGTH={round(distances[-1])};\n'
-    code += ' function navigation() { return {\n'+',\n'.join(entries)+'\n}; }\n'
+    code += lookup('navigation',entries)
     return code,distances
