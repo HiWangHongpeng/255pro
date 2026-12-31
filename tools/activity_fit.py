@@ -1,4 +1,4 @@
-"""读入单活动 FIT，核对原厂计时事件并统计计时期间的位置间隙。依赖 fit-tool==0.10.0。"""
+"""读入单活动 FIT，核对原厂计时事件并统计计时期间的位置、心率和步频间隙。依赖 fit-tool==0.10.0。"""
 import argparse
 from collections import Counter
 import json
@@ -93,7 +93,7 @@ def replay_stats(fixes,start,route):
                 max_m=round(max(errors),2),over_30m=sum(e>30 for e in errors))
 
 
-def inspect(path,markers=None,replay=None,prefix=None,after=None):
+def read_activity(path):
     from fit_tool.fit_file import FitFile
     from fit_tool.utils.crc import crc16
     data = path.read_bytes()
@@ -105,6 +105,57 @@ def inspect(path,markers=None,replay=None,prefix=None,after=None):
         raise ValueError('仅支持包含一个 session 的单次活动')
     events = [(m.timestamp,m.event_type) for m in messages if m.name=='event' and m.event==0]
     windows = timer_windows(events)
+    return len(data),messages,events,windows
+
+
+def timed_records(records,windows):
+    """按事件窗口筛选原始 record，暂停期间的传感器记录不计入。"""
+    i = 0
+    previous = None
+    for record in records:
+        t = record.timestamp
+        if t is None or (previous is not None and t<previous):
+            raise ValueError('活动记录时间缺失或倒序')
+        previous = t
+        while i<len(windows) and windows[i][1]<t:
+            i += 1
+        if i<len(windows) and windows[i][0]<=t:
+            yield record
+
+
+def sensor_coverage(records,windows):
+    """独立统计各传感器，避免 GPS 空白掩盖心率或步频。"""
+    active = list(timed_records(records,windows))
+    result = dict(timer_records=len(active))
+    for key in ('heart_rate','cadence'):
+        times = [m.timestamp for m in active if (getattr(m,key) or 0)>0]
+        stats = coverage(times,windows)
+        count = stats.pop('timer_gps')
+        result[key] = dict(samples=count,missing_records=len(active)-count,**stats)
+    return result
+
+
+def lap_summary(laps,session):
+    """比较 FIT 圈次和 session。按原始字段精度给每圈及总计各留一个最小刻度。"""
+    declared = session.num_laps
+    result = dict(declared=declared,observed=len(laps),count_ok=declared==len(laps) and bool(laps))
+    spans = [(m.start_time,m.timestamp) for m in laps]
+    result['ordered'] = bool(spans) and all(a is not None and b is not None and a<=b for a,b in spans)
+    if result['ordered']:
+        result['ordered'] = all(a<=c and b<=d for (a,b),(c,d) in zip(spans,spans[1:]))
+    for name,key,precision in (('total_timer_time','timer_s',3),('total_distance','distance_m',2)):
+        values = [getattr(m,name) for m in laps]
+        total = getattr(session,name)
+        diff = None
+        if values and all(v is not None and math.isfinite(v) and v>=0 for v in [total,*values]):
+            diff = round(sum(values)-total,precision)
+        result[key+'_delta'] = diff
+        result[key+'_ok'] = diff is not None and abs(diff)<=(len(laps)+1)/10**precision
+    return result
+
+
+def inspect(path,markers=None,replay=None,prefix=None,after=None):
+    size,messages,events,windows = read_activity(path)
     lap_records = [m for m in messages if m.name=='lap']
     laps = [m.lap_trigger for m in lap_records]
     records = [m for m in messages if m.name=='record']
@@ -113,15 +164,17 @@ def inspect(path,markers=None,replay=None,prefix=None,after=None):
     if any(t is None or not (-90<=lat<=90 and -180<=lon<=180) for t,lat,lon in points):
         raise ValueError('FIT 位置或时间异常')
     times = [p[0] for p in points]
-    session = sessions[0]
-    result = dict(bytes=len(data),crc=True,elapsed_s=session.total_elapsed_time,
+    session = next(m for m in messages if m.name=='session')
+    sensors = sensor_coverage(records,windows)
+    result = dict(bytes=size,crc=True,elapsed_s=session.total_elapsed_time,
                   timer_s=session.total_timer_time,timer_events=len(events),pauses=len(windows)-1,
                   manual_laps=laps.count(0),distance_laps=laps.count(2),records=len(records),
-                  hr_samples=sum((m.heart_rate or 0)>0 for m in records),
+                  hr_samples=sensors['heart_rate']['samples'],sensors=sensors,
                   **coverage(times,windows))
     if not result['timer_gps'] or not 0<result['timer_s']<=result['elapsed_s']:
         raise ValueError('计时或有效坐标缺失')
     result['distance_m'] = session.total_distance
+    result['lap_check'] = lap_summary(lap_records,session)
     result['laps'] = [dict(trigger=m.lap_trigger,distance_m=m.total_distance,timer_s=m.total_timer_time)
                       for m in lap_records]
     result['timer_window_s'] = sum(b-a for a,b in windows)/1000
@@ -134,6 +187,8 @@ def inspect(path,markers=None,replay=None,prefix=None,after=None):
                                            for t,k in events if t>=since]
         result['after']['manual_at_s'] = [(m.timestamp-windows[0][0])/1000 for m in lap_records
                                            if m.lap_trigger==0 and m.timestamp is not None and m.timestamp>=since]
+        suffix = [(max(a,since),b) for a,b in windows if b>since]
+        result['after']['sensors'] = sensor_coverage(records,suffix)
     if markers or replay:
         it = iter(windows)
         a,b = next(it)
@@ -156,6 +211,7 @@ def inspect(path,markers=None,replay=None,prefix=None,after=None):
 if __name__=='__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('fit',type=Path)
+    parser.add_argument('--heart',action='store_true',help='要求计时期间存在正值心率样本')
     parser.add_argument('--pause',action='store_true',help='本次手动执行了暂停并恢复')
     parser.add_argument('--lap',action='store_true',help='本次手动分圈')
     parser.add_argument('--auto-lap',action='store_true',help='要求检出距离自动分圈')
@@ -166,6 +222,8 @@ if __name__=='__main__':
     args = parser.parse_args()
     result = inspect(args.fit,args.markers,args.replay,args.prefix,args.after)
     print(json.dumps(result,indent=2))
+    if args.heart and not result['hr_samples']:
+        parser.exit(1,'计时期间未检出有效心率样本\n')
     if args.pause and not result['pauses']:
         parser.exit(1,'未检出预期的暂停与恢复事件\n')
     if args.lap and not result['manual_laps']:

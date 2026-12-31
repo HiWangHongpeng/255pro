@@ -25,7 +25,18 @@ def review(row, fit):
     if fit['over_5s']:
         issues.append('有超过 5 秒的位置间隙，请结合失锁记录和对照活动核查')
     if not fit['hr_samples']:
-        issues.append('无有效心率')
+        issues.append('计时期间无有效心率')
+    else:
+        heart = fit['sensors']['heart_rate']
+        if heart['missing_records']:
+            issues.append('部分计时记录缺少正值心率，请核对传感器和采样设置')
+        if heart['over_5s']:
+            issues.append('计时期间心率样本间隔超过 5 秒，请对照原厂无字段记录')
+    checks = fit['lap_check']
+    if not (checks['count_ok'] and checks['ordered']):
+        issues.append('圈次声明缺失、数量不一致或圈次时间异常')
+    if not (checks['timer_s_ok'] and checks['distance_m_ok']):
+        issues.append('分圈计时或距离合计不符，或缺少必要字段')
     for key,name in [('manual_laps','手动分圈'),('distance_laps','距离自动分圈'),('pauses','暂停恢复')]:
         if not fit[key]:
             issues.append('未检出'+name)

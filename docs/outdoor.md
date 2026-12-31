@@ -26,11 +26,15 @@ python -m pip install fit-tool==0.10.0
 按[耗电表说明](v08.md#真机耗电记录)逐行填写。活动编号只用英文字母、数字、下划线和短横线。例如编号 stock01 对应同目录的 stock01.fit 和 stock01.gpx。前者为原厂单活动原件，后者为独立测得的起终点标记，使用一个 trkseg 中首尾两个 trkpt。不要从被测 FIT 导出标记。计时秒数和公里数分别保留至秒和 0.01 公里。
 
 ```sh
-python tools/activity_fit.py build/outdoor/stock01.fit --pause --lap --auto-lap --markers build/outdoor/stock01.gpx
+python tools/activity_fit.py build/outdoor/stock01.fit --pause --lap --auto-lap --heart --markers build/outdoor/stock01.gpx
 python -m tools.outdoor build/outdoor/power.csv > build/outdoor/report.json
 ```
 
 分析器验证 FIT CRC、计时顺序和单活动结构，拒绝重复文件。逐行检查心率样本是否存在、手动圈、距离圈、暂停恢复、位置间隙和首尾偏差。表格和 FIT 的计时差超过 1 秒或距离差超过 10 米时提示复核。这两个容差用于核对填写精度。检查长短测门槛时保留 FIT 原始精度。计时事件本身按秒量化，每个计时区间允许 1 秒误差。
+
+心率与步频按计时区间单独统计，即使某条记录没有位置也会检查。sensors 中 samples 为正值样本数，missing_records 包含缺测和非正值，max_gap_s 统计剔除暂停后的最长间隔。静止时步频可为零，不能直接判为丢失。--heart 只要求计时期间至少有一条正值心率。批量报告另提示部分记录缺少心率或心率间隔超过 5 秒的情况，供与传感器佩戴、记录频率和对照数据一起复核。5 秒用于排查，未作为独立的心率精度验收指标。
+
+lap_check 比较活动声明的圈数与实际圈数、圈次时间顺序和分圈之和。按 FIT 字段精度给每圈和总计各留 0.001 秒和 0.01 米的量化余量。缺少圈次字段或合计不符会提示人工复核。[合成心率复测](heart.md)可在没有真机时检查这套工具。
 
 成功解析后，若有待复核项则输出 JSON 并以状态 1 结束。先看 runs 中的 review，再核对 power 中的顺序、耗电差及每条长测记录。空列表仅表示上述自动检查未发现异常。报告不会自动确认测试次数充足、设备一致、心率完整、距离分圈准确、失锁原因、活动无丢失、同步成功或 1.0 验收通过。表格与 FIT 不符时先复核原始证据，再使用耗电统计。
 

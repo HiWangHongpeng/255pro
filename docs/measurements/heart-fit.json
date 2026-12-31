@@ -1,0 +1,574 @@
+{
+  "normal": {
+    "bytes": 6959,
+    "crc": true,
+    "elapsed_s": 394.048,
+    "timer_s": 384.047,
+    "timer_events": 4,
+    "pauses": 1,
+    "manual_laps": 1,
+    "distance_laps": 1,
+    "records": 151,
+    "hr_samples": 0,
+    "sensors": {
+      "timer_records": 151,
+      "heart_rate": {
+        "samples": 0,
+        "missing_records": 151,
+        "max_gap_s": 384.0,
+        "over_5s": 1
+      },
+      "cadence": {
+        "samples": 0,
+        "missing_records": 151,
+        "max_gap_s": 384.0,
+        "over_5s": 1
+      }
+    },
+    "timer_gps": 151,
+    "max_gap_s": 4.0,
+    "over_5s": 0,
+    "distance_m": 1987.22,
+    "lap_check": {
+      "declared": 3,
+      "observed": 3,
+      "count_ok": true,
+      "ordered": true,
+      "timer_s_delta": 0.0,
+      "timer_s_ok": true,
+      "distance_m_delta": 0.0,
+      "distance_m_ok": true
+    },
+    "laps": [
+      {
+        "trigger": 2,
+        "distance_m": 1609.34,
+        "timer_s": 312.994
+      },
+      {
+        "trigger": 0,
+        "distance_m": 201.36,
+        "timer_s": 37.849
+      },
+      {
+        "trigger": 7,
+        "distance_m": 176.52,
+        "timer_s": 33.204
+      }
+    ],
+    "timer_window_s": 384.0,
+    "after": {
+      "from_s": 20,
+      "timer_window_s": 364.0,
+      "timer_gps": 142,
+      "max_gap_s": 4.0,
+      "over_5s": 0,
+      "gaps_ms": {
+        "0": 2,
+        "1000": 34,
+        "2000": 36,
+        "3000": 26,
+        "4000": 45
+      },
+      "timer_events": [
+        {
+          "offset_s": 50.0,
+          "kind": 4
+        },
+        {
+          "offset_s": 60.0,
+          "kind": 0
+        },
+        {
+          "offset_s": 394.0,
+          "kind": 4
+        }
+      ],
+      "manual_at_s": [
+        361.0
+      ],
+      "sensors": {
+        "timer_records": 142,
+        "heart_rate": {
+          "samples": 0,
+          "missing_records": 142,
+          "max_gap_s": 364.0,
+          "over_5s": 1
+        },
+        "cadence": {
+          "samples": 0,
+          "missing_records": 142,
+          "max_gap_s": 364.0,
+          "over_5s": 1
+        }
+      },
+      "alignment": {
+        "records": 142,
+        "by_time": {
+          "pairs": 142,
+          "heart_rate": {
+            "compared": 0,
+            "missing": 142,
+            "exact": 0,
+            "max_error": null,
+            "mae": null
+          },
+          "cadence": {
+            "compared": 0,
+            "missing": 142,
+            "exact": 0,
+            "max_error": null,
+            "mae": null
+          }
+        },
+        "by_position": {
+          "pairs": 142,
+          "heart_rate": {
+            "compared": 0,
+            "missing": 142,
+            "exact": 0,
+            "max_error": null,
+            "mae": null
+          },
+          "cadence": {
+            "compared": 0,
+            "missing": 142,
+            "exact": 0,
+            "max_error": null,
+            "mae": null
+          }
+        },
+        "no_position_match": 0,
+        "offsets_s": {
+          "0": 142
+        }
+      }
+    },
+    "alignment": {
+      "records": 151,
+      "by_time": {
+        "pairs": 151,
+        "heart_rate": {
+          "compared": 0,
+          "missing": 151,
+          "exact": 0,
+          "max_error": null,
+          "mae": null
+        },
+        "cadence": {
+          "compared": 0,
+          "missing": 151,
+          "exact": 0,
+          "max_error": null,
+          "mae": null
+        }
+      },
+      "by_position": {
+        "pairs": 151,
+        "heart_rate": {
+          "compared": 0,
+          "missing": 151,
+          "exact": 0,
+          "max_error": null,
+          "mae": null
+        },
+        "cadence": {
+          "compared": 0,
+          "missing": 151,
+          "exact": 0,
+          "max_error": null,
+          "mae": null
+        }
+      },
+      "no_position_match": 0,
+      "offsets_s": {
+        "0": 151
+      }
+    },
+    "source_sha256": "48a6515a3ce01cea108284c51db2355768fe74ec589c3717773337cea9518b17",
+    "activity_sha256": "c1866db5bab8ea9f2c978754c85f5d31fc34f500e39d248d60b52504b6d475a3"
+  },
+  "fault": {
+    "bytes": 6937,
+    "crc": true,
+    "elapsed_s": 394.145,
+    "timer_s": 384.145,
+    "timer_events": 4,
+    "pauses": 1,
+    "manual_laps": 1,
+    "distance_laps": 1,
+    "records": 150,
+    "hr_samples": 0,
+    "sensors": {
+      "timer_records": 150,
+      "heart_rate": {
+        "samples": 0,
+        "missing_records": 150,
+        "max_gap_s": 384.0,
+        "over_5s": 1
+      },
+      "cadence": {
+        "samples": 0,
+        "missing_records": 150,
+        "max_gap_s": 384.0,
+        "over_5s": 1
+      }
+    },
+    "timer_gps": 150,
+    "max_gap_s": 4.0,
+    "over_5s": 0,
+    "distance_m": 1992.22,
+    "lap_check": {
+      "declared": 3,
+      "observed": 3,
+      "count_ok": true,
+      "ordered": true,
+      "timer_s_delta": 0.0,
+      "timer_s_ok": true,
+      "distance_m_delta": -0.0,
+      "distance_m_ok": true
+    },
+    "laps": [
+      {
+        "trigger": 2,
+        "distance_m": 1609.34,
+        "timer_s": 312.41
+      },
+      {
+        "trigger": 0,
+        "distance_m": 201.0,
+        "timer_s": 38.335
+      },
+      {
+        "trigger": 7,
+        "distance_m": 181.88,
+        "timer_s": 33.4
+      }
+    ],
+    "timer_window_s": 384.0,
+    "after": {
+      "from_s": 20,
+      "timer_window_s": 364.0,
+      "timer_gps": 142,
+      "max_gap_s": 4.0,
+      "over_5s": 0,
+      "gaps_ms": {
+        "0": 1,
+        "1000": 36,
+        "2000": 35,
+        "3000": 26,
+        "4000": 45
+      },
+      "timer_events": [
+        {
+          "offset_s": 50.0,
+          "kind": 4
+        },
+        {
+          "offset_s": 60.0,
+          "kind": 0
+        },
+        {
+          "offset_s": 394.0,
+          "kind": 4
+        }
+      ],
+      "manual_at_s": [
+        360.0
+      ],
+      "sensors": {
+        "timer_records": 142,
+        "heart_rate": {
+          "samples": 0,
+          "missing_records": 142,
+          "max_gap_s": 364.0,
+          "over_5s": 1
+        },
+        "cadence": {
+          "samples": 0,
+          "missing_records": 142,
+          "max_gap_s": 364.0,
+          "over_5s": 1
+        }
+      },
+      "alignment": {
+        "records": 142,
+        "by_time": {
+          "pairs": 142,
+          "heart_rate": {
+            "compared": 0,
+            "missing": 142,
+            "exact": 0,
+            "max_error": null,
+            "mae": null
+          },
+          "cadence": {
+            "compared": 0,
+            "missing": 142,
+            "exact": 0,
+            "max_error": null,
+            "mae": null
+          }
+        },
+        "by_position": {
+          "pairs": 142,
+          "heart_rate": {
+            "compared": 0,
+            "missing": 142,
+            "exact": 0,
+            "max_error": null,
+            "mae": null
+          },
+          "cadence": {
+            "compared": 0,
+            "missing": 142,
+            "exact": 0,
+            "max_error": null,
+            "mae": null
+          }
+        },
+        "no_position_match": 0,
+        "offsets_s": {
+          "0": 124,
+          "1": 18
+        }
+      }
+    },
+    "alignment": {
+      "records": 150,
+      "by_time": {
+        "pairs": 150,
+        "heart_rate": {
+          "compared": 0,
+          "missing": 150,
+          "exact": 0,
+          "max_error": null,
+          "mae": null
+        },
+        "cadence": {
+          "compared": 0,
+          "missing": 150,
+          "exact": 0,
+          "max_error": null,
+          "mae": null
+        }
+      },
+      "by_position": {
+        "pairs": 150,
+        "heart_rate": {
+          "compared": 0,
+          "missing": 150,
+          "exact": 0,
+          "max_error": null,
+          "mae": null
+        },
+        "cadence": {
+          "compared": 0,
+          "missing": 150,
+          "exact": 0,
+          "max_error": null,
+          "mae": null
+        }
+      },
+      "no_position_match": 0,
+      "offsets_s": {
+        "0": 124,
+        "1": 26
+      }
+    },
+    "source_sha256": "48a6515a3ce01cea108284c51db2355768fe74ec589c3717773337cea9518b17",
+    "activity_sha256": "244572e6ab9f775d737e56623a4448409dde057e5b3c3a7b7dba362c06e36ac9"
+  },
+  "control": {
+    "bytes": 6981,
+    "crc": true,
+    "elapsed_s": 393.97,
+    "timer_s": 383.963,
+    "timer_events": 4,
+    "pauses": 1,
+    "manual_laps": 1,
+    "distance_laps": 1,
+    "records": 152,
+    "hr_samples": 0,
+    "sensors": {
+      "timer_records": 152,
+      "heart_rate": {
+        "samples": 0,
+        "missing_records": 152,
+        "max_gap_s": 384.0,
+        "over_5s": 1
+      },
+      "cadence": {
+        "samples": 0,
+        "missing_records": 152,
+        "max_gap_s": 384.0,
+        "over_5s": 1
+      }
+    },
+    "timer_gps": 152,
+    "max_gap_s": 5.0,
+    "over_5s": 0,
+    "distance_m": 1981.81,
+    "lap_check": {
+      "declared": 3,
+      "observed": 3,
+      "count_ok": true,
+      "ordered": true,
+      "timer_s_delta": 0.0,
+      "timer_s_ok": true,
+      "distance_m_delta": 0.0,
+      "distance_m_ok": true
+    },
+    "laps": [
+      {
+        "trigger": 2,
+        "distance_m": 1609.34,
+        "timer_s": 313.089
+      },
+      {
+        "trigger": 0,
+        "distance_m": 201.35,
+        "timer_s": 37.704
+      },
+      {
+        "trigger": 7,
+        "distance_m": 171.12,
+        "timer_s": 33.17
+      }
+    ],
+    "timer_window_s": 384.0,
+    "after": {
+      "from_s": 20,
+      "timer_window_s": 364.0,
+      "timer_gps": 143,
+      "max_gap_s": 5.0,
+      "over_5s": 0,
+      "gaps_ms": {
+        "0": 2,
+        "1000": 37,
+        "2000": 35,
+        "3000": 24,
+        "4000": 45,
+        "5000": 1
+      },
+      "timer_events": [
+        {
+          "offset_s": 50.0,
+          "kind": 4
+        },
+        {
+          "offset_s": 60.0,
+          "kind": 0
+        },
+        {
+          "offset_s": 394.0,
+          "kind": 4
+        }
+      ],
+      "manual_at_s": [
+        361.0
+      ],
+      "sensors": {
+        "timer_records": 143,
+        "heart_rate": {
+          "samples": 0,
+          "missing_records": 143,
+          "max_gap_s": 364.0,
+          "over_5s": 1
+        },
+        "cadence": {
+          "samples": 0,
+          "missing_records": 143,
+          "max_gap_s": 364.0,
+          "over_5s": 1
+        }
+      },
+      "alignment": {
+        "records": 143,
+        "by_time": {
+          "pairs": 143,
+          "heart_rate": {
+            "compared": 0,
+            "missing": 143,
+            "exact": 0,
+            "max_error": null,
+            "mae": null
+          },
+          "cadence": {
+            "compared": 0,
+            "missing": 143,
+            "exact": 0,
+            "max_error": null,
+            "mae": null
+          }
+        },
+        "by_position": {
+          "pairs": 143,
+          "heart_rate": {
+            "compared": 0,
+            "missing": 143,
+            "exact": 0,
+            "max_error": null,
+            "mae": null
+          },
+          "cadence": {
+            "compared": 0,
+            "missing": 143,
+            "exact": 0,
+            "max_error": null,
+            "mae": null
+          }
+        },
+        "no_position_match": 0,
+        "offsets_s": {
+          "-1": 14,
+          "0": 129
+        }
+      }
+    },
+    "alignment": {
+      "records": 152,
+      "by_time": {
+        "pairs": 152,
+        "heart_rate": {
+          "compared": 0,
+          "missing": 152,
+          "exact": 0,
+          "max_error": null,
+          "mae": null
+        },
+        "cadence": {
+          "compared": 0,
+          "missing": 152,
+          "exact": 0,
+          "max_error": null,
+          "mae": null
+        }
+      },
+      "by_position": {
+        "pairs": 152,
+        "heart_rate": {
+          "compared": 0,
+          "missing": 152,
+          "exact": 0,
+          "max_error": null,
+          "mae": null
+        },
+        "cadence": {
+          "compared": 0,
+          "missing": 152,
+          "exact": 0,
+          "max_error": null,
+          "mae": null
+        }
+      },
+      "no_position_match": 0,
+      "offsets_s": {
+        "-1": 14,
+        "0": 138
+      }
+    },
+    "source_sha256": "48a6515a3ce01cea108284c51db2355768fe74ec589c3717773337cea9518b17",
+    "activity_sha256": "21d84e488fc0b6fdc61986203c8169c12b02c93471aa5b3b5c4dfd80e9849ac5"
+  }
+}

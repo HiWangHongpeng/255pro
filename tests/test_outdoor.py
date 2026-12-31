@@ -13,7 +13,9 @@ class Outdoor(unittest.TestCase):
                                            36000,30000,100,24,50,20,'dry'])))
         self.fit = dict(timer_s=36000,timer_window_s=36000,distance_m=50000,
                         ends_ok=True,over_5s=0,hr_samples=35000,manual_laps=1,
-                        distance_laps=48,pauses=1)
+                        distance_laps=48,pauses=1,
+                        lap_check=dict(count_ok=True,ordered=True,timer_s_ok=True,distance_m_ok=True),
+                        sensors={'heart_rate':dict(missing_records=0,over_5s=0)})
 
     def test_review(self):
         self.assertEqual(review(self.row,self.fit),[])
@@ -65,3 +67,9 @@ class Outdoor(unittest.TestCase):
         for offset in (-1,20,30):
             with self.assertRaises(ValueError):
                 after_coverage(times,windows,offset)
+
+    def test_heart_review(self):
+        for key in ('over_5s','missing_records'):
+            self.fit['sensors']['heart_rate'][key] = 1
+            self.assertTrue(any('心率' in msg for msg in review(self.row,self.fit)))
+            self.fit['sensors']['heart_rate'][key] = 0
