@@ -91,3 +91,59 @@ function courseClockTest(logger) {
     Test.assert(falseAlarms==0 && jumps==0 && maxError<50 && maxDistance<10 && uncertain<360);
     return true;
 }
+
+// 参考值来自 Python 对整条未取整 GPX 的投影，不用导航索引构造预期距离。
+(:test)
+function returnRangeTest(logger) {
+    var sites = TrialSites.points() as Toybox.Lang.Array;
+    var offsets = TrialSites.offsets() as Toybox.Lang.Array;
+    var expected = TrialSites.distances() as Toybox.Lang.Array;
+    var shown=0;
+    var beyond=0;
+    var empty=0;
+    var switched=0;
+    var maxError=0.0;
+    for (var i=0; i<sites.size(); i++) {
+        var p=sites[i] as Toybox.Lang.Array;
+        var row=expected[i] as Toybox.Lang.Array;
+        var nav=new Navigation();
+        nav.update(p[2],p[3],0);
+        var progress=nav.progress;
+        for (var sec=1; sec<=16; sec++) {
+            nav.update(p[2]+p[4]*72,p[3]+p[5]*72,sec*1000);
+        }
+        Test.assert(nav.off);
+        for (var j=0; j<offsets.size(); j++) {
+            var at=17000+j*1000;
+            var d=offsets[j];
+            var x=p[2]+p[4]*d;
+            var y=p[3]+p[5]*d;
+            nav.update(x,y,at);
+            Test.assert(nav.off && nav.uncertain && nav.progress==progress);
+            Test.assert(nav.key==Math.floor(y/256.0).toNumber()*10000+Math.floor(x/256.0).toNumber());
+            if (row[j]>251) {
+                Test.assertEqual("OFF ROUTE",nav.label(at));
+                beyond++;
+                continue;
+            }
+            var err=(row[j]-nav.distance).abs();
+            if (err>maxError) { maxError=err; }
+            Test.assert(err<1 && nav.label(at)!="OFF ROUTE");
+            if (nav.lines.size()==0) { empty++; }
+            if ((row[j]-d).abs()<0.01) {
+                Test.assert(-(p[4]*nav.backX+p[5]*nav.backY)>nav.distance*0.995);
+            } else {
+                switched++;
+            }
+            shown++;
+        }
+        for (var k=0; k<=10; k++) {
+            nav.update(p[2],p[3],30000+k*1000);
+            Test.assert(nav.off==(k<10));
+        }
+        Test.assertEqual("ON ROUTE",nav.label(40000));
+    }
+    System.println("RETURN shown="+shown+" beyond="+beyond+" empty="+empty+" closer="+switched+" maxError="+maxError);
+    Test.assert(shown+beyond==100 && empty>0 && switched>0 && beyond>0);
+    return true;
+}

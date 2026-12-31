@@ -29,6 +29,13 @@ class ProbeField extends TrailField {
             System.println("NAV25,"+seq+","+nav.key+","+(nav.lines.size()/6)+","+
                 (nav.progress==null ? -1 : Toybox.Math.round(nav.progress).toNumber())+","+
                 (nav.uncertain ? 1 : 0)+","+(nav.off ? 1 : 0));
+            if (nav.off) {
+                // 不记录经纬度，只记录屏幕提示和对应的返回向量（分米）。
+                var prompt=nav.label(start);
+                var vector=nav.distance>=251 || nav.distance<=25 ? "-,-" :
+                    Toybox.Math.round(nav.backX*10).toNumber()+","+Toybox.Math.round(nav.backY*10).toNumber();
+                System.println("RET31,"+seq+","+prompt+","+vector);
+            }
             pending = true;
         } else {
             pending = false;

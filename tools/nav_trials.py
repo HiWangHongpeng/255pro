@@ -42,13 +42,26 @@ def choose(route):
     return result
 
 
+OFFSETS = (80,100,150,200,225,240,250,280,320,420)
+
+
+def return_distances(route,sites):
+    """偏移较远时，另一条山径可能更近。参考值始终对全线投影。"""
+    return [nearest([[x+nx*d,y+ny*d] for d in OFFSETS],route).tolist()
+            for _,_,x,y,nx,ny in sites]
+
+
 def export(path,target):
     if hashlib.sha256(path.read_bytes()).hexdigest()!='a668f55a2fa09d29874fcf240446669654ebf19829b794fc550fa29d4c2158b1':
         raise ValueError('请先运行 make hk 获取固定路线')
     route = geometry(next(tracks(path)))
     sites = choose(route)
+    def rows(values):
+        return ',\n'.join('['+','.join(map(str,row))+']' for row in values)
+    expected = return_distances(route,sites)
     target.write_text('(:test)\nclass TrialSites {\n static function points() { return [\n'+
-                      ',\n'.join('['+','.join(map(str,row))+']' for row in sites)+'\n ]; }\n}\n')
+                      rows(sites)+'\n ]; }\n static function offsets() { return '+str(list(OFFSETS))+
+                      '; }\n static function distances() { return [\n'+rows(expected)+'\n ]; }\n}\n')
     for row in sites:
         print('GPX 线段',row[0],'起测里程',row[1],'米')
 

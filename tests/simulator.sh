@@ -38,7 +38,7 @@ docker run --rm -i --network none -e TRIALS="$trials" --entrypoint bash "$image"
         cat /tmp/result
         expected=8
         if [[ "$target" == field ]]; then expected=9; fi
-        if [[ "$TRIALS" == 1 ]]; then expected=11; fi
+        if [[ "$TRIALS" == 1 ]]; then expected=12; fi
         if ((status>1)) || ! grep -Eq "^PASSED \(passed=$expected, failed=0, errors=0\)" /tmp/result; then
             tail -20 /tmp/sim.log
             exit 1

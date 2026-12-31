@@ -6,6 +6,8 @@
 
 [技术研究](docs/research.md) · [路线图](ROADMAP.md) · [验证记录](PROGRESS.md)
 
+[偏航后最远 250 米的返回方向](docs/return-guidance.md) · 100 个位置的跨块测试和普通预算回放。方向指向 GPX 最近点，请沿安全道路返回。
+
 [FIT 终点和保存时机](docs/finish.md) · [八份 FIT 的位置间隔对照](docs/coexist.md) · [真机记录和失锁时段复核](docs/outdoor.md#用现场观察复核长间隔) · 单独报告启动和停止边界，保留无法配对的间隔。
 
 [离开地图、定位恢复与故障后的 FIT](docs/edge.md) · 灰色斜线表示未打包区域。图外隐藏红点，读图失败时字段显示原厂计时。
