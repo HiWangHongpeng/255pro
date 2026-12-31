@@ -13,7 +13,7 @@ class Outdoor(unittest.TestCase):
                                            36000,30000,100,24,50,20,'dry'])))
         self.fit = dict(timer_s=36000,timer_window_s=36000,distance_m=50000,
                         ends_ok=True,over_5s=0,hr_samples=35000,manual_laps=1,
-                        distance_laps=48,pauses=1,
+                        distance_laps=48,pauses=1,timeline=dict(issues=[],actions=[]),
                         lap_check=dict(count_ok=True,ordered=True,timer_s_ok=True,distance_m_ok=True),
                         sensors={'heart_rate':dict(missing_records=0,over_5s=0)})
 
@@ -73,3 +73,18 @@ class Outdoor(unittest.TestCase):
             self.fit['sensors']['heart_rate'][key] = 1
             self.assertTrue(any('心率' in msg for msg in review(self.row,self.fit)))
             self.fit['sensors']['heart_rate'][key] = 0
+
+    def test_observed_actions(self):
+        self.fit['timeline']['actions'] = [dict(kind='stop',at_s=36010)]
+        with tempfile.TemporaryDirectory() as folder, patch('tools.outdoor.inspect',return_value=self.fit):
+            root = Path(folder)
+            (root/'a.fit').write_bytes(b'fixture')
+            path = root/'a.events.csv'
+            path.write_text('kind,at_s\nmanual,100\nstop,36010\n')
+            run = audit([self.row],root)['runs'][0]
+            self.assertEqual(run['fit']['action_check']['missing'],[dict(kind='manual',observed_s=100)])
+            self.assertTrue(run['review'])
+            path.write_text('kind,at_s\nstop,36010\n')
+            self.assertFalse(audit([self.row],root)['runs'][0]['review'])
+            self.fit['timeline']['issues'].append('分圈异常')
+            self.assertIn('分圈异常',review(self.row,self.fit))

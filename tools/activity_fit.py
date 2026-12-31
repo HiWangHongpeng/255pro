@@ -190,6 +190,58 @@ def lap_summary(laps,session):
     return result
 
 
+def event_timeline(laps, windows):
+    """用分圈时间和计时区间独立推算每圈计时，不使用活动的汇总计时。"""
+    origin = windows[0][0]
+    actions = []
+    issues = []
+    for (_,stop),(resume,_) in zip(windows,windows[1:]):
+        actions.extend([('pause',stop),('resume',resume)])
+    previous = origin
+    indices = []
+    checks = []
+    for n,lap in enumerate(laps,1):
+        a,b = lap.start_time,lap.timestamp
+        idx = lap.message_index
+        if idx is not None:
+            # FIT message_index 的低 12 位表示编号，其余位含标志。
+            indices.append(idx & 0xfff)
+        if a is None or b is None or a>b:
+            issues.append(f'第 {n} 圈起止时间无效')
+            continue
+        if abs(a-previous)>1000:
+            issues.append(f'第 {n} 圈开始与前一边界不连续')
+        previous = b
+        if lap.lap_trigger in (0,2):
+            actions.append(('manual' if lap.lap_trigger==0 else 'distance',b))
+            if not any(start-1000<=b<=end+1000 for start,end in windows):
+                issues.append(f'第 {n} 圈触发时间在计时区间外')
+        if lap.lap_trigger==7 and n!=len(laps):
+            issues.append(f'第 {n} 圈提前出现结束圈')
+        durations = [min(b,end)-max(a,start) for start,end in windows if start<b and end>a]
+        timer = sum(durations)/1000
+        elapsed = (b-a)/1000
+        # 起止位置各允许 1 秒量化误差。跨暂停时每次再允许 1 秒。
+        tolerance = 2+max(0,len(durations)-1)
+        for label,value,expected,limit in [('经过',lap.total_elapsed_time,elapsed,2),
+                                           ('计时',lap.total_timer_time,timer,tolerance)]:
+            if value is None or not math.isfinite(value) or value<0 or abs(expected-value)>limit:
+                issues.append(f'第 {n} 圈{label}时长缺失或与事件不符')
+        if (lap.total_elapsed_time is not None and lap.total_timer_time is not None
+                and lap.total_timer_time>lap.total_elapsed_time):
+            issues.append(f'第 {n} 圈计时超过经过时长')
+        checks.append(dict(lap=n,start_s=(a-origin)/1000,end_s=(b-origin)/1000,
+                           timer_window_s=timer,tolerance_s=tolerance))
+    if not laps or abs(previous-windows[-1][1])>1000:
+        issues.append('最后一圈与停止计时不一致')
+    if indices and (len(indices)!=len(laps) or any((a+1)%4096!=b for a,b in zip(indices,indices[1:]))):
+        issues.append('分圈编号缺失、重复或不连续')
+    actions.append(('stop',windows[-1][1]))
+    return dict(issues=issues,intervals=checks,
+                actions=[dict(kind=k,at_s=(t-origin)/1000)
+                         for k,t in sorted(actions,key=lambda item:item[1])])
+
+
 def inspect(path,markers=None,replay=None,prefix=None,after=None):
     size,messages,events,windows = read_activity(path)
     lap_records = [m for m in messages if m.name=='lap']
@@ -212,6 +264,7 @@ def inspect(path,markers=None,replay=None,prefix=None,after=None):
     result['position_gaps'] = position_gaps(list(timed_records(records,windows)),windows)
     result['distance_m'] = session.total_distance
     result['lap_check'] = lap_summary(lap_records,session)
+    result['timeline'] = event_timeline(lap_records,windows)
     result['laps'] = [dict(trigger=m.lap_trigger,distance_m=m.total_distance,timer_s=m.total_timer_time)
                       for m in lap_records]
     result['timer_window_s'] = sum(b-a for a,b in windows)/1000

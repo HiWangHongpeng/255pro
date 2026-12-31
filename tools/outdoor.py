@@ -3,6 +3,7 @@ import argparse
 import csv
 import hashlib
 import json
+import math
 from pathlib import Path
 import re
 
@@ -10,8 +11,49 @@ from tools.activity_fit import inspect
 from tools.power import analyze
 
 
+def compare_actions(rows, actions, tolerance=2):
+    """逐种事件按经过时间顺序一对一配对，未配对项保留供复核。"""
+    expected = []
+    paused = False
+    for line,row in enumerate(rows,2):
+        kind = row.get('kind')
+        if kind not in ('pause','resume','manual','distance','stop'):
+            raise ValueError(f'操作表第 {line} 行类型无效')
+        try:
+            t = float(row.get('at_s'))
+        except (TypeError,ValueError):
+            raise ValueError(f'操作表第 {line} 行时间无效') from None
+        if not math.isfinite(t) or t<0 or (expected and (t<expected[-1][1] or expected[-1][0]=='stop')):
+            raise ValueError(f'操作表第 {line} 行时间或顺序异常')
+        if paused != (kind=='resume'):
+            raise ValueError(f'操作表第 {line} 行暂停与恢复顺序异常')
+        paused = kind=='pause'
+        expected.append((kind,t))
+    if not expected or expected[-1][0]!='stop':
+        raise ValueError('操作表须以 stop 结束')
+    missing,extra,matched = [],[],[]
+    for kind in ('pause','resume','manual','distance','stop'):
+        wanted = [t for k,t in expected if k==kind]
+        found = [m['at_s'] for m in actions if m['kind']==kind]
+        i = 0
+        for t in wanted:
+            while i<len(found) and found[i]<t-tolerance:
+                extra.append(dict(kind=kind,fit_s=found[i]))
+                i += 1
+            if i==len(found) or found[i]>t+tolerance:
+                missing.append(dict(kind=kind,observed_s=t))
+            else:
+                matched.append(dict(kind=kind,observed_s=t,fit_s=found[i]))
+                i += 1
+        extra.extend(dict(kind=kind,fit_s=t) for t in found[i:])
+    return dict(tolerance_s=tolerance,matched=matched,missing=missing,extra=extra)
+
+
 def review(row, fit):
-    issues = []
+    issues = list(fit['timeline']['issues'])
+    comparison = fit.get('action_check')
+    if comparison and (comparison['missing'] or comparison['extra']):
+        issues.append('现场操作与 FIT 未逐一对应，请核对 action_check')
     if abs(float(row['timer_s'])-fit['timer_s'])>1:
         issues.append('表格计时与 FIT 差异超过 1 秒')
     if fit['distance_m'] is None or abs(float(row['distance_km'])*1000-fit['distance_m'])>10:
@@ -60,6 +102,10 @@ def audit(rows,folder):
             raise ValueError('同一个 FIT 文件不能作为两次测试')
         seen.add(digest)
         fit = inspect(path,markers=folder/(name+'.gpx'))
+        actions = folder/(name+'.events.csv')
+        if actions.exists():
+            with actions.open(encoding='utf-8-sig',newline='') as src:
+                fit['action_check'] = compare_actions(csv.DictReader(src),fit['timeline']['actions'])
         runs.append(dict(run_id=name,mode=row['mode'],sha256=digest,fit=fit,review=review(row,fit)))
     return dict(power=power,runs=runs)
 
