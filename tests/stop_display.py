@@ -65,14 +65,20 @@ def selected():
     return 260 < sum(g<128 for g in capture(905,132,145,21)[1::4]) < 145*21//2
 
 
-def ready():
+def ready(control=False):
     # 固定香港地图普通字段在计时前显示黄色 READY，避免只加载了活动面板。
-    title = capture(180,212,57,21)
+    if control:
+        # 纯计时字段起播前显示白色 CONTROL 0s。
+        title = capture(140,314,140,27)
+        visible = 600 < sum(title[i:i+3]==b'\xff\xff\xff' for i in range(0,len(title),4)) < 1500
+    else:
+        title = capture(180,212,57,21)
+        visible = sum(title[i:i+3]==bytes((0,170,255)) for i in range(0,len(title),4))>=150
     return (selected() and 50 < sum(g<128 for g in capture(867,480,96,20)[1::4]) < 96*20//2
-            and sum(title[i:i+3]==bytes((0,170,255)) for i in range(0,len(title),4))>=150)
+            and visible)
 
 
-def prepare(fit=False,checked=False):
+def prepare(fit=False,checked=False,control=False):
     # Xvfb、菜单和 SDK 在冷启动时可能尚未响应。只在播放前重试，
     # 不改变操作或采样时钟，也不在计时中重放任何按键。
     for attempt in range(4):
@@ -122,11 +128,11 @@ def prepare(fit=False,checked=False):
     if checked:
         # 加载后进度条下方应有「当前 / 总时长」，排除选择框未退出或仍只有当前时刻。
         for _ in range(32):
-            if ready():
+            if ready(control):
                 break
             time.sleep(.25)
         else:
-            raise RuntimeError('未同时显示 READY 和文件播放时长，停止采集')
+            raise RuntimeError('未同时显示待机字段和文件播放时长，停止采集')
     Path('/tmp/ready.z').write_bytes(zlib.compress(capture(0, 0, 1100, 630), 1))
 
 
@@ -136,7 +142,7 @@ if __name__ == '__main__':
         sys.exit('请检查测试环境和停止时间')
     root = x.XDefaultRootWindow(display)
     if sys.argv[1] == 'prepare':
-        prepare(fit='--fit' in sys.argv,checked='--checked' in sys.argv)
+        prepare(fit='--fit' in sys.argv,checked='--checked' in sys.argv,control='--control' in sys.argv)
         sys.exit()
     start, stop = float(sys.argv[1]), int(sys.argv[2])
     if stop not in (55, 59, 75):

@@ -36,14 +36,18 @@ def source_second(elapsed,stalls):
     return elapsed-sum(max(0,min(elapsed,hi)-lo) for lo,hi in stalls)
 
 
-def motion_ranges(route, rows, gaps):
+def motion_ranges(route, rows, gaps, *, steps=False):
     """逐秒回放的长间隔对应哪些输入变化？保留所有局部候选的上下界。"""
     by_time = defaultdict(list)
     for row in rows:
         by_time[row['elapsed_s']].append(row['candidates'])
     lengths, repeated = [0.0], [0]
+    jumps = []
     for a,b in zip(route,route[1:]):
-        lengths.append(lengths[-1]+distance_m(a,b))
+        step = distance_m(a,b)
+        if steps:
+            jumps.append(step)
+        lengths.append(lengths[-1]+step)
         repeated.append(repeated[-1]+(a==b))
     result = []
     for gap in gaps:
@@ -60,10 +64,16 @@ def motion_ranges(route, rows, gaps):
         still = [repeated[b]-repeated[a] for a,b in pairs]
         result.append(dict(pairs=len(pairs), repeated_s=[min(still),max(still)],
                            path_m=[round(min(distances),2),round(max(distances),2)]))
+        if steps:
+            # 索引 a 到 b 含 b-a 次逐秒变化。所有可能端点都要保留。
+            peaks = [max(jumps[a:b],default=0.0) for a,b in pairs]
+            changes = [b-a-(repeated[b]-repeated[a]) for a,b in pairs]
+            result[-1].update(peak_step_m=[round(min(peaks),2),round(max(peaks),2)],
+                              changed_s=[min(changes),max(changes)])
     return result
 
 
-def report(path, route, *, timeline=False, stalls=(), explain=False, sequence=False, motion=False):
+def report(path, route, *, timeline=False, stalls=(), explain=False, sequence=False, motion=False, steps=False):
     """stalls 是从计时启动起算的 GPX 停播时段，独立于活动暂停。"""
     summary = inspect(path)
     _, messages, _, windows = read_activity(path,compact=True)
@@ -85,7 +95,7 @@ def report(path, route, *, timeline=False, stalls=(), explain=False, sequence=Fa
         source_time = source_second(seconds,stalls)
         ids = candidates(route,source_time,(m.position_lat,m.position_long))
         idx = ids[0] if len(ids)==1 else None
-        if sequence or motion:
+        if sequence or motion or steps:
             candidate_rows.append(dict(elapsed_s=seconds, candidates=ids))
         if explain and idx is None:
             unresolved.append(dict(elapsed_s=seconds,candidates=ids))
@@ -107,8 +117,8 @@ def report(path, route, *, timeline=False, stalls=(), explain=False, sequence=Fa
                 offsets_s=dict(sorted(offsets.items())), gaps=gaps,
                 source_points=sorted({i for i in by_time.values() if i is not None}))
 
-    if motion:
-        for gap,limits in zip(gaps,motion_ranges(route,candidate_rows,gaps),strict=True):
+    if motion or steps:
+        for gap,limits in zip(gaps,motion_ranges(route,candidate_rows,gaps,steps=steps),strict=True):
             gap['input_motion'] = limits
     if explain:
         result['unresolved'] = unresolved
@@ -162,9 +172,9 @@ def paired_gaps(gpx, field, control):
     return dict(map=classify(left,right),timer=classify(right,left))
 
 
-def compare(gpx, paths, *, motion=False):
+def compare(gpx, paths, *, motion=False, steps=False):
     route = playback(gpx)
-    reports = [report(p,route,motion=motion) for p in paths]
+    reports = [report(p,route,motion=motion,steps=steps) for p in paths]
     if len({r['fit_sha256'] for r in reports})!=len(paths):
         raise ValueError('对照不能复用同一份 FIT')
     if len(reports)<2:
@@ -198,5 +208,6 @@ if __name__=='__main__':
     parser.add_argument('field',type=Path)
     parser.add_argument('controls',nargs='+',type=Path)
     parser.add_argument('--motion',action='store_true',help='保留所有候选输入段的路径长度和重复坐标秒数范围')
+    parser.add_argument('--steps',action='store_true',help='在移动范围中增加最大单秒位移和坐标变化秒数')
     args = parser.parse_args()
-    print(json.dumps(compare(args.gpx,[args.field,*args.controls],motion=args.motion),indent=2))
+    print(json.dumps(compare(args.gpx,[args.field,*args.controls],motion=args.motion,steps=args.steps),indent=2))
