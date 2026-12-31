@@ -17,7 +17,7 @@ def digest(path):
         return hashlib.file_digest(src,'sha256').hexdigest()
 
 
-def compile_programs(work,dest,target):
+def compile_programs(work,dest,target,*,beta=None):
     compiler = shutil.which('monkeyc')
     env = os.environ.copy()
     if not compiler and Path('/workspace/ciq/bin/monkeyc').is_file():
@@ -25,7 +25,12 @@ def compile_programs(work,dest,target):
         env['JAVA_TOOL_OPTIONS'] = env.get('JAVA_TOOL_OPTIONS','')+' -Duser.home=/workspace/ciq-home'
     if not compiler:
         raise ValueError('未找到 monkeyc，请先安装 Connect IQ SDK 和 fr255 设备包，或只生成预览')
-    if env.get('CIQ_KEY'):
+    if beta is not None:
+        if target!='field':
+            raise ValueError('IQ 导出仅支持数据字段')
+        from tools.route_beta import config,export
+        config()
+    elif env.get('CIQ_KEY'):
         key = Path(env['CIQ_KEY']).resolve()
         if not key.is_file():
             raise ValueError('CIQ_KEY 未指向有效的开发签名文件')
@@ -44,11 +49,14 @@ def compile_programs(work,dest,target):
         for suffix in ('.jungle','.xml'):
             shutil.copyfile(PROJECT/(name+suffix),work/(name+suffix))
         filename = name+'.prg'
-        # 仅复制 PRG，编译器生成的调试文件留在临时目录。
-        subprocess.run([compiler,'-f',name+'.jungle','-d','fr255','-y',str(key),
-                        '-o','build/'+filename],cwd=work,env=env,check=True)
         out = dest/filename
-        shutil.copyfile(work/'build'/filename,out)
+        if beta is not None:
+            beta.update(export(work,dest,compiler,env))
+        else:
+            # 仅复制 PRG，编译器生成的调试文件留在临时目录。
+            subprocess.run([compiler,'-f',name+'.jungle','-d','fr255','-y',str(key),
+                            '-o','build/'+filename],cwd=work,env=env,check=True)
+            shutil.copyfile(work/'build'/filename,out)
         if not out.stat().st_size:
             raise ValueError('编译器生成了空程序')
         programs[filename] = dict(bytes=out.stat().st_size,sha256=digest(out))
@@ -101,6 +109,8 @@ def summary(report):
         lines.append('计算仅含 PRG 文件，安装时还需留出系统空间。')
     else:
         lines.append('仅预览，未编译安装包。')
+    if 'beta' in report:
+        lines.append(f"个人测试包 {report['beta']['filename']} 已在本机生成，尚未上传。只在 Garmin 开发者上传页勾选 Beta App 后提交 IQ，同账号手机同步。")
     return '\n'.join(lines)
 
 
@@ -111,7 +121,7 @@ def publish(dest,report):
         instructions += '''
 
 仅适用于普通版 Garmin Forerunner 255，开发测试用。请先在安全短途测试。
-解压后仅复制所需 PRG 到手表 GARMIN/APPS 文件夹，安全弹出手表。
+有数据线时，解压后仅复制所需 PRG 到手表 GARMIN/APPS 文件夹，安全弹出手表。
 field.prg 为数据字段。打开原厂运动的数据页，添加 Connect IQ 的 FR255 Pro，建议整页单字段。
 字段显示 READY 时尚未开始计时。运动中确认偏航时尝试短振动一次，关闭振动或开启勿扰时仅显示文字。请在安全场地核对真机提醒。
 整页字段暂停时若仍能看到地图，RAM 是字段载入或重置后采样的最高已用字节数，N 是采样次数。采样可能漏掉瞬时峰值。
@@ -136,6 +146,8 @@ app.prg 为独立看图应用。需要原厂活动记录时使用数据字段。
     if report['programs']:
         path = dest/'FR255-Pro.zip'
         with zipfile.ZipFile(path,'w',zipfile.ZIP_DEFLATED) as archive:
+            if 'beta' in report:
+                archive.write(dest/report['beta']['filename'],report['beta']['filename'])
             for name in (*report['programs'],'report.json','说明.txt','preview.png'):
                 archive.write(dest/name,name)
         verify_archive(path)
@@ -197,6 +209,14 @@ def verify_archive(path,gpx=None):
         programs = report['programs']
         names = set(programs)
         expected = names | {'report.json','说明.txt','preview.png'}
+        if 'beta' in report:
+            from tools.route_beta import IQ, PART
+            info=report['beta']
+            if (names!={'field.prg'} or info['filename']!=IQ or info['part']!=PART or
+                    IQ not in archive.namelist() or archive.getinfo(IQ).file_size!=info['bytes']
+                    or hashlib.sha256(archive.read(IQ)).hexdigest()!=info['sha256']):
+                raise ValueError('个人测试 IQ 与安装包记录不一致')
+            expected.add(IQ)
         if (report['device']!='fr255' or not names or not names<={'field.prg','app.prg'}
                 or set(archive.namelist())!=expected or len(archive.namelist())!=len(expected)):
             raise ValueError('机型或压缩包文件列表不符')

@@ -3,13 +3,23 @@
 set -euo pipefail
 folder=${1:?请指定北京构建目录}
 scenario=${2:-sites}
+seconds=96
 case "$scenario" in
+  route) d="$folder/run"; seconds=140 ;;
   sites) d="$folder/run" ;;
   seam) d="$folder/seam" ;;
   full) d="$folder/full" ;;
   *) exit 2 ;;
 esac
 mkdir "$d"
+if [[ $scenario == route ]];then
+    python - "$folder" "${3:?需要原始 GPX}" "${4:?需要采样里程}" <<'ROUTE'
+from pathlib import Path
+import sys
+from tools.beijing_route_trial import generate
+generate(Path(sys.argv[1]),Path(sys.argv[2]),int(sys.argv[3]))
+ROUTE
+else
 python - "$folder" <<'PY'
 import sys, libarchive
 from pathlib import Path
@@ -22,6 +32,7 @@ if out.exists() and out.read_bytes()!=prg:
 out.write_bytes(prg)
 PY
 python -m tools.beijing_trial "$d/bj.gpx" --scenario "$scenario"
+fi
 image=$(sed -n 's/^image=//p' tests/simulator.sh)
 c=fr255-bj-$(python -c 'import uuid;print(uuid.uuid4().hex)')
 docker run -d --rm --name "$c" --network none -e DISPLAY=:1 --entrypoint bash "$image" \
@@ -57,7 +68,7 @@ docker exec "$c" python3 /tmp/stop_display.py prepare --checked
 docker cp "$c:/tmp/ready.z" "$d/bj-map.ready.z"
 start=$(python -c 'import time;print(time.monotonic()+4)')
 date -u
-docker exec "$c" python3 /tmp/test.py "$start" field 96 --memory --frames --ahead > "$d/bj-map.ui"
+docker exec "$c" python3 /tmp/test.py "$start" field "$seconds" --memory --frames --ahead > "$d/bj-map.ui"
 sleep 3
 docker cp "$c:/tmp/samples" "$d/bj-map"
 docker cp "$c:/tmp/program.log" "$d/bj-map.log"

@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="zh-CN"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none';style-src 'unsafe-inline';script-src 'unsafe-inline';img-src data:;base-uri 'none';form-action 'none'">
+<title>FR255 Pro · 路线预览</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#101c21;color:#eef7f5;font:16px/1.6 system-ui,sans-serif;font-variant-numeric:tabular-nums}
+main{max-width:940px;margin:auto;padding:24px 16px 40px}header{color:#70dac7;font-weight:650;letter-spacing:2px;font-size:14px}
+h1{margin:8px 0;font-size:clamp(23px,4vw,32px)}p{margin:10px 0}small,#summary,footer{color:#b6c9cd;font-size:14px}
+button{font:inherit;padding:7px 12px;border:1px solid #477173;background:#15292e;color:#d1eeeb;border-radius:9px;cursor:pointer}
+button[aria-pressed=true]{background:#97ead2;color:#103e35;border-color:#97ead2}button:hover{border-color:white}
+nav,#hills{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+.layout{display:grid;grid-template-columns:1.1fr 1fr;gap:16px}section{background:#192c33;border:1px solid #31494f;border-radius:15px;padding:15px;min-width:0}
+#map{position:relative;height:330px;background:black;border-radius:10px;overflow:hidden}canvas{width:100%;height:100%;display:block}
+#zoom{position:absolute;top:7px;right:7px;background:#142529ed;font-size:14px}
+.legend{display:flex;justify-content:space-between;flex-wrap:wrap;color:#bacdce;font-size:13px;gap:4px;margin-top:8px}
+svg{width:100%;margin-top:12px;display:block;cursor:pointer}input{width:100%;accent-color:#79dbc9;margin:0;height:28px}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:12px}strong{display:block;font-size:clamp(19px,3vw,24px);font-weight:600}#gain{color:#ffbd76}
+#stage{color:#90e6cd}#hills button{font-size:14px}footer{margin-top:20px;border-top:1px solid #365358;padding-top:14px}
+@media(max-width:720px){main{padding:15px 10px}.layout{grid-template-columns:1fr;gap:10px}section{padding:12px}#map{height:210px}nav button{font-size:14px;padding:6px 9px}}
+</style>
+<main>
+<header>FR255 PRO　/　离线路线预览</header>
+<nav id="choices"></nav>
+<h1 id="title"></h1>
+<p id="summary"></p>
+<div class="layout">
+<section>
+<div id="map"><canvas id="base" aria-label="北向上的离线地图，红点为预览位置"></canvas><button id="zoom">查看局部</button></div>
+<div class="legend"><span style="color:cyan">━ 路线</span><span style="color:#77f789">━ 山径</span><span>━ 道路</span><span style="color:#e39453">━ 等高线</span><span>↑ 北</span></div>
+</section>
+<section>
+<div class="stats"><div><small>路线里程</small><strong id="km"></strong></div><div><small>距离终点</small><strong id="left"></strong></div>
+<div><small>地形高程</small><strong id="height"></strong></div><div><small>剩余爬升</small><strong id="gain"></strong></div></div>
+<svg id="profile" viewBox="0 0 360 100" aria-label="全程海拔剖面，橙色底纹为爬坡路段"></svg>
+<input id="pos" type="range" min="0" step="1" aria-label="沿路线移动预览位置">
+<small>拖动滑块或点选剖面，查看沿线地形。</small>
+<p id="stage"></p>
+</section>
+</div>
+<div id="hills"></div>
+<footer>桌面制图预览，红点由滑块控制。等高距 40 米。高程和坡度来自 DEM，低起伏路段不显示累计爬升。出发前请核实开放情况，切勿仅凭本页导航。
+<p>路网 © OpenStreetMap 贡献者 · ODbL · openstreetmap.org/copyright。高程来自 AWS Terrain Tiles Skadi。<!--CREDIT-->页面包含路线位置，全部数据在本机读取。</p></footer>
+</main>
+<script>
+'use strict';
+const routes=/*DATA*/[];
+const el=id=>document.getElementById(id),slider=el('pos'),canvas=el('base'),svg=el('profile');
+let r,img,local=false,transform;
+const km=m=>(m/1000).toFixed(2)+' km';
+function draw(){
+    if(!img?.naturalWidth)return;
+    const w=canvas.clientWidth,h=canvas.clientHeight,ratio=window.devicePixelRatio||1;
+    canvas.width=Math.round(w*ratio);canvas.height=Math.round(h*ratio);
+    const ctx=canvas.getContext('2d');ctx.scale(ratio,ratio);
+    const [,,,,x,y]=r.samples[slider.valueAsNumber];
+    const s=local?Math.min(w,h)/(210*r.scale):Math.min((w-16)/img.width,(h-16)/img.height);
+    const ox=w/2-s*(local?x:img.width/2),oy=h/2-s*(local?y:img.height/2);
+    ctx.imageSmoothingEnabled=!local;ctx.drawImage(img,ox,oy,img.width*s,img.height*s);
+    ctx.beginPath();ctx.arc(ox+x*s,oy+y*s,6,0,2*Math.PI);
+    ctx.lineWidth=2;ctx.strokeStyle='white';ctx.fillStyle='#fa4934';ctx.fill();ctx.stroke();
+}
+function render(){
+    const i=slider.valueAsNumber,[at,h,g,slope]=r.samples[i],total=r.samples.at(-1)[0];
+    const active=r.elevation.climbs.find(c=>at>=c.start_m&&at<c.end_m);
+    const next=r.elevation.climbs.find(c=>c.start_m>at);
+    el('km').textContent=km(at);el('left').textContent=km(total-at);
+    el('height').textContent=h+' m';el('gain').textContent=r.elevation.low_relief?'低起伏':g+' m';
+    el('stage').textContent=r.elevation.low_relief?'低起伏路段，累计值不可靠。':at===total?'已到预览终点':
+        active?'L'+active.level+' 爬坡中 · 坡度 '+slope+'% · 本坡剩余爬升 '+Math.max(0,g-active.route_gain_after_m)+' m':
+        next?'距下一处爬坡 '+km(next.start_m-at)+' · 坡度 '+slope+'%':'前方无已识别爬坡';
+    el('marker').setAttribute('transform','translate('+transform(at)+' 0)');
+    draw();
+}
+function select(index){
+    r=routes[index];local=false;el('zoom').textContent='查看局部';
+    [...el('choices').children].forEach((b,i)=>b.setAttribute('aria-pressed',String(i===index)));
+    const z=r.elevation,total=r.samples.at(-1)[0];
+    el('title').textContent=r.name;
+    el('summary').textContent=km(total)+'　·　两侧各 '+r.corridor+' m　·　'+r.tiles+' 个图块　·　'+z.climbs.length+' 段爬坡';
+    transform=d=>4+352*d/total;
+    const points=r.samples.map(([d,h])=>transform(d)+','+(92-84*(h-z.min_m)/Math.max(z.max_m-z.min_m,100))).join(' ');
+    svg.innerHTML=z.climbs.map(c=>'<rect x="'+transform(c.start_m)+'" y="4" width="'+(transform(c.end_m)-transform(c.start_m))+'" height="92" fill="#f59340" opacity=".23"/>').join('')+
+      '<polygon fill="#32706e" points="4,96 '+points+' 356,96"/><polyline fill="none" stroke="#96ecd6" stroke-width="2" points="'+points+'"/><path id="marker" stroke="#ffb659" stroke-width="2.5" d="M0 2V98"/>';
+    slider.max=r.samples.length-1;slider.value=0;el('hills').replaceChildren();
+    for (const [i,c] of z.climbs.entries()){
+        const b=document.createElement('button');
+        b.textContent='第 '+(i+1)+' 坡 · L'+c.level+' · '+km(c.start_m);
+        b.onclick=()=>{slider.value=r.samples.findIndex(s=>s[0]>=c.start_m);render()};
+        el('hills').append(b);
+    }
+    img=new Image();img.onload=draw;img.src='data:image/png;base64,'+r.preview;render();
+}
+routes.forEach((item,i)=>{const b=document.createElement('button');b.textContent=item.name;b.onclick=()=>select(i);el('choices').append(b)});
+slider.oninput=render;svg.onclick=e=>{
+    const box=svg.getBoundingClientRect();
+    slider.value=Math.round(((e.clientX-box.left)*360/box.width-4)/352*Number(slider.max));render();
+};
+el('zoom').onclick=()=>{local=!local;el('zoom').textContent=local?'查看全程':'查看局部';draw()};
+window.onresize=draw;select(0);
+</script>
+</html>

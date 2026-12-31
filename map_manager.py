@@ -17,7 +17,7 @@ INK = '#162f35'
 GREEN = '#086553'
 PAPER = '#f1f5f4'
 CJK_FONTS = ('Noto Sans CJK SC','Microsoft YaHei UI','PingFang SC','WenQuanYi Micro Hei')
-CHOICES = {'数据字段 · 原厂运动记录':'field', '独立看图应用':'app', '两个程序':'both', '只生成预览':'preview'}
+CHOICES = {'数据字段 · 原厂运动记录':'field', '个人 Beta · 数据字段 IQ':'beta', '独立看图应用':'app', '两个程序':'both', '只生成预览':'preview'}
 
 
 class Manager:
@@ -58,6 +58,7 @@ class Manager:
         self.free = tk.StringVar()
         self.choice = tk.StringVar(value=next(iter(CHOICES)))
         self.offline = tk.BooleanVar()
+        self.beijing = tk.BooleanVar()
         self.widgets = []
 
         def label(title):
@@ -85,7 +86,10 @@ class Manager:
         offline = tk.Checkbutton(form,text='只使用本地缓存',variable=self.offline,bg='white',fg=INK)
         offline.pack(anchor='w',pady=(10,3))
         self.widgets.append(offline)
-        tk.Label(form,text='联网时发送路线外接框与高程瓦片编号。\n原始 GPX 留在本机，安装包包含路线。',justify='left',
+        regional = tk.Checkbutton(form,text='使用北京全市路网提取文件',variable=self.beijing,bg='white',fg=INK)
+        regional.pack(anchor='w',pady=(0,5))
+        self.widgets.append(regional)
+        tk.Label(form,text='联网时可能发送路线范围与高程瓦片编号。\n原始 GPX 留在本机，安装包包含路线。',justify='left',
                  bg='white',fg='#516967').pack(anchor='w')
         self.go = ttk.Button(form,text='生成地图',style='Go.TButton',command=self.start)
         self.go.pack(fill='x',pady=(15,4))
@@ -130,7 +134,8 @@ class Manager:
             if free and not free.isdecimal():
                 raise ValueError('可用空间请填写非负整数 KiB 或留空')
             args = dict(gpx=gpx,corridor=int(self.width.get()),offline=self.offline.get(),
-                        build=mode!='preview',target=mode if mode!='preview' else 'both',
+                        build=mode!='preview',target={'preview':'both','beta':'field'}.get(mode,mode),
+                        beijing=self.beijing.get(),beta=mode=='beta',
                         free_kib=int(free) if free else None,output=Path(self.output.get()).expanduser(),
                         progress=lambda msg:self.events.put(('progress',msg)))
         except ValueError as exc:

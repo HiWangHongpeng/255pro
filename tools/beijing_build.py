@@ -18,7 +18,7 @@ CACHE = Path('build/cache')
 OUTPUTS = {'full':Path('build/bj-full'),'standard':Path('build/bj'),'lite':Path('build/bj-small'),'hd':Path('build/bj-hd')}
 
 
-def download():
+def download_osm():
     BASE.mkdir(parents=True,exist_ok=True)
     CACHE.mkdir(parents=True,exist_ok=True)
     for suffix,filename in [('-latest.osm.pbf','beijing.osm.pbf'),('.poly','beijing.poly')]:
@@ -36,6 +36,10 @@ def download():
             elif not target.read_text().strip().endswith('END'):
                 raise ValueError('提取边界无效')
             target.replace(out)
+
+
+def download():
+    download_osm()
     for y in (39,40,41):
         for x in (115,116,117):
             name=tile_id(x,y)
