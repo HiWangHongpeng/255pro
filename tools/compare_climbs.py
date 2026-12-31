@@ -13,7 +13,7 @@ from climbs import analyze, heights, resample, export_climbs
 from tools.check_elevation import interpolate
 
 
-def compare(folder,output=None):
+def compare(folder,output=None,*,trial=False):
     route = np.array(next(tracks(folder/'route.gpx')))
     scale = 111320 * np.array([math.cos(math.radians((route[:,1].min()+route[:,1].max())/2)),1])
     distances = np.r_[0,np.cumsum(np.linalg.norm(np.diff(route,axis=0)*scale,axis=1))]
@@ -43,17 +43,27 @@ def compare(folder,output=None):
         # 读回和手表相同的整数资源。文件只供 DEM 交叉核对，不能替代现场基准。
         dest = output/folder.name/'tiles'
         dest.mkdir(parents=True,exist_ok=True)
-        export_climbs(dest,folder/'map.npz',route,distances)
+        code = export_climbs(dest,folder/'map.npz',route,distances)
         elevation = json.loads((dest.parent/'climbs.json').read_text())
         packed = [v for e in ET.parse(dest/'slopes.xml').getroot() for v in json.loads(e.text)]
         checks = [packed[int(q*(len(packed)-1)+.5)]//1000 for q in (0,.25,.5,.75)]
         if elevation['quarter_remaining_m']!=checks:
             raise ValueError('报告与分块爬坡资源不一致')
         digest = hashlib.sha256((folder/'route.gpx').read_bytes()).hexdigest()
+        if trial:
+            # 只导出爬坡模块，测试程序不会包含地图或正式字段入口。
+            length = round(x[-1])
+            (dest.parent/'Offline.mc').write_text(
+                'module Offline {\n'+f' const LENGTH={length};\n'+code+'}\n'+
+                'module Trial {\n function expected() { return '+str(checks)+'; }\n}\n')
+            recorded_points = np.interp(x[-1]*np.arange(4)/4,x,recorded)
+            (dest.parent/'trial.json').write_text(json.dumps(dict(
+                length_m=length,points=len(route),gpx_remaining_m=recorded_points.tolist())))
         (output/(folder.name+'.json')).write_text(json.dumps(dict(gpx=digest,elevation=elevation)))
     for pct in (0,25,50,75):
         point = x[-1]*pct/100
-        a,b = np.interp(point,x,up),np.interp(point,x,other)
+        a = checks[pct//25] if output else np.interp(point,x,up)
+        b = np.interp(point,x,other)
         c = np.interp(point,x,recorded)
         print(f'{pct}% {a:.1f} / {b:.1f} / {c:.1f} 两 DEM 差 {abs(a-b):.1f} m', '符合差值范围' if abs(a-b)<=max(30,b*.1) else '超差')
 

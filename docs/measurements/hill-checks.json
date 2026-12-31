@@ -1,0 +1,346 @@
+{
+  "fuji": {
+    "length_m": 67192,
+    "points": 2030,
+    "hills": 14,
+    "samples": 2689,
+    "copernicus": {
+      "gpx": "16be1d6b23cb6a8e70f21aef19039773d95288fb8fd73ea1cd4c6266ca1391a5",
+      "reference": "Copernicus DEM GLO-30 fuji",
+      "low_relief": false,
+      "within_all": true,
+      "checks": [
+        {
+          "percent": 0,
+          "estimate_m": 3246,
+          "reference_m": 3302.7795920648946,
+          "error_m": 56.78,
+          "limit_m": 330.278,
+          "within": true
+        },
+        {
+          "percent": 25,
+          "estimate_m": 2687,
+          "reference_m": 2732.800355683595,
+          "error_m": 45.8,
+          "limit_m": 273.28,
+          "within": true
+        },
+        {
+          "percent": 50,
+          "estimate_m": 1926,
+          "reference_m": 1988.1829174658712,
+          "error_m": 62.183,
+          "limit_m": 198.818,
+          "within": true
+        },
+        {
+          "percent": 75,
+          "estimate_m": 921,
+          "reference_m": 953.1865784779794,
+          "error_m": 32.187,
+          "limit_m": 95.319,
+          "within": true
+        }
+      ]
+    },
+    "gpx_profile": {
+      "gpx": "16be1d6b23cb6a8e70f21aef19039773d95288fb8fd73ea1cd4c6266ca1391a5",
+      "reference": "GPX fuji",
+      "low_relief": false,
+      "within_all": true,
+      "checks": [
+        {
+          "percent": 0,
+          "estimate_m": 3246,
+          "reference_m": 3160.0901331275327,
+          "error_m": 85.91,
+          "limit_m": 316.009,
+          "within": true
+        },
+        {
+          "percent": 25,
+          "estimate_m": 2687,
+          "reference_m": 2671.64252823724,
+          "error_m": 15.357,
+          "limit_m": 267.164,
+          "within": true
+        },
+        {
+          "percent": 50,
+          "estimate_m": 1926,
+          "reference_m": 1936.2424587475848,
+          "error_m": 10.242,
+          "limit_m": 193.624,
+          "within": true
+        },
+        {
+          "percent": 75,
+          "estimate_m": 921,
+          "reference_m": 914.3043816462557,
+          "error_m": 6.696,
+          "limit_m": 91.43,
+          "within": true
+        }
+      ]
+    }
+  },
+  "kaga": {
+    "length_m": 54729,
+    "points": 3496,
+    "hills": 17,
+    "samples": 2191,
+    "copernicus": {
+      "gpx": "ade3c954c4c32476fc8a96eeb0b31232124341c12bbf7fdf8793ba0868f60632",
+      "reference": "Copernicus DEM GLO-30 kaga",
+      "low_relief": false,
+      "within_all": true,
+      "checks": [
+        {
+          "percent": 0,
+          "estimate_m": 2920,
+          "reference_m": 2898.126273905412,
+          "error_m": 21.874,
+          "limit_m": 289.813,
+          "within": true
+        },
+        {
+          "percent": 25,
+          "estimate_m": 2114,
+          "reference_m": 2148.749827775526,
+          "error_m": 34.75,
+          "limit_m": 214.875,
+          "within": true
+        },
+        {
+          "percent": 50,
+          "estimate_m": 1436,
+          "reference_m": 1498.9706566817647,
+          "error_m": 62.971,
+          "limit_m": 149.897,
+          "within": true
+        },
+        {
+          "percent": 75,
+          "estimate_m": 672,
+          "reference_m": 694.111215246955,
+          "error_m": 22.111,
+          "limit_m": 69.411,
+          "within": true
+        }
+      ]
+    },
+    "gpx_profile": {
+      "gpx": "ade3c954c4c32476fc8a96eeb0b31232124341c12bbf7fdf8793ba0868f60632",
+      "reference": "GPX kaga",
+      "low_relief": false,
+      "within_all": false,
+      "checks": [
+        {
+          "percent": 0,
+          "estimate_m": 2920,
+          "reference_m": 2308.303051227618,
+          "error_m": 611.697,
+          "limit_m": 230.83,
+          "within": false
+        },
+        {
+          "percent": 25,
+          "estimate_m": 2114,
+          "reference_m": 1684.8375067616103,
+          "error_m": 429.162,
+          "limit_m": 168.484,
+          "within": false
+        },
+        {
+          "percent": 50,
+          "estimate_m": 1436,
+          "reference_m": 1343.191258813094,
+          "error_m": 92.809,
+          "limit_m": 134.319,
+          "within": true
+        },
+        {
+          "percent": 75,
+          "estimate_m": 672,
+          "reference_m": 635.266536011191,
+          "error_m": 36.733,
+          "limit_m": 63.527,
+          "within": true
+        }
+      ]
+    }
+  },
+  "cm6": {
+    "length_m": 59153,
+    "points": 2711,
+    "hills": 11,
+    "samples": 2368,
+    "copernicus": {
+      "gpx": "97ecd0507c178af69e74e95109a0145d829b9341e739b29c203599ff65eb2320",
+      "reference": "Copernicus DEM GLO-30 cm6",
+      "low_relief": false,
+      "within_all": true,
+      "checks": [
+        {
+          "percent": 0,
+          "estimate_m": 3029,
+          "reference_m": 3007.3033106341777,
+          "error_m": 21.697,
+          "limit_m": 300.73,
+          "within": true
+        },
+        {
+          "percent": 25,
+          "estimate_m": 1856,
+          "reference_m": 1849.227250007005,
+          "error_m": 6.773,
+          "limit_m": 184.923,
+          "within": true
+        },
+        {
+          "percent": 50,
+          "estimate_m": 1011,
+          "reference_m": 982.5117737610748,
+          "error_m": 28.488,
+          "limit_m": 98.251,
+          "within": true
+        },
+        {
+          "percent": 75,
+          "estimate_m": 200,
+          "reference_m": 217.88663831431722,
+          "error_m": 17.887,
+          "limit_m": 30,
+          "within": true
+        }
+      ]
+    },
+    "gpx_profile": {
+      "gpx": "97ecd0507c178af69e74e95109a0145d829b9341e739b29c203599ff65eb2320",
+      "reference": "GPX cm6",
+      "low_relief": false,
+      "within_all": false,
+      "checks": [
+        {
+          "percent": 0,
+          "estimate_m": 3029,
+          "reference_m": 2599.7704120309704,
+          "error_m": 429.23,
+          "limit_m": 259.977,
+          "within": false
+        },
+        {
+          "percent": 25,
+          "estimate_m": 1856,
+          "reference_m": 1513.8476282798706,
+          "error_m": 342.152,
+          "limit_m": 151.385,
+          "within": false
+        },
+        {
+          "percent": 50,
+          "estimate_m": 1011,
+          "reference_m": 784.891257972518,
+          "error_m": 226.109,
+          "limit_m": 78.489,
+          "within": false
+        },
+        {
+          "percent": 75,
+          "estimate_m": 200,
+          "reference_m": 146.90081145786746,
+          "error_m": 53.099,
+          "limit_m": 30,
+          "within": false
+        }
+      ]
+    }
+  },
+  "mantra": {
+    "length_m": 32394,
+    "points": 1778,
+    "hills": 4,
+    "samples": 1297,
+    "copernicus": {
+      "gpx": "7eceae24141a7d1b48ba2a419df8e95212cabae17fe94739fe1a8ebc0ab8a24b",
+      "reference": "Copernicus DEM GLO-30 mantra",
+      "low_relief": false,
+      "within_all": true,
+      "checks": [
+        {
+          "percent": 0,
+          "estimate_m": 3017,
+          "reference_m": 3037.1320324588087,
+          "error_m": 20.132,
+          "limit_m": 303.713,
+          "within": true
+        },
+        {
+          "percent": 25,
+          "estimate_m": 1553,
+          "reference_m": 1590.0461212891435,
+          "error_m": 37.046,
+          "limit_m": 159.005,
+          "within": true
+        },
+        {
+          "percent": 50,
+          "estimate_m": 235,
+          "reference_m": 238.34730671126948,
+          "error_m": 3.347,
+          "limit_m": 30,
+          "within": true
+        },
+        {
+          "percent": 75,
+          "estimate_m": 158,
+          "reference_m": 168.64799451414945,
+          "error_m": 10.648,
+          "limit_m": 30,
+          "within": true
+        }
+      ]
+    },
+    "gpx_profile": {
+      "gpx": "7eceae24141a7d1b48ba2a419df8e95212cabae17fe94739fe1a8ebc0ab8a24b",
+      "reference": "GPX mantra",
+      "low_relief": false,
+      "within_all": false,
+      "checks": [
+        {
+          "percent": 0,
+          "estimate_m": 3017,
+          "reference_m": 3091.442717811164,
+          "error_m": 74.443,
+          "limit_m": 309.144,
+          "within": true
+        },
+        {
+          "percent": 25,
+          "estimate_m": 1553,
+          "reference_m": 1651.1184997803314,
+          "error_m": 98.118,
+          "limit_m": 165.112,
+          "within": true
+        },
+        {
+          "percent": 50,
+          "estimate_m": 235,
+          "reference_m": 306.70726100533716,
+          "error_m": 71.707,
+          "limit_m": 30.671,
+          "within": false
+        },
+        {
+          "percent": 75,
+          "estimate_m": 158,
+          "reference_m": 158.38697528052228,
+          "error_m": 0.387,
+          "limit_m": 30,
+          "within": true
+        }
+      ]
+    }
+  }
+}

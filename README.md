@@ -6,6 +6,8 @@
 
 [技术研究](docs/research.md) · [路线图](ROADMAP.md) · [验证记录](PROGRESS.md)
 
+[四条山地路线爬升复测](docs/hill-trials.md) · 生成地图时会比较 GPX 自带高程与 DEM 的剩余爬升，提示分歧明显的位置。
+
 ## 导入自己的路线
 
 [中文地图管理工具与安装说明](docs/v07.md) · [核对原始 GPX 和复制后的 PRG](docs/v07.md#核对原始路线和复制结果) · 已配置依赖时运行 `python map_manager.py`，选择 GPX，默认生成保留原厂活动记录的 Data Field。无桌面时可运行 `python prepare.py my-route.gpx --build --target field`。生成的 ZIP 可用 `python bundle.py /path/to/FR255-Pro.zip` 校验。仍需真机确认兼容性和容量。

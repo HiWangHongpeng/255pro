@@ -144,6 +144,32 @@ def prepare(gpx, corridor, offline, build, target='both', free_kib=None, output=
     return final
 
 
+def gpx_profile(gpx,route,params,estimates):
+    """与轨迹自带海拔交叉检查。缺点不插补，也不改写手表爬坡数据。"""
+    from climbs import resample, remaining_gain, smooth
+
+    points = [p for segment in ET.parse(gpx).iter()
+              if segment.tag.split('}')[-1] in ('trkseg','rte')
+              for p in segment if p.tag.split('}')[-1] in ('trkpt','rtept')]
+    try:
+        z = np.array([float(p.findtext('{*}ele')) for p in points])
+    except (ValueError,TypeError):
+        return dict(status='incomplete')
+    if len(z)!=len(route) or not np.isfinite(z).all() or z.min()<-500 or z.max()>9000:
+        return dict(status='invalid')
+    if np.ptp(z)==0:
+        return dict(status='constant')
+    scale = np.array(params[2:])*(111320/params[3])
+    distances = np.r_[0,np.cumsum(np.linalg.norm(np.diff(route,axis=0)*scale,axis=1))]
+    x,_,_ = resample(route,distances)
+    profile = smooth(np.interp(x,distances,z),2)
+    refs = np.interp(x[-1]*np.arange(4)/4,x,remaining_gain(profile))
+    mismatches = [25*i for i,(estimate,ref) in enumerate(zip(estimates,refs))
+                  if abs(estimate-ref)>max(30,ref*.1)]
+    return dict(status='different' if mismatches else 'within',
+                quarter_remaining_m=refs.round(2).tolist(),outside_percent=mismatches)
+
+
 def write_package(dest,gpx,corridor,build,route,bounds,files,osm,z,area,target,free_kib,progress):
     work = dest.parent
     dem = work/'dem.npz'
@@ -162,6 +188,7 @@ def write_package(dest,gpx,corridor,build,route,bounds,files,osm,z,area,target,f
     report['distance_m'] = round(sum(math.hypot((x-u)*sx,(y-v)*sy)*4
                                      for (x,y),(u,v) in zip(route,route[1:])),1)
     report["elevation"] = json.loads((generated/"climbs.json").read_text())
+    report['gpx_profile'] = gpx_profile(gpx,route,params,report['elevation']['quarter_remaining_m'])
     report['max_segments_per_tile'] = max(map(len,tiles.values()))
     report['layers'] = {name:sum((line>>28)==kind for tile in tiles.values() for line in tile)
                         for kind,name in enumerate(('contour','road','trail','route'))}

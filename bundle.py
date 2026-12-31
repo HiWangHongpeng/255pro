@@ -72,6 +72,12 @@ def summary(report):
              f"{report['distance_m']/1000:.2f} 公里  ·  两侧各 {report['corridor_m']} 米",
              f"{report['tiles']} 个分块  ·  {len(height['climbs'])} 段爬坡  ·  {up}",
              f"已检查 {report['coverage']['probes']:,} 个位置，等高距 40 米，未发现 DEM 缺测。"]
+    profile = report.get('gpx_profile')
+    if profile and profile['status']=='different':
+        places = '、'.join(f'{pct}%' for pct in profile['outside_percent'])
+        lines.append(f'路线进度 {places} 处的剩余爬升与 GPX 自带高程差异较大，请复核。')
+    elif profile and profile['status']!='within':
+        lines.append('GPX 自带海拔不完整、异常或恒定，无法交叉核对剩余爬升。')
     if 'contour_labels' in report:
         lines.append(f"已放置 {report['contour_labels']} 处高程标注，手表按可用空间显示。")
     for key,label in [('contour','等高线'),('road','道路'),('trail','山径')]:

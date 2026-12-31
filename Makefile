@@ -26,7 +26,7 @@ field app: map
 .PHONY: syntax
 syntax: map
 	npm install --cache build/npm-cache --prefix build/parser --ignore-scripts --no-audit --no-fund --no-save prettier@3.6.2 @markw65/prettier-plugin-monkeyc@1.0.71
-	node tests/parse.cjs tests/NavTrials.mc source/*.mc app/*.mc field/*.mc build/generated/Offline.mc
+	node tests/parse.cjs tests/HillTrials.mc tests/NavTrials.mc source/*.mc app/*.mc field/*.mc build/generated/Offline.mc
 
 .PHONY: sim
 sim: map
@@ -55,3 +55,11 @@ hk hk-sim hk-build:
 .PHONY: hk-nav
 hk-nav: hk
 	PYTHON="$(PYTHON)" bash tests/simulator.sh --hk-navigation
+
+.PHONY: hill-check hill-sim
+hill-check:
+	$(PYTHON) -m tools.hill_trials $(HILL_ARGS)
+	$(PYTHON) -m tools.check_ascent build/holdout/results/reference.csv $(addprefix build/holdout/results/,fuji.json kaga.json cm6.json mantra.json)
+
+hill-sim: hill-check
+	bash tests/hill_sim.sh
