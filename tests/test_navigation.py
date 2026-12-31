@@ -62,3 +62,16 @@ class BranchDrift(unittest.TestCase):
                 [930,10,300,170,0,10,300,168]])
             with self.assertRaisesRegex(ValueError,'短于'):
                 jumps(points[:-1])
+
+    def test_shortcut(self):
+        import numpy as np
+        from tools.nav_trials import shortcut
+        line = np.array([[0,0],[53000,0]],dtype=float)
+        points = shortcut(line)
+        self.assertEqual(len(points),27)
+        self.assertEqual(points[0],[375,375,0])
+        self.assertEqual(points[-1],[51270,51270,0])
+        with self.assertRaisesRegex(ValueError,'短于'):
+            shortcut(line/2)
+        with self.assertRaisesRegex(ValueError,'过近'):
+            shortcut(np.array([[0,0],[25800,0],[0,0]],dtype=float))

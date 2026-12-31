@@ -320,3 +320,40 @@ function wrongReturnTest(logger) {
     Test.assert(sites.size()==4 && falseReturns==0 && validReturns==4 && stale==0);
     return true;
 }
+
+// 模拟真实抄近路后，沿另一段路线向前走。不能一到达就确认，也不能一直卡住。
+(:test)
+function shortcutTest(logger) {
+    var route=TrialSites.shortcut() as Toybox.Lang.Array;
+    var nav=new Navigation();
+    var origin=route[0] as Toybox.Lang.Array;
+    nav.update(origin[1],origin[2],0);
+    Test.assert(!nav.uncertain && (nav.progress-origin[0]).abs()<2);
+    for (var s=1; s<=60; s++) {
+        nav.update(origin[1]+40000,origin[2],s*1000);
+    }
+    Test.assert(nav.off);
+    var accepted=null;
+    var returned=null;
+    for (var i=1; i<route.size(); i++) {
+        var p=route[i] as Toybox.Lang.Array;
+        var now=(60+i)*1000;
+        nav.update(p[1],p[2],now);
+        Test.assert(nav.distance<2);
+        if (nav.uncertain) {
+            Test.assert(accepted==null && nav.off && nav.matched==0 && nav.since==null);
+            Test.assertEqual("ROUTE ?",nav.label(now));
+        } else {
+            if (accepted==null) { accepted=i-1; }
+            Test.assert((nav.progress-p[0]).abs()<2);
+            Test.assert(nav.off==(i-1<accepted+10));
+            if (!nav.off && returned==null) {
+                returned=i-1;
+                Test.assertEqual("ON ROUTE",nav.label(now));
+            }
+        }
+    }
+    System.println("SHORTCUT accepted="+accepted+" returned="+returned+" progress="+nav.progress);
+    Test.assert(accepted!=null && accepted>=10 && accepted<=12 && returned==accepted+10);
+    return true;
+}

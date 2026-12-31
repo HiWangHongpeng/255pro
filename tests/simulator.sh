@@ -27,7 +27,6 @@ docker run --rm -i --network none -e TRIALS="$trials" --entrypoint bash "$image"
     export DISPLAY=:1
     Xvfb :1 -screen 0 1280x1024x24 &
     for target in field app; do
-        if [[ "$TRIALS" == 1 && "$target" == app ]]; then continue; fi
         echo "$target"
         monkeyc -w -t -f "$target.jungle" -d fr255 -y /tmp/test.der -o "$target.prg"
         simulator >/tmp/sim.log 2>&1 &
@@ -38,7 +37,8 @@ docker run --rm -i --network none -e TRIALS="$trials" --entrypoint bash "$image"
         cat /tmp/result
         expected=12
         if [[ "$target" == field ]]; then expected=17; fi
-        if [[ "$TRIALS" == 1 ]]; then expected=24; fi
+        # 香港路线的八项导航测试在两个目标中都运行。
+        if [[ "$TRIALS" == 1 ]]; then expected=$((expected+8)); fi
         if ((status>1)) || ! grep -Eq "^PASSED \(passed=$expected, failed=0, errors=0\)" /tmp/result; then
             tail -20 /tmp/sim.log
             exit 1

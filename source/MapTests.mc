@@ -343,14 +343,43 @@ function branchHistoryTest(logger) {
     Test.assert(spike.uncertain);
     spike.matchPoint(100.0,40.0,822000);
     Test.assert(!spike.uncertain && spike.progress==5100);
-    // 一分钟以后仍在 80 米内才继续限制。明确远离旧位置后允许重新选择。
+    // 一分钟后刚越过 80 米不能直接切换。沿新支路连续前进后才确认抄近路。
     var shortcut=new Navigation();
     shortcut.lines=[0,0,200,0,0,200,0,80,200,0,5000,200];
     shortcut.matchPoint(100.0,0.0,0);
     shortcut.matchPoint(100.0,80.0,60000);
     Test.assert(shortcut.uncertain && shortcut.progress==100);
-    shortcut.matchPoint(100.0,81.0,61000);
-    Test.assert(!shortcut.uncertain && shortcut.progress==5100);
+    for (var step=0; step<10; step++) {
+        shortcut.matchPoint(100.0+step*2,81.0,61000+step*1000);
+        Test.assert(shortcut.uncertain && shortcut.progress==100 && shortcut.matched==0);
+    }
+    shortcut.matchPoint(120.0,81.0,71000);
+    Test.assert(!shortcut.uncertain && shortcut.progress==5120 && shortcut.trial==null);
+    // 远处错误路段上的十米往复和失锁不能让原进度跳到终点附近。
+    var far=new Navigation();
+    far.lines=[0,0,200,0,0,200,0,120,200,0,5000,200];
+    far.matchPoint(100.0,0.0,0);
+    for (var sec2=1; sec2<=16; sec2++) {
+        far.matchPoint(100.0,-60.0,sec2*1000);
+    }
+    for (var k2=60; k2<=170; k2++) {
+        far.matchPoint(100.0+k2%11,120.0,k2*1000);
+        Test.assert(far.uncertain && far.progress==100 && far.since==null && far.off);
+    }
+    far.missing();
+    for (var move=0; move<=8; move++) {
+        far.matchPoint(100.0+2*move,120.0,180000+move*1000);
+    }
+    far.matchPoint(121.0,120.0,193000);
+    Test.assert(far.uncertain && far.progress==100 && far.off);
+    far.matchPoint(125.0,131.0,194000);
+    Test.assert(far.trial==null && far.off);
+    for (var back=0; back<=10; back++) {
+        far.matchPoint(100.0+back,0.0,195000+back*1000);
+        Test.assert(far.off==(back<10));
+    }
+    Test.assertEqual("ON ROUTE",far.label(205000));
+    Test.assert(!far.uncertain && far.progress==110);
     // 里程与坐标位移一致时，稀疏定位的大步进和沿原路返回均可确认。
     var straight=new Navigation();
     straight.lines=[0,0,300,0,0,300];

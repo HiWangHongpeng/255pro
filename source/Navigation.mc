@@ -107,12 +107,12 @@ class Navigation {
 
     // 超过一分钟未确认进度时，不再按旧里程给所有分支打分。
     // 仅在几何位置有歧义时，用旧里程排除相距很远的圈次，再观察一段前进。
-    function rejoin(x,y,now,nearest) {
+    function rejoin(x,y,now) {
         var reach=30+(now-matched)*0.006;
         var low=null;
         var high=null;
         var pick=null;
-        var best=nearest+5;
+        var best=distance+5;
         for (var i=0; i<lines.size(); i+=6) {
             var ax=x-lines[i];
             var ay=y-lines[i+1];
@@ -124,7 +124,7 @@ class Navigation {
             ax-=t*dx;
             ay-=t*dy;
             var d=Math.sqrt(ax*ax+ay*ay);
-            if (d>=nearest+5 || d>10) { continue; }
+            if (d>=distance+5 || d>10) { continue; }
             if (low==null || at<low) { low=at; }
             if (high==null || at>high) { high=at; }
             if (d<best) { best=d; pick=at; }
@@ -133,10 +133,14 @@ class Navigation {
             trial=null;
             return null;
         }
-        // 起始时刻、坐标、候选里程、上次时刻与里程、样本数。单点跳变重新观察。
+        return followTrial(x,y,now,pick,false);
+    }
+
+    // 重叠分支与远处重新入线分别观察，禁止拼接两种候选的移动距离。
+    function followTrial(x,y,now,pick,far) {
         var a=trial;
-        if (a==null || now-a[0]>30000 || (pick-a[5]).abs()>6+(now-a[4])*0.008) {
-            trial=[now,x,y,pick,now,pick,1];
+        if (a==null || a[7]!=far || now-a[0]>30000 || (pick-a[5]).abs()>6+(now-a[4])*0.008) {
+            trial=[now,x,y,pick,now,pick,1,far];
             return null;
         }
         if (now<=a[4]) { return null; }
@@ -152,6 +156,14 @@ class Navigation {
         return pick;
     }
 
+    // 单独计算直线位移，让局部变量在逐线段投影前退出字段调用栈。
+    function displacement(x,y) {
+        if (matched==null) { return 0.0; }
+        var mx=x-previousX;
+        var my=y-previousY;
+        return Math.sqrt(mx*mx+my*my);
+    }
+
     function matchPoint(x,y,now) {
         if (last!=null && now-last>=5000) { missing(); }
         if (lost) { recovered=now; lost=false; }
@@ -159,15 +171,9 @@ class Navigation {
         last=now;
         // 近距离折返时，连续噪声可能让进度沿来路倒退。参考值随时间衰减。
         var reference = prior && recentPeak!=null ? recentPeak-(now-matched)*0.0003 : null;
-        var expected = 0.0;
-        // 分支评分与跳变过滤共用一次位移计算，避免增加字段调用栈上的局部变量。
-        if (matched!=null) {
-            var mx=x-previousX;
-            var my=y-previousY;
-            expected=Math.sqrt(mx*mx+my*my);
-        }
+        var expected=displacement(x,y);
         var best=1000000.0;
-        var nearest=1000000.0;
+        distance=1000000.0;
         var along=0.0;
         var ambiguous=false;
         for (var i=0; i<lines.size(); i+=6) {
@@ -179,7 +185,7 @@ class Navigation {
             ax-=t*dx;
             ay-=t*dy;
             var d=Math.sqrt(ax*ax+ay*ay);
-            if (d<nearest) { nearest=d; backX=-ax; backY=-ay; }
+            if (d<distance) { distance=d; backX=-ax; backY=-ay; }
             var at=lines[i+4]+t*lines[i+5];
             // 对重叠路段优先选择与上次进度和本次位移一致的分支。
             var cost=d;
@@ -203,33 +209,36 @@ class Navigation {
                 ambiguous=true;
             }
         }
-        distance=nearest;
-        if (ambiguous && nearest<=10 && !prior && matched!=null && now-matched<=300000) {
-            var confirmed=rejoin(x,y,now,nearest);
+        if (ambiguous && distance<=10 && !prior && matched!=null && now-matched<=300000) {
+            var confirmed=rejoin(x,y,now);
             if (confirmed!=null) {
                 along=confirmed;
                 ambiguous=false;
                 trial=null;
             }
-        } else {
+        } else if (ambiguous) {
             trial=null;
         }
-        // 分支评分只用最近一分钟。更早的可靠里程仅用于拦截仍在原地附近、
-        // 按经过时间和直线位移无法解释的跳变，不用于优先选择旧路段。
-        if (matched!=null && (prior || expected<=80) && !ambiguous && nearest<=50) {
+        // 一分钟后离旧点超过 80 米也可能只是漂移。不能只凭静止位置切换圈次。
+        if (matched!=null && !ambiguous && distance<=50) {
             var jump=(along-progress).abs();
             if (jump>150 && jump>expected+30+(now-matched)*0.006) {
-                // 虽靠近另一段 GPX，里程跳变仍不可信。中断确认，但保留已发出的偏航。
-                uncertain=true;
-                since=null;
-                returned=null;
-                return;
+                // 实际抄近路时，允许沿清晰的新路段持续前进后重新入线。
+                var canRejoin=!prior && expected>80 && distance<=10;
+                if (!canRejoin) { trial=null; }
+                if (!canRejoin || followTrial(x,y,now,along,true)==null) {
+                    uncertain=true;
+                    since=null;
+                    returned=null;
+                    return;
+                }
             }
         }
-        uncertain=ambiguous || nearest>50;
-        alert(nearest,now);
+        if (!ambiguous) { trial=null; }
+        uncertain=ambiguous || distance>50;
+        alert(distance,now);
         // 刚返回又离开、或进入重合路段时，不继续显示先前的成功提示。
-        if (nearest>25 || uncertain) { returned=null; }
+        if (distance>25 || uncertain) { returned=null; }
         if (!uncertain) {
             recentPeak=reference!=null && reference>along ? reference : along;
             matched=now;

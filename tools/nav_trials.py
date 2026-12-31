@@ -66,6 +66,19 @@ def jumps(route):
     return samples
 
 
+def shortcut(route):
+    """从去程 375 米处抄近路，在回程第 51,220 米起每次前进两米。"""
+    distance = np.r_[0,np.cumsum(np.linalg.norm(np.diff(route,axis=0),axis=1))]
+    along = np.r_[375,np.arange(51220,51271,2)]
+    if distance[-1]<along[-1]:
+        raise ValueError('路线短于捷径测试位置')
+    points = np.stack([np.interp(along,distance,c) for c in route.T],axis=1)
+    if (np.linalg.norm(points[1:]-points[0],axis=1).min()<=80 or
+            np.linalg.norm(points[-1]-points[1])<40):
+        raise ValueError('回程测试段离旧点过近或折返')
+    return np.column_stack((along,points)).tolist()
+
+
 def export(path,target):
     if hashlib.sha256(path.read_bytes()).hexdigest()!='a668f55a2fa09d29874fcf240446669654ebf19829b794fc550fa29d4c2158b1':
         raise ValueError('请先运行 make hk 获取固定路线')
@@ -75,7 +88,8 @@ def export(path,target):
         return ',\n'.join('['+','.join(map(str,row))+']' for row in values)
     expected = return_distances(route,sites)
     target.write_text('(:test)\nclass TrialSites {\n static function points() { return [\n'+
-                      rows(sites)+'\n ]; }\n static function jumps() { return [\n'+rows(jumps(route))+
+                      rows(sites)+'\n ]; }\n static function shortcut() { return [\n'+rows(shortcut(route))+
+                      '\n ]; }\n static function jumps() { return [\n'+rows(jumps(route))+
                       '\n ]; }\n static function offsets() { return '+str(list(OFFSETS))+
                       '; }\n static function distances() { return [\n'+rows(expected)+'\n ]; }\n}\n')
     for row in sites:
