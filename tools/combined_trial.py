@@ -53,8 +53,12 @@ if __name__=='__main__':
     parser.add_argument('folder',type=Path)
     parser.add_argument('gpx',type=Path)
     parser.add_argument('goal',type=int)
+    parser.add_argument('--height',action='store_true',help='使用缓存高程生成三组对照输入')
     args=parser.parse_args()
     meta,raw,at,gap=inputs(args.folder,args.gpx,args.goal)
-    with (args.folder/'paired/bj.gpx').open('xb') as f:
+    if args.height:
+        from tools.sim_elevation import with_heights
+        raw=with_heights(raw,meta,Path('build/cache'))
+    with (args.folder/('height' if args.height else 'paired')/'bj.gpx').open('xb') as f:
         f.write(raw)
     print(SECONDS)

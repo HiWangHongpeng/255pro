@@ -16,20 +16,26 @@ else
     scenario=seam
     modes=(lap no-lap)
 fi
+if [[ ${3:-} == --height ]]; then
+    out="$folder/height"
+fi
 test -s "$folder/field.prg"
 test -s "$program2"
 if cmp -s "$program2" "$folder/field.prg"; then exit 2; fi
 mkdir "$out"
 cp "$program2" "$out/$other.prg"
-if [[ ${3:-} == --combined ]]; then
+if [[ ${3:-} == --combined || ${3:-} == --height ]]; then
     modes=(combined)
-    seconds=$(python -m tools.combined_trial "$folder" "${4:?请指定 GPX}" "${5:?请指定目标米数}")
+    flags=()
+    if [[ $3 == --height ]]; then flags+=(--height); fi
+    seconds=$(python -m tools.combined_trial "$folder" "${4:?请指定 GPX}" "${5:?请指定目标米数}" "${flags[@]}")
 else
     python -m tools.beijing_trial "$out/bj.gpx" --scenario "$scenario"
 fi
 image=$(sed -n 's/^image=//p' tests/simulator.sh)
 prefix=fr255-bj-pair-$(python -c 'import uuid;print(uuid.uuid4().hex)')-
 slots=(map "$other")
+if [[ ${3:-} == --height ]]; then slots+=(single); fi
 cleanup() {
     for slot in "${slots[@]}"; do docker rm -f "$prefix$slot" >/dev/null 2>&1 || true; done
 }
@@ -49,7 +55,7 @@ wait_all
 for slot in "${slots[@]}"; do
     c=$prefix$slot
     program=$folder/field.prg
-    if [[ $slot == "$other" ]]; then program=$out/$other.prg; fi
+    if [[ $slot != map ]]; then program=$out/$other.prg; fi
     docker cp tests/stop_display.py "$c:/tmp/stop_display.py"
     docker cp tests/stationary_display.py "$c:/tmp/test.py"
     docker cp "$program" "$c:/tmp/f.prg"
@@ -76,7 +82,7 @@ for mode in "${modes[@]}"; do
     fi
     for slot in "${slots[@]}"; do
         opts=(--checked)
-        if [[ $slot == control ]]; then opts+=(--control); fi
+        if [[ $slot == control || $slot == single ]]; then opts+=(--control); fi
         docker exec "$prefix$slot" python3 /tmp/stop_display.py prepare "${opts[@]}" &
         pids+=($!)
     done
@@ -84,6 +90,7 @@ for mode in "${modes[@]}"; do
     start=$(python -c 'import time;print(time.monotonic()+5)')
     echo "$mode 开始 $(date -u)"
     for slot in "${slots[@]}"; do
+        if [[ $slot == single ]]; then extra=(--omit-lap); fi
         docker cp "$prefix$slot:/tmp/ready.z" "$d/$slot.ready.z"
         docker exec "$prefix$slot" python3 /tmp/test.py "$start" field "$seconds" --memory --frames --defer-frames --ahead "${extra[@]}" > "$d/$slot.ui" &
         pids+=($!)

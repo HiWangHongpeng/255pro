@@ -1,5 +1,7 @@
 # 原厂活动计时与分圈核对
 
+[离线海拔与分圈复核](beijing-height.md)可核对 FIT 的累计爬升和逐点高度。西山模拟器记录存在高程异常，真机表现待测。
+
 ## 现场操作与 FIT 配对
 
 可由观察员在[离线记录页](observer.md)实时点按，或使用下面的 CSV 模板。通过 `python -m tools.observer_check build/outdoor/field01.fit` 可单独核对一份 FIT 的计时和操作，无需起终点 GPX。

@@ -99,8 +99,8 @@ def replay_stats(fixes,start,route):
                 max_m=round(max(errors),2),over_30m=sum(e>30 for e in errors))
 
 
-_Sample = namedtuple('_Sample', 'timestamp position_lat position_long distance heart_rate cadence name developer_count developer_value',
-                     defaults=('record',0,False))
+_Sample = namedtuple('_Sample', 'timestamp position_lat position_long distance heart_rate cadence name developer_count developer_value altitude enhanced_altitude',
+                     defaults=('record',0,False,None,None))
 
 
 def _compact_messages(data):
@@ -115,6 +115,7 @@ def _compact_messages(data):
         m = row.message
         if m.name=='record':
             yield _Sample(m.timestamp,m.position_lat,m.position_long,m.distance,m.heart_rate,m.cadence,
+                          altitude=m.altitude,enhanced_altitude=m.enhanced_altitude,
                           developer_count=len(m.developer_fields),
                           developer_value=any(f.has_value() for f in m.developer_fields))
         else:

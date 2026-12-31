@@ -5,6 +5,7 @@ import shutil
 from playwright.sync_api import sync_playwright
 from tools.activity_fit import inspect
 from tools.fit_distance import aligned
+from tools.fit_elevation import inspect as elevations
 
 def verify(html,folder,long_folder=None,mile=False):
     def sample_path(mode,slot):
@@ -34,10 +35,11 @@ def verify(html,folder,long_folder=None,mile=False):
                                ('distance','distance_m'),('pauses','pauses'),('manual','manual_laps'),
                                ('auto','distance_laps'),('timer','timer_s')]:
                 assert actual[left]==stats[right],(path,left,actual[left],stats[right])
+            assert actual['height']==elevations(path),actual['height']
             assert actual['aligned']==expected,(actual['aligned'],expected)
-            assert page.locator('.comparegrid>div').count()==1
+            assert page.locator('.comparegrid:not(.heights)>div').count()==1
             if expected['pairs']:
-                assert f"{expected['fit_m']:.2f} m" in page.locator('.comparegrid').inner_text()
+                assert f"{expected['fit_m']:.2f} m" in page.locator('.comparegrid:not(.heights)').inner_text()
             if stats.get('end_trace'):
                 assert actual['trace']
                 for key,value in actual['trace'].items():
@@ -80,7 +82,7 @@ def verify(html,folder,long_folder=None,mile=False):
                     assert page.evaluate('document.documentElement.scrollWidth<=innerWidth')
                 read('stock',sample_path(mode,'control'))
                 assert page.locator('thead th').count()==3
-                assert page.locator('.comparegrid>div').count()==2
+                assert page.locator('.comparegrid:not(.heights)>div').count()==2
                 page.locator('#clear').click()
                 assert not page.locator('#result').inner_text()
         sample=sample_path('lap','map')

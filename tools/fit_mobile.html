@@ -33,7 +33,7 @@ th:first-child,td:first-child{text-align:left;width:43%}thead{background:#e9f4f1
 <main>
 <header>FR255 PRO　/　离线 FIT 检查</header>
 <h1>原厂运动记录保留了什么？</h1>
-<p>选择原始 .fit 文件，核对计时、位置和分圈。可单独查看一份，也可比较同一路线的两次活动。</p>
+<p>选择原始 .fit 文件，核对计时、位置、分圈和高程。可单独查看一份，也可比较同一路线的两次活动。</p>
 <section class="card"><div class="row">
 <label>① 原厂无字段<input type="file" id="stock" accept=".fit"></label>
 <label>② 使用地图字段<input type="file" id="field" accept=".fit"></label>
@@ -52,6 +52,7 @@ th:first-child,td:first-child{text-align:left;width:43%}thead{background:#e9f4f1
 <p>只支持单项活动、标准 FIT 时间戳和完整计时事件。检查文件 CRC。以开始至停止的整秒事件建立计时区间，扣除暂停，包含首尾至最近位置的间隔。间隔超过 5 秒会提示复核。智能记录、失锁、信号遮挡和路况均可能影响记录间隔。</p>
 <p>位置数只统计计时区间内有完整经纬度的 record。摘要与末条定位的距离不是到实际终点的误差。分圈重合只按 FIT 原始坐标精确判断，往返路线也可能出现重合。没有摘要坐标时保留未知。</p>
 <p>相同区间的里程只比较同一段计时内相隔 1 至 5 秒的相邻记录。两端都要有坐标和累计里程，跳过重复时间戳和里程回退。定位连线按球面距离求和，不计算高度变化。覆盖时长以整秒计时事件为准。</p>
+<p>优先使用增强海拔，缺失时读取普通海拔。海拔超出 −500 至 9,000 米或相邻 1 至 5 秒的海拔相差超过 100 米会提示复核。分圈总数不符或某圈缺值时相应圈和显示未知。</p>
 <p>仅供初筛。文件结构有效不能证明每个采样都保留，也不能证明同步和真机验收通过。正式验证需结合现场标记、操作日志和两套解码器。不要把模拟记录上传为个人活动。</p>
 </details>
 </main>
@@ -81,8 +82,8 @@ function decode(bytes) {
     requireFit(!crc(bytes),'文件 CRC 不符，可能损坏或未传完');
     const output={0:[],18:[],19:[],20:[],21:[],34:[]};
     const formats={
-        0:{0:0},18:{8:6,9:6,26:4,38:5,39:5},19:{2:6,5:5,6:5,24:0,253:6},
-        20:{0:5,1:5,3:2,4:2,5:6,253:6},21:{0:0,1:0,253:6},34:{1:4}
+        0:{0:0},18:{8:6,9:6,22:4,23:4,26:4,38:5,39:5},19:{2:6,5:5,6:5,21:4,22:4,24:0,253:6},
+        20:{0:5,1:5,2:4,3:2,4:2,5:6,78:6,253:6},21:{0:0,1:0,253:6},34:{1:4}
     };
     const widths={0:1,2:1,4:2,5:4,6:4};
     const defs=[];
@@ -174,6 +175,57 @@ function aligned(active,elapsed) {
         fit_m:pairs?cm/100:null,skipped};
 }
 function same(a,b) { return !!a && !!b && a[0]===b[0] && a[1]===b[1]; }
+function elevation(active,session,laps) {
+    const total=key=>laps.length && laps.length===session[26] && laps.every(l=>l[key]!=null)?
+        laps.reduce((s,l)=>s+l[key],0):null;
+    let samples=0,min=Infinity,max=-Infinity,pairs=0,seconds=0,up=0,down=0,largest=null;
+    const origin=active[0]?.start;
+    for(let i=0;i<active.length;i++) {
+        const a=active[i-1],b=active[i];
+        if(b.h==null) continue;
+        samples++;min=Math.min(min,b.h);max=Math.max(max,b.h);
+        if(!a || a.h==null || a.span!==b.span || b.t===a.t || b.t-a.t>5 ||
+            active[i-2]?.t===a.t || active[i+1]?.t===b.t) continue;
+        const diff=b.h-a.h;
+        pairs++; seconds+=b.t-a.t;
+        up+=Math.max(0,diff);down+=Math.max(0,-diff);
+        if(!largest || Math.abs(diff)>Math.abs(largest.change_m*5))
+            largest={at_s:a.t-origin,span_s:b.t-a.t,change_m:diff/5};
+    }
+    return {samples,missing:active.length-samples,min_m:samples?min/5:null,max_m:samples?max/5:null,
+        ascent_m:session[22]??null,descent_m:session[23]??null,lap_ascent_m:total(21),lap_descent_m:total(22),
+        pairs,seconds,up_m:pairs?up/5:null,down_m:pairs?down/5:null,largest};
+}
+function heightChart(active,span,range) {
+    if(!range.samples) return '';
+    // 每列只画实际采样的最低和最高值。停表时段和缺测列留白。
+    const bins=new Map();
+    for(const r of active) {
+        if(r.h==null)continue;
+        const i=Math.round((r.t-r.start)*239/span);
+        const [lo,hi]=bins.get(i)||[r.h,r.h];
+        bins.set(i,[Math.min(lo,r.h),Math.max(hi,r.h)]);
+    }
+    const y=h=>Math.round(5+65*(range.max_m-h/5)/Math.max(.2,range.max_m-range.min_m));
+    const lines=Array.from(bins,([i,[lo,hi]])=>'M'+i+' '+y(hi)+'V'+(y(lo)+1)).join('');
+    return '<svg viewBox="-2 0 244 76" role="img" aria-label="各时段的海拔范围" style="width:100%;background:#deede8;border-radius:6px">'+
+        '<path stroke="#006758" stroke-width="1.8" stroke-linecap="round" d="'+lines+'"/></svg>'+
+        '<div class="reading"><span>开始</span><span>经过 '+clock(span)+'</span></div>';
+}
+function heights(groups) {
+    const pair=(a,b)=>fmt(a,' m')+' / '+fmt(b,' m');
+    const cards=groups.map(([name,d])=>{
+        const h=d.height,j=h.largest;
+        const note=j?'最大相邻变化在开始后 '+j.at_s+' 秒，'+j.span_s+' 秒内变化 '+j.change_m+' 米。':'缺少可连续核对的海拔记录。';
+        const title=h.samples?h.min_m+' 至 '+h.max_m+' m':'无海拔';
+        return '<div><h3>'+name+' · '+title+'</h3>'+d.profile+
+          '<p>海拔 '+h.samples+' 条，缺测 '+h.missing+' 条</p>'+
+          '<p>活动　'+pair(h.ascent_m,h.descent_m)+'<br>圈和　'+pair(h.lap_ascent_m,h.lap_descent_m)+
+          '<br>逐点　'+pair(h.up_m,h.down_m)+'</p><small>逐点覆盖 '+h.seconds+' 秒。'+note+'</small></div>';
+    });
+    return '<h2 class="compare">海拔与爬升 / 下降</h2><div class="comparegrid heights">'+cards.join('')+
+        '</div><p class="small">各图独立设置纵轴。每列显示对应时段内实际记录的海拔范围。逐点值仅累加相邻 1 至 5 秒的高度变化，跳过同秒多条、暂停和缺测。未滤波，不能直接代替原厂累计爬升。</p>';
+}
 function analyze(bytes) {
     const data=decode(bytes),session=data[18][0],laps=data[19];
     const events=data[21].filter(e=>e[0]===0);
@@ -219,7 +271,8 @@ function analyze(bytes) {
         if (r[3]>0) hr++;
         if (r[4]>0) cadence++;
         const p=point(r,0);
-        active.push({p,t,cm:r[5],span:j});
+        const altitude=r[78]??r[2];
+        active.push({p,t,cm:r[5],span:j,h:altitude==null?null:altitude-2500,start:spans[0].start});
         if (!p) continue;
         gapTo(spans[j].offset+t-spans[j].start,p,j);
         if (trace && t>boundary) {
@@ -229,7 +282,9 @@ function analyze(bytes) {
         fix=p; points++;
     }
     gapTo(elapsed,null,spans.length-1);
-    return {points,trace,aligned:aligned(active,elapsed),longest:points?longest:null,over:points?over:null,maxGap:points?maxGap:null,hr,cadence,
+    const height=elevation(active,session,laps);
+    const profile=heightChart(active,spans.at(-1).end-spans[0].start,height);
+    return {points,trace,height,profile,aligned:aligned(active,elapsed),longest:points?longest:null,over:points?over:null,maxGap:points?maxGap:null,hr,cadence,
         distance:session[9]==null?null:session[9]/100,timer:session[8]==null?null:session[8]/1000,
         pauses:spans.length-1,laps:laps.length,declared:session[26]??null,
         manual:laps.filter(l=>l[24]===0).length,auto:laps.filter(l=>l[24]===2).length,
@@ -256,6 +311,10 @@ const rows=[
 ];
 function warnings(d) {
     const list=[];
+    if(d.height.max_m>9000 || (d.height.min_m!=null && d.height.min_m< -500))
+        list.push('海拔超出常见地表范围，请核对输入与传感器');
+    if(d.height.largest && Math.abs(d.height.largest.change_m)>100)
+        list.push('5 秒内高度变化超过 100 米，请复核相关时段');
     if (!d.points) list.push('计时期间没有可用定位');
     if (d.over) list.push('有 '+d.over+' 个定位间隔超过 5 秒');
     if (d.earlier) list.push('摘要终点与第 '+d.earlier+' 圈重合，和末圈不同');
@@ -266,6 +325,28 @@ function warnings(d) {
     return list;
 }
 // 只用仓库里的模拟样本画图。个人活动始终只展示从该文件解码的对照值。
+function heightExample(rows) {
+    const panel=qs('plot');
+    const lo=Math.floor(Math.min(...rows.map(r=>Math.min(r[1],r[2])))/100)*100;
+    const hi=Math.ceil(Math.max(...rows.map(r=>Math.max(r[1],r[2])))/100)*100;
+    const y=v=>142-125*(v-lo)/(hi-lo);
+    const x=t=>48+t*1.44;
+    const dots=(color,i)=>rows.map(r=>'<circle fill="'+color+'" cx="'+x(r[0])+'" cy="'+y(r[i])+'" r="2"/>').join('');
+    panel.innerHTML='<h3>地图组 · 同位置海拔对照</h3>'+
+      '<svg viewBox="0 0 356 170" role="img" aria-label="橙色为 FIT 高程，青色为制图 DEM" font-size="11" fill="#dbe8e6">'+
+      [hi,0,lo].filter((v,i,a)=>lo<=v && v<=hi && a.indexOf(v)===i).map(v=>'<path d="M46 '+y(v)+'H341" stroke="#3a5056"/><text x="41" y="'+(4+y(v))+'" text-anchor="end">'+v+'</text>').join('')+
+      dots('#ffbf66',1)+dots('#70e5ce',2)+'<path id="heightCursor" stroke="#fff" d="M0 8V147"/>'+
+      '<text x="46" y="162">0 秒</text><text x="338" y="162" text-anchor="end">200 秒</text></svg>'+
+      '<input type="range" id="sample" min="0" step="1" max="'+(rows.length-1)+'" aria-label="逐点查看高程"><output id="values" for="sample"></output>'+
+      '<p class="small">橙色为 FIT，青色为同位置的制图 DEM。纵轴单位为米。只显示能匹配到参考高程的记录。两组都有异常，不能用来校正手表。</p>';
+    const slider=qs('sample');
+    slider.oninput=()=>{
+        const [t,h,ref]=rows[slider.valueAsNumber];
+        qs('heightCursor').setAttribute('transform','translate('+x(t)+' 0)');
+        qs('values').textContent='第 '+t+' 秒 · FIT '+h.toFixed(1)+' m · DEM '+ref.toFixed(2)+' m';
+    };
+    slider.value=0; slider.oninput();
+}
 function chart({samples,lap}) {
     const panel=qs('plot');
     const left=36,right=344;
@@ -337,7 +418,7 @@ function show(buffers,mode) {
     if (!groups.length) return;
     if (groups.length===2 && buffers[0].length===buffers[1].length &&
         buffers[0].every((x,i)=>buffers[1][i]===x)) throw new Error('两份文件完全相同，请选择不同的活动。');
-    const caption=mode?'模拟器 · '+(mode==='lap'?'有手动分圈':'无手动分圈'):'本地文件';
+    const caption=mode?'模拟器 · '+qs(mode).textContent:'本地文件';
     const titles=groups.map(([name])=>'<th>'+name+'</th>').join('');
     const cells=rows.map(([label,key,format=v=>fmt(v)])=>'<tr><td>'+label+'</td>'+
         groups.map(([,data])=>'<td>'+format(data[key])+'</td>').join('')+'</tr>').join('');
@@ -346,7 +427,7 @@ function show(buffers,mode) {
         return issues.length?'<div class="warn"><b>'+name+'</b> · '+issues.join('。')+'。</div>':'';
     });
     qs('result').innerHTML='<h2>'+caption+'</h2><p class="small">文件 CRC 通过。记录稀疏不等于字段导致丢点。</p>'+
-        '<table><thead><tr><th>记录项目</th>'+titles+'</tr></thead><tbody>'+cells+'</tbody></table>'+groups.map(detail).join('')+distances(groups)+checks.join('');
+        '<table><thead><tr><th>记录项目</th>'+titles+'</tr></thead><tbody>'+cells+'</tbody></table>'+groups.map(detail).join('')+heights(groups)+distances(groups)+checks.join('');
 }
 let revision=0;
 function reset(mode=null) {
@@ -368,6 +449,12 @@ async function readLocal() {
 }
 files.forEach(el=>el.onchange=readLocal);
 if (examples) {
+    if (examples.height) {
+        document.querySelector('#example p').textContent='西山 · 两次模拟都在第 13 秒手动分圈，第 26 秒暂停，第 35 秒恢复。坐标和时间相同，切换查看补入地形海拔前后的记录。纯计时字段也运行 Connect IQ。选择示例将清空上方文件。';
+        qs('lap').textContent='含 DEM 海拔';
+        qs('no-lap').textContent='缺少海拔';
+        document.querySelector('#example small').textContent='第 85 秒地图画面 · © OpenStreetMap 贡献者，ODbL · Geofabrik · AWS Terrain Tiles Skadi';
+    }
     if (examples.mile) {
         document.querySelector('#example p').textContent='全市四米版 · 向东连续回放 4 分钟。手动组在第 120 秒按一次分圈键，两组均未暂停。纯计时字段也使用 Connect IQ。选择示例将清空上方文件。';
         if (examples.lap.chart) document.querySelector('#example p').textContent='全市四米版 · 同一条轨迹连续回放 4 分钟，依次向东北、东、东南、南、西和北移动。手动组在第 120 秒分圈。选择示例将清空上方文件。';
@@ -382,9 +469,10 @@ if (examples) {
                 const sample=examples[mode];
                 show(sample.fits.map(b=>Uint8Array.from(atob(b),c=>c.charCodeAt(0))),mode);
                 if (sample.chart) chart(sample.chart);
+                if (sample.readings) heightExample(sample.readings);
                 const frame=document.createElement('img');
                 frame.src='data:image/png;base64,'+sample.image;
-                frame.alt=examples.mile?'全市四米版回放第 121 秒':'增强版回放第 90 秒';
+                frame.alt=examples.height?'西山回放第 85 秒':examples.mile?'全市四米版回放第 121 秒':'增强版回放第 90 秒';
                 qs('images').append(frame);
             } catch(e) { qs('error').textContent=e.message; }
         };

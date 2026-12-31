@@ -45,8 +45,9 @@ def activity(path,route):
     windows_s=[[(start-timers[0][0])/1000,(end-timers[0][0])/1000] for start,end in timers]
     return dict(decoded=decoded,fixes=fixes,timers=windows_s,lap_inputs=[hits(end_point(m),route) for m in laps],
                 summary_input=hits(end_point(session),route),
+                end_trace=stats.get('end_trace'),
                 **{key:stats[key] for key in ('crc','timer_s','timer_gps','distance_m','max_gap_s',
-                  'over_5s','finish','lap_check','lap_positions','end_trace','hr_samples')})
+                  'over_5s','finish','lap_check','lap_positions','hr_samples')})
 
 
 def region(image):
@@ -155,13 +156,16 @@ def long_gaps(row,other_inputs,displayed):
     return gaps
 
 
-def compare(folder,gpx,goal,base,out):
+def compare(folder,gpx,goal,base,out,*,elevation=False):
     meta,raw,at,gap=inputs(folder,gpx,goal)
     data=json.loads((base/'report.json').read_text())
     compatible(data,meta)
     if check_base(base,data)!=meta['basemap']['resource_sha256']:
         raise ValueError('参考底图与安装包不一致')
-    root=folder/'paired'
+    if elevation:
+        from tools.sim_elevation import with_heights
+        raw=with_heights(raw,meta,Path('build/cache'))
+    root=folder/('height' if elevation else 'paired')
     run=root/'combined'
     src=root/'bj.gpx'
     if src.read_bytes()!=raw:
