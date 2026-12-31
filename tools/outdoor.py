@@ -131,6 +131,8 @@ def review(row, fit):
             issues.append('计时段内有整秒未写入 record，请核实每秒记录设置并对照原厂活动')
         if seconds['recorded_without_position_s']:
             issues.append('部分整秒有运动记录但没有位置，请核实卫星定位状态')
+    if any((r['recorded_delta_m'] or 0)>0 for r in fit.get('repeated_positions',())):
+        issues.append('连续超过 5 秒逐秒坐标相同且里程增加，请核对停留、定位及里程来源')
     if fit['over_5s']:
         issues.append('有超过 5 秒的位置间隙，请结合失锁记录和对照活动核查')
     if not fit['hr_samples']:
@@ -236,6 +238,10 @@ def audit(rows,folder,observations=None):
         except TimerSequenceError as error:
             raise TimerSequenceError(f'{name} {error}。可用 python -m tools.fit_crosscheck '
                                      f'--timer-events 复核该活动的原始事件') from error
+        if name in tracks:
+            tracks[name].repeats = [(r['start_s'], r['end_s'])
+                                    for r in fit.get('repeated_positions',())
+                                    if (r['recorded_delta_m'] or 0)>0]
         actions,observer = read_observations(path)
         if actions is not None:
             fit['action_check'],fit['clock_check'] = compare_clocks(actions,fit)

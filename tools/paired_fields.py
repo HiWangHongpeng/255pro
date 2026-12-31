@@ -1,4 +1,4 @@
-"""核对同一 GPX 的两个断网实例所用程序、回放时刻、屏幕采样和独立保存的 FIT。"""
+"""核对同一轨迹 的两个断网实例所用程序、回放时刻、屏幕采样和独立保存的 FIT。"""
 import re
 
 from bundle import digest
@@ -18,20 +18,21 @@ def observations(path, field, seconds):
     return zero, dict(actions_ms=actions, red_ms=changes, max_sample_gap_ms=gap)
 
 
-def paired_replay(folder, inputs_by_name, seconds):
+def paired_replay(folder, inputs_by_name, seconds, *, fit_route=None):
+    ext = "fit" if fit_route is not None else "gpx"
     runs, pairs, seen, programs, inputs = {}, {}, set(), {}, {}
     for name, expected in inputs_by_name.items():
-        gpx = folder/f'{name}.gpx'
-        if gpx.read_bytes() != expected:
+        source = folder/f'{name}.{ext}'
+        if source.read_bytes() != expected:
             raise ValueError('回放轨迹与实验计划不符')
-        inputs[name] = digest(gpx)
-        route = playback(gpx)
+        inputs[name] = digest(source)
+        route = playback(source) if fit_route is None else fit_route
         runs[name] = {}
         clocks = []
         for field in FIELDS:
             base = folder/f'{name}-{field}'
             hashes = base.with_suffix('.sha256').read_text().splitlines()
-            if (len(hashes) != 2 or hashes[1] != inputs[name]+'  /tmp/a.gpx' or
+            if (len(hashes) != 2 or hashes[1] != inputs[name]+f'  /tmp/a.{ext}' or
                     not re.fullmatch(r'[0-9a-f]{64}  /tmp/f\.prg', hashes[0])):
                 raise ValueError(f'{base.name} 模拟器输入校验不符')
             prg = hashes[0][:64]

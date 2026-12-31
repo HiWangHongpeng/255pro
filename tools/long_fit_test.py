@@ -10,7 +10,7 @@ from tools.outdoor import audit
 from tools.power import COLUMNS
 
 
-def generate(folder,*,gaps=False):
+def generate(folder,*,gaps=False,repeats=False):
     from garmin_fit_sdk import Encoder, Profile
 
     encoder = Encoder()
@@ -32,8 +32,10 @@ def generate(folder,*,gaps=False):
         t = i+10*(i>pause)
         # 故障样本在中途连续漏写七条记录，起点、跨暂停和终点只缺位置。
         if not (gaps and 6000<i<6008):
+            # 第九小时末连续重复同一坐标，计时、传感器和累计里程继续更新。
+            pos = 32400 if repeats and 32400<=i<=32418 else i
             record = dict(timestamp=start+t,position_lat=0,
-                          position_long=round(end_lon*i/total*(2**31/180)),
+                          position_long=round(end_lon*pos/total*(2**31/180)),
                           distance=50000*i/total,heart_rate=110+i%40,cadence=80+i%7)
             if gaps and (i<7 or abs(i-pause)<4 or i>total-6):
                 del record['position_lat'],record['position_long']
@@ -65,10 +67,10 @@ def generate(folder,*,gaps=False):
     return path
 
 
-def run(*,gaps=False):
+def run(*,gaps=False,repeats=False):
     with TemporaryDirectory() as tmp:
         folder = Path(tmp)
-        path = generate(folder,gaps=gaps)
+        path = generate(folder,gaps=gaps,repeats=repeats)
         decoded = check(path)
         # 耗电字段仅填占位值，不将电量结果列入报告。
         row = dict(zip(COLUMNS,map(str,['synthetic','fixture','fixture','test','line','long',
@@ -116,11 +118,18 @@ def run(*,gaps=False):
         # 该文件由开发编码器生成，不应作为真机来源通过。
         source = fit['source']
         if (not source['issues'] or source['has_serial'] or source['creator_messages'] or
-                (not gaps and result['review']!=source['issues']) or len(fit['action_check']['matched'])!=52):
+                (not gaps and not repeats and result['review']!=source['issues']) or len(fit['action_check']['matched'])!=52):
             raise ValueError(f'合成活动核查异常 {result["review"]}')
         report = dict(source='synthetic',source_check=source,decoded=decoded,
                       activity={k:fit[k] for k in counts},recording_seconds=seconds,
                       matched_actions=len(fit['action_check']['matched']),review=result['review'])
+        expected = [dict(window=2,start_s=32410,end_s=32428,timer_s=18,records=19,
+                         recorded_delta_m=25)] if repeats else []
+        if (fit['repeated_positions']!=expected or
+                any('逐秒坐标相同' in r for r in result['review'])!=repeats):
+            raise ValueError('逐秒重复位置与预设不符')
+        if repeats:
+            report.update(repeated_positions=fit['repeated_positions'])
         if gaps:
             verify_gaps(fit,result['review'])
             report.update(gap_context=fit['gap_context'],position_gaps=fit['position_gaps'])
@@ -145,5 +154,6 @@ def verify_gaps(fit,issues):
 if __name__=='__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--gaps',action='store_true',help='注入四段已知缺测并复核')
+    parser.add_argument('--repeats',action='store_true',help='第九小时后重复同一坐标 18 秒并核对')
     args = parser.parse_args()
-    print(json.dumps(run(gaps=args.gaps),indent=2,ensure_ascii=False))
+    print(json.dumps(run(gaps=args.gaps,repeats=args.repeats),indent=2,ensure_ascii=False))

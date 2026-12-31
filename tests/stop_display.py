@@ -39,7 +39,7 @@ def press(a, b):
     x.XSync(display, False)
 
 
-def prepare():
+def prepare(fit=False):
     press(146, 11)
     time.sleep(.25)
     press(179, 61)
@@ -63,7 +63,8 @@ def prepare():
     for a, b in [(1058, 141), (964, 87), (916, 193)]:
         press(a, b)
         time.sleep(.3)
-    for key in b'slash t m p slash a period g p x Return'.split():
+    suffix = b'f i t' if fit else b'g p x'
+    for key in (b'slash t m p slash a period '+suffix+b' Return').split():
         code = x.XKeysymToKeycode(display, x.XStringToKeysym(key))
         for value in (1, 0):
             xt.XTestFakeKeyEvent(display, code, value, 0)
@@ -79,7 +80,7 @@ if __name__ == '__main__':
         sys.exit('请检查测试环境和停止时间')
     root = x.XDefaultRootWindow(display)
     if sys.argv[1] == 'prepare':
-        prepare()
+        prepare(fit='--fit' in sys.argv)
         sys.exit()
     start, stop = float(sys.argv[1]), int(sys.argv[2])
     if stop not in (55, 59, 75):

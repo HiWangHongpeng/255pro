@@ -32,7 +32,7 @@ def course(gpx):
     return point
 
 
-def generate(folder, point, n):
+def generate(folder, point, n, *, repeats=False):
     from garmin_fit_sdk import Encoder, Profile
 
     name,mode,total,offset = RUNS[n]
@@ -51,10 +51,14 @@ def generate(folder, point, n):
         centers.append(pause)
     laps = {round(total*f/5):f for f in range(1,6)}
     last = last_t = 0
+    # 在第二趟基线的首个对照区间和第一趟地图的另一处连续重复坐标，保持原里程。
+    anchor = {'s2':585,'f1':3900}.get(name) if repeats else None
+    first = round(total*anchor/5000) if anchor is not None else None
     for i in range(total+1):
         t = i+10*(i>pause)
         meters = 5000*i/total
-        lat,lon = point(meters)
+        held = first is not None and first<=i<=first+8
+        lat,lon = point(5000*first/total if held else meters)
         # 仅去掉经纬度，保留心率、步频和累计里程。共七条，形成八秒间隔。
         data = dict(distance=meters,heart_rate=110+i%15,cadence=80+i%7)
         if not any(abs(i-c)<4 for c in centers):
@@ -90,9 +94,9 @@ def write_csv(path, fields, rows):
         writer.writerows(rows)
 
 
-def run(gpx, folder):
+def run(gpx, folder, *, repeats=False):
     point = course(gpx)
-    rows = [generate(folder,point,n) for n in range(len(RUNS))]
+    rows = [generate(folder,point,n,repeats=repeats) for n in range(len(RUNS))]
     notes = []
     for name,mode,total,_ in RUNS:
         if mode=='field':
@@ -102,18 +106,37 @@ def run(gpx, folder):
     write_csv(folder/'power.csv',COLUMNS,rows)
     write_csv(folder/'notes.csv',list(notes[0]),notes)
     data = audit(rows,folder,notes)
-    return dict(source='synthetic',route_sha256=SAMPLE,
-                runs=[dict(run_id=r['run_id'],sha256=r['sha256'],timer_s=r['fit']['timer_s'],
-                           gaps=r['fit']['over_5s'],review=r['review']) for r in data['runs']],
+    if repeats:
+        from tools.gap_report import render
+        (folder/'demo.html').write_text(render(data,synthetic=True),encoding='utf-8')
+    runs = []
+    for run in data['runs']:
+        fit = run['fit']
+        item = dict(run_id=run['run_id'],sha256=run['sha256'],timer_s=fit['timer_s'],
+                    gaps=fit['over_5s'],review=run['review'])
+        if repeats:
+            item['repeated_positions'] = fit['repeated_positions']
+        runs.append(item)
+    return dict(source='synthetic',route_sha256=SAMPLE,runs=runs,
                 gap_comparison=data['gap_comparison'])
 
 
-def verify(report):
+def verify(report, *, repeats=False):
     if any(not r['review'] or r['gaps']!= (6 if r['run_id'].startswith('f') else 2)
            for r in report['runs']):
         raise ValueError('合成样本的记录间隙或复核信息缺失')
     expected = [('check_first',None), ('nearby_gap',None), ('unresolved','loss'),
                 ('unresolved','pause'), ('check_first',None), ('nearby_gap',None)]
+    if repeats:
+        expected[0] = ('unresolved',None)
+        for run in report['runs']:
+            rows = run['repeated_positions']
+            if run['run_id'] in ('s2','f1'):
+                if (len(rows)!=1 or rows[0]['timer_s']!=8 or not rows[0]['recorded_delta_m']
+                        or not any('逐秒坐标相同' in issue for issue in run['review'])):
+                    raise ValueError('未核对重复位置的累计里程')
+            elif rows:
+                raise ValueError('未注入重复坐标的活动出现误报')
     details = report['gap_comparison']['details']
     if len(details)!=12:
         raise ValueError('合成样本的间隔数量不符')
@@ -121,6 +144,9 @@ def verify(report):
         rows = [r for r in details if r['run_id']==name]
         if [(r['status'],r.get('reason')) for r in rows] != expected:
             raise ValueError(f'{name} 的路段对照未识别预设情况')
+        if repeats and (rows[0]['controls']['s2']['status']!='repeat'
+                        or rows[0]['controls']['s1']['status']!='continuous'):
+            raise ValueError('基线中的重复位置未正确阻止判定')
         for row in rows:
             if row['timer_s'] != 8:
                 raise ValueError('暂停时间未正确扣除')
@@ -135,12 +161,13 @@ if __name__=='__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('gpx',type=Path)
     parser.add_argument('--export',type=Path,help='保留合成数据到新目录，仅供复测')
+    parser.add_argument('--repeats',action='store_true',help='另注入两段坐标相同、里程增加的连续记录')
     args = parser.parse_args()
     if args.export:
         args.export.mkdir(parents=True,exist_ok=False)
-        report = run(args.gpx,args.export)
+        report = run(args.gpx,args.export,repeats=args.repeats)
     else:
         with TemporaryDirectory() as tmp:
-            report = run(args.gpx,Path(tmp))
+            report = run(args.gpx,Path(tmp),repeats=args.repeats)
     print(json.dumps(report,indent=2,ensure_ascii=False))
-    verify(report)
+    verify(report,repeats=args.repeats)

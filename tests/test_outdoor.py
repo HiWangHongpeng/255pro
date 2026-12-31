@@ -26,6 +26,11 @@ class Outdoor(unittest.TestCase):
             with self.subTest(key=key):
                 self.assertTrue(review(self.row,{**self.fit,key:value}))
 
+    def test_repeat_review(self):
+        for delta in (None,0,0.01,25):
+            fit = dict(self.fit,repeated_positions=[dict(recorded_delta_m=delta)])
+            self.assertEqual(bool(review(self.row,fit)),bool(delta))
+
     def test_finish_comparison(self):
         for key in ('lap_to_marker_m','session_to_marker_m'):
             for delta in (None,0,30,30.01):

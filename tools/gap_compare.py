@@ -27,6 +27,7 @@ def cell(point):
 class Track:
     def __init__(self, losses=()):
         self.losses = tuple(losses)
+        self.repeats = ()
         self.points = []
         self.times = []
         self.windows = []
@@ -74,6 +75,8 @@ class Track:
             return 'pause'
         if any(lo <= b and hi >= a for lo,hi in self.losses):
             return 'loss'
+        if any(lo <= b and hi >= a for lo,hi in self.repeats):
+            return 'repeat'
         return None
 
     def bracket(self, left, right):

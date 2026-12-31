@@ -9,7 +9,7 @@ def pulse(second):
     return 160-abs(second%120-60)
 
 
-def write_fixture(points,dest):
+def write_fixture(points,dest,*,distances=None):
     from fit_tool.fit_file_builder import FitFileBuilder
     from fit_tool.profile.messages.file_id_message import FileIdMessage
     from fit_tool.profile.messages.event_message import EventMessage
@@ -19,10 +19,14 @@ def write_fixture(points,dest):
     from fit_tool.profile.messages.activity_message import ActivityMessage
     from fit_tool.profile.profile_type import Event, EventType, FileType, Manufacturer, Sport, LapTrigger
 
-    if len(points)!=401:
+    if distances is None and len(points)!=401:
         raise ValueError('需要 401 个连续位置')
     start = 1735689600000
-    end = start+400000
+    duration = len(points)-1
+    if distances is not None and (len(distances)!=len(points) or duration<1 or distances[0]!=0
+                                  or any(b<a for a,b in zip(distances,distances[1:]))):
+        raise ValueError('合成里程须逐点对应、从零起且不倒退')
+    end = start+duration*1000
     builder = FitFileBuilder()
     identity = FileIdMessage()
     identity.type = FileType.ACTIVITY
@@ -45,8 +49,9 @@ def write_fixture(points,dest):
         point.position_lat = float(lat)
         point.position_long = float(lon)
         point.altitude = float(alt)
-        point.speed = 5
-        point.distance = i*5
+        if distances is None:
+            point.speed = 5
+        point.distance = i*5 if distances is None else distances[i]
         point.heart_rate = pulse(i)
         point.cadence = 80+(i//20)%10
         builder.add(point)
@@ -62,15 +67,15 @@ def write_fixture(points,dest):
         message.start_time = start
         message.event = kind
         message.event_type = EventType.STOP
-        message.total_distance = 2000
-        message.total_elapsed_time = 400
-        message.total_timer_time = 400
+        message.total_distance = 2000 if distances is None else distances[-1]
+        message.total_elapsed_time = duration
+        message.total_timer_time = duration
         builder.add(message)
     activity = ActivityMessage()
     activity.timestamp = end
     activity.event = Event.ACTIVITY
     activity.event_type = EventType.STOP
-    activity.total_timer_time = 400
+    activity.total_timer_time = duration
     activity.num_sessions = 1
     builder.add(activity)
     builder.build().to_file(str(dest))

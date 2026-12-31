@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# 每轮四个独立断网模拟器。停留试验跑两轮，速度试验跑一轮。
+# 每轮四个独立断网模拟器。停留试验跑两轮，变速和重复位置试验各跑一轮。
 set -euo pipefail
 root=${1:?请提供新的输出目录}
 test -s "${2:?请提供普通地图字段}"
@@ -9,10 +9,13 @@ cp "$2" "$root/map.prg"
 cp "$3" "$root/control.prg"
 if cmp -s "$root/map.prg" "$root/control.prg"; then exit 2; fi
 extra=()
+prepare=()
+ext=gpx
 case "${4:-}" in
   "") module=tools.dwell; seconds=84 ;;
   --speed) module=tools.speed_trial; seconds=160; extra=(--memory) ;;
-  *) echo '第四个参数只支持 --speed' >&2; exit 2 ;;
+  --repeat) module=tools.repeat_trial; seconds=84; ext=fit; prepare=(--fit) ;;
+  *) echo '第四个参数只支持 --speed 或 --repeat' >&2; exit 2 ;;
 esac
 python -m "$module" "$root" --generate
 prefix=fr255-dwell-$(python -c 'import uuid;print(uuid.uuid4().hex)')-
@@ -40,19 +43,19 @@ run_trials() {
   for i in "${!slots[@]}"; do
     c=$prefix${slots[i]}
     tag=${tags[i]}
-    input=$root/${tag%-*}.gpx
+    input=$root/${tag%-*}.$ext
     program=$root/${tag#*-}.prg
     docker cp tests/stop_display.py "$c:/tmp/stop_display.py"
     docker cp tests/stationary_display.py "$c:/tmp/test.py"
     docker cp "$program" "$c:/tmp/f.prg"
-    docker cp "$input" "$c:/tmp/a.gpx"
-    docker exec "$c" sha256sum /tmp/f.prg /tmp/a.gpx > "$root/$tag.sha256"
+    docker cp "$input" "$c:/tmp/a.$ext"
+    docker exec "$c" sha256sum /tmp/f.prg /tmp/a.$ext > "$root/$tag.sha256"
     cmp <(awk '{print $1}' "$root/$tag.sha256") <(sha256sum "$program" "$input" | awk '{print $1}')
     docker exec -d "$c" bash -c 'monkeydo /tmp/f.prg fr255 >/tmp/program.log 2>&1'
   done
   sleep 18
   for slot in "${slots[@]}"; do
-    docker exec "$prefix$slot" python3 /tmp/stop_display.py prepare &
+    docker exec "$prefix$slot" python3 /tmp/stop_display.py prepare "${prepare[@]}" &
     workers+=($!)
   done
   for pid in "${workers[@]}"; do wait "$pid"; done
@@ -74,6 +77,11 @@ run_trials() {
     docker cp "$c:$file" "$root/$tag.fit"
   done
 }
+if [[ "$module" == tools.repeat_trial ]]; then
+  run_trials fixed-map rising-map fixed-control rising-control
+  python -m "$module" "$root" > "$root/report.json"
+  exit 0
+fi
 if [[ "$module" == tools.speed_trial ]]; then
   run_trials accelerate-map decelerate-map accelerate-control decelerate-control
   python -m "$module" "$root" > "$root/report.json"

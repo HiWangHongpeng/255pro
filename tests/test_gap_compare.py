@@ -72,6 +72,15 @@ class MatchGaps(TestCase):
         stopped = track([record(t,40) for t in range(141)])
         self.assertEqual(compare_span(stopped,self.anchors)['status'],'ambiguous')
 
+    def test_repeated_positions_in_bracket(self):
+        baseline = line()
+        baseline.repeats = [(50,58)]
+        self.assertEqual(compare_span(baseline,self.anchors),dict(status='repeat'))
+        baseline.repeats = [(2,10)]
+        self.assertEqual(compare_span(baseline,self.anchors)['status'],'continuous')
+        self.target.repeats = [(72,80)]
+        self.assertEqual(anchors(self.target,GAP)[1],'repeat')
+
     def test_detour_or_reversed_core(self):
         detour = track([record(t,t,40 if 50<=t<=80 else 0) for t in range(141)])
         self.assertEqual(compare_span(detour,self.anchors)['status'],'missing_inside')

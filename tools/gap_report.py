@@ -16,6 +16,7 @@ REASONS = {
     'near_static':'间隔两端过近', 'ambiguous_inside':'区间内位置重复',
     'missing_inside':'无法确认经过间隔两端', 'continuous':'未见超过 5 秒的间隔',
     'nearby_gap':'附近也有超过 5 秒的间隔',
+    'repeat':'逐秒坐标相同超过 5 秒且里程增加',
 }
 
 
@@ -50,6 +51,25 @@ def card(row, fit):
             line += f'　<time>{span(item)}</time>　最长 {item["max_gap_s"]:g} 秒 · {item["fixes"]} 个定位'
         text.append(line+'</div>')
     return ''.join(text)+'</details>'
+
+
+def repeat_section(records):
+    rows = [(name, row) for name,run in records.items()
+            for row in run['fit'].get('repeated_positions',())]
+    if not rows:
+        return ''
+    rising = sum((row['recorded_delta_m'] or 0)>0 for _,row in rows)
+    lines = []
+    for name,row in rows:
+        delta = row['recorded_delta_m']
+        movement = ('里程无法核对' if delta is None else
+                    '里程不变' if delta==0 else f'里程增加 {delta:.2f} 米')
+        lines.append(f'<div><strong>{escape(name)}</strong>　<time>{span(row)}</time>　'
+                     f'{row["timer_s"]:g} 秒 · {row["records"]} 条　{movement}</div>')
+    return (f'<details class="repeats"><summary>逐秒坐标相同超过 5 秒 · {len(rows)} 段'
+            f'，其中 {rising} 段里程增加</summary>'
+            '<p>这里每秒都有位置，单独列出。请结合现场停留、传感器和失锁记录复核。'
+            '里程增加的区段不能作为连续定位的依据。</p>'+''.join(lines)+'</details>')
 
 
 def render(report, *, synthetic=False):
@@ -97,6 +117,7 @@ div{{padding:8px 0;border-top:1px solid #d8e2e4}}details p,div{{font-size:15px}}
 <h1>定位间隔对照</h1>
 <p>地图组 {len(data["field_runs"])} 趟，原厂基线 {len(data["control_runs"])} 趟。按地点比较超过 5 秒的计时内定位间隔。</p>
 <aside>优先核查表示所有可比基线在该路段都未见长间隔，仍需查明原因。基线附近有长间隔也不能排除地图组的问题。</aside>
+{repeat_section(records)}
 {buttons}<section>{cards}</section>
 <p>点击条目查看各趟次的经过时间。时间从该趟启动计时算起，包含暂停。右侧秒数已扣除暂停。基线区间包含前后参照位置。</p>
 {lap_report.section((name,row['fit']) for name,row in records.items())}

@@ -240,6 +240,42 @@ def gap_distances(rows, start, end):
     return result
 
 
+def repeated_positions(active, windows):
+    """逐秒、每秒仅一条 record、坐标完全不变超过五秒。不能跨暂停或缺测推断。"""
+    from bisect import bisect_left, bisect_right
+
+    origin = windows[0][0]
+    stamps = [r.timestamp for r in active]
+    result = []
+
+    def finish(start, stop, window):
+        if start is None or stop-start < 7:
+            return
+        rows = active[start:stop]
+        first, last = rows[0].timestamp, rows[-1].timestamp
+        delta = gap_distances(rows, first, last).get('recorded_delta_m')
+        result.append(dict(window=window, start_s=(first-origin)/1000, end_s=(last-origin)/1000,
+                           timer_s=(last-first)/1000, records=len(rows), recorded_delta_m=delta))
+
+    for window, (lo, hi) in enumerate(windows, 1):
+        left, right = bisect_left(stamps,lo), bisect_right(stamps,hi)
+        start = None
+        for i in range(left,right):
+            row = active[i]
+            t = stamps[i]
+            valid = (row.position_lat is not None and row.position_long is not None
+                     and (i==left or stamps[i-1]!=t) and (i+1==right or stamps[i+1]!=t))
+            if start is not None and (not valid or t-stamps[i-1]!=1000
+                    or row.position_lat!=active[start].position_lat
+                    or row.position_long!=active[start].position_long):
+                finish(start,i,window)
+                start = None
+            if valid and start is None:
+                start = i
+        finish(start,right,window)
+    return result
+
+
 def position_gaps(active, windows):
     """列出超过 5 秒的计时定位间隙。输入按时间排序且已排除暂停记录。"""
     from bisect import bisect_left, bisect_right
@@ -622,6 +658,7 @@ def inspect(path,markers=None,replay=None,prefix=None,after=None,*,source_batch=
         capture(active,windows)
     result['timer_segments'] = timer_segments(active,windows)
     result['position_gaps'] = position_gaps(active,windows)
+    result['repeated_positions'] = repeated_positions(active,windows)
     result['gap_context'] = gap_context(result['position_gaps'],windows,times,losses)
     result['distance_m'] = session.total_distance
     result['lap_check'] = lap_summary(lap_records,session)
