@@ -138,3 +138,77 @@ class PairedGaps(TestCase):
         target = dict(fixes=[(1,2),(2,2),(9,9)],gaps=[gap])
         reference = dict(fixes=[(2,2),(9,9)],windows=[(0,10)])
         self.assertEqual(classify(target,reference)[0]['kind'],'unresolved')
+
+
+class GapContext(TestCase):
+    def analyze(self,windows,times,losses=()):
+        from tools.activity_fit import gap_context
+        active = list(timed_records(map(sample,times),windows))
+        return gap_context(position_gaps(active,windows),windows,times,losses)['details']
+
+    def test_boundaries(self):
+        windows = [(1000,21000)]
+        rows = self.analyze(windows,[7000,14000])
+        self.assertEqual([r['kind'] for r in rows],['start_to_fix','between_fixes','fix_to_stop'])
+        rows = self.analyze(windows,[1000,21000],[(6,9),(10,18)])
+        self.assertEqual(rows,[dict(start_s=0,end_s=20,kind='between_fixes',
+                                    loss_overlap_s=11,longest_other_s=6,records_inside=0)])
+
+    def test_edge_timer_excludes_paused_positions(self):
+        from tools.activity_fit import gap_context
+        windows = [(1000,3000),(9000,19000),(24000,26000)]
+        times = [0,5000,11000,18000,22000,27000]
+        edges = gap_context([],windows,times)['edges']
+        self.assertEqual(edges,dict(first_s=10,last_s=17,head_timer_s=4,tail_timer_s=3))
+        with self.assertRaises(ValueError):
+            gap_context([],windows,[5000,22000])
+
+    def test_exclude_pauses(self):
+        rows = self.analyze([(1000,6000),(16000,26000)],[3000,23000],
+                            [(2.5,4),(4,16.5),(17,17.5)])
+        self.assertEqual(rows[0]['loss_overlap_s'],4.5)
+        self.assertEqual(rows[0]['longest_other_s'],4.5)
+        rows = self.analyze([(0,4000),(16000,20000)],[0,20000],[(5,15)])
+        self.assertEqual(rows[0]['loss_overlap_s'],0)
+        self.assertEqual(rows[0]['longest_other_s'],4)
+
+    def test_invalid_observations_even_without_gaps(self):
+        for spans in [[(-1,2)],[(1,1)],[(3,2)],[(0,6)],[(0,3),(2,4)],[(float('nan'),2)]]:
+            with self.subTest(spans=spans),self.assertRaises(ValueError):
+                self.analyze([(0,5000)],[0,5000],spans)
+
+    def test_random_loss_and_timer_intersections(self):
+        rng = Random(255)
+        windows = [(0,16000),(20000,27000),(32000,50000)]
+        for _ in range(100):
+            endpoints = sorted(rng.sample(range(51),12))
+            intervals = list(zip(endpoints[::2],endpoints[1::2]))
+            times = [0]+[t*1000 for t in sorted(rng.sample(range(1,51),4))]
+            rows = self.analyze(windows,times,intervals)
+            for row in rows:
+                overlap = longest = span = 0
+                for s in range(int(row['start_s']),int(row['end_s'])):
+                    running = any(a<=s*1000<b for a,b in windows)
+                    lost = any(a<=s<b for a,b in intervals)
+                    overlap += running and lost
+                    span = span+1 if running and not lost else 0
+                    longest = max(longest,span)
+                self.assertEqual((row['loss_overlap_s'],row['longest_other_s']),(overlap,longest))
+
+    @patch('tools.replay_gaps.inspect')
+    @patch('tools.replay_gaps.read_activity')
+    def test_stall_preserves_original_fit_times(self,read,inspect):
+        points = [sample(2000),sample(16000)]
+        points[1].position_long += .004
+        for point in points:
+            point.name = 'record'
+        read.return_value = (0,points,[],[(1000,20000)])
+        inspect.return_value = dict(timer_gps=2,position_gaps=[
+            dict(start_s=1,end_s=15,paused_s=0,timer_s=14)])
+        route = [(22,114+(i-1)*.001) for i in range(20)]
+        result = report(Path(__file__),route,timeline=True,stalls=[(3,13)])
+        self.assertEqual(result['fixes'],[(1,1),(15,5)])
+        self.assertEqual(result['gaps'][0]['timer_minus_source_s'],10)
+        for stalls in ([(5,7),(6,8)],[(1,20)],[(6,5)]):
+            with self.assertRaisesRegex(ValueError,'停播'):
+                report(Path(__file__),route,stalls=stalls)

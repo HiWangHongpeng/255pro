@@ -10,6 +10,7 @@ from bundle import digest,verify_archive,verify_copy
 from maps import cells,tracks
 from tools.pause_trials import SAMPLE
 
+EDGE_SHA = '0093b2787e965875c7d2db23baca9c21f29640d1de72a3bc428906a5cc640331'
 SCHEDULE = [('pause',23),('resume',33),('manual',61),('stop',115)]
 
 
@@ -56,14 +57,14 @@ def footprint(route,corridor):
     return len(tiles),inside
 
 
-def near_input(track,point,elapsed):
+def near_input(track,point,elapsed,stalls=((68,78),)):
     from tools.activity_fit import distance_m
-    # 第 68 到 78 秒仅暂停 GPX，原厂暂停不影响 GPX 时间。
-    center = elapsed-min(10,max(0,elapsed-68))
+    from tools.replay_gaps import source_second
+    center = source_second(elapsed,stalls)
     return any(abs(i-center)<=3 and distance_m(point,p)<=1 for i,p in enumerate(track))
 
 
-def recorded_coverage(path,inside,track):
+def recorded_coverage(path,inside,track,stalls=((68,78),)):
     from tools.activity_fit import read_activity,timed_records
     _,messages,_,windows = read_activity(path)
     records = (m for m in messages if m.name=='record')
@@ -71,7 +72,7 @@ def recorded_coverage(path,inside,track):
     for m in timed_records(records,windows):
         if m.position_lat is not None and m.position_long is not None:
             t = (m.timestamp-windows[0][0])/1000
-            if not near_input(track,(m.position_lat,m.position_long),t):
+            if not near_input(track,(m.position_lat,m.position_long),t,stalls):
                 raise ValueError('FIT 位置与离图试验 GPX 或停播时间不符')
             points.append([t,inside(m.position_long,m.position_lat)])
     if not points or not points[0][1] or not points[-1][1] or all(v for _,v in points):
@@ -125,7 +126,7 @@ def review(folder,source,expected):
     from tools.outdoor import compare_actions
 
     path = folder/'edge.gpx'
-    if digest(path)!='0093b2787e965875c7d2db23baca9c21f29640d1de72a3bc428906a5cc640331':
+    if digest(path)!=EDGE_SHA:
         raise ValueError('试验 GPX 不符')
     archive = folder/'FR255-Pro.zip'
     package = verify_archive(archive,source)

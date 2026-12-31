@@ -105,3 +105,18 @@ class Outdoor(unittest.TestCase):
             seconds[key] = 1
             self.assertEqual(len(review(self.row,self.fit)),1)
             seconds[key] = 0
+
+    def test_observation_link(self):
+        with tempfile.TemporaryDirectory() as folder, patch('tools.outdoor.inspect',return_value=self.fit) as check:
+            root = Path(folder)
+            (root/'a.fit').write_bytes(b'fixture')
+            (root/'b.fit').write_bytes(b'another')
+            lost = dict(kind='lost',run_id='a',start_s='68',end_s='78',new_alerts='0',
+                        alert_s='',return_s='',clear_s='')
+            normal = dict(lost,kind='normal',start_s='0',end_s='68')
+            rows = [self.row,{**self.row,'run_id':'b'}]
+            audit(rows,root,[normal,lost])
+            self.assertEqual([c.kwargs['losses'] for c in check.call_args_list],[[(68,78)],[]])
+            for invalid in ([dict(lost,run_id='other')],[lost,lost],[]):
+                with self.assertRaises(ValueError):
+                    audit(rows,root,invalid)

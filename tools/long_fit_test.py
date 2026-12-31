@@ -1,4 +1,5 @@
 """生成临时合成 FIT，端到端检查十小时记录分析链路。无真机、无实际运动或耗电。"""
+import argparse
 import csv
 import json
 from pathlib import Path
@@ -9,7 +10,7 @@ from tools.outdoor import audit
 from tools.power import COLUMNS
 
 
-def generate(folder):
+def generate(folder,*,gaps=False):
     from garmin_fit_sdk import Encoder, Profile
 
     encoder = Encoder()
@@ -29,9 +30,14 @@ def generate(folder):
     last = 0
     for i in range(total+1):
         t = i+10*(i>pause)
-        send('RECORD',timestamp=start+t,position_lat=0,
-             position_long=round(end_lon*i/total*(2**31/180)),
-             distance=50000*i/total,heart_rate=110+i%40,cadence=80+i%7)
+        # 故障样本在中途连续漏写七条记录，起点、跨暂停和终点只缺位置。
+        if not (gaps and 6000<i<6008):
+            record = dict(timestamp=start+t,position_lat=0,
+                          position_long=round(end_lon*i/total*(2**31/180)),
+                          distance=50000*i/total,heart_rate=110+i%40,cadence=80+i%7)
+            if gaps and (i<7 or abs(i-pause)<4 or i>total-6):
+                del record['position_lat'],record['position_long']
+            send('RECORD',**record)
         if i==pause:
             event(i,4)
             event(i+10,0)
@@ -59,35 +65,63 @@ def generate(folder):
     return path
 
 
-def run():
+def run(*,gaps=False):
     with TemporaryDirectory() as tmp:
         folder = Path(tmp)
-        path = generate(folder)
+        path = generate(folder,gaps=gaps)
         decoded = check(path)
         # 耗电字段仅填占位值，不将电量结果列入报告。
         row = dict(zip(COLUMNS,map(str,['synthetic','fixture','fixture','test','line','long',
                                        36000,36000,100,100,50,20,'fixture'])))
-        result = audit([row],folder)['runs'][0]
+        notes = [dict(run_id='synthetic',kind='lost',start_s='14998',end_s='15012',
+                      new_alerts='0',alert_s='',return_s='',clear_s='')] if gaps else None
+        result = audit([row],folder,notes)['runs'][0]
         fit = result['fit']
         counts = dict(timer_gps=36001,hr_samples=36001,manual_laps=1,distance_laps=48,
                       pauses=1,elapsed_s=36010,timer_s=36000,distance_m=50000,
                       over_5s=0,max_gap_s=1)
+        if gaps:
+            counts.update(timer_gps=35974,hr_samples=35994,over_5s=4,max_gap_s=8)
         for key,value in counts.items():
             if fit[key]!=value:
                 raise ValueError(f'{key} 实际 {fit[key]}，预期 {value}')
         seconds = fit['recording_seconds']
-        if seconds!=dict(interior_s=35998,recorded_s=35998,missing_record_s=0,
-                         recorded_without_position_s=0,recorded_without_hr_s=0,
+        missing = 7 if gaps else 0
+        if seconds!=dict(interior_s=35998,recorded_s=35998-missing,missing_record_s=missing,
+                         recorded_without_position_s=17 if gaps else 0,recorded_without_hr_s=0,
                          duplicate_records=0,boundary_records=3,outside_records=0):
             raise ValueError(f'合成活动逐秒统计异常 {seconds}')
         # 该文件由开发编码器生成，不应作为真机来源通过。
         source = fit['source']
         if (not source['issues'] or source['has_serial'] or source['creator_messages'] or
-                result['review']!=source['issues'] or len(fit['action_check']['matched'])!=52):
+                (not gaps and result['review']!=source['issues']) or len(fit['action_check']['matched'])!=52):
             raise ValueError(f'合成活动核查异常 {result["review"]}')
-        return dict(source='synthetic',source_check=source,decoded=decoded,activity={k:fit[k] for k in counts},
-                    recording_seconds=seconds,matched_actions=len(fit['action_check']['matched']),review=result['review'])
+        report = dict(source='synthetic',source_check=source,decoded=decoded,
+                      activity={k:fit[k] for k in counts},recording_seconds=seconds,
+                      matched_actions=len(fit['action_check']['matched']),review=result['review'])
+        if gaps:
+            verify_gaps(fit,result['review'])
+            report.update(gap_context=fit['gap_context'],position_gaps=fit['position_gaps'])
+        return report
+
+
+def verify_gaps(fit,issues):
+    if fit['gap_context']['edges']!=dict(first_s=7,last_s=36004,head_timer_s=7,tail_timer_s=6):
+        raise ValueError('合成 FIT 首尾位置与计时边界不符')
+    expected = [('start_to_fix',0,7,7,0,7,6),
+                ('between_fixes',6000,6008,8,0,8,0),
+                ('between_fixes',14996,15014,8,4,2,7),
+                ('fix_to_stop',36004,36010,6,0,6,5)]
+    actual = [(d['kind'],d['start_s'],d['end_s'],g['timer_s'],d['loss_overlap_s'],
+               d['longest_other_s'],g['heart_inside'])
+              for d,g in zip(fit['gap_context']['details'],fit['position_gaps'],strict=True)]
+    if actual!=expected or not all(any(word in issue for issue in issues)
+                                    for word in ('整秒未写入','没有位置','位置间隙','心率样本间隔')):
+        raise ValueError(f'故障样本未正确报告间隙 {actual} {issues}')
 
 
 if __name__=='__main__':
-    print(json.dumps(run(),indent=2,ensure_ascii=False))
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--gaps',action='store_true',help='注入四段已知缺测并复核')
+    args = parser.parse_args()
+    print(json.dumps(run(gaps=args.gaps),indent=2,ensure_ascii=False))

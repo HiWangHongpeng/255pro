@@ -103,8 +103,22 @@ def review(row, fit):
     return issues
 
 
-def audit(rows,folder):
+def audit(rows,folder,observations=None):
     power = analyze(rows)
+    losses = {row['run_id']:[] for row in rows}
+    if observations is not None:
+        from tools.detour_review import review as check_observations
+        notes = list(observations)
+        if not notes:
+            raise ValueError('观察表没有数据')
+        # 复用现场表的结构和重叠检查。偏航检出率由 detour_review 单独核对。
+        check_observations(notes)
+        for note in notes:
+            name = note['run_id'].strip()
+            if name not in losses:
+                raise ValueError('观察表活动编号不在本次复核表内')
+            if note['kind']=='lost':
+                losses[name].append((float(note['start_s']),float(note['end_s'])))
     batch = SourceBatch()
     seen = set()
     runs = []
@@ -117,7 +131,7 @@ def audit(rows,folder):
         if digest in seen:
             raise ValueError('同一个 FIT 文件不能作为两次测试')
         seen.add(digest)
-        fit = inspect(path,markers=folder/(name+'.gpx'),source_batch=batch)
+        fit = inspect(path,markers=folder/(name+'.gpx'),source_batch=batch,losses=losses[name])
         actions = folder/(name+'.events.csv')
         if actions.exists():
             with actions.open(encoding='utf-8-sig',newline='') as src:
@@ -129,9 +143,17 @@ def audit(rows,folder):
 if __name__=='__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('table',type=Path)
+    parser.add_argument('--observations',type=Path,help='可选的现场观察表，使用 lost 行核对失锁时段')
     args = parser.parse_args()
-    with args.table.open(encoding='utf-8-sig',newline='') as src:
-        result = audit(list(csv.DictReader(src)),args.table.parent)
+    try:
+        observations = None
+        if args.observations:
+            with args.observations.open(encoding='utf-8-sig',newline='') as src:
+                observations = list(csv.DictReader(src))
+        with args.table.open(encoding='utf-8-sig',newline='') as src:
+            result = audit(list(csv.DictReader(src)),args.table.parent,observations)
+    except (KeyError,AttributeError,TypeError,ValueError,OSError) as error:
+        parser.error(f'无法复核，请检查文件与记录表 {error}')
     print(json.dumps(result,indent=2,ensure_ascii=False))
     if any(run['review'] for run in result['runs']):
         parser.exit(1,'有待复核的活动，详见 review 列表。\n')

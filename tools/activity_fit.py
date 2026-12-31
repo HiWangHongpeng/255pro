@@ -185,6 +185,81 @@ def position_gaps(active, windows):
     return gaps
 
 
+def gap_context(gaps,windows,fix_times,losses=()):
+    """将现场观察到的失锁时段与活动间隙求交。只计算计时中的重叠，不推断原因。"""
+    origin = windows[0][0]
+    running = [((a-origin)/1000,(b-origin)/1000) for a,b in windows]
+    # 首尾间隔即使不足 5 秒也单列。暂停期间的坐标不能补齐计时段。
+    from bisect import bisect_left,bisect_right
+    first = last = None
+    elapsed = 0
+    head = last_at = None
+    for start,end in windows:
+        lo = bisect_left(fix_times,start)
+        hi = bisect_right(fix_times,end)
+        if lo<hi:
+            if first is None:
+                first = fix_times[lo]
+                head = (elapsed+first-start)/1000
+            last = fix_times[hi-1]
+            last_at = elapsed+last-start
+        elapsed += end-start
+    if first is None:
+        raise ValueError('计时期间无位置，无法核对首尾')
+    edges = dict(first_s=(first-origin)/1000,last_s=(last-origin)/1000,
+                 head_timer_s=head,tail_timer_s=(elapsed-last_at)/1000)
+    lost = sorted(losses)
+    previous = 0
+    for a,b in lost:
+        if not (previous<=a<b<=running[-1][1]):
+            raise ValueError('失锁观察须在本次活动内、时长为正且互不重叠')
+        previous = b
+
+    # 先去掉暂停时间。跨暂停或失锁分割出的多个短段不能拼成一个连续间隙。
+    parts = []
+    i = 0
+    for lo,hi in running:
+        cursor = lo
+        while i<len(lost) and lost[i][0]<hi:
+            a,b = lost[i]
+            if cursor<a:
+                parts.append((cursor,a,False))
+            if b>cursor:
+                parts.append((max(cursor,a),min(hi,b),True))
+                cursor = min(hi,b)
+            if b>hi:
+                break
+            i += 1
+        if cursor<hi:
+            parts.append((cursor,hi,False))
+
+    details = []
+    i = 0
+    for g in gaps:
+        a,b = g['start_s'],g['end_s']
+        while i<len(parts) and parts[i][1]<=a:
+            i += 1
+        j = i
+        total = longest = 0
+        while j<len(parts) and parts[j][0]<b:
+            left,right,observed = parts[j]
+            seconds = min(b,right)-max(a,left)
+            if observed:
+                total += seconds
+            else:
+                longest = max(longest,seconds)
+            j += 1
+        edge = 'between_fixes'
+        if a==0 and first!=origin:
+            edge = 'start_to_fix'
+        elif b==running[-1][1] and last!=windows[-1][1]:
+            edge = 'fix_to_stop'
+        details.append(dict(start_s=a,end_s=b,kind=edge,loss_overlap_s=round(total,3),
+                            longest_other_s=round(longest,3),
+                            records_inside=g['records_inside']))
+    return dict(edges=edges,observed_losses_s=lost,details=details)
+
+
 def sensor_coverage(records,windows):
     """独立统计各传感器，避免 GPS 空白掩盖心率或步频。"""
     active = list(timed_records(records,windows))
@@ -268,7 +343,7 @@ def event_timeline(laps, windows):
                          for k,t in sorted(actions,key=lambda item:item[1])])
 
 
-def inspect(path,markers=None,replay=None,prefix=None,after=None,*,source_batch=None):
+def inspect(path,markers=None,replay=None,prefix=None,after=None,*,source_batch=None,losses=()):
     size,messages,events,windows = read_activity(path)
     lap_records = [m for m in messages if m.name=='lap']
     laps = [m.lap_trigger for m in lap_records]
@@ -291,6 +366,7 @@ def inspect(path,markers=None,replay=None,prefix=None,after=None,*,source_batch=
         result['source'] = source_batch.add(messages,windows)
     result['recording_seconds'] = recording_seconds(records,windows)
     result['position_gaps'] = position_gaps(list(timed_records(records,windows)),windows)
+    result['gap_context'] = gap_context(result['position_gaps'],windows,times,losses)
     result['distance_m'] = session.total_distance
     result['lap_check'] = lap_summary(lap_records,session)
     result['timeline'] = event_timeline(lap_records,windows)
@@ -338,8 +414,13 @@ if __name__=='__main__':
     parser.add_argument('--replay',type=Path,help='模拟器 1 Hz GPX，从计时启动时刻对齐')
     parser.add_argument('--prefix',type=int,help='另统计前 N 秒内的计时位置间隙，供等长对照')
     parser.add_argument('--after',type=int,help='单独复核首次启动 N 秒后的计时、分圈和定位间隙')
+    parser.add_argument('--lost',type=float,nargs=2,action='append',default=[],
+                        metavar=('START','END'),help='失锁起止经过秒数，可重复提供，包含暂停时间')
     args = parser.parse_args()
-    result = inspect(args.fit,args.markers,args.replay,args.prefix,args.after)
+    try:
+        result = inspect(args.fit,args.markers,args.replay,args.prefix,args.after,losses=args.lost)
+    except (OSError,ValueError) as error:
+        parser.error(str(error))
     print(json.dumps(result,indent=2))
     if args.heart and not result['hr_samples']:
         parser.exit(1,'计时期间未检出有效心率样本\n')

@@ -1,0 +1,217 @@
+{
+  "source": "synthetic",
+  "source_check": {
+    "product_ids": [
+      0
+    ],
+    "creator_messages": 0,
+    "software_versions": [],
+    "has_serial": false,
+    "issues": [
+      "缺少记录设备信息，无法核对手表来源",
+      "文件或记录设备未一致标明 Garmin 普通版 FR255",
+      "缺少有效设备序列号，无法确认同一块手表",
+      "记录设备软件版本缺失或存在冲突"
+    ]
+  },
+  "decoded": {
+    "sha256": "603c36fd4b7141745923589fb89cbc901db11a3152a0e0232b360d415ca90085",
+    "records": 35994,
+    "laps": 50,
+    "timer_events": 4,
+    "pauses": 1,
+    "timing_agrees": true,
+    "issues": [],
+    "actions": {
+      "pause": [
+        15000.0
+      ],
+      "resume": [
+        15010.0
+      ],
+      "manual": [
+        18010.0
+      ],
+      "distance": [
+        720.0,
+        1440.0,
+        2160.0,
+        2880.0,
+        3600.0,
+        4320.0,
+        5040.0,
+        5760.0,
+        6480.0,
+        7200.0,
+        7920.0,
+        8640.0,
+        9360.0,
+        10080.0,
+        10800.0,
+        11520.0,
+        12240.0,
+        12960.0,
+        13680.0,
+        14400.0,
+        15130.0,
+        15850.0,
+        16570.0,
+        17290.0,
+        18730.0,
+        19450.0,
+        20170.0,
+        20890.0,
+        21610.0,
+        22330.0,
+        23050.0,
+        23770.0,
+        24490.0,
+        25210.0,
+        25930.0,
+        26650.0,
+        27370.0,
+        28090.0,
+        28810.0,
+        29530.0,
+        30250.0,
+        30970.0,
+        31690.0,
+        32410.0,
+        33130.0,
+        33850.0,
+        34570.0,
+        35290.0
+      ],
+      "stop": [
+        36010.0
+      ]
+    },
+    "heart_rate": {
+      "present": 35994,
+      "positive": 35994
+    },
+    "cadence": {
+      "present": 35994,
+      "positive": 35994
+    }
+  },
+  "activity": {
+    "timer_gps": 35974,
+    "hr_samples": 35994,
+    "manual_laps": 1,
+    "distance_laps": 48,
+    "pauses": 1,
+    "elapsed_s": 36010.0,
+    "timer_s": 36000.0,
+    "distance_m": 50000.0,
+    "over_5s": 4,
+    "max_gap_s": 8.0
+  },
+  "recording_seconds": {
+    "interior_s": 35998,
+    "recorded_s": 35991,
+    "missing_record_s": 7,
+    "recorded_without_position_s": 17,
+    "recorded_without_hr_s": 0,
+    "duplicate_records": 0,
+    "boundary_records": 3,
+    "outside_records": 0
+  },
+  "matched_actions": 52,
+  "review": [
+    "缺少记录设备信息，无法核对手表来源",
+    "文件或记录设备未一致标明 Garmin 普通版 FR255",
+    "缺少有效设备序列号，无法确认同一块手表",
+    "记录设备软件版本缺失或存在冲突",
+    "计时段内有整秒未写入 record，请核实每秒记录设置并对照原厂活动",
+    "部分整秒有运动记录但没有位置，请核实卫星定位状态",
+    "有超过 5 秒的位置间隙，请结合失锁记录和对照活动核查",
+    "计时期间心率样本间隔超过 5 秒，请对照原厂无字段记录"
+  ],
+  "gap_context": {
+    "edges": {
+      "first_s": 7.0,
+      "last_s": 36004.0,
+      "head_timer_s": 7.0,
+      "tail_timer_s": 6.0
+    },
+    "observed_losses_s": [
+      [
+        14998.0,
+        15012.0
+      ]
+    ],
+    "details": [
+      {
+        "start_s": 0.0,
+        "end_s": 7.0,
+        "kind": "start_to_fix",
+        "loss_overlap_s": 0,
+        "longest_other_s": 7.0,
+        "records_inside": 6
+      },
+      {
+        "start_s": 6000.0,
+        "end_s": 6008.0,
+        "kind": "between_fixes",
+        "loss_overlap_s": 0,
+        "longest_other_s": 8.0,
+        "records_inside": 0
+      },
+      {
+        "start_s": 14996.0,
+        "end_s": 15014.0,
+        "kind": "between_fixes",
+        "loss_overlap_s": 4.0,
+        "longest_other_s": 2.0,
+        "records_inside": 7
+      },
+      {
+        "start_s": 36004.0,
+        "end_s": 36010.0,
+        "kind": "fix_to_stop",
+        "loss_overlap_s": 0,
+        "longest_other_s": 6.0,
+        "records_inside": 5
+      }
+    ]
+  },
+  "position_gaps": [
+    {
+      "start_s": 0.0,
+      "end_s": 7.0,
+      "timer_s": 7.0,
+      "paused_s": 0.0,
+      "records_inside": 6,
+      "heart_inside": 6,
+      "cadence_inside": 6
+    },
+    {
+      "start_s": 6000.0,
+      "end_s": 6008.0,
+      "timer_s": 8.0,
+      "paused_s": 0.0,
+      "records_inside": 0,
+      "heart_inside": 0,
+      "cadence_inside": 0
+    },
+    {
+      "start_s": 14996.0,
+      "end_s": 15014.0,
+      "timer_s": 8.0,
+      "paused_s": 10.0,
+      "records_inside": 7,
+      "heart_inside": 7,
+      "cadence_inside": 7
+    },
+    {
+      "start_s": 36004.0,
+      "end_s": 36010.0,
+      "timer_s": 6.0,
+      "paused_s": 0.0,
+      "records_inside": 5,
+      "heart_inside": 5,
+      "cadence_inside": 5
+    }
+  ]
+}

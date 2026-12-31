@@ -28,9 +28,19 @@ def match(route, seconds, point):
     return ids[0] if len(ids)==1 else None
 
 
-def report(path, route, *, timeline=False):
+def source_second(elapsed,stalls):
+    return elapsed-sum(max(0,min(elapsed,hi)-lo) for lo,hi in stalls)
+
+
+def report(path, route, *, timeline=False, stalls=()):
+    """stalls 是从计时启动起算的 GPX 停播时段，独立于活动暂停。"""
     summary = inspect(path)
     _, messages, _, windows = read_activity(path)
+    previous = 0
+    for lo,hi in stalls:
+        if not previous<=lo<hi<=(windows[-1][1]-windows[0][0])/1000:
+            raise ValueError('停播时段必须按顺序填写，在活动内且不能重叠')
+        previous = hi
     records = (m for m in messages if m.name=='record')
     by_time = {}
     offsets = Counter()
@@ -38,9 +48,11 @@ def report(path, route, *, timeline=False):
         if m.position_lat is None or m.position_long is None:
             continue
         seconds = (m.timestamp-windows[0][0])/1000
-        idx = match(route,seconds,(m.position_lat,m.position_long))
+        # FIT 和间隔仍按原厂时间轴报告，只有匹配输入点时才扣除停播。
+        source_time = source_second(seconds,stalls)
+        idx = match(route,source_time,(m.position_lat,m.position_long))
         if idx is not None:
-            offsets[round(idx-seconds,3)] += 1
+            offsets[round(idx-source_time,3)] += 1
         # 同一时刻的多条位置无法唯一确定间隙端点。
         by_time[seconds] = idx if seconds not in by_time else None
     if not offsets:
