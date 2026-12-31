@@ -1,0 +1,109 @@
+Connect IQ Compiler version: 9.3.0
+SAMPLE hk100-2027-103k
+BUILD SUCCESSFUL
+------------------------------------------------------------------------------
+Executing test profileTest...
+QUARTER 0 UP 5324m -8%
+QUARTER 1 UP 4267m -20%
+QUARTER 2 UP 3143m -13%
+QUARTER 3 UP 1588m 3%
+HILLS n=32 samples=3751
+PASS
+
+==============================================================================
+RESULTS
+Test:                               Status:
+profileTest                         PASS
+Ran 1 test
+
+PASSED (passed=1, failed=0, errors=0)
+SAMPLE hk100-2027-34k
+BUILD SUCCESSFUL
+------------------------------------------------------------------------------
+Executing test profileTest...
+QUARTER 0 UP 1522m -8%
+QUARTER 1 UP 1276m -3%
+QUARTER 2 UP 804m 3%
+QUARTER 3 UP 463m 4%
+HILLS n=9 samples=1318
+PASS
+
+==============================================================================
+RESULTS
+Test:                               Status:
+profileTest                         PASS
+Ran 1 test
+
+PASSED (passed=1, failed=0, errors=0)
+SAMPLE hk100-2027-56k
+BUILD SUCCESSFUL
+------------------------------------------------------------------------------
+Executing test profileTest...
+QUARTER 0 UP 2272m -8%
+QUARTER 1 UP 1656m -10%
+QUARTER 2 UP 1172m 13%
+QUARTER 3 UP 555m -10%
+HILLS n=14 samples=2070
+PASS
+
+==============================================================================
+RESULTS
+Test:                               Status:
+profileTest                         PASS
+Ran 1 test
+
+PASSED (passed=1, failed=0, errors=0)
+SAMPLE translantau-2026-100k
+BUILD SUCCESSFUL
+------------------------------------------------------------------------------
+Executing test profileTest...
+QUARTER 0 UP 5076m 0%
+QUARTER 1 UP 3932m 22%
+QUARTER 2 UP 2599m 3%
+QUARTER 3 UP 1254m 11%
+HILLS n=30 samples=4059
+PASS
+
+==============================================================================
+RESULTS
+Test:                               Status:
+profileTest                         PASS
+Ran 1 test
+
+PASSED (passed=1, failed=0, errors=0)
+SAMPLE translantau-2026-25k
+BUILD SUCCESSFUL
+------------------------------------------------------------------------------
+Executing test profileTest...
+QUARTER 0 UP 1170m 0%
+QUARTER 1 UP 857m -1%
+QUARTER 2 UP 567m 6%
+QUARTER 3 UP 226m 11%
+HILLS n=7 samples=1040
+PASS
+
+==============================================================================
+RESULTS
+Test:                               Status:
+profileTest                         PASS
+Ran 1 test
+
+PASSED (passed=1, failed=0, errors=0)
+SAMPLE translantau-2026-50k
+BUILD SUCCESSFUL
+------------------------------------------------------------------------------
+Executing test profileTest...
+QUARTER 0 UP 2140m 0%
+QUARTER 1 UP 1614m 7%
+QUARTER 2 UP 1111m 22%
+QUARTER 3 UP 528m -4%
+HILLS n=12 samples=1743
+PASS
+
+==============================================================================
+RESULTS
+Test:                               Status:
+profileTest                         PASS
+Ran 1 test
+
+PASSED (passed=1, failed=0, errors=0)

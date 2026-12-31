@@ -8,11 +8,19 @@ mkdir "$temp/source"
 cp field.xml field.jungle "$temp/"
 cp -r resources "$temp/"
 cp source/Climbs.mc tests/HillTrials.mc "$temp/source/"
-for key in fuji kaga cm6 mantra; do
+case "${1:-}" in
+    "") root=build/holdout/results; samples=(fuji kaga cm6 mantra) ;;
+    --hk-terrain)
+        root=build/hk-terrain/results
+        samples=(hk100-2027-{103,34,56}k translantau-2026-{100,25,50}k)
+        ;;
+    *) echo "只支持无参数或 --hk-terrain" >&2; exit 2 ;;
+esac
+for key in "${samples[@]}"; do
     mkdir "$temp/$key"
-    cp build/holdout/results/"$key"/{Offline.mc,tiles/slopes.xml} "$temp/$key/"
+    cp "$root/$key"/{Offline.mc,tiles/slopes.xml} "$temp/$key/"
 done
-tar cf - -C "$temp" . | docker run --rm -i --network none --entrypoint bash "$image" -ec '
+tar cf - -C "$temp" . | docker run --rm -i --network none -e SAMPLES="${samples[*]}" --entrypoint bash "$image" -ec '
     mkdir -p /tmp/project/build/{tiles,generated}
     cd /tmp/project
     tar xf -
@@ -22,7 +30,7 @@ tar cf - -C "$temp" . | docker run --rm -i --network none --entrypoint bash "$im
     openssl pkcs8 -topk8 -in /tmp/test.pem -outform DER -out /tmp/test.der -nocrypt
     export DISPLAY=:1
     Xvfb :1 -screen 0 1280x1024x24 &
-    for key in fuji kaga cm6 mantra; do
+    for key in $SAMPLES; do
         echo "SAMPLE $key"
         cp "$key"/Offline.mc build/generated/
         cp "$key"/slopes.xml build/tiles/

@@ -1,0 +1,86 @@
+{
+  "archive_sha256": "0087881ea6ff6503a4bbe7b51ce7948ce4fde0605801506bd701cdb5f2c73cc6",
+  "dtm_sha256": "785718f462ae6de3c9e1fed2bf9fe5affe1c1d739c0a969fd62cf3680b4b33ab",
+  "distance_m": 51709.5,
+  "dtm_zero_samples": 0,
+  "main": {
+    "gpx": "a668f55a2fa09d29874fcf240446669654ebf19829b794fc550fa29d4c2158b1",
+    "reference": "LandsD 5m DTM",
+    "low_relief": false,
+    "within_all": true,
+    "checks": [
+      {
+        "percent": 0,
+        "estimate_m": 2272,
+        "reference_m": 2251.9640097400475,
+        "error_m": 20.036,
+        "limit_m": 225.196,
+        "within": true
+      },
+      {
+        "percent": 25,
+        "estimate_m": 1656,
+        "reference_m": 1700.8337848172323,
+        "error_m": 44.834,
+        "limit_m": 170.083,
+        "within": true
+      },
+      {
+        "percent": 50,
+        "estimate_m": 1172,
+        "reference_m": 1210.7721059978326,
+        "error_m": 38.772,
+        "limit_m": 121.077,
+        "within": true
+      },
+      {
+        "percent": 75,
+        "estimate_m": 555,
+        "reference_m": 577.4960762031448,
+        "error_m": 22.496,
+        "limit_m": 57.75,
+        "within": true
+      }
+    ]
+  },
+  "dense": {
+    "gpx": "a668f55a2fa09d29874fcf240446669654ebf19829b794fc550fa29d4c2158b1",
+    "reference": "LandsD 5m DTM dense",
+    "low_relief": false,
+    "within_all": true,
+    "checks": [
+      {
+        "percent": 0,
+        "estimate_m": 2272,
+        "reference_m": 2234.64971289205,
+        "error_m": 37.35,
+        "limit_m": 223.465,
+        "within": true
+      },
+      {
+        "percent": 25,
+        "estimate_m": 1656,
+        "reference_m": 1686.4629456485663,
+        "error_m": 30.463,
+        "limit_m": 168.646,
+        "within": true
+      },
+      {
+        "percent": 50,
+        "estimate_m": 1172,
+        "reference_m": 1200.3183551929114,
+        "error_m": 28.318,
+        "limit_m": 120.032,
+        "within": true
+      },
+      {
+        "percent": 75,
+        "estimate_m": 555,
+        "reference_m": 571.4180317737096,
+        "error_m": 16.418,
+        "limit_m": 57.142,
+        "within": true
+      }
+    ]
+  }
+}

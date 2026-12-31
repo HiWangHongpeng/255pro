@@ -70,3 +70,10 @@ hill-check:
 
 hill-sim: hill-check
 	bash tests/hill_sim.sh
+
+.PHONY: hk-terrain hk-terrain-sim
+hk-terrain:
+	$(PYTHON) -m tools.hk_terrain $(HILL_ARGS)
+
+hk-terrain-sim: hk-terrain
+	bash tests/hill_sim.sh --hk-terrain

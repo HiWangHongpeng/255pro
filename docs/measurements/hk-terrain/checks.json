@@ -1,0 +1,530 @@
+{
+  "hk100-2027-103k": {
+    "length_m": 93734,
+    "samples": 3751,
+    "hills": 32,
+    "slopes_sha256": "fc3a13f3285697d961a9a77a92ee648f51ad93f5bd6f7f61b212b59cbb9c381b",
+    "skadi_minus_dtm_median_m": -4.12,
+    "dtm_zero_samples": 0,
+    "main": {
+      "gpx": "0261fed8fc5aa5ee0dc26fd96468d262b83e95ccf24c68a29f69e1173eb444d7",
+      "reference": "LandsD 5m DTM / hk100-2027-103k",
+      "low_relief": false,
+      "within_all": true,
+      "checks": [
+        {
+          "percent": 0,
+          "estimate_m": 5324,
+          "reference_m": 5116.382115327753,
+          "error_m": 207.618,
+          "limit_m": 511.638,
+          "within": true
+        },
+        {
+          "percent": 25,
+          "estimate_m": 4267,
+          "reference_m": 4112.798216540578,
+          "error_m": 154.202,
+          "limit_m": 411.28,
+          "within": true
+        },
+        {
+          "percent": 50,
+          "estimate_m": 3143,
+          "reference_m": 2962.301731357175,
+          "error_m": 180.698,
+          "limit_m": 296.23,
+          "within": true
+        },
+        {
+          "percent": 75,
+          "estimate_m": 1588,
+          "reference_m": 1471.0680536377977,
+          "error_m": 116.932,
+          "limit_m": 147.107,
+          "within": true
+        }
+      ]
+    },
+    "dense": {
+      "gpx": "0261fed8fc5aa5ee0dc26fd96468d262b83e95ccf24c68a29f69e1173eb444d7",
+      "reference": "LandsD 5m DTM / hk100-2027-103k dense",
+      "low_relief": false,
+      "within_all": true,
+      "checks": [
+        {
+          "percent": 0,
+          "estimate_m": 5324,
+          "reference_m": 5095.230384543509,
+          "error_m": 228.77,
+          "limit_m": 509.523,
+          "within": true
+        },
+        {
+          "percent": 25,
+          "estimate_m": 4267,
+          "reference_m": 4098.7134371530565,
+          "error_m": 168.287,
+          "limit_m": 409.871,
+          "within": true
+        },
+        {
+          "percent": 50,
+          "estimate_m": 3143,
+          "reference_m": 2951.3706679949005,
+          "error_m": 191.629,
+          "limit_m": 295.137,
+          "within": true
+        },
+        {
+          "percent": 75,
+          "estimate_m": 1588,
+          "reference_m": 1463.470367522104,
+          "error_m": 124.53,
+          "limit_m": 146.347,
+          "within": true
+        }
+      ]
+    }
+  },
+  "hk100-2027-34k": {
+    "length_m": 32912,
+    "samples": 1318,
+    "hills": 9,
+    "slopes_sha256": "626456d63ddc223cc66540da395fd892bb61eb2c9059775ea784ec7eb2960eab",
+    "skadi_minus_dtm_median_m": -1.8,
+    "dtm_zero_samples": 0,
+    "main": {
+      "gpx": "61006f57af2d957012f3cb21674b50d7a449bffe0250cb7bc7edc3de8f3aa983",
+      "reference": "LandsD 5m DTM / hk100-2027-34k",
+      "low_relief": false,
+      "within_all": true,
+      "checks": [
+        {
+          "percent": 0,
+          "estimate_m": 1522,
+          "reference_m": 1460.6379934675356,
+          "error_m": 61.362,
+          "limit_m": 146.064,
+          "within": true
+        },
+        {
+          "percent": 25,
+          "estimate_m": 1276,
+          "reference_m": 1281.4118093946433,
+          "error_m": 5.412,
+          "limit_m": 128.141,
+          "within": true
+        },
+        {
+          "percent": 50,
+          "estimate_m": 804,
+          "reference_m": 811.1468179368112,
+          "error_m": 7.147,
+          "limit_m": 81.115,
+          "within": true
+        },
+        {
+          "percent": 75,
+          "estimate_m": 463,
+          "reference_m": 457.05093017128604,
+          "error_m": 5.949,
+          "limit_m": 45.705,
+          "within": true
+        }
+      ]
+    },
+    "dense": {
+      "gpx": "61006f57af2d957012f3cb21674b50d7a449bffe0250cb7bc7edc3de8f3aa983",
+      "reference": "LandsD 5m DTM / hk100-2027-34k dense",
+      "low_relief": false,
+      "within_all": true,
+      "checks": [
+        {
+          "percent": 0,
+          "estimate_m": 1522,
+          "reference_m": 1452.4069927294545,
+          "error_m": 69.593,
+          "limit_m": 145.241,
+          "within": true
+        },
+        {
+          "percent": 25,
+          "estimate_m": 1276,
+          "reference_m": 1273.8222781994068,
+          "error_m": 2.178,
+          "limit_m": 127.382,
+          "within": true
+        },
+        {
+          "percent": 50,
+          "estimate_m": 804,
+          "reference_m": 807.3244687856509,
+          "error_m": 3.324,
+          "limit_m": 80.732,
+          "within": true
+        },
+        {
+          "percent": 75,
+          "estimate_m": 463,
+          "reference_m": 456.7751125725244,
+          "error_m": 6.225,
+          "limit_m": 45.678,
+          "within": true
+        }
+      ]
+    }
+  },
+  "hk100-2027-56k": {
+    "length_m": 51709,
+    "samples": 2070,
+    "hills": 14,
+    "slopes_sha256": "30f44640f24d8f471b49a1708f12b86a3b2b0adfd6bf48466fd6375f94124b33",
+    "skadi_minus_dtm_median_m": -2.15,
+    "dtm_zero_samples": 0,
+    "main": {
+      "gpx": "a668f55a2fa09d29874fcf240446669654ebf19829b794fc550fa29d4c2158b1",
+      "reference": "LandsD 5m DTM / hk100-2027-56k",
+      "low_relief": false,
+      "within_all": true,
+      "checks": [
+        {
+          "percent": 0,
+          "estimate_m": 2272,
+          "reference_m": 2251.9640097400475,
+          "error_m": 20.036,
+          "limit_m": 225.196,
+          "within": true
+        },
+        {
+          "percent": 25,
+          "estimate_m": 1656,
+          "reference_m": 1700.8337848172323,
+          "error_m": 44.834,
+          "limit_m": 170.083,
+          "within": true
+        },
+        {
+          "percent": 50,
+          "estimate_m": 1172,
+          "reference_m": 1210.7721059978326,
+          "error_m": 38.772,
+          "limit_m": 121.077,
+          "within": true
+        },
+        {
+          "percent": 75,
+          "estimate_m": 555,
+          "reference_m": 577.4960762031448,
+          "error_m": 22.496,
+          "limit_m": 57.75,
+          "within": true
+        }
+      ]
+    },
+    "dense": {
+      "gpx": "a668f55a2fa09d29874fcf240446669654ebf19829b794fc550fa29d4c2158b1",
+      "reference": "LandsD 5m DTM / hk100-2027-56k dense",
+      "low_relief": false,
+      "within_all": true,
+      "checks": [
+        {
+          "percent": 0,
+          "estimate_m": 2272,
+          "reference_m": 2234.64971289205,
+          "error_m": 37.35,
+          "limit_m": 223.465,
+          "within": true
+        },
+        {
+          "percent": 25,
+          "estimate_m": 1656,
+          "reference_m": 1686.4629456485663,
+          "error_m": 30.463,
+          "limit_m": 168.646,
+          "within": true
+        },
+        {
+          "percent": 50,
+          "estimate_m": 1172,
+          "reference_m": 1200.3183551929114,
+          "error_m": 28.318,
+          "limit_m": 120.032,
+          "within": true
+        },
+        {
+          "percent": 75,
+          "estimate_m": 555,
+          "reference_m": 571.4180317737096,
+          "error_m": 16.418,
+          "limit_m": 57.142,
+          "within": true
+        }
+      ]
+    }
+  },
+  "translantau-2026-100k": {
+    "length_m": 101434,
+    "samples": 4059,
+    "hills": 30,
+    "slopes_sha256": "8fd30fd9a219bbd42f7a21ba66f86a843c0bd15afe5672ed31adb62e70d9bfe8",
+    "skadi_minus_dtm_median_m": -6.55,
+    "dtm_zero_samples": 1,
+    "main": {
+      "gpx": "eaff01d426612a4a6021e806a730b93dc910bcc5f5509809bfbe87607ebc6cae",
+      "reference": "LandsD 5m DTM / translantau-2026-100k",
+      "low_relief": false,
+      "within_all": true,
+      "checks": [
+        {
+          "percent": 0,
+          "estimate_m": 5076,
+          "reference_m": 4859.5664289145625,
+          "error_m": 216.434,
+          "limit_m": 485.957,
+          "within": true
+        },
+        {
+          "percent": 25,
+          "estimate_m": 3932,
+          "reference_m": 3821.2817259739727,
+          "error_m": 110.718,
+          "limit_m": 382.128,
+          "within": true
+        },
+        {
+          "percent": 50,
+          "estimate_m": 2599,
+          "reference_m": 2566.89534508066,
+          "error_m": 32.105,
+          "limit_m": 256.69,
+          "within": true
+        },
+        {
+          "percent": 75,
+          "estimate_m": 1254,
+          "reference_m": 1239.313604310746,
+          "error_m": 14.686,
+          "limit_m": 123.931,
+          "within": true
+        }
+      ]
+    },
+    "dense": {
+      "gpx": "eaff01d426612a4a6021e806a730b93dc910bcc5f5509809bfbe87607ebc6cae",
+      "reference": "LandsD 5m DTM / translantau-2026-100k dense",
+      "low_relief": false,
+      "within_all": true,
+      "checks": [
+        {
+          "percent": 0,
+          "estimate_m": 5076,
+          "reference_m": 4820.218060320703,
+          "error_m": 255.782,
+          "limit_m": 482.022,
+          "within": true
+        },
+        {
+          "percent": 25,
+          "estimate_m": 3932,
+          "reference_m": 3796.668853058775,
+          "error_m": 135.331,
+          "limit_m": 379.667,
+          "within": true
+        },
+        {
+          "percent": 50,
+          "estimate_m": 2599,
+          "reference_m": 2548.1975781537594,
+          "error_m": 50.802,
+          "limit_m": 254.82,
+          "within": true
+        },
+        {
+          "percent": 75,
+          "estimate_m": 1254,
+          "reference_m": 1233.084988861151,
+          "error_m": 20.915,
+          "limit_m": 123.308,
+          "within": true
+        }
+      ]
+    }
+  },
+  "translantau-2026-25k": {
+    "length_m": 25956,
+    "samples": 1040,
+    "hills": 7,
+    "slopes_sha256": "6d953b8b36cec518149155eaabf71e0288c56af54ac1424afba21367ea635b34",
+    "skadi_minus_dtm_median_m": -6.95,
+    "dtm_zero_samples": 0,
+    "main": {
+      "gpx": "2297602923d9cb15896f72502a5fe06ff70e5847e1eca4fb969ee3fa35cf5a0b",
+      "reference": "LandsD 5m DTM / translantau-2026-25k",
+      "low_relief": false,
+      "within_all": true,
+      "checks": [
+        {
+          "percent": 0,
+          "estimate_m": 1170,
+          "reference_m": 1187.8695278939333,
+          "error_m": 17.87,
+          "limit_m": 118.787,
+          "within": true
+        },
+        {
+          "percent": 25,
+          "estimate_m": 857,
+          "reference_m": 856.0012854550776,
+          "error_m": 0.999,
+          "limit_m": 85.6,
+          "within": true
+        },
+        {
+          "percent": 50,
+          "estimate_m": 567,
+          "reference_m": 567.6377703918108,
+          "error_m": 0.638,
+          "limit_m": 56.764,
+          "within": true
+        },
+        {
+          "percent": 75,
+          "estimate_m": 226,
+          "reference_m": 212.08199188748821,
+          "error_m": 13.918,
+          "limit_m": 30,
+          "within": true
+        }
+      ]
+    },
+    "dense": {
+      "gpx": "2297602923d9cb15896f72502a5fe06ff70e5847e1eca4fb969ee3fa35cf5a0b",
+      "reference": "LandsD 5m DTM / translantau-2026-25k dense",
+      "low_relief": false,
+      "within_all": true,
+      "checks": [
+        {
+          "percent": 0,
+          "estimate_m": 1170,
+          "reference_m": 1178.1748264532976,
+          "error_m": 8.175,
+          "limit_m": 117.817,
+          "within": true
+        },
+        {
+          "percent": 25,
+          "estimate_m": 857,
+          "reference_m": 846.4318852848743,
+          "error_m": 10.568,
+          "limit_m": 84.643,
+          "within": true
+        },
+        {
+          "percent": 50,
+          "estimate_m": 567,
+          "reference_m": 561.4229447314609,
+          "error_m": 5.577,
+          "limit_m": 56.142,
+          "within": true
+        },
+        {
+          "percent": 75,
+          "estimate_m": 226,
+          "reference_m": 209.7437550516909,
+          "error_m": 16.256,
+          "limit_m": 30,
+          "within": true
+        }
+      ]
+    }
+  },
+  "translantau-2026-50k": {
+    "length_m": 43526,
+    "samples": 1743,
+    "hills": 12,
+    "slopes_sha256": "c25e71397419b8cc3273251101bdc003c4f114564711281a962dc5588d64176f",
+    "skadi_minus_dtm_median_m": -6.83,
+    "dtm_zero_samples": 0,
+    "main": {
+      "gpx": "d4b35148d2296f2b28f3577a295e1cd4b86e9ed4514770a6a726b5496d463db8",
+      "reference": "LandsD 5m DTM / translantau-2026-50k",
+      "low_relief": false,
+      "within_all": true,
+      "checks": [
+        {
+          "percent": 0,
+          "estimate_m": 2140,
+          "reference_m": 2134.0699501256195,
+          "error_m": 5.93,
+          "limit_m": 213.407,
+          "within": true
+        },
+        {
+          "percent": 25,
+          "estimate_m": 1614,
+          "reference_m": 1559.0129980859592,
+          "error_m": 54.987,
+          "limit_m": 155.901,
+          "within": true
+        },
+        {
+          "percent": 50,
+          "estimate_m": 1111,
+          "reference_m": 1080.3444929468508,
+          "error_m": 30.656,
+          "limit_m": 108.034,
+          "within": true
+        },
+        {
+          "percent": 75,
+          "estimate_m": 528,
+          "reference_m": 513.7374103995645,
+          "error_m": 14.263,
+          "limit_m": 51.374,
+          "within": true
+        }
+      ]
+    },
+    "dense": {
+      "gpx": "d4b35148d2296f2b28f3577a295e1cd4b86e9ed4514770a6a726b5496d463db8",
+      "reference": "LandsD 5m DTM / translantau-2026-50k dense",
+      "low_relief": false,
+      "within_all": true,
+      "checks": [
+        {
+          "percent": 0,
+          "estimate_m": 2140,
+          "reference_m": 2124.4942827101368,
+          "error_m": 15.506,
+          "limit_m": 212.449,
+          "within": true
+        },
+        {
+          "percent": 25,
+          "estimate_m": 1614,
+          "reference_m": 1553.2344089025287,
+          "error_m": 60.766,
+          "limit_m": 155.323,
+          "within": true
+        },
+        {
+          "percent": 50,
+          "estimate_m": 1111,
+          "reference_m": 1077.7562381710825,
+          "error_m": 33.244,
+          "limit_m": 107.776,
+          "within": true
+        },
+        {
+          "percent": 75,
+          "estimate_m": 528,
+          "reference_m": 512.5863576427853,
+          "error_m": 15.414,
+          "limit_m": 51.259,
+          "within": true
+        }
+      ]
+    }
+  }
+}
