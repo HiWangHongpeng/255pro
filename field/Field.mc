@@ -1,4 +1,5 @@
 import Toybox.Application;
+import Toybox.Activity;
 import Toybox.Graphics;
 import Toybox.WatchUi;
 
@@ -27,6 +28,20 @@ class TrailField extends WatchUi.DataField {
         }
     }
 
+    // 只观察原厂计时。自动暂停与手动停止使用不同的事件对。
+    function setPaused(value) {
+        if (chart==null) { return; }
+        try {
+            chart.setPaused(value);
+        } catch (e) {
+            chart = null;
+        }
+    }
+
+    function onTimerPause() as Void { setPaused(true); }
+    function onTimerStop() as Void { setPaused(true); }
+    function onTimerStart() as Void { setPaused(false); }
+    function onTimerResume() as Void { setPaused(false); }
     function onTimerReset() as Void { resetMap(); }
 
     function compute(info) {
@@ -34,6 +49,13 @@ class TrailField extends WatchUi.DataField {
         seconds = timer==null ? null : (timer/1000).toNumber();
         if (chart==null) { return; }
         try {
+            // 字段可能在暂停中途载入。没有状态时沿用回调，不以计时数字停顿推断暂停。
+            var state = info.timerState;
+            if (state==Activity.TIMER_STATE_PAUSED || state==Activity.TIMER_STATE_STOPPED) {
+                chart.setPaused(true);
+            } else if (state==Activity.TIMER_STATE_ON) {
+                chart.setPaused(false);
+            }
             chart.receiveFix(info.currentLocation,info.currentLocationAccuracy);
         } catch (e) {
             chart = null;

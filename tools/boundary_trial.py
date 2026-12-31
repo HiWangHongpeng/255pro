@@ -46,9 +46,9 @@ SLOW_SHA = 'a22f7b6675ab5e4d87854b28e4a42cc19f02ab9154e941d167781b48fe112d5e'
 KEYS = ('lap1', 'pause1', 'resume1', 'lap2', 'lap3', 'pause2', 'resume2', 'lap4', 'stop')
 
 
-def commands(raw):
+def commands(raw, *, names=KEYS, schedule=SCHEDULE):
     """主机发出操作的时刻，不把指令当成设备已完成的事件。"""
-    keys = ('start', 'play', *KEYS, 'save')
+    keys = ('start', 'play', *names, 'save')
     if set(raw) != set(keys) or any(type(raw[k]) is not int for k in keys):
         raise ValueError('需提供全部操作相对于同一时钟的毫秒数')
     if any(raw[a] >= raw[b] for a, b in zip(keys, keys[1:])):
@@ -57,7 +57,7 @@ def commands(raw):
     if times[1] > 1 or times[-1]-times[-2] > 2:
         raise ValueError('回放启动或保存过迟')
     expected = []
-    for (kind, wanted), actual in zip(SCHEDULE, times[2:-1], strict=True):
+    for (kind, wanted), actual in zip(schedule, times[2:-1], strict=True):
         if abs(wanted-actual) > 1:
             raise ValueError('主机操作与回放计划相差超过一秒')
         expected.append(dict(kind=kind, at_s=actual))

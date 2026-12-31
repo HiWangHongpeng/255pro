@@ -1,0 +1,41 @@
+{
+  "gpx": "a668f55a2fa09d29874fcf240446669654ebf19829b794fc550fa29d4c2158b1",
+  "distance_m": 51709.5,
+  "inputs": {
+    "N22E114.hgt.gz": "18fb0d6bbe88c5032b36b197e9db9b3e933936b818fb666ec551b9be7e1c010e",
+    "8d3df3f4ac6d30d15259.osm": "87953afc142f3451d459b76fe53697d110b900068a05a6042be6d1a365d03ab5"
+  },
+  "tiles": 612,
+  "navigation": {
+    "pages": 357,
+    "max_page_segments": 45,
+    "retained_points": 1717,
+    "checked_points": 1717,
+    "max_error_m": 0.6675
+  },
+  "coverage": {
+    "verified_tiles": 612,
+    "verified_segments": 12754,
+    "probes": 15488,
+    "route_vertices": 1324,
+    "route_pixels": 36159,
+    "label_dem_delta": {
+      "p95_m": 2.03,
+      "max_m": 4.21
+    }
+  },
+  "signature": "temporary",
+  "programs": {
+    "field.prg": {
+      "bytes": 658316,
+      "sha256": "4212bd74a639e7238bd3178d5a675ea16eb89d8888ebaea29c029734edcf04c0"
+    },
+    "app.prg": {
+      "bytes": 659164,
+      "sha256": "b580734e08a83e4a915c110903f79ed5e9996135ba6aad1aada278f47fb8c030"
+    }
+  },
+  "archive_sha256": "c65e79d45e0f14b62e2a3ca6fb0919a1a791ccb2c1e538df8f29cf051974478d",
+  "old_field_sha256": "656af2c4d6f8c58beec15af853141b39a86b7894904b5e3e3e5b15db20ff6877",
+  "trial_sha256": "42cbc22cfeeafbbeea62137b5d3b2e8fc340c14054f722d7e72af35cd2c2d08a"
+}

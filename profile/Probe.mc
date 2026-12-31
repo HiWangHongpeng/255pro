@@ -29,7 +29,10 @@ class ProbeField extends TrailField {
             System.println("NAV25,"+seq+","+nav.key+","+(nav.lines.size()/6)+","+
                 (nav.progress==null ? -1 : Toybox.Math.round(nav.progress).toNumber())+","+
                 (nav.uncertain ? 1 : 0)+","+(nav.off ? 1 : 0));
-            if (nav.off) {
+            if (chart.paused) {
+                // NAV25 仍是保留的匹配状态，暂停画面不会显示旧方向。
+                System.println("HOLD35,"+seq+",PAUSED");
+            } else if (nav.off) {
                 // 不记录经纬度，只记录屏幕提示和对应的返回向量（分米）。
                 var prompt=nav.label(start);
                 var vector=nav.distance>=251 || nav.distance<=25 ? "-,-" :

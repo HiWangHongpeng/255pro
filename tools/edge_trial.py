@@ -102,14 +102,36 @@ def profile_stats(text,expected):
         raise ValueError('缺少定位日志')
     states = []
     times = []
+    held, uninitialized, prompts = set(), set(), set()
     for line in text.splitlines():
         if line.startswith('FIX19,') and line.endswith(',1'):
             times.append(int(line.split(',')[1]))
         if line.startswith('NAV25,'):
-            seq,key,count,progress,uncertain,off = map(int,line.split(',')[1:])
+            # 字段在暂停中途加载时可能尚未读取导航页。
+            _,seq,key,count,progress,uncertain,off = line.split(',')
+            seq,count,progress,uncertain,off = map(int,(seq,count,progress,uncertain,off))
+            if key=='null':
+                uninitialized.add(seq)
+                if count or progress!=-1 or not uncertain or off:
+                    raise ValueError('未载入导航页时不应有进度或偏航')
+            else:
+                int(key)
             if seq!=len(times) or seq!=len(states)+1 or off not in (0,1) or uncertain not in (0,1):
                 raise ValueError('导航状态或顺序错误')
             states.append((off,uncertain))
+        elif line.startswith('HOLD35,'):
+            _,seq,label = line.split(',')
+            n = int(seq)
+            if (not states or n!=len(states) or n in held or label!='PAUSED'
+                    or not states[-1][1]):
+                raise ValueError('暂停状态或回调顺序错误')
+            held.add(n)
+        elif line.startswith('RET31,'):
+            prompts.add(int(line.split(',')[1]))
+    if uninitialized-held or held & prompts:
+        raise ValueError('暂停与返回方向或导航页状态矛盾')
+    if held:
+        stats['paused_fixes'] = sorted(held)
     if len(states)!=expected:
         raise ValueError('导航状态数量不符')
     stats['transitions'] = [dict(seq=i+1,elapsed_ms=times[i]-times[0],off=bool(off),

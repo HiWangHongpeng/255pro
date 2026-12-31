@@ -1,0 +1,971 @@
+{
+  "input_sha256": "42cbc22cfeeafbbeea62137b5d3b2e8fc340c14054f722d7e72af35cd2c2d08a",
+  "trials": {
+    "old": {
+      "commands_ms": {
+        "start": 166,
+        "play": 263,
+        "pause1": 15019,
+        "resume1": 36026,
+        "lap": 65042,
+        "pause2": 92023,
+        "resume2": 103062,
+        "stop": 122585,
+        "save": 122879
+      },
+      "decoded": {
+        "sha256": "7b5e2e09077f076c49732a36020ee5bd9ec23eccec5dadda25a30000dc8138fa",
+        "records": 36,
+        "laps": 2,
+        "timer_events": 6,
+        "pauses": 2,
+        "timing_agrees": true,
+        "issues": [],
+        "actions": {
+          "pause": [
+            16.0,
+            93.0
+          ],
+          "resume": [
+            36.0,
+            103.0
+          ],
+          "manual": [
+            65.0
+          ],
+          "distance": [],
+          "stop": [
+            123.0
+          ]
+        },
+        "heart_rate": {
+          "present": 0,
+          "positive": 0
+        },
+        "cadence": {
+          "present": 0,
+          "positive": 0
+        }
+      },
+      "operations": {
+        "tolerance_s": 2,
+        "matched": [
+          {
+            "kind": "pause",
+            "observed_s": 14.853,
+            "fit_s": 16.0
+          },
+          {
+            "kind": "pause",
+            "observed_s": 91.857,
+            "fit_s": 93.0
+          },
+          {
+            "kind": "resume",
+            "observed_s": 35.86,
+            "fit_s": 36.0
+          },
+          {
+            "kind": "resume",
+            "observed_s": 102.896,
+            "fit_s": 103.0
+          },
+          {
+            "kind": "manual",
+            "observed_s": 64.876,
+            "fit_s": 65.0
+          },
+          {
+            "kind": "stop",
+            "observed_s": 122.419,
+            "fit_s": 123.0
+          }
+        ],
+        "missing": [],
+        "extra": []
+      },
+      "issues": [
+        "净计时与计划相差超过 2 秒"
+      ],
+      "matched": 36,
+      "unresolved": [],
+      "gaps": [
+        {
+          "start_s": 103.0,
+          "end_s": 109.0,
+          "timer_s": 6.0,
+          "paused_s": 0.0,
+          "records_inside": 0,
+          "heart_inside": 0,
+          "cadence_inside": 0,
+          "source_indices": [
+            102,
+            108
+          ],
+          "source_span_s": 6,
+          "timer_minus_source_s": 0.0
+        },
+        {
+          "start_s": 109.0,
+          "end_s": 115.0,
+          "timer_s": 6.0,
+          "paused_s": 0.0,
+          "records_inside": 0,
+          "heart_inside": 0,
+          "cadence_inside": 0,
+          "source_indices": [
+            108,
+            114
+          ],
+          "source_span_s": 6,
+          "timer_minus_source_s": 0.0
+        },
+        {
+          "start_s": 115.0,
+          "end_s": 121.0,
+          "timer_s": 6.0,
+          "paused_s": 0.0,
+          "records_inside": 0,
+          "heart_inside": 0,
+          "cadence_inside": 0,
+          "source_indices": [
+            114,
+            120
+          ],
+          "source_span_s": 6,
+          "timer_minus_source_s": 0.0
+        }
+      ],
+      "fixes": [
+        [
+          0.0,
+          0
+        ],
+        [
+          1.0,
+          1
+        ],
+        [
+          2.0,
+          2
+        ],
+        [
+          5.0,
+          5
+        ],
+        [
+          8.0,
+          8
+        ],
+        [
+          11.0,
+          11
+        ],
+        [
+          14.0,
+          14
+        ],
+        [
+          16.0,
+          16
+        ],
+        [
+          36.0,
+          36
+        ],
+        [
+          39.0,
+          39
+        ],
+        [
+          42.0,
+          42
+        ],
+        [
+          45.0,
+          45
+        ],
+        [
+          46.0,
+          46
+        ],
+        [
+          48.0,
+          48
+        ],
+        [
+          50.0,
+          50
+        ],
+        [
+          53.0,
+          53
+        ],
+        [
+          54.0,
+          54
+        ],
+        [
+          57.0,
+          57
+        ],
+        [
+          61.0,
+          60
+        ],
+        [
+          64.0,
+          63
+        ],
+        [
+          65.0,
+          64
+        ],
+        [
+          66.0,
+          65
+        ],
+        [
+          67.0,
+          66
+        ],
+        [
+          70.0,
+          70
+        ],
+        [
+          74.0,
+          73
+        ],
+        [
+          77.0,
+          76
+        ],
+        [
+          80.0,
+          79
+        ],
+        [
+          83.0,
+          82
+        ],
+        [
+          86.0,
+          85
+        ],
+        [
+          89.0,
+          88
+        ],
+        [
+          92.0,
+          91
+        ],
+        [
+          93.0,
+          92
+        ],
+        [
+          103.0,
+          102
+        ],
+        [
+          109.0,
+          108
+        ],
+        [
+          115.0,
+          114
+        ],
+        [
+          121.0,
+          120
+        ]
+      ],
+      "elapsed_s": 122.633,
+      "timer_s": 92.606,
+      "distance_m": 683.49,
+      "timer_gps": 36,
+      "lap_check": {
+        "declared": 2,
+        "observed": 2,
+        "count_ok": true,
+        "ordered": true,
+        "timer_s_delta": 0.0,
+        "timer_s_ok": true,
+        "distance_m_delta": 0.0,
+        "distance_m_ok": true
+      },
+      "finish": {
+        "lap_minus_stop_s": 0.0,
+        "session_minus_stop_s": 0.0,
+        "distance_after_fix_m": 0.0,
+        "record_to_lap_m": 0.0,
+        "record_to_session_m": 304.74,
+        "lap_to_session_m": 304.74,
+        "first_lap_to_session_m": 0.0
+      },
+      "event_samples": [
+        {
+          "kind": "start",
+          "at_s": 0,
+          "window": 1,
+          "position": {
+            "before_s": null,
+            "at_count": 1,
+            "after_s": 1.0
+          },
+          "heart_rate": {
+            "before_s": null,
+            "at_count": 0,
+            "after_s": null
+          },
+          "cadence": {
+            "before_s": null,
+            "at_count": 0,
+            "after_s": null
+          }
+        },
+        {
+          "kind": "pause",
+          "at_s": 16.0,
+          "window": 1,
+          "position": {
+            "before_s": 2.0,
+            "at_count": 1,
+            "after_s": null
+          },
+          "heart_rate": {
+            "before_s": null,
+            "at_count": 0,
+            "after_s": null
+          },
+          "cadence": {
+            "before_s": null,
+            "at_count": 0,
+            "after_s": null
+          }
+        },
+        {
+          "kind": "resume",
+          "at_s": 36.0,
+          "window": 2,
+          "position": {
+            "before_s": null,
+            "at_count": 1,
+            "after_s": 3.0
+          },
+          "heart_rate": {
+            "before_s": null,
+            "at_count": 0,
+            "after_s": null
+          },
+          "cadence": {
+            "before_s": null,
+            "at_count": 0,
+            "after_s": null
+          }
+        },
+        {
+          "kind": "manual",
+          "at_s": 65.0,
+          "window": 2,
+          "position": {
+            "before_s": 1.0,
+            "at_count": 1,
+            "after_s": 1.0
+          },
+          "heart_rate": {
+            "before_s": null,
+            "at_count": 0,
+            "after_s": null
+          },
+          "cadence": {
+            "before_s": null,
+            "at_count": 0,
+            "after_s": null
+          }
+        },
+        {
+          "kind": "pause",
+          "at_s": 93.0,
+          "window": 2,
+          "position": {
+            "before_s": 1.0,
+            "at_count": 1,
+            "after_s": null
+          },
+          "heart_rate": {
+            "before_s": null,
+            "at_count": 0,
+            "after_s": null
+          },
+          "cadence": {
+            "before_s": null,
+            "at_count": 0,
+            "after_s": null
+          }
+        },
+        {
+          "kind": "resume",
+          "at_s": 103.0,
+          "window": 3,
+          "position": {
+            "before_s": null,
+            "at_count": 1,
+            "after_s": 6.0
+          },
+          "heart_rate": {
+            "before_s": null,
+            "at_count": 0,
+            "after_s": null
+          },
+          "cadence": {
+            "before_s": null,
+            "at_count": 0,
+            "after_s": null
+          }
+        },
+        {
+          "kind": "stop",
+          "at_s": 123.0,
+          "window": 3,
+          "position": {
+            "before_s": 2.0,
+            "at_count": 0,
+            "after_s": null
+          },
+          "heart_rate": {
+            "before_s": null,
+            "at_count": 0,
+            "after_s": null
+          },
+          "cadence": {
+            "before_s": null,
+            "at_count": 0,
+            "after_s": null
+          }
+        }
+      ],
+      "comparison": [
+        {
+          "source_indices": [
+            102,
+            108
+          ],
+          "timer_s": 6.0,
+          "kind": "shared",
+          "other_inside": [],
+          "other_intervals_s": [
+            7.0
+          ]
+        },
+        {
+          "source_indices": [
+            108,
+            114
+          ],
+          "timer_s": 6.0,
+          "kind": "shared",
+          "other_inside": [],
+          "other_intervals_s": [
+            6.0
+          ]
+        },
+        {
+          "source_indices": [
+            114,
+            120
+          ],
+          "timer_s": 6.0,
+          "kind": "unresolved"
+        }
+      ]
+    },
+    "new": {
+      "commands_ms": {
+        "start": 129,
+        "play": 263,
+        "pause1": 15019,
+        "resume1": 36023,
+        "lap": 65046,
+        "pause2": 92036,
+        "resume2": 103135,
+        "stop": 122605,
+        "save": 122871
+      },
+      "decoded": {
+        "sha256": "3abc5865eab8923e0a9c993761dd6e6b79c24c54e5177a19f280deef62f4e7e4",
+        "records": 37,
+        "laps": 2,
+        "timer_events": 6,
+        "pauses": 2,
+        "timing_agrees": true,
+        "issues": [],
+        "actions": {
+          "pause": [
+            16.0,
+            93.0
+          ],
+          "resume": [
+            36.0,
+            102.0
+          ],
+          "manual": [
+            65.0
+          ],
+          "distance": [],
+          "stop": [
+            122.0
+          ]
+        },
+        "heart_rate": {
+          "present": 0,
+          "positive": 0
+        },
+        "cadence": {
+          "present": 0,
+          "positive": 0
+        }
+      },
+      "operations": {
+        "tolerance_s": 2,
+        "matched": [
+          {
+            "kind": "pause",
+            "observed_s": 14.89,
+            "fit_s": 16.0
+          },
+          {
+            "kind": "pause",
+            "observed_s": 91.907,
+            "fit_s": 93.0
+          },
+          {
+            "kind": "resume",
+            "observed_s": 35.894,
+            "fit_s": 36.0
+          },
+          {
+            "kind": "resume",
+            "observed_s": 103.006,
+            "fit_s": 102.0
+          },
+          {
+            "kind": "manual",
+            "observed_s": 64.917,
+            "fit_s": 65.0
+          },
+          {
+            "kind": "stop",
+            "observed_s": 122.476,
+            "fit_s": 122.0
+          }
+        ],
+        "missing": [],
+        "extra": []
+      },
+      "issues": [
+        "净计时与计划相差超过 2 秒"
+      ],
+      "matched": 37,
+      "unresolved": [],
+      "gaps": [
+        {
+          "start_s": 102.0,
+          "end_s": 109.0,
+          "timer_s": 7.0,
+          "paused_s": 0.0,
+          "records_inside": 0,
+          "heart_inside": 0,
+          "cadence_inside": 0,
+          "source_indices": [
+            102,
+            108
+          ],
+          "source_span_s": 6,
+          "timer_minus_source_s": 1.0
+        },
+        {
+          "start_s": 109.0,
+          "end_s": 115.0,
+          "timer_s": 6.0,
+          "paused_s": 0.0,
+          "records_inside": 0,
+          "heart_inside": 0,
+          "cadence_inside": 0,
+          "source_indices": [
+            108,
+            114
+          ],
+          "source_span_s": 6,
+          "timer_minus_source_s": 0.0
+        },
+        {
+          "start_s": 115.0,
+          "end_s": 121.0,
+          "timer_s": 6.0,
+          "paused_s": 0.0,
+          "records_inside": 0,
+          "heart_inside": 0,
+          "cadence_inside": 0,
+          "source_indices": [
+            114,
+            120
+          ],
+          "source_span_s": 6,
+          "timer_minus_source_s": 0.0
+        }
+      ],
+      "fixes": [
+        [
+          0.0,
+          0
+        ],
+        [
+          1.0,
+          1
+        ],
+        [
+          2.0,
+          2
+        ],
+        [
+          5.0,
+          5
+        ],
+        [
+          8.0,
+          8
+        ],
+        [
+          11.0,
+          11
+        ],
+        [
+          14.0,
+          14
+        ],
+        [
+          16.0,
+          16
+        ],
+        [
+          36.0,
+          36
+        ],
+        [
+          39.0,
+          39
+        ],
+        [
+          42.0,
+          42
+        ],
+        [
+          45.0,
+          45
+        ],
+        [
+          46.0,
+          46
+        ],
+        [
+          48.0,
+          48
+        ],
+        [
+          50.0,
+          50
+        ],
+        [
+          53.0,
+          53
+        ],
+        [
+          54.0,
+          54
+        ],
+        [
+          56.0,
+          57
+        ],
+        [
+          60.0,
+          60
+        ],
+        [
+          63.0,
+          63
+        ],
+        [
+          65.0,
+          65
+        ],
+        [
+          66.0,
+          66
+        ],
+        [
+          69.0,
+          69
+        ],
+        [
+          73.0,
+          72
+        ],
+        [
+          75.0,
+          75
+        ],
+        [
+          78.0,
+          78
+        ],
+        [
+          82.0,
+          81
+        ],
+        [
+          85.0,
+          84
+        ],
+        [
+          88.0,
+          87
+        ],
+        [
+          91.0,
+          90
+        ],
+        [
+          92.0,
+          91
+        ],
+        [
+          93.0,
+          92
+        ],
+        [
+          102.0,
+          102
+        ],
+        [
+          109.0,
+          108
+        ],
+        [
+          115.0,
+          114
+        ],
+        [
+          121.0,
+          120
+        ],
+        [
+          122.0,
+          120
+        ]
+      ],
+      "elapsed_s": 122.636,
+      "timer_s": 92.906,
+      "distance_m": 683.49,
+      "timer_gps": 37,
+      "lap_check": {
+        "declared": 2,
+        "observed": 2,
+        "count_ok": true,
+        "ordered": true,
+        "timer_s_delta": 0.0,
+        "timer_s_ok": true,
+        "distance_m_delta": 0.0,
+        "distance_m_ok": true
+      },
+      "finish": {
+        "lap_minus_stop_s": 1.0,
+        "session_minus_stop_s": 1.0,
+        "distance_after_fix_m": 0.0,
+        "record_to_lap_m": 0.0,
+        "record_to_session_m": 297.0,
+        "lap_to_session_m": 297.0,
+        "first_lap_to_session_m": 0.0
+      },
+      "event_samples": [
+        {
+          "kind": "start",
+          "at_s": 0,
+          "window": 1,
+          "position": {
+            "before_s": null,
+            "at_count": 1,
+            "after_s": 1.0
+          },
+          "heart_rate": {
+            "before_s": null,
+            "at_count": 0,
+            "after_s": null
+          },
+          "cadence": {
+            "before_s": null,
+            "at_count": 0,
+            "after_s": null
+          }
+        },
+        {
+          "kind": "pause",
+          "at_s": 16.0,
+          "window": 1,
+          "position": {
+            "before_s": 2.0,
+            "at_count": 1,
+            "after_s": null
+          },
+          "heart_rate": {
+            "before_s": null,
+            "at_count": 0,
+            "after_s": null
+          },
+          "cadence": {
+            "before_s": null,
+            "at_count": 0,
+            "after_s": null
+          }
+        },
+        {
+          "kind": "resume",
+          "at_s": 36.0,
+          "window": 2,
+          "position": {
+            "before_s": null,
+            "at_count": 1,
+            "after_s": 3.0
+          },
+          "heart_rate": {
+            "before_s": null,
+            "at_count": 0,
+            "after_s": null
+          },
+          "cadence": {
+            "before_s": null,
+            "at_count": 0,
+            "after_s": null
+          }
+        },
+        {
+          "kind": "manual",
+          "at_s": 65.0,
+          "window": 2,
+          "position": {
+            "before_s": 2.0,
+            "at_count": 1,
+            "after_s": 1.0
+          },
+          "heart_rate": {
+            "before_s": null,
+            "at_count": 0,
+            "after_s": null
+          },
+          "cadence": {
+            "before_s": null,
+            "at_count": 0,
+            "after_s": null
+          }
+        },
+        {
+          "kind": "pause",
+          "at_s": 93.0,
+          "window": 2,
+          "position": {
+            "before_s": 1.0,
+            "at_count": 1,
+            "after_s": null
+          },
+          "heart_rate": {
+            "before_s": null,
+            "at_count": 0,
+            "after_s": null
+          },
+          "cadence": {
+            "before_s": null,
+            "at_count": 0,
+            "after_s": null
+          }
+        },
+        {
+          "kind": "resume",
+          "at_s": 102.0,
+          "window": 3,
+          "position": {
+            "before_s": null,
+            "at_count": 1,
+            "after_s": 7.0
+          },
+          "heart_rate": {
+            "before_s": null,
+            "at_count": 0,
+            "after_s": null
+          },
+          "cadence": {
+            "before_s": null,
+            "at_count": 0,
+            "after_s": null
+          }
+        },
+        {
+          "kind": "stop",
+          "at_s": 122.0,
+          "window": 3,
+          "position": {
+            "before_s": 1.0,
+            "at_count": 1,
+            "after_s": null
+          },
+          "heart_rate": {
+            "before_s": null,
+            "at_count": 0,
+            "after_s": null
+          },
+          "cadence": {
+            "before_s": null,
+            "at_count": 0,
+            "after_s": null
+          }
+        }
+      ],
+      "comparison": [
+        {
+          "source_indices": [
+            102,
+            108
+          ],
+          "timer_s": 7.0,
+          "kind": "shared",
+          "other_inside": [],
+          "other_intervals_s": [
+            6.0
+          ]
+        },
+        {
+          "source_indices": [
+            108,
+            114
+          ],
+          "timer_s": 6.0,
+          "kind": "shared",
+          "other_inside": [],
+          "other_intervals_s": [
+            6.0
+          ]
+        },
+        {
+          "source_indices": [
+            114,
+            120
+          ],
+          "timer_s": 6.0,
+          "kind": "unresolved"
+        }
+      ]
+    }
+  }
+}

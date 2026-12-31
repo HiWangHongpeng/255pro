@@ -5,6 +5,7 @@ class ReplayTarget {
     var view;
     var chart;
     var timerTime = 0;
+    var timerState = null;
     var currentLocation;
     var currentLocationAccuracy = Toybox.Position.QUALITY_GOOD;
     function inject(location,quality) {
@@ -122,5 +123,70 @@ function nullTileTest(logger) {
     view.onTimerReset();
     view.onUpdate(dc);
     Test.assert(view.chart!=null && view.chart.loads>0);
+    return true;
+}
+
+// 分别检查自动暂停事件、手动停止和中途加载时的状态快照。
+(:test)
+function pauseNavigationTest(logger) {
+    var target = new ReplayTarget();
+    var view = target.view;
+    var map = view.chart;
+    var nav = map.nav;
+    var start = (ReplayData.page(0) as Toybox.Lang.Array)[0] as Toybox.Lang.Array;
+    var loc = new Toybox.Position.Location({:latitude=>start[1],:longitude=>start[0],:format=>:degrees});
+    var far = new Toybox.Position.Location({:latitude=>start[1]+0.6,:longitude=>start[0],:format=>:degrees});
+    target.inject(loc,Toybox.Position.QUALITY_GOOD);
+    var base = nav.progress;
+    var matched = nav.matched;
+    Test.assert(base!=null && !nav.off);
+    // 即使已有 14 秒偏航候选，也不得把暂停时间拼到后面。
+    nav.since=Toybox.System.getTimer()-14000;
+    nav.trial=[1,2,3,4,5,6,7];
+    view.onTimerPause();
+    view.onTimerLap();
+    target.timerTime=12000;
+    target.inject(far,Toybox.Position.QUALITY_GOOD);
+    Test.assert(map.paused && map.fix!=null && nav.last==null);
+    Test.assert(nav.progress==base && nav.matched==matched && nav.since==null && nav.trial==null);
+    Test.assertEqual("00:00:12",view.timerText());
+    target.inject(null,Toybox.Position.QUALITY_NOT_AVAILABLE);
+    Test.assert(map.paused && map.fix==null);
+    target.inject(far,Toybox.Position.QUALITY_GOOD);
+    view.onTimerResume();
+    Test.assert(!map.paused && map.fix==null);
+    target.inject(far,Toybox.Position.QUALITY_GOOD);
+    Test.assert(!nav.off && nav.since!=null && nav.recovered==null);
+    var first=nav.since;
+    for (var i=1; i<=15; i++) {
+        nav.matchPoint(0,65000,first+i*1000);
+        Test.assert(nav.off==(i==15));
+    }
+    // 已确认的偏航要在恢复后重新连续观察 10 秒才可解除。
+    view.onTimerStop();
+    target.inject(loc,Toybox.Position.QUALITY_GOOD);
+    Test.assert(map.paused && nav.off && nav.since==null);
+    view.onTimerStart();
+    target.inject(loc,Toybox.Position.QUALITY_GOOD);
+    Test.assert(!map.paused && nav.off && nav.since!=null);
+    first=nav.since;
+    var x=nav.previousX;
+    var y=nav.previousY;
+    for (var j=1; j<=10; j++) {
+        nav.matchPoint(x,y,first+j*1000);
+        Test.assert(nav.off==(j<10));
+    }
+    target.timerState=Toybox.Activity.TIMER_STATE_STOPPED;
+    target.inject(far,Toybox.Position.QUALITY_GOOD);
+    Test.assert(map.paused && nav.returned==null);
+    target.timerState=Toybox.Activity.TIMER_STATE_PAUSED;
+    target.inject(loc,Toybox.Position.QUALITY_GOOD);
+    Test.assert(map.paused && nav.last==null);
+    target.timerState=Toybox.Activity.TIMER_STATE_ON;
+    target.inject(loc,Toybox.Position.QUALITY_GOOD);
+    Test.assert(!map.paused && nav.last!=null && nav.recovered==null);
+    view.onTimerPause();
+    view.onTimerReset();
+    Test.assert(!view.chart.paused && view.chart.nav.progress==null);
     return true;
 }

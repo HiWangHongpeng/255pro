@@ -10,6 +10,7 @@ class TrailMap {
     var loads = 0;
     var rasterMode = true;
     var lastFix = 0;
+    var paused = false;
     var centerX = Offline.START_X;
     var centerY = Offline.START_Y;
     var left;
@@ -25,6 +26,17 @@ class TrailMap {
     function initialize() {
         nav = new Navigation();
         plan = new ClimbPlan();
+    }
+
+    // 原厂计时暂停时保持地图跟随，但停止里程匹配和偏航判断。
+    function setPaused(value) {
+        if (paused==value) { return; }
+        paused = value;
+        nav.missing();
+        // 暂停与失锁分开处理，不让恢复后的首点触发虚假的 GPS OK。
+        nav.last = null;
+        nav.lost = false;
+        if (!paused) { fix = null; }
     }
 
     function receiveFix(location,quality) {
@@ -52,6 +64,7 @@ class TrailMap {
             var ll = location.toDegrees();
             fix = [128 + (ll[1]-Offline.LON)*Offline.SX,
                    128 + (Offline.LAT-ll[0])*Offline.SY];
+            if (paused) { return; }
             nav.update(((fix[0]-128)*Offline.MPP).toFloat(),
                        ((fix[1]-128)*Offline.MPP).toFloat(),lastFix);
         } else {
@@ -204,11 +217,14 @@ class TrailMap {
             dc.setColor(Graphics.COLOR_WHITE, Graphics.COLOR_BLACK);
             dc.drawText(w/2,h/2,Graphics.FONT_XTINY,"NO MAP",Graphics.TEXT_JUSTIFY_CENTER);
         }
-        if (fix!=null && w>=150 && h>=120) {
+        if (paused && w>=100 && h>=100) {
+            dc.setColor(Graphics.COLOR_YELLOW, Graphics.COLOR_BLACK);
+            dc.drawText(w/2,h/9,Graphics.FONT_XTINY,"PAUSED",Graphics.TEXT_JUSTIFY_CENTER);
+        } else if (fix!=null && w>=150 && h>=120) {
             dc.setColor(nav.off ? Graphics.COLOR_YELLOW : Graphics.COLOR_WHITE, Graphics.COLOR_BLACK);
             dc.drawText(w/2,h/9,Graphics.FONT_XTINY,nav.label(Toybox.System.getTimer()),Graphics.TEXT_JUSTIFY_CENTER);
         }
-        if (inside && w>=230 && h>=230 && !nav.off && !nav.uncertain && nav.progress!=null) {
+        if (!paused && inside && w>=230 && h>=230 && !nav.off && !nav.uncertain && nav.progress!=null) {
             plan.update(nav.progress);
             plan.draw(dc,(Toybox.System.getTimer()/4000)%4);
         }
