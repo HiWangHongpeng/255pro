@@ -8,6 +8,7 @@ class Navigation {
     var key;
     var lines as Toybox.Lang.Array = [];
     var progress;
+    var recentPeak;
     var previousX;
     var previousY;
     var off = false;
@@ -20,6 +21,7 @@ class Navigation {
     var lost = false;
 
     function missing() {
+        recentPeak = null;
         lost = last != null;
         since = null;
         returned = null;
@@ -55,6 +57,8 @@ class Navigation {
         if (lost) { recovered=now; lost=false; }
         var prior = matched!=null && now-matched<60000;
         last=now;
+        // 近距离折返时，连续噪声可能让进度沿来路倒退。参考值随时间衰减。
+        var reference = prior && recentPeak!=null ? recentPeak-(now-matched)*0.0003 : null;
         var expected = 0.0;
         if (prior) {
             var mx=x-previousX;
@@ -82,6 +86,11 @@ class Navigation {
             var cost=d;
             if (prior) {
                 var penalty=(at-progress-expected).abs()*0.15;
+                // 容忍 3 米抖动，额外代价封顶 10 米，允许实际往回走。
+                if (reference!=null && reference-at>3) {
+                    var retreat = reference-at-3;
+                    penalty += retreat>10 ? 10 : retreat;
+                }
                 cost += penalty>20 ? 20 : penalty;
             } else if (progress==null && at<=25) {
                 cost-=8;
@@ -99,6 +108,7 @@ class Navigation {
         alert(nearest,now);
         uncertain=ambiguous || nearest>50;
         if (!uncertain) {
+            recentPeak=reference!=null && reference>along ? reference : along;
             matched=now;
             progress=along;
             previousX=x;

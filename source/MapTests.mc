@@ -141,6 +141,16 @@ function navigationTest(logger) {
     Test.assert(!nav.uncertain && nav.progress==50);
     nav.matchPoint(50.0,0.0,400000);
     Test.assert(nav.uncertain);
+    // 确实沿原路后退 80 米，跨过两段接缝，不能锁死在最高进度。
+    var reverse = new Navigation();
+    reverse.lines=[0,0,30,0,0,30,30,0,30,0,30,30,60,0,30,0,60,30];
+    for (var n=0; n<=80; n++) {
+        reverse.matchPoint(85.0-n,0.0,n*1000);
+        Test.assert(!reverse.uncertain && (reverse.progress-(85-n)).abs()<=12);
+    }
+    Test.assert(reverse.progress==5);
+    reverse.missing();
+    Test.assert(reverse.recentPeak==null);
     return true;
 }
 

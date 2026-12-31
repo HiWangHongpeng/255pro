@@ -68,3 +68,5 @@ python -m tools.check_ascent docs/measurements/copernicus-v06.csv build/relief-c
 |Mojstrovka|252、234、122、108|254.69、238.19、108.50、101.92|4/4|
 
 详见[低起伏回归和反例](relief.md)。以上是两套 DEM 的交叉检查。参考值采用连续里程插值，手表取最近样本，因而与旧报告中的浮点值略有差异。Mojstrovka 的原始 GPX 高程与两套 DEM 有明显分歧。三条样本均未取得独立核准的现场爬升参考，A5 仍未通过。
+
+偏航、返回和失锁请使用[独立观察表与核对方法](nav-trials.md#真机观察)，原厂 FIT 无法单独证明屏幕在何时显示偏航。

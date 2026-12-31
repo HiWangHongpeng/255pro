@@ -26,7 +26,7 @@ field app: map
 .PHONY: syntax
 syntax: map
 	npm install --cache build/npm-cache --prefix build/parser --ignore-scripts --no-audit --no-fund --no-save prettier@3.6.2 @markw65/prettier-plugin-monkeyc@1.0.71
-	node tests/parse.cjs source/*.mc app/*.mc field/*.mc build/generated/Offline.mc
+	node tests/parse.cjs tests/NavTrials.mc source/*.mc app/*.mc field/*.mc build/generated/Offline.mc
 
 .PHONY: sim
 sim: map
@@ -51,3 +51,7 @@ hk hk-sim hk-build:
 	bash tools/hk-map.sh
 	$(if $(filter hk-build,$@),bash tools/cloud-build.sh,$(MAKE) $(if $(filter hk-sim,$@),sim,map)) $(HK_ARGS)
 	$(PYTHON) -m tools.check_corridor hk
+
+.PHONY: hk-nav
+hk-nav: hk
+	PYTHON="$(PYTHON)" bash tests/simulator.sh --hk-navigation

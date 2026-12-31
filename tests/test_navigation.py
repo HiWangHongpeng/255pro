@@ -21,3 +21,30 @@ class NavigationTests(unittest.TestCase):
     def test_limit(self):
         with self.assertRaisesRegex(ValueError,'过密'):
             pages(self.params,[(0,0),(.001,0)]*66)
+
+
+class TrialTests(unittest.TestCase):
+    def test_nearest_uses_all_segments(self):
+        import numpy as np
+        from tools.nav_trials import nearest
+        route = np.array([[0,0],[100,0],[100,0],[100,60],[0,60]])
+        distances = nearest([[0,54],[50,30],[103,4],[-3,-4]],route)
+        np.testing.assert_allclose(distances,[6,30,3,5])
+
+    def test_detour_spacing(self):
+        import numpy as np
+        from tools.nav_trials import choose
+        route = np.array([[i*100,0] for i in range(21)],dtype=float)
+        sites = choose(route)
+        self.assertEqual(len(sites),10)
+        self.assertEqual([row[1]//200 for row in sites],list(range(10)))
+        for row in sites:
+            self.assertEqual(abs(row[5]),1)
+        with self.assertRaises(ValueError):
+            choose(route/100)
+
+    def test_wrong_sample(self):
+        from pathlib import Path
+        from tools.nav_trials import export
+        with self.assertRaisesRegex(ValueError,'固定路线'):
+            export(Path('demo/route.gpx'),None)

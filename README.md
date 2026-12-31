@@ -24,6 +24,8 @@
 
 [v0.4 香港 51.71 km 覆盖与模拟器证据](docs/v04.md) · 使用 `make hk` 检查覆盖，`make hk-build` 编译，`make hk-sim` 运行回放。使用自己的单段 GPX 可执行 `python prepare.py my-route.gpx --build`。首次联网下载会向地图服务发送路线外接框和高程瓦片编号。缓存齐全后可加 `--offline`。
 
+[香港路线十处偏航与折返回归](docs/nav-trials.md) · 运行 `make hk-nav`，在模拟器中检查十处偏航、失锁与 36,001 次加速导航更新。真机十小时测试待完成。
+
 [v0.5 路线进度、偏航与返回测试](docs/v05.md) · 两个入口支持显示完成比例和剩余距离。运行 `make hk-build` 后用 `python tools/hk_offset.py` 生成模拟偏航轨迹。字段使用原厂按键，建议整页显示。
 
 [v0.6 爬坡规划与三条路线高程对照](docs/v06.md) · 地图生成时同步生成爬坡计划和海拔剖面。可查看 build/climbs.json，或在自动打包报告中检查 elevation。低起伏路线的估值可能偏差很大，手表对此类路线显示 LOW RELIEF。参见[低起伏路线修正](docs/relief.md)及[密集短坡对照与模拟器复测](docs/short-slopes.md)。
