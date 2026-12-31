@@ -4,6 +4,8 @@
 
 面向普通版 Garmin Forerunner 255 的离线地形图实验。只使用 Connect IQ 应用接口，不修改固件、引导程序和升级流程。**两个入口均已针对 fr255 编译。内置演示使用虚构地形，下方香港回放使用真实 GPX、DEM 和 OSM 数据。尚未通过真机验证，不可依赖本原型导航。**
 
+[偏航短振动与原厂计时](docs/pulse.md) · 数据字段在开始计时前显示 READY。运动中确认新偏航后，根据设备设置尝试短振动一次。模拟器能检查调用，实际手腕提醒待真机验证。
+
 [折返记录核查](docs/turn.md) · 用 `python -m tools.course_check route.gpx activity.fit --bends` 在弯道和折返点增加抽查，检查原厂 FIT 是否按顺序记录了先后经过同一地点的路段。
 
 [环线终点旗与逐段核查](docs/arrival.md) · 最后一公里显示米数。沿线剩余与直线距离都足够近时提示 NEAR END，仍由使用者在原厂运动中停止和保存。新增 `python -m tools.course_check route.gpx activity.fit`，按路线顺序核对原厂定位记录。

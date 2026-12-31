@@ -116,6 +116,8 @@ def review(row, fit):
         issues.append('已配对的操作顺序与 FIT 相反，请核对 order_conflicts')
     issues.extend(fit.get('observer',{}).get('issues',[]))
     issues.extend(fit.get('field_memory',{}).get('issues',[]))
+    for obs in fit.get('vibration',[]):
+        issues.extend(f"偏航观察表第 {obs['line']} 行"+msg for msg in obs['issues'])
     issues.extend('规划路线抽查未通过，'+msg for msg in fit.get('course',{}).get('issues',[]))
     for key in fit.get('clock_check',{}).get('outside_tolerance',[]):
         label = {'elapsed_s':'经过时长','paused_s':'累计暂停','timer_s':'净计时'}[key]
@@ -207,19 +209,22 @@ def read_observations(path):
 def audit(rows,folder,observations=None):
     power = analyze(rows)
     losses = {row['run_id']:[] for row in rows}
+    vibration = {name:[] for name in losses}
     if observations is not None:
         from tools.detour_review import review as check_observations
         notes = list(observations)
         if not notes:
             raise ValueError('观察表没有数据')
         # 复用现场表的结构和重叠检查。偏航检出率由 detour_review 单独核对。
-        check_observations(notes)
+        observed = check_observations(notes)
         for note in notes:
             name = note['run_id'].strip()
             if name not in losses:
                 raise ValueError('观察表活动编号不在本次复核表内')
             if note['kind']=='lost':
                 losses[name].append((float(note['start_s']),float(note['end_s'])))
+        for obs in observed.get('vibration',[]):
+            vibration[obs['run_id']].append(obs)
     compare_short = {'field','stock'} <= set(power['short_order'])
     tracks = {}
     batch = SourceBatch()
@@ -268,6 +273,8 @@ def audit(rows,folder,observations=None):
                 raise ValueError('原厂无字段基线不应有地图字段内存表')
             from tools.ram_check import read as read_ram
             fit['field_memory'] = read_ram(ram_path,fit)
+        if vibration[name]:
+            fit['vibration'] = vibration[name]
         actions,observer = read_observations(path)
         if actions is not None:
             fit['action_check'],fit['clock_check'] = compare_clocks(actions,fit)

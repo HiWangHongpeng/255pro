@@ -191,6 +191,10 @@ class Outdoor(unittest.TestCase):
             rows = [self.row,{**self.row,'run_id':'b'}]
             audit(rows,root,[normal,lost])
             self.assertEqual([c.kwargs['losses'] for c in check.call_args_list],[[(68,78)],[]])
+            check.side_effect = lambda *a,**kw:dict(self.fit)
+            result = audit(rows,root,[dict(lost,vibration_setting='on',vibrations='1',first_vibration_s='70')])
+            self.assertTrue(any('振动' in s for s in result['runs'][0]['review']))
+            self.assertNotIn('vibration',result['runs'][1]['fit'])
             for invalid in ([dict(lost,run_id='other')],[lost,lost],[]):
                 with self.assertRaises(ValueError):
                     audit(rows,root,invalid)

@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# 每轮使用两个或四个独立断网模拟器。--meter 的第三个参数传入旧版地图字段。
+# 每轮使用二至四个独立断网模拟器。--meter 的第三个参数传入旧版地图字段。
 set -euo pipefail
 root=${1:?请提供新的输出目录}
 test -s "${2:?请提供普通地图字段}"
@@ -14,19 +14,24 @@ ext=gpx
 case "${4:-}" in
   "") module=tools.dwell; seconds=84 ;;
   --speed) module=tools.speed_trial; seconds=160; extra=(--memory) ;;
+  --pulse)
+    module=tools.pulse_trial; seconds=163; extra=(--ahead --memory)
+    cp "${5:?请提供偏航诊断字段}" "$root/probe.prg"
+    ;;
   --turn) module=tools.turn_trial; seconds=151; extra=(--ahead --memory) ;;
   --arrival) module=tools.arrival_trial; seconds=120; extra=(--ahead --memory) ;;
   --laps) module=tools.lap_clock_trial; seconds=140; extra=(--laps) ;;
   --meter) module=tools.meter_trial; seconds=144; extra=(--meter --memory) ;;
   --tail) module=tools.tail_trial; seconds=84; extra=(--ahead --memory) ;;
   --repeat) module=tools.repeat_trial; seconds=84; ext=fit; prepare=(--fit) ;;
-  *) echo '第四个参数只支持 --turn、--arrival、--speed、--repeat、--tail、--laps 或 --meter' >&2; exit 2 ;;
+  *) echo '第四个参数只支持 --pulse、--turn、--arrival、--speed、--repeat、--tail、--laps 或 --meter' >&2; exit 2 ;;
 esac
 python -m "$module" "$root" --generate
 prefix=fr255-dwell-$(python -c 'import uuid;print(uuid.uuid4().hex)')-
 slots=(still-map moving-map still-control moving-control)
 if [[ "$module" == tools.meter_trial ]]; then slots=(new old); fi
 if [[ "$module" == tools.lap_clock_trial ]]; then slots=(map control); fi
+if [[ "$module" == tools.pulse_trial ]]; then slots=(map probe control); fi
 if [[ "$module" == tools.arrival_trial ]]; then slots=(out end control); fi
 image=$(sed -n 's/^image=//p' tests/simulator.sh)
 cleanup() {
@@ -64,7 +69,7 @@ run_trials() {
     cmp <(awk '{print $1}' "$root/$tag.sha256") <(sha256sum "$program" "$input" | awk '{print $1}')
     docker exec -d "$c" bash -c 'monkeydo /tmp/f.prg fr255 >/tmp/program.log 2>&1'
   done
-  if [[ "$module" == tools.arrival_trial || "$module" == tools.turn_trial ]]; then sleep 28; else sleep 18; fi
+  if [[ "$module" == tools.arrival_trial || "$module" == tools.turn_trial || "$module" == tools.pulse_trial ]]; then sleep 28; else sleep 18; fi
   for slot in "${slots[@]}"; do
     docker exec "$prefix$slot" python3 /tmp/stop_display.py prepare "${prepare[@]}" &
     workers+=($!)
@@ -88,6 +93,11 @@ run_trials() {
     docker cp "$c:$file" "$root/$tag.fit"
   done
 }
+if [[ "$module" == tools.pulse_trial ]]; then
+  run_trials pulse-map pulse-probe pulse-control
+  python -m "$module" "$root" --screens "$root/screens" --html "$root/report.html" > "$root/report.json"
+  exit 0
+fi
 if [[ "$module" == tools.turn_trial ]]; then
   run_trials stay-map turn-map stay-control turn-control
   python -m "$module" "$root" --screens "$root/screens" --html "$root/report.html" > "$root/report.json"

@@ -41,3 +41,22 @@ class DetourReviewTests(unittest.TestCase):
                      [trial(clear_s='61')], [trial(new_alerts='0')], [trial(alert_s='')]):
             with self.assertRaises(ValueError):
                 review(rows)
+
+    def test_vibration_independent_of_visual_result(self):
+        self.assertNotIn('vibration',review(self.rows))
+        for setting,count,at,warn in [('on','1','16',False),('on','0','',True),
+                                      ('off','0','',False),('dnd','1','16',True),
+                                      ('on','1','21',True),('on','2','17',True)]:
+            self.rows[0].update(vibration_setting=setting,vibrations=count,first_vibration_s=at)
+            result = review(self.rows)
+            self.assertEqual(result['timely'],10)
+            self.assertFalse(result['issues'])
+            self.assertEqual(bool(result['vibration'][0]['issues']),warn)
+        self.rows[-1].update(vibration_setting='on',vibrations='1',first_vibration_s='36005')
+        self.assertTrue(review(self.rows)['vibration'][1]['issues'])
+
+    def test_vibration_incomplete(self):
+        for setting,count,at in [('x','0',''),('','1','16'),('on','',''),('on','-1',''),
+                                 ('on','1',''),('on','0','16'),('on','1','70'),('off','1','nan')]:
+            with self.assertRaises(ValueError):
+                review([trial(vibration_setting=setting,vibrations=count,first_vibration_s=at)])

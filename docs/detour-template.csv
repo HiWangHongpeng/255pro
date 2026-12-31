@@ -1,1 +1,1 @@
-run_id,kind,start_s,alert_s,return_s,clear_s,end_s,new_alerts
+run_id,kind,start_s,alert_s,return_s,clear_s,end_s,new_alerts,vibration_setting,vibrations,first_vibration_s

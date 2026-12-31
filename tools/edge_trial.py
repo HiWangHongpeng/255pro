@@ -95,7 +95,7 @@ def build(folder,source,archive):
     generate(source,folder/'edge.gpx')
 
 
-def profile_stats(text,expected):
+def profile_stats(text,expected,waiting=()):
     from tools.field_stats import summarize
     stats = summarize(text,expected)
     if 'quality_counts' not in stats:
@@ -128,7 +128,10 @@ def profile_stats(text,expected):
             held.add(n)
         elif line.startswith('RET31,'):
             prompts.add(int(line.split(',')[1]))
-    if uninitialized-held or held & prompts:
+    preview = set(waiting)
+    if preview-uninitialized or preview & (held | prompts):
+        raise ValueError('等待计时状态与导航页或暂停记录矛盾')
+    if uninitialized-held-preview or held & prompts:
         raise ValueError('暂停与返回方向或导航页状态矛盾')
     if held:
         stats['paused_fixes'] = sorted(held)

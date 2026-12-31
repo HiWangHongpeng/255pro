@@ -1,5 +1,6 @@
 import Toybox.Application;
 import Toybox.Activity;
+import Toybox.Attention;
 import Toybox.Graphics;
 import Toybox.WatchUi;
 
@@ -24,6 +25,7 @@ class TrailField extends WatchUi.DataField {
         seconds = null;
         try {
             chart = new TrailMap();
+            chart.waiting = true;
         } catch (e) {
             chart = null;
         }
@@ -53,6 +55,24 @@ class TrailField extends WatchUi.DataField {
     function onTimerResume() as Void { setPaused(false); }
     function onTimerReset() as Void { resetMap(); }
 
+    // Forerunner 只请求一个短脉冲。不接管按键，也不要求切换原厂活动页面。
+    function canVibrate() {
+        if (!(Attention has :vibrate)) { return false; }
+        var settings = Toybox.System.getDeviceSettings();
+        return settings.vibrateOn && (!(settings has :doNotDisturb) || !settings.doNotDisturb);
+    }
+
+    function pulse() {
+        Attention.vibrate([new Attention.VibeProfile(100,400)]);
+    }
+
+    function warnOffRoute() {
+        // 查询设置或请求振动失败时保留地图与视觉提示，本次偏航不重试。
+        try {
+            if (canVibrate()) { pulse(); }
+        } catch (e) {}
+    }
+
     function compute(info) {
         var timer = info.timerTime;
         seconds = timer==null ? null : (timer/1000).toNumber();
@@ -60,12 +80,22 @@ class TrailField extends WatchUi.DataField {
         try {
             // 字段可能在暂停中途载入。没有状态时沿用回调，不以计时数字停顿推断暂停。
             var state = info.timerState;
-            if (state==Activity.TIMER_STATE_PAUSED || state==Activity.TIMER_STATE_STOPPED) {
+            if (state==Activity.TIMER_STATE_OFF) {
+                // 尚未开始或已退出活动。保留预览定位，不带入上次的匹配与偏航状态。
+                if (!chart.waiting) {
+                    chart.nav = new Navigation();
+                    chart.plan = new ClimbPlan();
+                    chart.paused = false;
+                    chart.waiting = true;
+                }
+            } else if (state==Activity.TIMER_STATE_PAUSED || state==Activity.TIMER_STATE_STOPPED) {
                 chart.setPaused(true);
             } else if (state==Activity.TIMER_STATE_ON) {
                 chart.setPaused(false);
             }
+            var wasOff = chart.nav.off;
             chart.receiveFix(info.currentLocation,info.currentLocationAccuracy);
+            if (!wasOff && chart.nav.off) { warnOffRoute(); }
         } catch (e) {
             chart = null;
         }

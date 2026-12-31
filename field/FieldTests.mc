@@ -268,3 +268,98 @@ function pausedMemoryTest(logger) {
     Test.assert(view.memory.samples==1 && view.memory.high>0);
     return true;
 }
+
+// 从原厂 compute 入口检查偏航状态边沿。通过替身计数，不依赖主机是否有振动马达。
+(:test)
+class WarningField extends TrailField {
+    var requests = 0;
+    var checks = 0;
+    var enabled = true;
+    var fail = false;
+    var reject = false;
+    function initialize() { TrailField.initialize(); }
+    function canVibrate() {
+        checks++;
+        if (reject) { throw new Toybox.Lang.Exception(); }
+        return enabled;
+    }
+    function pulse() {
+        requests++;
+        if (fail) { throw new Toybox.Lang.Exception(); }
+    }
+}
+
+(:test)
+function offRoutePulseTest(logger) {
+    var target = new ReplayTarget();
+    var field = new WarningField();
+    target.view = field;
+    var start = (ReplayData.page(0) as Toybox.Lang.Array)[0] as Toybox.Lang.Array;
+    var here = new Toybox.Position.Location({:latitude=>start[1],:longitude=>start[0],:format=>:degrees});
+    var far = new Toybox.Position.Location({:latitude=>start[1]+0.6,:longitude=>start[0],:format=>:degrees});
+    var good = Toybox.Position.QUALITY_GOOD;
+    // 未知状态且没有开始回调时，预览仍有位置。
+    target.inject(far,good);
+    Test.assert(field.chart.waiting && field.chart.fix!=null && field.chart.nav.since==null);
+    target.timerState=Toybox.Activity.TIMER_STATE_OFF;
+    target.inject(far,good);
+    Test.assert(field.chart.nav.last==null && field.checks==0);
+    target.timerState=Toybox.Activity.TIMER_STATE_ON;
+    target.inject(far,good);
+    Test.assert(!field.chart.waiting && !field.chart.nav.off && field.chart.nav.since!=null);
+    field.chart.nav.since=Toybox.System.getTimer()-15000;
+    target.inject(far,good);
+    Test.assert(field.chart.nav.off && field.requests==1);
+    target.timerState=null;
+    for (var i=0; i<30; i++) { target.inject(far,good); }
+    field.onTimerPause();
+    target.inject(here,good);
+    field.onTimerResume();
+    target.inject(far,good);
+    target.inject(null,Toybox.Position.QUALITY_NOT_AVAILABLE);
+    target.inject(far,good);
+    Test.assert(field.chart.nav.off && field.checks==1 && field.requests==1);
+    for (var pass=0; pass<4; pass++) {
+        target.inject(here,good);
+        field.chart.nav.since=Toybox.System.getTimer()-10000;
+        target.inject(here,good);
+        Test.assert(!field.chart.nav.off);
+        field.enabled=pass!=0;
+        field.reject=pass==1;
+        field.fail=pass==2;
+        target.inject(far,good);
+        field.chart.nav.since=Toybox.System.getTimer()-15000;
+        target.inject(far,good);
+        target.inject(far,good);
+        Test.assert(field.chart!=null && field.chart.nav.off && field.checks==pass+2);
+        Test.assert(field.requests==(pass<2 ? 1 : pass));
+    }
+    target.timerState=Toybox.Activity.TIMER_STATE_OFF;
+    target.inject(far,good);
+    Test.assert(field.chart.waiting && !field.chart.nav.off && field.chart.nav.since==null);
+    target.timerState=null;
+    field.onTimerStart();
+    target.inject(far,good);
+    field.chart.nav.since=Toybox.System.getTimer()-15000;
+    target.inject(far,Toybox.Position.QUALITY_LAST_KNOWN);
+    target.inject(far,good);
+    Test.assert(!field.chart.nav.off && field.requests==3 && field.checks==5);
+    field.onTimerReset();
+    Test.assert(field.chart.waiting && field.chart.nav.since==null);
+    Toybox.System.println("PULSE checks="+field.checks+" requests="+field.requests+" map=ok");
+    return true;
+}
+
+(:test)
+function pulseApiTest(logger) {
+    var field = new TrailField();
+    var settings = Toybox.System.getDeviceSettings();
+    var enabled = field.canVibrate();
+    Toybox.System.println("VIBRATE supported="+(Toybox.Attention has :vibrate)+" on="+settings.vibrateOn+" dnd="+settings.doNotDisturb+" allowed="+enabled);
+    Test.assert(enabled==((Toybox.Attention has :vibrate) && settings.vibrateOn && !settings.doNotDisturb));
+    if (enabled) {
+        field.pulse();
+        Toybox.System.println("VIBRATE call returned");
+    }
+    return true;
+}

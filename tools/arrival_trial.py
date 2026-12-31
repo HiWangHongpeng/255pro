@@ -113,17 +113,57 @@ def review(folder,source,screens=None):
                         frames,screen_issues)
 
 
-def compare_runs(folder,source,screens,generate,tags,plan,seconds,read_frames,check_frames):
-    """对照同一香港环线上的整页地图字段和纯计时字段。"""
+def recorded_run(folder,tag,plan,seconds,issues):
+    """核实同一套起播、手动圈、暂停与保存操作及对应的回放输入。"""
     import re
     from bundle import digest
     from tools.activity_fit import inspect
     from tools.ahead_trial import read_schedule
-    from PIL import Image
-    from tools.field_memory import measure
     from tools.fit_crosscheck import check
     from tools.outdoor import compare_clocks
     from tools.lap_clock_trial import observations
+
+    base = folder/tag
+    gpx = folder/(tag.split('-')[0]+'.gpx')
+    files = base.with_suffix('.sha256').read_text().splitlines()
+    if (len(files)!=2 or not re.fullmatch(r'[0-9a-f]{64}  /tmp/f\.prg',files[0])
+            or files[1]!=digest(gpx)+'  /tmp/a.gpx'):
+        raise ValueError('容器内程序或回放输入不符')
+    start,actions,times = read_schedule(base.with_suffix('.ui'),'field',plan=plan,seconds=seconds)
+    path = base.with_suffix('.fit')
+    decoded = check(path)
+    # 除出发组外用合成 GPX 两端对照，不能当作独立的真机完成证据。
+    target = None if tag.startswith('out-') else gpx
+    fit = inspect(path,markers=target,replay=gpx)
+    ops,clocks = compare_clocks(observations(actions),fit)
+    if (decoded['issues'] or fit['timeline']['issues'] or fit['duration_sources']['issues']
+            or decoded['pauses']!=1 or decoded['laps']!=2
+            or ops['extra'] or ops['missing'] or ops.get('order_conflicts')
+            or not all(fit['lap_check'][k] for k in ('count_ok','ordered','distance_m_ok','timer_s_ok'))):
+        issues.append(f'{tag} 事件、圈次或解码待复核')
+    if clocks['outside_tolerance']:
+        issues.append(f'{tag} 活动时长与按键记录相差超过 2 秒')
+    if fit['over_5s']:
+        issues.append(f"{tag} 有 {fit['over_5s']} 个超过 5 秒的定位间隔")
+    if fit['replay']['outside'] or fit['replay']['over_30m']:
+        issues.append(f'{tag} 轨迹与输入时间轴不符')
+    if target and (not fit['ends_ok'] or fit['marker_exceeded'].get('lap_to_marker_m',True)):
+        issues.append(f'{tag} 首末定位或末圈终点缺失或距输入端点超过 30 米')
+    gap = fit['finish']['lap_to_session_m']
+    if gap is None or gap>30:
+        issues.append(f'{tag} 活动摘要和末圈终点缺失或相距超过 30 米')
+    run = dict(program=files[0][:64],gpx=digest(gpx),actions_ms=actions,decoded=decoded,
+               operations=ops,clocks=clocks,fit={k:fit[k] for k in (
+                   'crc','distance_m','timer_gps','max_gap_s','over_5s','position_gaps',
+                   'lap_check','lap_positions','finish','first_m','last_m','replay') if k in fit})
+    return start,times,run
+
+
+def compare_runs(folder,source,screens,generate,tags,plan,seconds,read_frames,check_frames):
+    """对照同一香港环线上的整页地图字段和纯计时字段。"""
+    from bundle import digest
+    from PIL import Image
+    from tools.field_memory import measure
 
     if screens:
         screens.mkdir(parents=True,exist_ok=True)
@@ -138,40 +178,8 @@ def compare_runs(folder,source,screens,generate,tags,plan,seconds,read_frames,ch
         template = header(reference_image)
     issues,starts,runs = [],[],{}
     for tag in tags:
-        base = folder/tag
-        gpx = folder/(tag.split('-')[0]+'.gpx')
-        files = base.with_suffix('.sha256').read_text().splitlines()
-        if (len(files)!=2 or not re.fullmatch(r'[0-9a-f]{64}  /tmp/f\.prg',files[0])
-                or files[1]!=digest(gpx)+'  /tmp/a.gpx'):
-            raise ValueError('容器内程序或回放输入不符')
-        start,actions,times = read_schedule(base.with_suffix('.ui'),'field',plan=plan,seconds=seconds)
+        start,times,run = recorded_run(folder,tag,plan,seconds,issues)
         starts.append(start)
-        path = base.with_suffix('.fit')
-        decoded = check(path)
-        # 只在终点组用合成 GPX 两端对照，不能当作独立的真机完成证据。
-        target = None if tag.startswith('out-') else gpx
-        fit = inspect(path,markers=target,replay=gpx)
-        ops,clocks = compare_clocks(observations(actions),fit)
-        if (decoded['issues'] or fit['timeline']['issues'] or fit['duration_sources']['issues']
-                or decoded['pauses']!=1 or decoded['laps']!=2
-                or ops['extra'] or ops['missing'] or ops.get('order_conflicts')
-                or not all(fit['lap_check'][k] for k in ('count_ok','ordered','distance_m_ok','timer_s_ok'))):
-            issues.append(f'{tag} 事件、圈次或解码待复核')
-        if clocks['outside_tolerance']:
-            issues.append(f'{tag} 活动时长与按键记录相差超过 2 秒')
-        if fit['over_5s']:
-            issues.append(f"{tag} 有 {fit['over_5s']} 个超过 5 秒的定位间隔")
-        if fit['replay']['outside'] or fit['replay']['over_30m']:
-            issues.append(f'{tag} 轨迹与输入时间轴不符')
-        if target and (not fit['ends_ok'] or fit['marker_exceeded'].get('lap_to_marker_m',True)):
-            issues.append(f'{tag} 首末定位或末圈终点缺失或距输入端点超过 30 米')
-        gap = fit['finish']['lap_to_session_m']
-        if gap is None or gap>30:
-            issues.append(f'{tag} 活动摘要和末圈终点缺失或相距超过 30 米')
-        run = dict(program=files[0][:64],gpx=digest(gpx),actions_ms=actions,decoded=decoded,
-                   operations=ops,clocks=clocks,fit={k:fit[k] for k in (
-                       'crc','distance_m','timer_gps','max_gap_s','over_5s','position_gaps',
-                       'lap_check','lap_positions','finish','first_m','last_m','replay') if k in fit})
         if tag.endswith('-map'):
             run['screen'] = read_frames(folder,tag,times,xy,distance,template,screens)
             issues.extend(check_frames(tag,run['screen']))

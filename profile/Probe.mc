@@ -15,6 +15,19 @@ class ProbeField extends TrailField {
     var skipped = 0;
     var computes = 0;
 
+    // 日志仅供独立诊断构建。序号对应这次 compute 正在处理的有效定位。
+    function canVibrate() {
+        var allowed = TrailField.canVibrate();
+        System.println("HAPTIC59,"+(seq+1)+",allowed,"+(allowed ? 1 : 0));
+        return allowed;
+    }
+
+    function pulse() {
+        System.println("HAPTIC59,"+(seq+1)+",call,1");
+        TrailField.pulse();
+        System.println("HAPTIC59,"+(seq+1)+",returned,1");
+    }
+
     function compute(info) {
         var start = System.getTimer();
         TrailField.compute(info);
@@ -29,6 +42,10 @@ class ProbeField extends TrailField {
             System.println("NAV25,"+seq+","+nav.key+","+(nav.lines.size()/6)+","+
                 (nav.progress==null ? -1 : Toybox.Math.round(nav.progress).toNumber())+","+
                 (nav.uncertain ? 1 : 0)+","+(nav.off ? 1 : 0));
+            System.println("STATE59,"+seq+","+start+","+info.timerState+","+
+                (chart.waiting ? 1 : 0)+","+(chart.paused ? 1 : 0)+","+
+                (nav.since==null ? -1 : nav.since)+","+(nav.off ? 1 : 0)+","+
+                (nav.returned==null ? -1 : nav.returned));
             if (chart.paused) {
                 // NAV25 仍是保留的匹配状态，暂停画面不会显示旧方向。
                 System.println("HOLD35,"+seq+",PAUSED");

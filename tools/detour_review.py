@@ -10,6 +10,7 @@ def review(rows):
     windows = {}
     hits = attempts = normal = lost = 0
     issues = []
+    vibration = []
     for i, row in enumerate(rows, 2):
         def require(condition, message):
             if not condition:
@@ -27,6 +28,30 @@ def review(rows):
         require(count >= 0 and end > start, '时段或次数无效')
         require(all(end <= a or start >= b for a,b in windows.get(run, [])), '与同一活动其他时段重叠')
         windows.setdefault(run, []).append((start,end))
+        # 手腕感受和屏幕提示单独计数。未观察时不把空格当作零次。
+        setting,number,first = ((row.get(k) or '').strip() for k in
+                                ('vibration_setting','vibrations','first_vibration_s'))
+        if setting or number or first:
+            require(setting in ('on','off','dnd') and number.isascii() and number.isdecimal(),
+                    '需填写振动模式 on、off 或 dnd 以及非负整数次数')
+            n = int(number)
+            require(bool(first)==(n>0),'首次振动时间与次数矛盾')
+            at = seconds('first_vibration_s') if first else None
+            require(at is None or start<=at<=end,'振动时间越界')
+            notes = []
+            if setting!='on' and n:
+                notes.append('关闭振动或勿扰时仍观察到振动')
+            if kind!='detour' and n:
+                notes.append('沿线或失锁期间观察到振动')
+            if kind=='detour' and setting=='on':
+                if n!=1:
+                    notes.append('未感到振动或振动重复')
+                if n!=count:
+                    notes.append('振动与视觉提示次数不同')
+                if at is not None and not 15<=at-start<=20:
+                    notes.append('首次振动落在偏航提示观察窗之外')
+            vibration.append(dict(line=i,run_id=run,kind=kind,setting=setting,count=n,
+                                  first_s=at,issues=notes))
         if kind != 'detour':
             require(not any(row[k] for k in ('alert_s','return_s','clear_s')), '只需填写时段与次数')
             if kind == 'normal':
@@ -66,7 +91,10 @@ def review(rows):
         issues.append('缺少连续十小时沿线观察')
     if not lost:
         issues.append('缺少失锁观察')
-    return dict(attempts=attempts, timely=hits, long_windows=normal, lost_windows=lost, issues=issues)
+    result = dict(attempts=attempts, timely=hits, long_windows=normal, lost_windows=lost, issues=issues)
+    if vibration:
+        result['vibration'] = vibration
+    return result
 
 
 if __name__ == '__main__':
