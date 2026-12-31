@@ -463,7 +463,7 @@ def finish_summary(active,laps,session,stop,marker=None):
     return result
 
 
-def inspect(path,markers=None,replay=None,prefix=None,after=None,*,source_batch=None,losses=()):
+def inspect(path,markers=None,replay=None,prefix=None,after=None,*,source_batch=None,losses=(),capture=None):
     size,messages,events,windows = read_activity(path)
     lap_records = [m for m in messages if m.name=='lap']
     laps = [m.lap_trigger for m in lap_records]
@@ -486,6 +486,8 @@ def inspect(path,markers=None,replay=None,prefix=None,after=None,*,source_batch=
         result['source'] = source_batch.add(messages,windows)
     result['recording_seconds'] = recording_seconds(records,windows)
     active = list(timed_records(records,windows))
+    if capture is not None:
+        capture(active,windows)
     result['position_gaps'] = position_gaps(active,windows)
     result['gap_context'] = gap_context(result['position_gaps'],windows,times,losses)
     result['distance_m'] = session.total_distance

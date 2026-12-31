@@ -1,0 +1,312 @@
+{
+  "source": "synthetic",
+  "route_sha256": "a668f55a2fa09d29874fcf240446669654ebf19829b794fc550fa29d4c2158b1",
+  "runs": [
+    {
+      "run_id": "s1",
+      "sha256": "6bb94b58ddc3fefb987352b01667fe06b3416e7329048903436703850cdcee06",
+      "timer_s": 3600.0,
+      "gaps": 2,
+      "review": [
+        "缺少记录设备信息，无法核对手表来源",
+        "文件或记录设备未一致标明 Garmin 普通版 FR255",
+        "缺少有效设备序列号，无法确认同一块手表",
+        "记录设备软件版本缺失或存在冲突",
+        "部分整秒有运动记录但没有位置，请核实卫星定位状态",
+        "有超过 5 秒的位置间隙，请结合失锁记录和对照活动核查"
+      ]
+    },
+    {
+      "run_id": "f1",
+      "sha256": "e71a86287b4d25cbfd2c9380826951be0cd1eead7edfad9c0be4531c98d30bfa",
+      "timer_s": 3900.0,
+      "gaps": 6,
+      "review": [
+        "缺少记录设备信息，无法核对手表来源",
+        "文件或记录设备未一致标明 Garmin 普通版 FR255",
+        "缺少有效设备序列号，无法确认同一块手表",
+        "记录设备软件版本缺失或存在冲突",
+        "部分整秒有运动记录但没有位置，请核实卫星定位状态",
+        "有超过 5 秒的位置间隙，请结合失锁记录和对照活动核查"
+      ]
+    },
+    {
+      "run_id": "f2",
+      "sha256": "936092fcba3d8e39992cf894d3649f6d9a00ec06f1904577203fa5191d0a3a49",
+      "timer_s": 3750.0,
+      "gaps": 6,
+      "review": [
+        "缺少记录设备信息，无法核对手表来源",
+        "文件或记录设备未一致标明 Garmin 普通版 FR255",
+        "缺少有效设备序列号，无法确认同一块手表",
+        "记录设备软件版本缺失或存在冲突",
+        "部分整秒有运动记录但没有位置，请核实卫星定位状态",
+        "有超过 5 秒的位置间隙，请结合失锁记录和对照活动核查"
+      ]
+    },
+    {
+      "run_id": "s2",
+      "sha256": "13cd1aa98b3414b2586ae04474f90f6f2dc7eff1171fd3a86e555f415798570c",
+      "timer_s": 4050.0,
+      "gaps": 2,
+      "review": [
+        "缺少记录设备信息，无法核对手表来源",
+        "文件或记录设备未一致标明 Garmin 普通版 FR255",
+        "缺少有效设备序列号，无法确认同一块手表",
+        "记录设备软件版本缺失或存在冲突",
+        "部分整秒有运动记录但没有位置，请核实卫星定位状态",
+        "有超过 5 秒的位置间隙，请结合失锁记录和对照活动核查"
+      ]
+    }
+  ],
+  "gap_comparison": {
+    "control_runs": [
+      "s1",
+      "s2"
+    ],
+    "field_runs": [
+      "f1",
+      "f2"
+    ],
+    "radius_m": 8,
+    "offset_m": 20,
+    "min_move_m": 5,
+    "search_s": 60,
+    "visit_s": 30,
+    "counts": {
+      "check_first": 4,
+      "nearby_gap": 4,
+      "unresolved": 4
+    },
+    "details": [
+      {
+        "run_id": "f1",
+        "gap": 1,
+        "start_s": 464.0,
+        "end_s": 472.0,
+        "timer_s": 8.0,
+        "status": "check_first",
+        "controls": {
+          "s1": {
+            "start_s": 406.0,
+            "end_s": 454.0,
+            "max_gap_s": 1.0,
+            "fixes": 49,
+            "status": "continuous"
+          },
+          "s2": {
+            "start_s": 460.0,
+            "end_s": 514.0,
+            "max_gap_s": 1.0,
+            "fixes": 55,
+            "status": "continuous"
+          }
+        }
+      },
+      {
+        "run_id": "f1",
+        "gap": 2,
+        "start_s": 1127.0,
+        "end_s": 1135.0,
+        "timer_s": 8.0,
+        "status": "nearby_gap",
+        "controls": {
+          "s1": {
+            "start_s": 1019.0,
+            "end_s": 1066.0,
+            "max_gap_s": 8.0,
+            "fixes": 41,
+            "status": "nearby_gap"
+          },
+          "s2": {
+            "start_s": 1148.0,
+            "end_s": 1202.0,
+            "max_gap_s": 8.0,
+            "fixes": 48,
+            "status": "nearby_gap"
+          }
+        }
+      },
+      {
+        "run_id": "f1",
+        "gap": 3,
+        "start_s": 1790.0,
+        "end_s": 1798.0,
+        "timer_s": 8.0,
+        "status": "unresolved",
+        "reason": "loss"
+      },
+      {
+        "run_id": "f1",
+        "gap": 4,
+        "start_s": 2141.0,
+        "end_s": 2159.0,
+        "timer_s": 8.0,
+        "status": "unresolved",
+        "reason": "pause"
+      },
+      {
+        "run_id": "f1",
+        "gap": 5,
+        "start_s": 2424.0,
+        "end_s": 2432.0,
+        "timer_s": 8.0,
+        "status": "check_first",
+        "controls": {
+          "s1": {
+            "start_s": 2216.0,
+            "end_s": 2264.0,
+            "max_gap_s": 1.0,
+            "fixes": 49,
+            "status": "continuous"
+          },
+          "s2": {
+            "start_s": 2495.0,
+            "end_s": 2548.0,
+            "max_gap_s": 1.0,
+            "fixes": 54,
+            "status": "continuous"
+          }
+        }
+      },
+      {
+        "run_id": "f1",
+        "gap": 6,
+        "start_s": 3633.0,
+        "end_s": 3641.0,
+        "timer_s": 8.0,
+        "status": "nearby_gap",
+        "controls": {
+          "s1": {
+            "start_s": 3334.0,
+            "end_s": 3380.0,
+            "max_gap_s": 8.0,
+            "fixes": 40,
+            "status": "nearby_gap"
+          },
+          "s2": {
+            "start_s": 3750.0,
+            "end_s": 3804.0,
+            "max_gap_s": 8.0,
+            "fixes": 48,
+            "status": "nearby_gap"
+          }
+        }
+      },
+      {
+        "run_id": "f2",
+        "gap": 1,
+        "start_s": 446.0,
+        "end_s": 454.0,
+        "timer_s": 8.0,
+        "status": "check_first",
+        "controls": {
+          "s1": {
+            "start_s": 407.0,
+            "end_s": 456.0,
+            "max_gap_s": 1.0,
+            "fixes": 50,
+            "status": "continuous"
+          },
+          "s2": {
+            "start_s": 461.0,
+            "end_s": 516.0,
+            "max_gap_s": 1.0,
+            "fixes": 56,
+            "status": "continuous"
+          }
+        }
+      },
+      {
+        "run_id": "f2",
+        "gap": 2,
+        "start_s": 1084.0,
+        "end_s": 1092.0,
+        "timer_s": 8.0,
+        "status": "nearby_gap",
+        "controls": {
+          "s1": {
+            "start_s": 1020.0,
+            "end_s": 1068.0,
+            "max_gap_s": 8.0,
+            "fixes": 42,
+            "status": "nearby_gap"
+          },
+          "s2": {
+            "start_s": 1149.0,
+            "end_s": 1205.0,
+            "max_gap_s": 8.0,
+            "fixes": 50,
+            "status": "nearby_gap"
+          }
+        }
+      },
+      {
+        "run_id": "f2",
+        "gap": 3,
+        "start_s": 1721.0,
+        "end_s": 1729.0,
+        "timer_s": 8.0,
+        "status": "unresolved",
+        "reason": "loss"
+      },
+      {
+        "run_id": "f2",
+        "gap": 4,
+        "start_s": 2058.0,
+        "end_s": 2076.0,
+        "timer_s": 8.0,
+        "status": "unresolved",
+        "reason": "pause"
+      },
+      {
+        "run_id": "f2",
+        "gap": 5,
+        "start_s": 2331.0,
+        "end_s": 2339.0,
+        "timer_s": 8.0,
+        "status": "check_first",
+        "controls": {
+          "s1": {
+            "start_s": 2217.0,
+            "end_s": 2266.0,
+            "max_gap_s": 1.0,
+            "fixes": 50,
+            "status": "continuous"
+          },
+          "s2": {
+            "start_s": 2496.0,
+            "end_s": 2550.0,
+            "max_gap_s": 1.0,
+            "fixes": 55,
+            "status": "continuous"
+          }
+        }
+      },
+      {
+        "run_id": "f2",
+        "gap": 6,
+        "start_s": 3494.0,
+        "end_s": 3502.0,
+        "timer_s": 8.0,
+        "status": "nearby_gap",
+        "controls": {
+          "s1": {
+            "start_s": 3334.0,
+            "end_s": 3383.0,
+            "max_gap_s": 8.0,
+            "fixes": 43,
+            "status": "nearby_gap"
+          },
+          "s2": {
+            "start_s": 3752.0,
+            "end_s": 3806.0,
+            "max_gap_s": 8.0,
+            "fixes": 48,
+            "status": "nearby_gap"
+          }
+        }
+      }
+    ]
+  }
+}

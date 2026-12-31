@@ -9,6 +9,7 @@ import re
 
 from tools.activity_fit import inspect
 from tools.power import analyze
+from tools.gap_compare import Track, compare_runs
 from tools.fit_source import SourceBatch, firmware_issue
 
 
@@ -165,6 +166,8 @@ def audit(rows,folder,observations=None):
                 raise ValueError('观察表活动编号不在本次复核表内')
             if note['kind']=='lost':
                 losses[name].append((float(note['start_s']),float(note['end_s'])))
+    compare_short = {'field','stock'} <= set(power['short_order'])
+    tracks = {}
     batch = SourceBatch()
     seen = set()
     runs = []
@@ -177,19 +180,26 @@ def audit(rows,folder,observations=None):
         if digest in seen:
             raise ValueError('同一个 FIT 文件不能作为两次测试')
         seen.add(digest)
-        fit = inspect(path,markers=folder/(name+'.gpx'),source_batch=batch,losses=losses[name])
+        if compare_short and row['mode'] in ('field','stock'):
+            tracks[name] = Track(losses[name])
+        fit = inspect(path,markers=folder/(name+'.gpx'),source_batch=batch,losses=losses[name],
+                      capture=tracks[name].capture if name in tracks else None)
         actions = folder/(name+'.events.csv')
         if actions.exists():
             with actions.open(encoding='utf-8-sig',newline='') as src:
                 fit['action_check'],fit['clock_check'] = compare_clocks(csv.DictReader(src),fit)
         runs.append(dict(run_id=name,mode=row['mode'],sha256=digest,fit=fit,review=review(row,fit)))
-    return dict(power=power,runs=runs)
+    result = dict(power=power,runs=runs)
+    if compare_short:
+        result['gap_comparison'] = compare_runs(runs,tracks)
+    return result
 
 
 if __name__=='__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('table',type=Path)
     parser.add_argument('--observations',type=Path,help='可选的现场观察表，使用 lost 行核对失锁时段')
+    parser.add_argument('--gap-report',type=Path,help='另存短测位置间隔对照网页（.html）')
     args = parser.parse_args()
     try:
         observations = None
@@ -198,6 +208,11 @@ if __name__=='__main__':
                 observations = list(csv.DictReader(src))
         with args.table.open(encoding='utf-8-sig',newline='') as src:
             result = audit(list(csv.DictReader(src)),args.table.parent,observations)
+        if args.gap_report:
+            from tools.gap_report import render
+            if args.gap_report.suffix.lower() != '.html':
+                raise ValueError('对照网页请使用 .html 扩展名')
+            args.gap_report.write_text(render(result),encoding='utf-8')
     except (KeyError,AttributeError,TypeError,ValueError,OSError) as error:
         parser.error(f'无法复核，请检查文件与记录表 {error}')
     print(json.dumps(result,indent=2,ensure_ascii=False))
