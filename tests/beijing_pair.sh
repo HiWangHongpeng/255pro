@@ -85,7 +85,7 @@ for mode in "${modes[@]}"; do
     echo "$mode 开始 $(date -u)"
     for slot in "${slots[@]}"; do
         docker cp "$prefix$slot:/tmp/ready.z" "$d/$slot.ready.z"
-        docker exec "$prefix$slot" python3 /tmp/test.py "$start" field "$seconds" --memory --frames --ahead "${extra[@]}" > "$d/$slot.ui" &
+        docker exec "$prefix$slot" python3 /tmp/test.py "$start" field "$seconds" --memory --frames --defer-frames --ahead "${extra[@]}" > "$d/$slot.ui" &
         pids+=($!)
     done
     wait_all

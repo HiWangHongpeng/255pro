@@ -16,6 +16,8 @@ def run(start, target, seconds, *, memory=False, frames=False, ahead=False, mete
     ui.root = ui.x.XDefaultRootWindow(ui.display)
     folder = Path('/tmp/samples')
     folder.mkdir()
+    # 对短时北京回放，可在采集结束后统一落盘，避免逐帧文件 I/O 改变采样节奏。
+    pending = [] if '--defer-frames' in sys.argv and frames and seconds<=200 else None
     strips = bytearray()
     events = [(0, 'play', 632, 447)]
     if target == 'field':
@@ -57,9 +59,17 @@ def run(start, target, seconds, *, memory=False, frames=False, ahead=False, mete
             offset = 4*(130*260+130)
             print(name, now, int(raw[offset:offset+3]==bytes((0, 0, 255))), flush=True)
             if laps or frames:
-                (folder/f'{round((at-.125)*4)}.z').write_bytes(zlib.compress(raw,1))
+                path=folder/f'{round((at-.125)*4)}.z'
+                encoded=zlib.compress(raw,1)
+                if pending is None:
+                    path.write_bytes(encoded)
+                else:
+                    pending.append((path,encoded))
             elif at % 1 == .125:
                 (folder/f'{int(at)}.z').write_bytes(zlib.compress(raw, 1))
+    if pending:
+        for path,encoded in pending:
+            path.write_bytes(encoded)
     if strips:
         (folder/'memory.z').write_bytes(zlib.compress(strips))
 

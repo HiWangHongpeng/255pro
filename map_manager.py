@@ -58,6 +58,7 @@ class Manager:
         self.free = tk.StringVar()
         self.choice = tk.StringVar(value=next(iter(CHOICES)))
         self.offline = tk.BooleanVar()
+        self.fine = tk.BooleanVar()
         self.beijing = tk.BooleanVar()
         self.widgets = []
 
@@ -83,8 +84,13 @@ class Manager:
         self.combo.pack(fill='x')
         entry('路线单侧覆盖宽度（米）',self.width)
         entry('手表可用空间（KiB，可留空）',self.free)
-        offline = tk.Checkbutton(form,text='只使用本地缓存',variable=self.offline,bg='white',fg=INK)
-        offline.pack(anchor='w',pady=(10,3))
+        options = tk.Frame(form,bg='white')
+        options.pack(anchor='w',pady=(10,3))
+        offline = tk.Checkbutton(options,text='只用本地缓存',variable=self.offline,bg='white',fg=INK)
+        offline.pack(side='left')
+        fine = tk.Checkbutton(options,text='要求 20 米等高距',variable=self.fine,bg='white',fg=INK)
+        fine.pack(side='left')
+        self.widgets.append(fine)
         self.widgets.append(offline)
         regional = tk.Checkbutton(form,text='使用北京全市路网提取文件',variable=self.beijing,bg='white',fg=INK)
         regional.pack(anchor='w',pady=(0,5))
@@ -145,6 +151,7 @@ class Manager:
             args = dict(gpx=gpx,corridor=int(self.width.get()),offline=self.offline.get(),
                         build=mode!='preview',target={'preview':'both','beta':'field'}.get(mode,mode),
                         beijing=self.beijing.get() or basemap is not None,beta=mode=='beta',basemap=basemap,
+                        interval=20 if self.fine.get() else None,
                         free_kib=int(free) if free else None,output=Path(self.output.get()).expanduser(),
                         progress=lambda msg:self.events.put(('progress',msg)))
         except ValueError as exc:

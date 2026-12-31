@@ -7,10 +7,19 @@ from bundle import PROJECT
 from tools.beijing_resources import check
 
 
+def interval_for(info):
+    from tools.beijing import palette_for
+    interval=info['dem']['interval_m']
+    if (info['mpp']!=4 or 'detail' in info or interval not in (20,40)
+            or info['palette']!=palette_for(interval)):
+        raise ValueError('合并导航需要北京全市四米底图及匹配的 20 或 40 米等高距配色')
+    return interval
+
+
 def compatible(info,report):
     refs=report['inputs']
-    if info['mpp']!=4 or 'detail' in info or info['dem']['interval_m']!=40 or report['scale_m']!=4:
-        raise ValueError('合并导航需要北京全市四米底图和 40 米等高距')
+    if interval_for(info)!=report['interval_m'] or report['scale_m']!=4:
+        raise ValueError('底图与路线的网格或等高距不同')
     if (info['pbf']!=refs.get('beijing.osm.pbf') or info['polygon']!=refs.get('beijing.poly')
             or any(info['dem']['tiles'].get(k)!=v for k,v in refs.items() if k.endswith('.hgt.gz'))):
         raise ValueError('路线与全市底图的路网、范围或高程来源不一致')

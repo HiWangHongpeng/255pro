@@ -1,0 +1,16 @@
+{
+  "tiles": 1947,
+  "resources": [
+    "25606e650df99d082633f51e298c8f485f433879dcf8644ed5c00281134349f8",
+    "58d8578c71c30038450ec631245f87e4e5658d49eacc29651b1a7f34ffe9308a"
+  ],
+  "road_pixels": 22082232,
+  "water_pixels": 11962557,
+  "old_contours": 25542971,
+  "new_contours": 54461020,
+  "index_pixels": 10241165,
+  "add_on_black": 25397628,
+  "add_on_park": 3520421,
+  "highlighted": 4745814,
+  "changed": 1836
+}

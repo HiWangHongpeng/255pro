@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none';style-src 'unsafe-inline';script-src 'unsafe-inline';img-src data:;base-uri 'none';form-action 'none'">
+<title>西山同位置对比 · FR255 Pro</title>
+<style>
+*{box-sizing:border-box}body{margin:auto;background:#101c20;color:#ebf2ef;max-width:880px;padding:28px 18px;font:16px/1.6 system-ui,sans-serif;font-variant-numeric:tabular-nums}
+header{color:#8bdfc4;font-size:14px;letter-spacing:.09em}h1{font-size:clamp(22px,5vw,32px);line-height:1.35;margin:6px 0 12px}
+p{margin:8px 0 16px}main{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:14px 0}
+article{background:#1b3037;min-width:0;text-align:center;border:1px solid #33545c;border-radius:14px;padding:12px}
+h2{font-size:20px;margin:0 0 8px}article+article h2{color:#ffbd7c}
+img{width:min(100%,260px);display:block;aspect-ratio:1;margin:0 auto 10px;border-radius:50%;background:black;image-rendering:pixelated}
+strong{display:block;font-size:18px}small,footer,details{color:#b4ced3;font-size:14px}
+nav,#read{display:flex;gap:8px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+nav{justify-content:center}button{border:1px solid #50737b;border-radius:10px;background:#213940;color:#e7f1f1;padding:8px 13px;font:inherit;cursor:pointer}
+button:disabled{opacity:.5}#play{background:#8be8c9;color:#122522;border:0;font-weight:bold}
+input{width:100%;accent-color:#82dabc;margin:4px 0 12px;height:26px;cursor:pointer}
+output{color:#91eacc}summary{cursor:pointer}details{border-top:1px solid #34555e;padding-top:15px;margin:18px 0}
+@media(max-width:560px){body{padding:15px 10px;font-size:14px}main{gap:6px}article{padding:7px 3px}h2,strong{font-size:16px}small{font-size:12px}button{padding:7px 10px}}
+</style>
+<header>FR255 PRO　/　北京西山</header>
+<h1>同一个位置，等高线相差多少？</h1>
+<p>两次模拟使用同一条进山轨迹。左图为原版，右图在棕色等高线之间增加一级，每百米以浅橙色加亮。青色为规划路线，红点为模拟定位。</p>
+<main>
+<article><h2>40 米等高距</h2><img id="old" alt="40 米版手表画面"><strong></strong><small></small></article>
+<article><h2>20 米等高距</h2><img id="fine" alt="20 米版手表画面"><strong></strong><small></small></article>
+</main>
+<div id="read"><output id="pos" for="seek"></output><span id="stamp"></span></div>
+<input id="seek" type="range" min="0" value="0" aria-label="选择共同定位点">
+<nav><button id="prev">上一点</button><button id="play">逐点播放</button><button id="next">下一点</button></nav>
+<details open><summary>怎样读这组对比</summary>
+<p>只配对两版都能在底图上唯一确认的位置，使用每个位置第一次匹配到的截图。跳过暂停、重复位置和无法确认的画面。相邻位置的时间间隔不等，播放每 0.7 秒换一组，不能用播放速度判断手表响应。</p>
+<p>卡片显示从模拟输入到首个匹配画面的时间，以及同次截图的 SDK 状态栏内存。两次回放独立运行，状态文字、轨迹和提示时刻会有差别。模拟器采样不能代替真机延迟和峰值测量。</p>
+<p id="summary"></p></details>
+<footer>模拟轨迹仅用于软件验证。地图 © OpenStreetMap 贡献者 · ODbL · openstreetmap.org/copyright。北京提取文件由 Geofabrik 提供。高程来自 AWS Terrain Tiles Skadi。</footer>
+<script>
+'use strict';
+const data=/*RESULTS*/{};
+const by=id=>document.getElementById(id), seek=by('seek'), count=data.seconds.length;
+const statusNames={other:'沿线',off:'偏航',back:'返回',free:'自由看图',pause:'暂停'};
+let timer=null;
+function show(i){
+  seek.value=i;
+  by('pos').textContent='位置 '+(i+1)+' / '+count;
+  by('stamp').textContent='输入第 '+data.seconds[i]+' 秒';
+  by('prev').disabled=i===0;by('next').disabled=i===count-1;
+  document.querySelectorAll('article').forEach((box,n)=>{
+    const [image,delay,state,ram]=data.results[n].frames[i];
+    box.querySelector('img').src='data:image/png;base64,'+image;
+    box.querySelector('strong').textContent=statusNames[state];
+    box.querySelector('small').textContent=delay+' ms · '+ram.toFixed(1)+' kB';
+  });
+}
+function stop(){clearInterval(timer);timer=null;by('play').textContent='逐点播放'}
+seek.oninput=()=>{stop();show(seek.valueAsNumber)};
+by('prev').onclick=()=>{stop();show(seek.valueAsNumber-1)};
+by('next').onclick=()=>{stop();show(seek.valueAsNumber+1)};
+by('play').onclick=()=>{
+  if(timer!==null){stop();return}
+  if(seek.valueAsNumber===count-1)show(0);
+  by('play').textContent='暂停播放';
+  timer=setInterval(()=>{
+    show(seek.valueAsNumber+1);
+    if(seek.valueAsNumber===count-1)stop();
+  },700);
+};
+document.addEventListener('visibilitychange',()=>{if(document.hidden)stop()});
+by('summary').textContent=data.results.map((r,i)=>(i?'20':'40')+' 米版的输入至画面 P95 为 '+r.p95+' 毫秒，内存最高采样 '+r.kb+' kB。').join('');
+seek.max=count-1;show(0);
+</script></html>

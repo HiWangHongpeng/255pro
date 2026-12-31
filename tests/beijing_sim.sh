@@ -52,7 +52,7 @@ docker exec "$c" python3 /tmp/stop_display.py prepare --checked
 docker cp "$c:/tmp/ready.z" "$d/bj-map.ready.z"
 start=$(python -c 'import time;print(time.monotonic()+4)')
 date -u
-docker exec "$c" python3 /tmp/test.py "$start" field "$seconds" --memory --frames --ahead > "$d/bj-map.ui"
+docker exec "$c" python3 /tmp/test.py "$start" field "$seconds" --memory --frames --defer-frames --ahead > "$d/bj-map.ui"
 sleep 3
 docker cp "$c:/tmp/samples" "$d/bj-map"
 docker cp "$c:/tmp/program.log" "$d/bj-map.log"

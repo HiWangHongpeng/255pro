@@ -82,7 +82,7 @@ def summary(report):
     lines = ['FR255 Pro  ·  离线地形图',
              f"{report['distance_m']/1000:.2f} 公里  ·  两侧各 {report['corridor_m']} 米",
              f"{report['tiles']} 个分块  ·  {len(height['climbs'])} 段爬坡  ·  {up}",
-             f"已检查 {report['coverage']['probes']:,} 个位置，等高距 40 米，未发现 DEM 缺测。"]
+             f"已检查 {report['coverage']['probes']:,} 个位置，等高距 {report.get('interval_m',40)} 米，未发现 DEM 缺测。"]
     if 'basemap' in report:
         lines.append(f"北京四米底图 {report['basemap']['tiles']} 块，青线为规划路线，浅蓝点为最近轨迹。BJ MAP 时自由看图，首次匹配路线后开启偏航提醒。预览与路口统计仅对应路线走廊。")
     junctions = report['coverage'].get('junctions')
@@ -176,14 +176,14 @@ def verify_map(report):
             or not 0<report['tiles']==coverage['verified_tiles']<=2000
             or not 0<report['max_segments_per_tile']<=400
             or not 0<=report['contour_labels']<=report['tiles']
-            or report['scale_m']!=4 or report['interval_m']!=40
+            or report['scale_m']!=4 or type(report['interval_m']) is not int or report['interval_m'] not in (20,40)
             or not 0<report['corridor_m']<=2000 or report['dem_missing']!=0
             or report['points']<2 or not 0<report['distance_m']<float('inf')
             or any(coverage[k]<=0 for k in ('probes','route_vertices','route_pixels'))):
         raise ValueError('图层、覆盖范围或分块清单不一致')
     if 'basemap' in report:
         base=report['basemap']
-        if (not isinstance(base,dict) or base.get('mpp')!=4 or base.get('interval_m')!=40
+        if (not isinstance(base,dict) or base.get('mpp')!=4 or base.get('interval_m')!=report['interval_m']
                 or base.get('overlay_segments')!=layers['route'] or 'beta' not in report
                 or type(base.get('tiles')) is not int or not 1<=base['tiles']<=2046
                 or not isinstance(base.get('resource_sha256'),str)

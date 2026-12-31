@@ -1,0 +1,164 @@
+{
+  "gpx": "2bd839f7c74d7b2d02f0893317a38482b54977555137ae7308f478a0e0bc73e1",
+  "playback": "c0e81ccaf85ab4cb95ddd4aed9f2384371e9587abe35d30f6bc1d0a0d17d4ca4",
+  "offset_at_m": 2619.69,
+  "prg": "73937da10090f02212598f722821d8483e82889c851a1b472c9dfb75700ae188",
+  "iq": "e115c2004455178863d26c5767965834b090e405ccf1185405a7da876989c2fb",
+  "actions": {
+    "start": -437,
+    "play": 0,
+    "lap": 12940,
+    "pause": 25938,
+    "resume": 34938,
+    "stop": 139937,
+    "save": 140335
+  },
+  "frames": 560,
+  "missing_red": [
+    0,
+    1,
+    2,
+    3
+  ],
+  "states": {
+    "pause": [
+      {
+        "first": 113,
+        "last": 143,
+        "entry_ms": [
+          28195,
+          28312
+        ],
+        "exit_ms": [
+          35809,
+          36060
+        ],
+        "min_ms": 7497,
+        "max_ms": 7865
+      }
+    ],
+    "off": [
+      {
+        "first": 316,
+        "last": 435,
+        "entry_ms": [
+          78809,
+          79060
+        ],
+        "exit_ms": [
+          108810,
+          109065
+        ],
+        "min_ms": 29750,
+        "max_ms": 30256
+      }
+    ],
+    "back": [
+      {
+        "first": 436,
+        "last": 459,
+        "entry_ms": [
+          108810,
+          109065
+        ],
+        "exit_ms": [
+          114811,
+          115060
+        ],
+        "min_ms": 5746,
+        "max_ms": 6250
+      }
+    ]
+  },
+  "min_route_pixels": 645,
+  "memory": {
+    "samples": 560,
+    "unknown": 0,
+    "used_kB": {
+      "52.7": 4,
+      "57.5": 5,
+      "57.6": 551
+    },
+    "max_displayed_kB": 57.6
+  },
+  "log_empty": true,
+  "decoded": {
+    "sha256": "2ecbb422d2f6a5405673b9adfa03ac1963999d85a33cd530259b21fe8cc4c1be",
+    "records": 45,
+    "laps": 2,
+    "timer_events": 4,
+    "pauses": 1,
+    "timing_agrees": true,
+    "issues": [],
+    "actions": {
+      "pause": [
+        27.0
+      ],
+      "resume": [
+        35.0
+      ],
+      "manual": [
+        13.0
+      ],
+      "distance": [],
+      "stop": [
+        140.0
+      ]
+    },
+    "heart_rate": {
+      "present": 0,
+      "positive": 0
+    },
+    "cadence": {
+      "present": 0,
+      "positive": 0
+    }
+  },
+  "fit": {
+    "crc": true,
+    "timer_s": 132.183,
+    "distance_m": 400.33,
+    "timer_gps": 45,
+    "max_gap_s": 9.0,
+    "over_5s": 9,
+    "lap_positions": {
+      "status": "earlier",
+      "matching_laps": [
+        1
+      ],
+      "missing_laps": [],
+      "session_distances_m": [
+        0.0,
+        136.8
+      ]
+    },
+    "end_trace": {
+      "last_match": 1,
+      "remaining_laps": 1,
+      "elapsed_s": 127.0,
+      "timer_s": 119.0,
+      "positions": 40,
+      "max_departure_m": 151.58,
+      "lap_distance_m": 365.86
+    },
+    "finish": {
+      "lap_minus_stop_s": 1.0,
+      "session_minus_stop_s": 1.0,
+      "distance_after_fix_m": 0.0,
+      "record_to_lap_m": 0.0,
+      "record_to_session_m": 136.8,
+      "lap_to_session_m": 136.8,
+      "first_lap_to_session_m": 0.0
+    },
+    "lap_check": {
+      "declared": 2,
+      "observed": 2,
+      "count_ok": true,
+      "ordered": true,
+      "timer_s_delta": 0.0,
+      "timer_s_ok": true,
+      "distance_m_delta": 0.0,
+      "distance_m_ok": true
+    }
+  }
+}

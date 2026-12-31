@@ -15,6 +15,12 @@ canvas:active{cursor:grabbing}#msg{font-size:14px;color:#ffcc64}#pos{color:#adeb
 footer{color:#b9cbd3;font-size:13px}a{color:#9ce9d7}small{font-size:13px;color:#b9cbd3}
 #bar{position:absolute;bottom:10px;left:10px;background:black;color:white;font-size:12px;text-align:center;border:solid white;border-width:0 1px 2px;pointer-events:none}
 @media(max-width:370px){select{width:100%}}
+#files,#examples,#seek,#distance{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+#files{margin:12px 0}#pick{border-color:#78e6c0;color:#8be2c5}
+#distance{justify-content:space-between;margin-bottom:6px}#name{overflow-wrap:anywhere}
+#route{padding:12px;background:#192e38;border-radius:10px;margin-bottom:10px}
+#seek{flex-wrap:nowrap}#along{width:0;flex:1;accent-color:#78e6c0;padding:0;height:30px}
+#km{color:#80f1ec;font-variant-numeric:tabular-nums}#warning{color:#ffcc64}
 </style>
 <header>FR255 PRO · 北京</header><h1>全市四米地图</h1>
 <p>拖动底图，查看附近道路和等高线。圆框表示手表能显示的范围。红点是预览中心。</p>
@@ -22,12 +28,23 @@ footer{color:#b9cbd3;font-size:13px}a{color:#9ce9d7}small{font-size:13px;color:#
 <select id="places" aria-label="测试点"></select>
 <input id="coords" aria-label="经度和纬度" placeholder="WGS84 经度, 纬度" required>
 <button type="submit">前往</button></form>
+<div id="files">
+ <button id="pick">打开本机 GPX</button>
+ <input type="file" id="file" accept=".gpx,application/gpx+xml" hidden>
+ <span id="examples"></span>
+ <button id="clear" hidden>移除路线</button>
+</div>
+<div id="warning" role="alert"></div>
+<div id="route" hidden>
+ <div id="distance"><strong id="name"></strong><output id="km" for="along"></output></div>
+ <div id="seek"><button id="first">起点</button><input aria-label="路线里程" id="along" type="range" min="0" step="1"><button id="last">终点</button></div>
+</div>
 <div id="box"><canvas id="map" tabindex="0" aria-label="北京底图，方向键平移"></canvas><span id="bar">200 m</span></div>
 <nav><button id="minus" aria-label="缩小">−</button><button id="plus" aria-label="放大">＋</button>
 <button id="reset">原图比例</button><button id="watch" aria-pressed="true">表盘范围</button><span id="pos"></span></nav>
 <div id="msg" role="status">正在读取本地地图…</div>
-<p>黄色为主干道，灰白为其他道路，绿色为小径等，棕色为 40 米等高线，蓝色为水系。上北下南。坐标使用 WGS84。</p>
-<small>本页用安装包的源瓦片预览。可用滚轮或按钮缩放，方向键平移。手表端自动跟随定位。地图未标明通行权限，不能作为唯一导航依据。</small>
+<p>黄色为主干道，灰白为其他道路，绿色为小径等，<!--RELIEF-->，蓝色为水系。上北下南。坐标使用 WGS84。</p>
+<small>青线为 GPX，拖动里程条可沿线看图。文件只在本页读取，不会上传或更换手表路线。预览按轨迹点检查底图，打包时另查完整范围。可用滚轮或按钮缩放，方向键平移。手表端自动跟随定位。地图未标明通行权限，不能作为唯一导航依据。</small>
 <footer>© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap 贡献者</a> · ODbL · Geofabrik 提取 · 高程 AWS Terrain Tiles Skadi</footer>
 <!--TILES-->
 <script>
@@ -37,6 +54,108 @@ const by=id=>document.getElementById(id)
 const c=by('map'),ctx=c.getContext('2d'),cache=new Map(),sizes=[.25,.5,1,2,4]
 let x=0,y=0,k=2,ring=true,drag=null,frame=0
 const queue=()=>{if(!frame)frame=requestAnimationFrame(draw)}
+let path=[],request=0
+const along=by('along')
+function routeLayer(l,t,z){
+ if(!path.length)return
+ ctx.save()
+ ctx.beginPath()
+ for(const [u,v] of path)ctx.lineTo((u-l)*z,(v-t)*z)
+ ctx.lineJoin='round';ctx.lineCap='round';ctx.strokeStyle='#00ffff';ctx.lineWidth=3;ctx.stroke()
+ ctx.restore()
+}
+function seek(m){
+ const total=path[path.length-1][2]
+ m=Math.min(total,m)
+ let lo=1,hi=path.length-1
+ while(lo<hi){
+   const mid=(lo+hi)>>1
+   if(path[mid][2]<m)lo=mid+1
+   else hi=mid
+ }
+ const [ax,ay,a]=path[lo-1],[bx,endY,b]=path[lo]
+ const f=(m-a)/(b-a)
+ by('places').value=''
+ move(ax+(bx-ax)*f,ay+(endY-ay)*f)
+ by('km').textContent=(m/1000).toFixed(2)+' / '+(total/1000).toFixed(2)+' 公里'
+}
+function locateRoute(points,name){
+ if(points.length<2||points.length>50000)throw Error('请使用含 2 至 50,000 点的连续路线')
+ const line=[]
+ let total=0
+ const north=Math.max(...points.map(p=>p[1])),south=Math.min(...points.map(p=>p[1]))
+ const sx=111320*Math.cos((north+south)*Math.PI/360)
+ let prev
+ for(const [lon,lat] of points){
+   const u=(lon-g.west)*g.sx,v=(g.north-lat)*g.sy
+   const col=Math.floor(u/g.side),row=Math.floor(v/g.side)
+   if(!(col>=0&&col<g.cols&&row>=0&&row<g.rows&&by('b'+(col+g.cols*row))))throw Error('有路线点超出北京底图，请检查 WGS84 经纬度')
+   if(prev){
+     const step=Math.hypot((lon-prev[0])*sx,(lat-prev[1])*111320)
+     if(!step)continue
+     total+=step
+   }
+   line.push([u,v,total])
+   prev=[lon,lat]
+ }
+ if(total<1)throw Error('路线太短，无法预览')
+ path=line
+ by('name').textContent=name
+ by('route').hidden=by('clear').hidden=false
+ along.max=Math.ceil(total);along.value=0
+ seek(0)
+}
+function parseGpx(text){
+ if(/<!DOCTYPE/i.test(text))throw Error('请使用普通 GPX 文件')
+ const doc=new DOMParser().parseFromString(text,'application/xml')
+ if(doc.documentElement.localName!=='gpx'||doc.querySelector('parsererror'))throw Error('无法读取 GPX 文件')
+ const nodes=[...doc.getElementsByTagName('*')]
+ const parts=nodes.filter(p=>p.localName==='trkseg'||p.localName==='rte')
+ if(parts.length!==1)throw Error('请提供一段连续轨迹或一条路线，不能跨段连线')
+ const tag=parts[0].localName==='rte'?'rtept':'trkpt'
+ const pts=nodes.filter(p=>p.localName==='trkpt'||p.localName==='rtept')
+ return pts.map(p=>{
+   if(p.parentNode!==parts[0]||p.localName!==tag)throw Error('轨迹点与路线点不能混用')
+   return ['lon','lat'].map(k=>{
+     const value=(p.getAttribute(k)||'').trim()
+     if(!/^[+-]?(?:\d+\.?\d*|\.\d+)$/.test(value))throw Error('经纬度缺失或格式异常')
+     return Number(value)
+   })
+ })
+}
+function clearRoute(){
+ request++
+ path=[]
+ by('name').textContent=by('km').textContent=by('warning').textContent=''
+ by('route').hidden=by('clear').hidden=true
+ by('file').value=''
+ queue()
+}
+by('clear').onclick=clearRoute
+by('pick').onclick=()=>by('file').click()
+by('file').onchange=async e=>{
+ const file=e.target.files[0]
+ if(!file)return
+ clearRoute()
+ const id=request
+ try{
+   if(file.size>12*1024*1024)throw Error('请使用 12 MiB 以内的 GPX')
+   const text=await file.text()
+   if(id===request)locateRoute(parseGpx(text),file.name)
+ }catch(error){if(id===request)by('warning').textContent=error.message}
+}
+for(const [name,points] of g.examples){
+ const btn=document.createElement('button')
+ btn.textContent=name
+ btn.onclick=()=>{
+   clearRoute()
+   try{locateRoute(points,name)}catch(error){by('warning').textContent=error.message}
+ }
+ by('examples').append(btn)
+}
+along.oninput=()=>seek(along.valueAsNumber)
+by('first').onclick=()=>{along.value=0;seek(0)}
+by('last').onclick=()=>{along.value=along.max;seek(along.valueAsNumber)}
 function tile(i,j){
  if(i<0||j<0||i>=g.cols||j>=g.rows)return null
  const id='b'+(i+j*g.cols),source=by(id)
@@ -68,6 +187,7 @@ function draw(){
  }
  for(const id of cache.keys())if(!keep.has(id))cache.delete(id)
  const center=tile(Math.floor(x/s),Math.floor(y/s))
+ routeLayer(l,t,z)
  if(ring){
    ctx.fillStyle='rgba(9,23,32,.63)';ctx.beginPath();ctx.rect(0,0,w,h);ctx.arc(w/2,h/2,130*z,0,Math.PI*2);ctx.fill('evenodd')
    ctx.beginPath();ctx.arc(w/2,h/2,130*z,0,Math.PI*2);ctx.strokeStyle='#91dfd0';ctx.stroke()

@@ -100,12 +100,19 @@ def validate_osm(path):
             raise ValueError("OSM 道路缺少节点，拒绝生成断线地图")
 
 
-def prepare(gpx, corridor, offline, build, target='both', free_kib=None, output=None, progress=print, *, beijing=False, beta=False, basemap=None):
+def prepare(gpx, corridor, offline, build, target='both', free_kib=None, output=None, progress=print, *, beijing=False, beta=False, basemap=None, interval=None):
+    if interval is not None and (type(interval) is not int or interval not in (20,40)):
+        raise ValueError('等高距应为 20 或 40 米')
     if basemap is not None:
         if not beta:
             raise ValueError("合并北京全市底图需选 --beta")
         if not (Path(basemap)/'report.json').is_file() or not (Path(basemap)/'tiles/bitmaps.xml').is_file():
             raise ValueError('请选择含 report.json 和 tiles 的北京四米底图目录')
+        from tools.combined_build import interval_for
+        base_interval=interval_for(json.loads((Path(basemap)/'report.json').read_text()))
+        if interval is not None and interval!=base_interval:
+            raise ValueError('指定等高距与北京底图不符，请更换底图或省略 --interval')
+        interval=base_interval
         beijing=True
     if beta:
         from tools.route_beta import config
@@ -162,7 +169,7 @@ def prepare(gpx, corridor, offline, build, target='both', free_kib=None, output=
         shutil.copyfile(gpx,local)
         if digest(local)!=fingerprint:
             raise ValueError('GPX 在处理过程中已更改，请重试')
-        report = write_package(dest,local,corridor,build,route,bounds,files,osm,z,area,target,free_kib,progress,regional=regional,beta=beta,basemap=basemap)
+        report = write_package(dest,local,corridor,build,route,bounds,files,osm,z,area,target,free_kib,progress,regional=regional,beta=beta,basemap=basemap,interval=interval or 40)
         final = root/f'FR255-{fingerprint[:8]}-{corridor}m-{Path(tmp).name[3:]}'
         dest.rename(final)
     progress('生成完成')
@@ -195,11 +202,11 @@ def gpx_profile(gpx,route,params,estimates):
                 quarter_remaining_m=refs.round(2).tolist(),outside_percent=mismatches)
 
 
-def write_package(dest,gpx,corridor,build,route,bounds,files,osm,z,area,target,free_kib,progress,*,regional=None,beta=False,basemap=None):
+def write_package(dest,gpx,corridor,build,route,bounds,files,osm,z,area,target,free_kib,progress,*,regional=None,beta=False,basemap=None,interval=40):
     work = dest.parent
     dem = work/'dem.npz'
     np.savez(dem,z=z,bounds=area)
-    params,tiles = compile_map(gpx,dem,osm,40,4,1,corridor)
+    params,tiles = compile_map(gpx,dem,osm,interval,4,1,corridor)
     generated = work/'build'
     retained = export(params,tiles,route,dem,generated)
     navigation = verify_navigation(generated,params,route,len(retained))
@@ -207,7 +214,7 @@ def write_package(dest,gpx,corridor,build,route,bounds,files,osm,z,area,target,f
     report = dict(device="fr255",coverage=coverage,dem_missing=0,navigation=navigation,
                   sources=dict(osm='https://overpass-api.de/api/interpreter',
                                dem='https://s3.amazonaws.com/elevation-tiles-prod/skadi/'),
-                  gpx=digest(gpx),bounds=bounds,corridor_m=corridor,scale_m=4,interval_m=40,
+                  gpx=digest(gpx),bounds=bounds,corridor_m=corridor,scale_m=4,interval_m=interval,
                   points=len(route),tiles=len(tiles),contour_labels=len(tiles.labels),segments=sum(map(len,tiles.values())),
                   inputs={p.name:digest(p) for p in files+[osm]},programs={})
     if regional:
@@ -245,6 +252,7 @@ if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('gpx',type=Path)
     parser.add_argument('--corridor',type=int,default=250,help='单侧米数，默认 250')
+    parser.add_argument('--interval',type=int,choices=(20,40),help='等高距，路线包默认 40 米，合并版自动跟随底图')
     parser.add_argument('--offline',action='store_true',help='只读取已下载的数据')
     parser.add_argument('--basemap',type=Path,help='与 --beta 同用，叠加 GPX 到指定北京全市四米构建目录，自动启用 --beijing')
     parser.add_argument('--beijing',action='store_true',help='从北京 Geofabrik 路网裁剪，复用全市地图的下载缓存')

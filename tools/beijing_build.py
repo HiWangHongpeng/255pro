@@ -15,7 +15,7 @@ from tools.beijing_resources import check
 ROOT = Path(__file__).resolve().parents[1]
 BASE = Path('build/beijing')
 CACHE = Path('build/cache')
-OUTPUTS = {'full':Path('build/bj-full'),'standard':Path('build/bj'),'lite':Path('build/bj-small'),'hd':Path('build/bj-hd')}
+OUTPUTS = {'relief':Path('build/bj-relief'),'full':Path('build/bj-full'),'standard':Path('build/bj'),'lite':Path('build/bj-small'),'hd':Path('build/bj-hd')}
 
 
 def download_osm():
@@ -78,7 +78,7 @@ def package(folder,app_id,key):
     env=os.environ.copy()
     if not compiler and Path('/workspace/ciq/bin/monkeyc').is_file():
         compiler='/workspace/ciq/bin/monkeyc'
-        env['JAVA_TOOL_OPTIONS']=env.get('JAVA_TOOL_OPTIONS','')+' -Duser.home=/workspace/ciq-home '+('-Xmx14g' if folder==OUTPUTS['full'] else '-Xmx6g')
+        env['JAVA_TOOL_OPTIONS']=env.get('JAVA_TOOL_OPTIONS','')+' -Duser.home=/workspace/ciq-home '+('-Xmx14g' if folder in (OUTPUTS['full'],OUTPUTS['relief']) else '-Xmx6g')
     if not compiler:
         raise ValueError('请安装 Connect IQ SDK 和 fr255 设备包')
     name = 'FR255-Pro-BJ-Beta.iq'
@@ -98,7 +98,7 @@ def build(mode):
             build('standard')
         detailed(BASE,standard,out)
     else:
-        scale,interval = {'lite':(24,120),'standard':(12,40),'full':(4,40)}[mode]
+        scale,interval = {'lite':(24,120),'standard':(12,40),'full':(4,40),'relief':(4,20)}[mode]
         generate(BASE,CACHE,scale,interval,out)
 
 

@@ -16,6 +16,7 @@ WEST,NORTH = 115.38,41.10
 EAST,SOUTH = 117.55,39.40
 SIZE = 256
 COLORS = ['#000000','#005500','#0055aa','#aa5500','#00aa55','#aaaaaa','#ffffff','#ffaa00']
+INDEX_COLOR = '#ffaa55'
 DATA = 'https://download.geofabrik.de/asia/china/beijing'
 ROADS = {
     4: {'footway','path','steps','cycleway','bridleway','track'},
@@ -71,6 +72,14 @@ def read_features(path,grid):
     return lookup_road
 
 
+def palette_for(interval):
+    return COLORS+[INDEX_COLOR] if interval==20 else COLORS
+
+
+def contour_color(interval,height):
+    return len(COLORS) if interval==20 and height%100==0 else 3
+
+
 def relief(grid,draw,cache,interval):
     from prepare import mosaic
     import contourpy
@@ -90,9 +99,23 @@ def relief(grid,draw,cache,interval):
             for h in range(max(1,math.ceil(piece.min()/interval))*interval,int(piece.max())+1,interval):
                 for line in g.lines(h):
                     if len(line)>=2:
-                        draw.line(line.ravel().tolist(),3)
+                        draw.line(line.ravel().tolist(),contour_color(interval,h))
                         count += 1
     return dict(fragments=count,interval_m=interval,tiles={f.name:digest(f) for f in files})
+
+
+def paint(draw,ways,render_relief,interval):
+    # 20 米版将等高线放在公园填色上面，水域、道路和山径始终在最上层。
+    if interval!=20:
+        render_relief()
+    for k in (1,2,4,5,6,7):
+        for line in ways[k]:
+            if k<=2 and line[0]==line[-1] and len(line)>3:
+                draw.polygon(line,k)
+            else:
+                draw.line(line,k,width=2 if k==7 else 1)
+        if k==1 and interval==20:
+            render_relief()
 
 
 def generate(base,cache,mpp,interval,out):
@@ -106,22 +129,19 @@ def generate(base,cache,mpp,interval,out):
     # 在全图上绘制后再切割，分块边缘共享同一地理基准。
     canvas = Image.new('P',dim)
     from PIL.ImageColor import getrgb
-    canvas.putpalette([v for color in COLORS for v in getrgb(color)])
+    palette = palette_for(interval)
+    canvas.putpalette([v for color in palette for v in getrgb(color)])
     draw = ImageDraw.Draw(canvas)
     info = dict(mpp=mpp,cols=grid.cols,rows=grid.rows,west=WEST,north=NORTH,
-                south=SOUTH,east=EAST,tile_size=side,palette=COLORS)
-    print('计算北京等高线',dim,flush=True)
-    info['dem'] = relief(grid,draw,cache,interval)
+                south=SOUTH,east=EAST,tile_size=side,palette=palette)
+    def render_relief():
+        print('计算北京等高线',dim,flush=True)
+        info['dem'] = relief(grid,draw,cache,interval)
     print('读取北京 OSM',flush=True)
     pbf = base/'beijing.osm.pbf'
     ways = read_features(pbf,grid)
     info['features'] = {k:len(lines) for k,lines in ways.items()}
-    for k,lines in ways.items():
-        for line in lines:
-            if k<=2 and line[0]==line[-1] and len(line)>3:
-                draw.polygon(line,k)
-            else:
-                draw.line(line,k,width=2 if k==7 else 1)
+    paint(draw,ways,render_relief,interval)
     del ways
     print('切割分块',info['features'],flush=True)
     mask = Image.new('1',dim)
@@ -167,7 +187,7 @@ def generate(base,cache,mpp,interval,out):
 if __name__=='__main__':
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument('--mpp',type=int,choices=(4,10,12,16,20,24),default=12)
-    p.add_argument('--interval',type=int,choices=(40,80,120,160),default=40)
+    p.add_argument('--interval',type=int,choices=(20,40,80,120,160),default=40)
     p.add_argument('--base',type=Path,default=Path('build/beijing'))
     p.add_argument('--output',type=Path,default=Path('build/bj'))
     args = p.parse_args()

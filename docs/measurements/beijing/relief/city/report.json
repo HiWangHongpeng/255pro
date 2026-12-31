@@ -1,0 +1,61 @@
+{
+  "mpp": 4,
+  "cols": 61,
+  "rows": 62,
+  "west": 115.38,
+  "north": 41.1,
+  "south": 39.4,
+  "east": 117.55,
+  "tile_size": 768,
+  "palette": [
+    "#000000",
+    "#005500",
+    "#0055aa",
+    "#aa5500",
+    "#00aa55",
+    "#aaaaaa",
+    "#ffffff",
+    "#ffaa00",
+    "#ffaa55"
+  ],
+  "features": {
+    "1": 4378,
+    "2": 6542,
+    "4": 97504,
+    "5": 110736,
+    "6": 30842,
+    "7": 22258
+  },
+  "dem": {
+    "fragments": 173059,
+    "interval_m": 20,
+    "tiles": {
+      "N41E115.hgt.gz": "1ba57ff81ae50720196ebfee9e5bb02e30de0d58aa41b501fef460ed2aac5eeb",
+      "N41E116.hgt.gz": "079e8159ed940fc59a445f67a8e834d65c4ccfcbd451c24cd2de3baf78f4b593",
+      "N41E117.hgt.gz": "051fa6f04128a821ea801c36eecf0f0f1c8fc780d364da7e13f2bfb57ff88ed6",
+      "N40E115.hgt.gz": "835f3af7ffd4918442e80e0936d460967a86ec808c3a5eedacf2b723cfe059ce",
+      "N40E116.hgt.gz": "8845fa2156d785f7fecfc743770b22c2b345ee2af0890bc35234c725774ee349",
+      "N40E117.hgt.gz": "9db6d6edad74d564dba3f32ede12be1e970ec88fe0839eb6497c2bf3e303e50d",
+      "N39E115.hgt.gz": "4d01c39206ab6aa7e9ced0f45bdf6b9e224ad972886c612b7468aeb2a29b330c",
+      "N39E116.hgt.gz": "1795e26860f965d414ff8924cf47af100e950370335d9989dc81ad78c49d57bf",
+      "N39E117.hgt.gz": "9a35af2495b43ff5bbd38e4f4980164a5d3f78978b0fc853f68b4f233f41bc07"
+    }
+  },
+  "tiles": 1947,
+  "interior_tiles": 1947,
+  "pixels": {
+    "0": 1002447777,
+    "3": 44219855,
+    "8": 10241165,
+    "1": 57433742,
+    "4": 5672143,
+    "6": 3860409,
+    "7": 4341935,
+    "2": 11962557,
+    "5": 8207745
+  },
+  "pbf": "06f2f9686233ac04adb7c92a7e284bceb063b33fefe581e7f8fe9b14733923be",
+  "polygon": "11d8225f08bda6eeaee9b21337e96d718c66e772a5ce6920d7ebaada72b5422d",
+  "source": "https://download.geofabrik.de/asia/china/beijing-latest.osm.pbf",
+  "resource_sha256": "58d8578c71c30038450ec631245f87e4e5658d49eacc29651b1a7f34ffe9308a"
+}

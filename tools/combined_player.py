@@ -12,8 +12,8 @@ from tools.combined_review import verify
 ROOT=Path('docs/measurements/beijing/combined')
 
 
-def capture(folder,key):
-    saved=ROOT/key
+def capture(folder,key,*,records=ROOT):
+    saved=records/key
     stats=json.loads((saved/'report.json').read_text())
     verify(stats)
     run=folder/'paired/combined'

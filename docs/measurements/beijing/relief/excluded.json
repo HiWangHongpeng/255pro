@@ -1,0 +1,107 @@
+[
+  {
+    "name": "late",
+    "ui": "f87f1d7dbe80dd5581aa42785e433294ac327ad1bd191c36120b14c37afb16ca",
+    "fit": "8ac4253e327a2755335a321c7a2c47a9add49d54ad4a69c7612cfbfe9e2dc074",
+    "crc": true,
+    "program": "73937da10090f02212598f722821d8483e82889c851a1b472c9dfb75700ae188",
+    "playback": "c0e81ccaf85ab4cb95ddd4aed9f2384371e9587abe35d30f6bc1d0a0d17d4ca4",
+    "actions": {
+      "start": -392,
+      "play": 0,
+      "lap": 13001,
+      "pause": 26001,
+      "resume": 35015,
+      "stop": 140726,
+      "save": 140728
+    },
+    "sample_count": 560,
+    "max_sample_error_ms": 843,
+    "sample": 559,
+    "max_action_error_ms": 726
+  },
+  {
+    "name": "delayed-sample",
+    "ui": "36b570645cb320c6d9f2577e191ed34a9407e89e9fd6c3bd9af5ffe04666ce2f",
+    "fit": "ad0605c32e5484c3d2994e86e1ca59ffde6afbd6922870fbe65457b475413a5c",
+    "crc": true,
+    "program": "73937da10090f02212598f722821d8483e82889c851a1b472c9dfb75700ae188",
+    "playback": "c0e81ccaf85ab4cb95ddd4aed9f2384371e9587abe35d30f6bc1d0a0d17d4ca4",
+    "actions": {
+      "start": -394,
+      "play": 0,
+      "lap": 13001,
+      "pause": 26015,
+      "resume": 35007,
+      "stop": 140000,
+      "save": 140442
+    },
+    "sample_count": 560,
+    "max_sample_error_ms": 2285,
+    "sample": 336,
+    "max_action_error_ms": 42
+  },
+  {
+    "name": "busy",
+    "ui": "09227573d413a3f80afff6688e9eb92c0a8c72f8154705c5380201d039a2ebb3",
+    "fit": "592cb2cc4c0da98e4c085fdad67e3ded592fbf82ab7bd21d699ad907993ad18f",
+    "crc": true,
+    "program": "73937da10090f02212598f722821d8483e82889c851a1b472c9dfb75700ae188",
+    "playback": "c0e81ccaf85ab4cb95ddd4aed9f2384371e9587abe35d30f6bc1d0a0d17d4ca4",
+    "actions": {
+      "start": -391,
+      "play": 0,
+      "lap": 13182,
+      "pause": 26000,
+      "resume": 35000,
+      "stop": 140049,
+      "save": 140420
+    },
+    "sample_count": 560,
+    "max_sample_error_ms": 7307,
+    "sample": 503,
+    "max_action_error_ms": 182
+  },
+  {
+    "name": "combined-map",
+    "ui": "646e2a224610b49aad823dea1bc733f50d15453efbc7ca36aa50bd66742491ac",
+    "fit": "a6d885ac3e1ec4303acb2384c75f2e61c582ba828046a20593c3eedf85e046a6",
+    "crc": true,
+    "program": "bdbfb4be6554b1dce2111c4ef2b363b29fdda6e7397c4484d987384e8e57f918",
+    "playback": "72c6746da8e2ff39c7a5d073a28bc3698770d3844b1e7ac02a377b9699dd5f3b",
+    "actions": {
+      "start": -377,
+      "play": 0,
+      "lap": 12999,
+      "pause": 25999,
+      "resume": 34999,
+      "stop": 200022,
+      "save": 200412
+    },
+    "sample_count": 800,
+    "max_sample_error_ms": 7646,
+    "sample": 442,
+    "max_action_error_ms": 23
+  },
+  {
+    "name": "combined-control",
+    "ui": "656428f7f924417237f8be9944d7b2cc8bfab1edf6f8f03a01b43c1e7dfdf75a",
+    "fit": "023526227ef2ea1b434402202ceac52d6cab1f7f0985db1ac9eb8c091fbdcb6f",
+    "crc": true,
+    "program": "1a8323fdedbd7c96b474f339fe93f9805c7b6b1115c3fd8a3424997ef7b22305",
+    "playback": "72c6746da8e2ff39c7a5d073a28bc3698770d3844b1e7ac02a377b9699dd5f3b",
+    "actions": {
+      "start": -374,
+      "play": 0,
+      "lap": 12999,
+      "pause": 26000,
+      "resume": 35004,
+      "stop": 200021,
+      "save": 200402
+    },
+    "sample_count": 800,
+    "max_sample_error_ms": 7095,
+    "sample": 444,
+    "max_action_error_ms": 26
+  }
+]

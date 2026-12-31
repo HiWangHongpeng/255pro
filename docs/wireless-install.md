@@ -2,6 +2,8 @@
 
 **需要 Garmin 账号能使用 Connect IQ 开发者上传功能。** 先确认手机上的 Garmin Connect 已绑定普通版 Forerunner 255，蓝牙同步正常。手表本身不需要 Wi-Fi。安装时手机需要联网。安装后地图可离线运行。
 
+[20 米等高线版本](beijing-relief.md)沿用同一个测试 ID。自由看图选 **FR255-BJ-20m-Beta.iq**，活动里选 FR255 Pro BJ。全市加西山选 **FR255-BJ-20m-Xishan-Beta.iq**，活动里选 FR255 Pro。只需要西山路线两侧 250 米时可用 **FR255-BJ-Xishan-20m-Beta.iq** 小包。尚未确认大包能否上传或安装。
+
 如果需要在全北京看图并沿预装路线导航，选择[合并版](beijing-combined.md)。城区可选 **FR255-BJ-4m-Ring-Beta.iq**，西山可选 **FR255-BJ-4m-Xishan-Beta.iq**。一次只选一份，与其他个人 Beta 互相替换。在下方第 5 步选择 **FR255 Pro**。进入活动后，未匹配路线时显示 BJ MAP。
 
 希望在城区和郊区都看清道路时，可先试 **FR255-BJ-4m-Beta.iq**，约 57.03 MB。还未确认 Garmin 是否接受这么大的个人 Beta。若超出容量，城区测试可选 FR255-BJ-hd-Protected-Beta.iq，约 23.2 MB。更小的版本有 FR255-BJ-standard-Beta.iq（约 13.0 MB）或 FR255-BJ-lite-Beta.iq（约 4.0 MB）。四版与之前的香港 Beta 共用一个测试应用 ID，任选其一。已有测试版时请在原测试应用里更新。仓库提供源代码、构建命令和模拟器截图，安装包单独交付。

@@ -1,0 +1,129 @@
+{
+  "device": "fr255",
+  "coverage": {
+    "verified_tiles": 204,
+    "verified_segments": 11102,
+    "probes": 7258,
+    "route_vertices": 526,
+    "route_pixels": 10780,
+    "label_dem_delta": {
+      "p95_m": 2.61,
+      "max_m": 5.64
+    },
+    "junctions": {
+      "interior": 410,
+      "eligible": 358,
+      "joined": 358,
+      "first_segments": 1198,
+      "missing_segments": 0
+    }
+  },
+  "dem_missing": 0,
+  "navigation": {
+    "pages": 115,
+    "max_page_segments": 112,
+    "retained_points": 1140,
+    "checked_points": 2138,
+    "max_error_m": 0.9952
+  },
+  "sources": {
+    "osm": "https://download.geofabrik.de/asia/china/beijing-latest.osm.pbf",
+    "dem": "https://s3.amazonaws.com/elevation-tiles-prod/skadi/"
+  },
+  "gpx": "2bd839f7c74d7b2d02f0893317a38482b54977555137ae7308f478a0e0bc73e1",
+  "bounds": [
+    116.007,
+    40.044,
+    116.108,
+    40.078
+  ],
+  "corridor_m": 250,
+  "scale_m": 4,
+  "interval_m": 20,
+  "points": 2138,
+  "tiles": 204,
+  "contour_labels": 54,
+  "segments": 11102,
+  "inputs": {
+    "N40E116.hgt.gz": "8845fa2156d785f7fecfc743770b22c2b345ee2af0890bc35234c725774ee349",
+    "beijing-route.osm": "5a7d41322e476a6ac7169233265bcfbde914b870559b816c2426bc25f7cc7505",
+    "beijing.osm.pbf": "06f2f9686233ac04adb7c92a7e284bceb063b33fefe581e7f8fe9b14733923be",
+    "beijing.poly": "11d8225f08bda6eeaee9b21337e96d718c66e772a5ce6920d7ebaada72b5422d"
+  },
+  "programs": {
+    "field.prg": {
+      "bytes": 287148,
+      "sha256": "73937da10090f02212598f722821d8483e82889c851a1b472c9dfb75700ae188"
+    }
+  },
+  "distance_m": 16385.6,
+  "elevation": {
+    "low_relief": false,
+    "filter_mode": "triangle5",
+    "filter_points": 5,
+    "raw_ascent_m": 1406,
+    "baseline_ascent_m": 1321,
+    "quarter_remaining_m": [
+      1321,
+      1093,
+      1050,
+      720
+    ],
+    "ascent_m": 1321,
+    "sample_count": 657,
+    "min_m": 117,
+    "max_m": 1283,
+    "climbs": [
+      {
+        "start_m": 2323,
+        "end_m": 3822,
+        "route_gain_after_m": 1095,
+        "avg_pct": 15,
+        "level": 4
+      },
+      {
+        "start_m": 10441,
+        "end_m": 13438,
+        "route_gain_after_m": 420,
+        "avg_pct": 21,
+        "level": 5
+      },
+      {
+        "start_m": 13588,
+        "end_m": 15237,
+        "route_gain_after_m": 24,
+        "avg_pct": 24,
+        "level": 5
+      }
+    ]
+  },
+  "gpx_profile": {
+    "status": "incomplete"
+  },
+  "max_segments_per_tile": 153,
+  "layers": {
+    "contour": 6337,
+    "road": 791,
+    "trail": 3449,
+    "route": 525
+  },
+  "beta": {
+    "filename": "FR255-Pro-Route-Beta.iq",
+    "part": "006-B3992-00",
+    "min_firmware": "2502",
+    "signer_sha256": "c0ae655550bcf29ceafcc0e354c6822cfc91489b2a1dbc64a960f76bd3fe150b",
+    "bytes": 154849,
+    "sha256": "e115c2004455178863d26c5767965834b090e405ccf1185405a7da876989c2fb"
+  },
+  "signature": "developer",
+  "capacity": {
+    "required_bytes": 287148,
+    "free_kib": null,
+    "checked": false
+  },
+  "format_version": 2,
+  "attachments": {
+    "说明.txt": "6eae39f44e342ec86d059eb24b2f9abfcb4a2586d53082fc4fe8f117d6eae63d",
+    "preview.png": "d3fcfece5c6b54bc7e8799d50b7fe82b35d80b32e8e830d15ed6a2f5eba84c3d"
+  }
+}

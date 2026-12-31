@@ -54,17 +54,18 @@ def check_file(path,side,palette):
 
 
 def check(folder,info=None):
-    from tools.beijing import COLORS,Grid
+    from tools.beijing import Grid,palette_for
     from tools.beijing_hd import Detail,OFFSET,SIDE
     if info is None:
         info=json.loads((folder/'report.json').read_text())
     dest=folder/'tiles'
+    colors=palette_for(info.get('dem',{}).get('interval_m'))
     grid=Grid(info['mpp'])
     city=Detail() if 'detail' in info else None
     side=SIDE if city else grid.side
     cols=(grid.cols*grid.side+side-1)//side
     rows=(grid.rows*grid.side+side-1)//side
-    if (info['cols'],info['rows'],info['tile_size'])!=(cols,rows,side) or info['palette']!=COLORS:
+    if (info['cols'],info['rows'],info['tile_size'])!=(cols,rows,side) or info['palette']!=colors:
         raise ValueError('报告与地图网格或颜色表不一致')
     root=ET.parse(dest/'bitmaps.xml').getroot()
     if root.tag!='drawables' or len(root)!=info['tiles'] or not 1<=len(root)<=2046:
@@ -86,7 +87,7 @@ def check(folder,info=None):
     generated=module(grid,cols,rows,side,keys,detail=city)
     if (folder/'generated/Beijing.mc').read_text()!=generated:
         raise ValueError('地图程序的坐标、图块或查找逻辑已改变，请重新制图')
-    palette=[v for c in COLORS for v in getrgb(c)]
+    palette=[v for c in colors for v in getrgb(c)]
     signature=sha256(generated.encode())
     signature.update((dest/'bitmaps.xml').read_bytes())
     for key in sorted(keys):

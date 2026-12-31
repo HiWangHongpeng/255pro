@@ -9,7 +9,23 @@ from tools.beijing_resources import check
 from tools.beijing_trial import SITES
 
 
-def build(folder,out):
+def examples(path):
+    # 仅在明确选择时嵌入已公开的两条 OSM 样例，个人 GPX 留在浏览器内。
+    if path is None:
+        return []
+    from bundle import digest,PROJECT
+    from maps import tracks
+    records=[]
+    for key,name in [('xishan','西山三峰'),('ring','环二环北段')]:
+        sample=path/(key+'.gpx')
+        info=PROJECT/'docs/measurements/beijing/combined'/key/'package.json'
+        if digest(sample)!=json.loads(info.read_text())['gpx']:
+            raise ValueError('仅可嵌入与公开样本校验值一致的 GPX')
+        records.append([name,next(tracks(sample))])
+    return records
+
+
+def build(folder,out,samples=None):
     info=json.loads((folder/'report.json').read_text())
     if (info['mpp'],info['tile_size'])!=(4,768) or 'detail' in info:
         raise ValueError('只接受全市四米图')
@@ -20,8 +36,13 @@ def build(folder,out):
     sources=ET.parse(tiles/'bitmaps.xml').getroot()
     g=Grid(4)
     config=dict(west=info['west'],north=info['north'],sx=g.sx,sy=g.sy,cols=g.cols,rows=g.rows,
-                side=g.side,sites=SITES,sha256=signature)
+                side=g.side,sites=SITES,sha256=signature,examples=examples(samples))
     template=Path(__file__).with_suffix('.html').read_text()
+    interval=info['dem']['interval_m']
+    legend=f'棕色为 {interval} 米等高线'
+    if interval==20:
+        legend+='，每 100 米用浅橙色加亮'
+    template=template.replace('<!--RELIEF-->',legend)
     start,end=template.replace('/*CONFIG*/',json.dumps(config,ensure_ascii=False)).split('<!--TILES-->')
     with out.open('w',encoding='utf-8') as f:
         f.write(start)
@@ -36,5 +57,6 @@ if __name__=='__main__':
     p=argparse.ArgumentParser(description=__doc__)
     p.add_argument('folder',type=Path)
     p.add_argument('out',type=Path)
+    p.add_argument('--samples',type=Path,help='仅内置已核对的环二环与西山 GPX，指定包含这两个样本的目录')
     args=p.parse_args()
-    build(args.folder,args.out)
+    build(args.folder,args.out,args.samples)

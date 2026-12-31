@@ -17,6 +17,7 @@ with sync_playwright() as p:
     b=p.chromium.launch(executable_path=shutil.which('chromium'))
     tab=b.new_page(offline=True,viewport={'width':1024,'height':860})
     errors=[]
+    tab.on('request',lambda req:errors.append(req.url))
     tab.on('pageerror',lambda ex:errors.append(str(ex)))
     tab.set_default_timeout(20000)
     raw=f.read_text()
@@ -31,6 +32,49 @@ with sync_playwright() as p:
             tab.wait_for_timeout(60)
         raise AssertionError((errors,tab.inner_text("#msg")))
     ready()
+    def route_tests():
+        field=tab.locator('#file')
+        def load(body):
+            xml=('<gpx xmlns="http://www.topografix.com/GPX/1/1">'+body+'</gpx>').encode()
+            field.set_input_files(dict(name='本地 <样例>.gpx',mimeType='application/gpx+xml',buffer=xml))
+        if tab.locator('#examples button').count():
+            for i,d in enumerate(('16.39','8.41')):
+                tab.locator('#examples button').nth(i).click()
+                ready()
+                assert tab.inner_text('#km')==f'0.00 / {d} 公里'
+                assert tab.evaluate('document.documentElement.scrollWidth<=innerWidth')
+                tab.click('#last')
+                ready()
+                assert tab.inner_text('#km')==f'{d} / {d} 公里'
+                tab.click('#first')
+                ready()
+                assert tab.inner_text('#km')==f'0.00 / {d} 公里'
+        load('<trk><trkseg><trkpt lon="116.19049" lat="39.98979"/><trkpt lon="116.19049" lat="39.98979"/><trkpt lon="116.19049" lat="39.99979"/></trkseg></trk>')
+        tab.wait_for_function("()=>document.getElementById('name').textContent==='本地 <样例>.gpx'")
+        ready()
+        assert tab.inner_text('#km')=='0.00 / 1.11 公里'
+        tab.locator('#along').fill('557')
+        ready()
+        assert tab.inner_text('#km')=='0.56 / 1.11 公里'
+        assert '116.19049, 39.99479' in tab.inner_text('#pos')
+        assert tab.evaluate("""()=>{const p=ctx.getImageData(Math.floor(c.width/2),Math.floor(c.height/2)-25,1,1).data;return p[0]===0&&p[1]===255&&p[2]===255}""")
+        assert tab.evaluate('document.documentElement.scrollWidth<=innerWidth')
+        tab.click('#clear')
+        ready()
+        assert not tab.is_visible('#route') and tab.evaluate('path.length===0')
+        load('<rte><rtept lon="116" lat="40"/><rtept lon="116.02" lat="40"/></rte>')
+        tab.wait_for_selector('#route')
+        assert '1.71' in tab.inner_text('#km')
+        for invalid,reason in [
+            ('<trk><trkseg/><trkseg/></trk>','连续'),
+            ('<rte><trkpt/></rte>','混用'),
+            ('<rte><rtept lat="40"/></rte>','经纬度'),
+            ('<rte><rtept lon="0" lat="0"/><rtept lon="116" lat="40"/></rte>','超出'),
+            ('<rte><rtept lon="116" lat="40"/><rtept lon="116" lat="40"/></rte>','太短'),
+            ('<rte>','无法读取')]:
+            load(invalid)
+            tab.wait_for_selector('#warning:not(:empty)')
+            assert reason in tab.inner_text('#warning') and not tab.is_visible('#route')
     for w in [1024,390,320]:
         tab.set_viewport_size({'width':w,'height':880})
         tab.wait_for_timeout(250)
@@ -75,6 +119,7 @@ with sync_playwright() as p:
         assert '没有北京底图' in tab.inner_text('#msg')
         tab.select_option('#places',value='16')
         ready()
+        route_tests()
         print(w,'ok',flush=True)
     assert not errors,errors
     b.close()
