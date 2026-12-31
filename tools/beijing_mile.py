@@ -16,12 +16,12 @@ def point(second):
     return round(WEST+x/GRID.sx,8),round(NORTH-43*GRID.side/GRID.sy,8)
 
 
-def playback():
+def playback(coordinates=point):
     root=ET.Element('gpx',version='1.1',creator='FR255 Pro offline simulator',
                     xmlns='http://www.topografix.com/GPX/1/1')
     segment=ET.SubElement(ET.SubElement(root,'trk'),'trkseg')
     for i in range(SECONDS+5):
-        lon,lat=point(i)
+        lon,lat=coordinates(i)
         p=ET.SubElement(segment,'trkpt',lat=str(lat),lon=str(lon))
         ET.SubElement(p,'ele').text='50'
         ET.SubElement(p,'time').text=(datetime(2025,1,1)+timedelta(seconds=i)).isoformat()+'Z'
@@ -48,7 +48,7 @@ def sample_id(position):
     return i
 
 
-def activity(path):
+def activity(path,locate=sample_id):
     from tools.activity_fit import inspect,read_activity,timed_records,end_point
     from tools.fit_crosscheck import check
     stats=inspect(path)
@@ -59,19 +59,19 @@ def activity(path):
         if record.position_lat is None or record.position_long is None:
             continue
         t=(record.timestamp-windows[0][0])/1000
-        fixes.append([t,sample_id((record.position_lat,record.position_long))])
+        fixes.append([t,locate((record.position_lat,record.position_long))])
     if len(fixes)!=stats['timer_gps']:
         raise ValueError('FIT 位置数不符')
     laps=[m for m in messages if m.name=='lap']
     session,=[m for m in messages if m.name=='session']
-    return dict(decoded=decoded,fixes=fixes,lap_inputs=[sample_id(end_point(m)) for m in laps],
-                summary_input=sample_id(end_point(session)),end_trace=stats.get('end_trace'),
+    return dict(decoded=decoded,fixes=fixes,lap_inputs=[locate(end_point(m)) for m in laps],
+                summary_input=locate(end_point(session)),end_trace=stats.get('end_trace'),
                 **{key:stats[key] for key in ('crc','timer_s','timer_gps','distance_m','max_gap_s',
                     'over_5s','finish','lap_check','timer_window_s','laps','lap_positions')})
 
 
-def references(folder,data):
-    # 将 GPX 映射到同一水平横截面。只解码一次四张瓦片，避免反复读盘。
+def references(folder,data,coordinates=point):
+    # 只解码一次四张瓦片，所有候选画面从相同底图裁切。
     from PIL import Image
     from tools.beijing_trial import simulated_pixel
     side=GRID.side
@@ -85,11 +85,13 @@ def references(folder,data):
         raise ValueError('需要全市四米版')
     frames=[]
     for i in range(SECONDS+5):
-        x,y=simulated_pixel(GRID,*point(i))
+        x,y=simulated_pixel(GRID,*coordinates(i))
         x-=27*side
         y-=42*side
-        if (x,y)!=(side+(i-HALF)*2,side):
+        if coordinates is point and (x,y)!=(side+(i-HALF)*2,side):
             raise ValueError('模拟十字接缝输入不匹配')
+        if not (130<=x<=2*side-130 and 130<=y<=2*side-130):
+            raise ValueError('回放超出四块底图范围')
         frames.append(bitmap.crop((x-130,y-130,x+130,y+130)))
     return frames
 
@@ -141,28 +143,31 @@ def screen(run,slot,stamps,refs,output):
                 crossed=HALF in positions,shown=sorted(set(positions)))
 
 
-def review(folder,output,*,archive=False):
+def review(folder,output,*,archive=False,trial=None):
     import json
     from bundle import digest
     from tools.ahead_trial import read_schedule,screenshot
     from tools.field_memory import measure
-    run=folder/'mile'
+    name='mile' if trial is None else trial.name
+    coordinates=point if trial is None else trial.point
+    locate=sample_id if trial is None else trial.sample_id
+    run=folder/name
     source=run/'bj.gpx'
-    if source.read_bytes()!=playback():
+    if source.read_bytes()!=playback(coordinates):
         raise ValueError('回放文件与预定轨迹不符')
     if archive:
         from pathlib import Path
-        stored=Path('docs/measurements/beijing/mile')
+        stored=Path('docs/measurements/beijing')/name
         expected=json.loads((stored/'report.json').read_text())
         programs=expected['programs']
     else:
         programs=dict(map=digest(folder/'field.prg'),control=digest(run/'control.prg'))
     if programs['map']==programs['control']:
         raise ValueError('对照程序相同')
-    refs=references(folder,json.loads((folder/'report.json').read_text()))
+    refs=references(folder,json.loads((folder/'report.json').read_text()),coordinates)
     output.mkdir(parents=True,exist_ok=True)
     from tools.activity_fit import distance_m
-    length=round(sum(distance_m(point(i)[::-1],point(i+1)[::-1]) for i in range(SECONDS)),2)
+    length=round(sum(distance_m(coordinates(i)[::-1],coordinates(i+1)[::-1]) for i in range(SECONDS)),2)
     result=dict(gpx=digest(source),programs=programs,planned_m=length)
     memory=measure(run,SLOTS,SECONDS,output)
     starts=[]
@@ -173,7 +178,7 @@ def review(folder,output,*,archive=False):
             raise ValueError('容器内的程序或回放文件与本地不一致')
         start,actions,ms=read_schedule(run/f'{slot}.ui','field',plan=plan(slot),seconds=SECONDS)
         starts.append(start)
-        stats=activity(run/f'{slot}.fit')
+        stats=activity(run/f'{slot}.fit',locate)
         log=(run/f'{slot}.log').read_text()
         stats.update(actions_ms=actions,memory=memory[slot],
                      log_error=any(msg in log.lower() for msg in ('exception','error','crash')),
@@ -188,6 +193,8 @@ def review(folder,output,*,archive=False):
     for mode in ('auto','manual'):
         a,b=({i for t,i in result[mode+'-'+s]['fixes']} for s in ('map','control'))
         result[mode]=dict(shared=len(a&b),only_map=len(a-b),only_control=len(b-a))
+    if trial is not None:
+        trial.analyse(run,result)
     (output/'report.json').write_text(json.dumps(result,indent=2)+'\n')
     if archive:
         if result!=expected or any(digest(output/p.name)!=digest(p) for p in stored.glob('*.json')):
@@ -215,24 +222,27 @@ def verify(result):
                 raise ValueError(f'{slot} 画面需要复查')
 
 
-def demo(folder,target):
+def demo(folder,target,*,trial=None):
     from base64 import b64encode
     import json
     from pathlib import Path
     from bundle import digest
-    evidence=Path('docs/measurements/beijing/mile')
+    name='mile' if trial is None else trial.name
+    evidence=Path('docs/measurements/beijing')/name
     saved=json.loads((evidence/'report.json').read_text())
     assets=dict(mile=True)
     for mode,key in [('manual','lap'),('auto','no-lap')]:
         fits=[]
         for kind in ('control','map'):
             slot=mode+'-'+kind
-            path=folder/'mile'/f'{slot}.fit'
+            path=folder/name/f'{slot}.fit'
             if digest(path)!=saved[slot]['decoded']['sha256']:
                 raise ValueError('只允许嵌入本次存档的模拟 FIT')
             fits.append(b64encode(path.read_bytes()).decode())
         image=b64encode((evidence/f'{mode}-map-484.png').read_bytes()).decode()
         assets[key]=dict(fits=fits,image=image)
+        if trial is not None:
+            assets[key]['chart']=trial.chart(saved[mode+'-map'])
     source=Path(__file__).with_name('fit_mobile.html').read_text()
     target.write_text(source.replace('const examples = null;',f'const examples = {json.dumps(assets)};'),
                       encoding='utf-8')

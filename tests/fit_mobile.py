@@ -4,6 +4,7 @@ import argparse
 import shutil
 from playwright.sync_api import sync_playwright
 from tools.activity_fit import inspect
+from tools.fit_distance import aligned
 
 def verify(html,folder,long_folder=None,mile=False):
     def sample_path(mode,slot):
@@ -25,13 +26,18 @@ def verify(html,folder,long_folder=None,mile=False):
             page.locator('#result table').wait_for(timeout=4000)
         def compare(path):
             # 分别用浏览器实现和仓库的 fit-tool 解码原件。检查读数和两种终点偏差。
-            stats=inspect(path)
+            expected={}
+            stats=inspect(path,capture=lambda rows,windows:expected.update(aligned(rows,windows)))
             actual=page.evaluate("""async () => analyze(new Uint8Array(
                 await document.querySelector('#field').files[0].arrayBuffer()))""")
             for left,right in [('points','timer_gps'),('maxGap','max_gap_s'),('over','over_5s'),
                                ('distance','distance_m'),('pauses','pauses'),('manual','manual_laps'),
                                ('auto','distance_laps'),('timer','timer_s')]:
                 assert actual[left]==stats[right],(path,left,actual[left],stats[right])
+            assert actual['aligned']==expected,(actual['aligned'],expected)
+            assert page.locator('.comparegrid>div').count()==1
+            if expected['pairs']:
+                assert f"{expected['fit_m']:.2f} m" in page.locator('.comparegrid').inner_text()
             if stats.get('end_trace'):
                 assert actual['trace']
                 for key,value in actual['trace'].items():
@@ -54,13 +60,27 @@ def verify(html,folder,long_folder=None,mile=False):
                 assert ('与第 1 圈重合' in page.locator('#result').inner_text())==(mile or mode=='lap')
                 assert page.evaluate('document.documentElement.scrollWidth<=innerWidth')
                 assert page.locator('#images img').evaluate('im=>im.naturalWidth')==260
+                if page.evaluate('!!examples.lap.chart'):
+                    for end in ('Home','End'):
+                        page.locator('#sample').press(end)
+                        ok=page.evaluate('''() => {
+                            const mode=document.querySelector('[aria-pressed=true]').id;
+                            const slider=document.querySelector('#sample');
+                            const row=examples[mode].chart.samples[slider.valueAsNumber];
+                            return document.querySelector('#values').textContent.includes('输入第 '+row[0]+' 秒')
+                                && document.querySelector('#values').textContent.includes('FIT '+row[1].toFixed(2)+' m');
+                        }''')
+                        assert ok
+                        assert page.evaluate('document.documentElement.scrollWidth<=innerWidth')
                 for slot in ('control','map'):
                     path=sample_path(mode,slot)
                     read('field',path)
+                    assert not page.locator('#plot').inner_text()
                     if width==390: compare(path)
                     assert page.evaluate('document.documentElement.scrollWidth<=innerWidth')
                 read('stock',sample_path(mode,'control'))
                 assert page.locator('thead th').count()==3
+                assert page.locator('.comparegrid>div').count()==2
                 page.locator('#clear').click()
                 assert not page.locator('#result').inner_text()
         sample=sample_path('lap','map')

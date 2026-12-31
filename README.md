@@ -6,6 +6,8 @@
 
 **[北京全市四米版](docs/beijing-full.md)** · FR255 Pro BJ 数据字段，城区及郊区统一约 4 米/像素，等高距 40 米。无需导入路线。可查看[18 个位置的模拟器截图](docs/measurements/beijing/full)和[无线安装说明](docs/wireless-install.md)。57.03 MB 安装包的商店接受情况和真机安装仍待确认。也可选[城区增强版及更小的包](docs/beijing.md)。下方 GPX 路线功能使用单独的构建入口。
 
+[北京六方向里程复核](docs/beijing-axes.md) · 模拟器回放的东西向里程比球面距离多约 30.5%。[离线 FIT 检查页](tools/fit_mobile.html)可按相同记录区间比较累计里程与定位连线，显示覆盖秒数和排除原因。
+
 [全市四米版连续分圈对照](docs/beijing-mile.md) · 四次模拟活动都在首圈之后继续记录定位，活动摘要终点仍停在首圈。[离线 FIT 检查页](tools/fit_mobile.html)可核对后续定位数和最长间隔的位置。
 
 [北京地图故障保护](docs/beijing-protection.md) · 城区详图缺块时退回全市底图。底图无法加载时仍显示原厂计时。附[无线安装步骤](docs/wireless-install.md)和[新版模拟器实测](docs/measurements/beijing/protected-release)。

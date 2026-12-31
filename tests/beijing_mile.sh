@@ -3,13 +3,19 @@
 set -euo pipefail
 folder=${1:?全市四米版构建目录}
 control=${2:?纯计时对照 PRG}
-out="$folder/mile"
+scenario=${3:-mile}
+case "$scenario" in mile|axes) ;; *) echo '只支持 mile 或 axes' >&2; exit 2;; esac
+out="$folder/$scenario"
 mkdir "$out"
 cp "$control" "$out/control.prg"
 seconds=$(python - "$out/bj.gpx" "$folder" <<'PY'
 import json,sys
 from pathlib import Path
-from tools.beijing_mile import playback,SECONDS
+from tools.beijing_mile import SECONDS
+if Path(sys.argv[1]).parent.name=='axes':
+    from tools.beijing_axes import playback
+else:
+    from tools.beijing_mile import playback
 from bundle import digest
 p,folder=map(Path,sys.argv[1:])
 info=json.loads((folder/'report.json').read_text())
