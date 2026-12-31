@@ -73,6 +73,12 @@ def review(row, fit):
         issues.append('FIT 短测不足 1 小时')
     if not fit['ends_ok']:
         issues.append('起点或终点偏差超过 30 米')
+    # 独立标记只校验实际位置，不用分圈或活动摘要替换缺失记录。
+    finish = fit.get('finish',{})
+    for key,label in [('lap_to_marker_m','末圈'),('session_to_marker_m','活动摘要')]:
+        delta = finish.get(key)
+        if delta is not None and delta>30:
+            issues.append(label+'终点距独立标记超过 30 米，请核对逐点位置与摘要')
     seconds = fit.get('recording_seconds')
     if seconds is not None:
         if seconds['missing_record_s']:

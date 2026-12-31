@@ -343,6 +343,49 @@ def event_timeline(laps, windows):
                          for k,t in sorted(actions,key=lambda item:item[1])])
 
 
+def finish_summary(active,laps,session,stop,marker=None):
+    """独立核对逐点位置、末圈和活动摘要。只输出距离和相对时间。"""
+    def end_point(message):
+        if message is None:
+            return None
+        lat,lon = message.end_position_lat,message.end_position_long
+        if lat is None or lon is None:
+            return None
+        if not (-90<=lat<=90 and -180<=lon<=180):
+            raise ValueError('FIT 摘要终点坐标越界')
+        return lat,lon
+
+    def separation(a,b):
+        if a is not None and b is not None:
+            return round(distance_m(a,b),2)
+        return None
+
+    def offset(message):
+        if message is not None and message.timestamp is not None:
+            return (message.timestamp-stop)/1000
+        return None
+
+    record = next(m for m in reversed(active)
+                  if m.position_lat is not None and m.position_long is not None)
+    fix = record.position_lat,record.position_long
+    last = laps[-1] if laps else None
+    lap_end = end_point(last)
+    session_end = end_point(session)
+    delta = None
+    if session.total_distance is not None and record.distance is not None:
+        delta = round(session.total_distance-record.distance,2)
+    result = dict(lap_minus_stop_s=offset(last),session_minus_stop_s=offset(session),
+                  distance_after_fix_m=delta,record_to_lap_m=separation(fix,lap_end),
+                  record_to_session_m=separation(fix,session_end),
+                  lap_to_session_m=separation(lap_end,session_end),
+                  first_lap_to_session_m=separation(end_point(laps[0]),session_end)
+                  if len(laps)>1 else None)
+    if marker is not None:
+        result.update(lap_to_marker_m=separation(lap_end,marker),
+                      session_to_marker_m=separation(session_end,marker))
+    return result
+
+
 def inspect(path,markers=None,replay=None,prefix=None,after=None,*,source_batch=None,losses=()):
     size,messages,events,windows = read_activity(path)
     lap_records = [m for m in messages if m.name=='lap']
@@ -365,7 +408,8 @@ def inspect(path,markers=None,replay=None,prefix=None,after=None,*,source_batch=
     if source_batch is not None:
         result['source'] = source_batch.add(messages,windows)
     result['recording_seconds'] = recording_seconds(records,windows)
-    result['position_gaps'] = position_gaps(list(timed_records(records,windows)),windows)
+    active = list(timed_records(records,windows))
+    result['position_gaps'] = position_gaps(active,windows)
     result['gap_context'] = gap_context(result['position_gaps'],windows,times,losses)
     result['distance_m'] = session.total_distance
     result['lap_check'] = lap_summary(lap_records,session)
@@ -384,22 +428,19 @@ def inspect(path,markers=None,replay=None,prefix=None,after=None,*,source_batch=
                                            if m.lap_trigger==0 and m.timestamp is not None and m.timestamp>=since]
         suffix = [(max(a,since),b) for a,b in windows if b>since]
         result['after']['sensors'] = sensor_coverage(records,suffix)
+    marker = None
     if markers or replay:
-        it = iter(windows)
-        a,b = next(it)
-        fixes = []
-        for p in points:
-            while p[0]>b:
-                a,b = next(it,(math.inf,math.inf))
-            if a<=p[0]<=b:
-                fixes.append(p)
+        fixes = [(m.timestamp,m.position_lat,m.position_long) for m in active
+                 if m.position_lat is not None and m.position_long is not None]
         if markers:
             route = reference_points(markers)
             first = distance_m(fixes[0][1:],route[0])
-            last = distance_m(fixes[-1][1:],route[-1])
+            marker = route[-1]
+            last = distance_m(fixes[-1][1:],marker)
             result.update(first_m=round(first,2),last_m=round(last,2),ends_ok=max(first,last)<=30)
         if replay:
             result['replay'] = replay_stats(fixes,windows[0][0],reference_points(replay))
+    result['finish'] = finish_summary(active,lap_records,session,windows[-1][1],marker)
     return result
 
 

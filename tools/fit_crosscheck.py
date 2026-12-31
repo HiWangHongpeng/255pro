@@ -12,21 +12,23 @@ def check_timing(decoded, messages):
     def timestamp(value):
         return None if value is None else (value+631065600)*1000
 
+    coordinates = ('position_lat','position_long')
+    endpoints = tuple(prefix+name for prefix in ('start_','end_') for name in coordinates)
     for kind in ('record','event','lap','session'):
         left = decoded.get(kind+'_mesgs',[])
         right = [m for m in messages if m.name==kind]
         if len(left)!=len(right):
             raise ValueError(f'两套解码器 {kind} 条数不一致')
-        fields = {'record':('position_lat','position_long','distance'),
-                  'event':('event','event_type'), 'session':('total_distance',),
+        fields = {'record':(*coordinates,'distance'),
+                  'event':('event','event_type'), 'session':('total_distance',*endpoints),
                   'lap':('start_time','lap_trigger','message_index','total_elapsed_time',
-                         'total_timer_time','total_distance')}[kind]
+                         'total_timer_time','total_distance',*endpoints)}[kind]
         for n,(raw,msg) in enumerate(zip(left,right),1):
             for name in ('timestamp',*fields):
                 value = raw.get(name)
                 if name in ('timestamp','start_time'):
                     value = timestamp(value)
-                if name in ('position_lat','position_long') and value is not None:
+                if value is not None and (name in coordinates or name in endpoints):
                     # FIT 原始单位是 semicircle，fit-tool 返回度数。
                     value = value*180/(2**31)
                 if value!=getattr(msg,name):

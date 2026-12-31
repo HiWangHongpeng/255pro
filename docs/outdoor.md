@@ -13,6 +13,19 @@
 
 可在同目录添加 [活动编号.events.csv](fit-timing.md)，按经过秒数记录每次手动圈、距离自动圈、暂停、恢复和最终停止。批量复核将检查逐次对应关系。无操作表时仍对照每圈的起止时间与实际计时窗口。
 
+## 如何检查终点
+
+请记录**停止计时和保存两个时刻**，并标明停止后是原地等待还是继续移动。操作表的 `stop` 填停止计时的时间。保存时刻另记在现场笔记中。用同一份独立标记检查首尾定位和两种摘要。
+
+```sh
+python -m tools.activity_fit build/outdoor/field01.fit --markers build/outdoor/field01.gpx
+```
+
+- `last_m` 取计时内最后一条含经纬度的运动记录与实地终点的距离。`ends_ok` 要求起终点偏差都不超过 30 米。结合 `gap_context.edges.tail_timer_s` 查看最后定位到停止之间的计时空档。
+- `finish.lap_to_marker_m` 和 `finish.session_to_marker_m` 分别比较末圈终点、活动摘要终点与同一个标记。距离超过 30 米时批量报告提示复核。摘要坐标缺失时显示 `null`，不会用其中一个代替另一个。即使两项都为零，仍需检查逐点记录。
+- `lap_minus_stop_s`、`session_minus_stop_s` 分别计算两条摘要的时间戳减去最后停止事件的时间，正值表示较晚。总计时与经过时间另行核查。多圈活动还可比较 `first_lap_to_session_m` 和 `lap_to_session_m`，确认摘要更接近哪一个圈的终点。
+- `distance_after_fix_m` 是活动总距离减去最后定位记录的累计距离，保留正负号。它与 `record_to_lap_m` 的两点直线距离含义不同。参见[模拟器配对复核](finish.md)。
+
 ## 如何判断每秒记录是否连续
 
 用 `python tools/activity_fit.py build/outdoor/field01.fit` 先检查单次活动，批量报告也会列出 `recording_seconds`。每段计时区间都去掉开始、停止、暂停、恢复所在的边界秒，只检查严格位于区间内的整秒。例如从第 0 秒开始，第 5 秒暂停，第 10 秒恢复，第 15 秒停止，应检查第 1–4 秒和 11–14 秒，共 8 秒。

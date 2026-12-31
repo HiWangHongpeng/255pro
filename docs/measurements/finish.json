@@ -1,0 +1,982 @@
+{
+  "gpx": "740bb1d6bb176f391deebbfcde3417105d2b0ab23498d0fdeafd076552dc5a18",
+  "archive": "91976e4de2711da68f0ac90328100b7fb859a2d40492366f8c0431b1f4095a03",
+  "map_sha256": "487e9991d7a25e6613664a6232b974bb9980103c9a5fb3a8796d2ce406ee05f5",
+  "control_sha256": "1a8323fdedbd7c96b474f339fe93f9805c7b6b1115c3fd8a3424997ef7b22305",
+  "groups": {
+    "early": {
+      "count": 7,
+      "delay_ms": [
+        227,
+        243
+      ],
+      "lap_minus_stop_s": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ],
+      "tail_timer_s": [
+        0.0,
+        1.0,
+        1.0,
+        3.0,
+        4.0,
+        5.0,
+        6.0
+      ],
+      "same_endpoint": 3,
+      "timeline_warnings": 0
+    },
+    "late": {
+      "count": 7,
+      "delay_ms": [
+        2236,
+        2312
+      ],
+      "lap_minus_stop_s": [
+        2.0,
+        2.0,
+        2.0,
+        2.0,
+        2.0,
+        3.0,
+        3.0
+      ],
+      "tail_timer_s": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "same_endpoint": 7,
+      "timeline_warnings": 7
+    }
+  },
+  "trials": {
+    "a": {
+      "map": {
+        "commands_ms": {
+          "start": 4,
+          "play": 252,
+          "lap": 9276,
+          "stop": 21528,
+          "save": 21755
+        },
+        "save_delay_ms": 227,
+        "sha256": "e89204cb0ddecd4ca05ca7f8d5e2dbc9e5c5983fe2e8a8204cc9ec30e6bf0bb7",
+        "actions": {
+          "pause": [],
+          "resume": [],
+          "manual": [
+            9.0
+          ],
+          "distance": [],
+          "stop": [
+            22.0
+          ]
+        },
+        "issues": [],
+        "positions": 7,
+        "timer_s": 21.523,
+        "elapsed_s": 21.523,
+        "hr_positive": 0,
+        "cadence_positive": 0,
+        "edges": {
+          "first_s": 0.0,
+          "last_s": 21.0,
+          "head_timer_s": 0.0,
+          "tail_timer_s": 1.0
+        },
+        "finish": {
+          "lap_minus_stop_s": 0.0,
+          "session_minus_stop_s": 0.0,
+          "distance_after_fix_m": 0.0,
+          "record_to_lap_m": 0.0,
+          "record_to_session_m": 47.78,
+          "lap_to_session_m": 47.78,
+          "first_lap_to_session_m": 0.0
+        },
+        "indices": {
+          "first": 0,
+          "lap_start": 0,
+          "session_start": 0,
+          "record": 21,
+          "lap": 21,
+          "session": 8
+        },
+        "lap_check": {
+          "declared": 2,
+          "observed": 2,
+          "count_ok": true,
+          "ordered": true,
+          "timer_s_delta": 0.0,
+          "timer_s_ok": true,
+          "distance_m_delta": 0.0,
+          "distance_m_ok": true
+        },
+        "matched": 7,
+        "unmatched_s": []
+      },
+      "control": {
+        "commands_ms": {
+          "start": 6,
+          "play": 253,
+          "lap": 9286,
+          "stop": 21527,
+          "save": 23839
+        },
+        "save_delay_ms": 2312,
+        "sha256": "3efe425fc3fa1933a4a5aa93d7808031870627d5f7dae9e20df656ca5b06537c",
+        "actions": {
+          "pause": [],
+          "resume": [],
+          "manual": [
+            9.0
+          ],
+          "distance": [],
+          "stop": [
+            21.0
+          ]
+        },
+        "issues": [
+          "第 2 圈经过时长缺失或与事件不符",
+          "最后一圈与停止计时不一致"
+        ],
+        "positions": 7,
+        "timer_s": 21.538,
+        "elapsed_s": 21.538,
+        "hr_positive": 0,
+        "cadence_positive": 0,
+        "edges": {
+          "first_s": 0.0,
+          "last_s": 21.0,
+          "head_timer_s": 0.0,
+          "tail_timer_s": 0.0
+        },
+        "finish": {
+          "lap_minus_stop_s": 3.0,
+          "session_minus_stop_s": 3.0,
+          "distance_after_fix_m": 0.0,
+          "record_to_lap_m": 0.0,
+          "record_to_session_m": 47.78,
+          "lap_to_session_m": 47.78,
+          "first_lap_to_session_m": 0.0
+        },
+        "indices": {
+          "first": 0,
+          "lap_start": 0,
+          "session_start": 0,
+          "record": 21,
+          "lap": 21,
+          "session": 8
+        },
+        "lap_check": {
+          "declared": 2,
+          "observed": 2,
+          "count_ok": true,
+          "ordered": true,
+          "timer_s_delta": 0.0,
+          "timer_s_ok": true,
+          "distance_m_delta": 0.0,
+          "distance_m_ok": true
+        },
+        "matched": 7,
+        "unmatched_s": []
+      }
+    },
+    "b": {
+      "map": {
+        "commands_ms": {
+          "start": 40,
+          "play": 292,
+          "lap": 9271,
+          "stop": 21517,
+          "save": 23753
+        },
+        "save_delay_ms": 2236,
+        "sha256": "e4ac97e4dcc4d256f33bf78ea30cea95a0cde2b45b7cacf8a1655224f720d03e",
+        "actions": {
+          "pause": [],
+          "resume": [],
+          "manual": [
+            9.0
+          ],
+          "distance": [],
+          "stop": [
+            21.0
+          ]
+        },
+        "issues": [
+          "最后一圈与停止计时不一致"
+        ],
+        "positions": 5,
+        "timer_s": 21.128,
+        "elapsed_s": 21.128,
+        "hr_positive": 0,
+        "cadence_positive": 0,
+        "edges": {
+          "first_s": 0.0,
+          "last_s": 21.0,
+          "head_timer_s": 0.0,
+          "tail_timer_s": 0.0
+        },
+        "finish": {
+          "lap_minus_stop_s": 2.0,
+          "session_minus_stop_s": 2.0,
+          "distance_after_fix_m": 0.0,
+          "record_to_lap_m": 0.0,
+          "record_to_session_m": 47.78,
+          "lap_to_session_m": 47.78,
+          "first_lap_to_session_m": 0.0
+        },
+        "indices": {
+          "first": 0,
+          "lap_start": 0,
+          "session_start": 0,
+          "record": 21,
+          "lap": 21,
+          "session": 8
+        },
+        "lap_check": {
+          "declared": 2,
+          "observed": 2,
+          "count_ok": true,
+          "ordered": true,
+          "timer_s_delta": 0.0,
+          "timer_s_ok": true,
+          "distance_m_delta": 0.0,
+          "distance_m_ok": true
+        },
+        "matched": 5,
+        "unmatched_s": []
+      },
+      "control": {
+        "commands_ms": {
+          "start": 20,
+          "play": 315,
+          "lap": 9269,
+          "stop": 21520,
+          "save": 21751
+        },
+        "save_delay_ms": 231,
+        "sha256": "1adce951709154de7f0218ec2ca3d28396fd07f05b8ae5da699ac43a03ee8ec7",
+        "actions": {
+          "pause": [],
+          "resume": [],
+          "manual": [
+            9.0
+          ],
+          "distance": [],
+          "stop": [
+            22.0
+          ]
+        },
+        "issues": [],
+        "positions": 6,
+        "timer_s": 21.235,
+        "elapsed_s": 21.235,
+        "hr_positive": 0,
+        "cadence_positive": 0,
+        "edges": {
+          "first_s": 0.0,
+          "last_s": 17.0,
+          "head_timer_s": 0.0,
+          "tail_timer_s": 5.0
+        },
+        "finish": {
+          "lap_minus_stop_s": 0.0,
+          "session_minus_stop_s": 0.0,
+          "distance_after_fix_m": 15.33,
+          "record_to_lap_m": 14.7,
+          "record_to_session_m": 33.08,
+          "lap_to_session_m": 47.77,
+          "first_lap_to_session_m": 0.0
+        },
+        "indices": {
+          "first": 30,
+          "lap_start": 30,
+          "session_start": 30,
+          "record": 16,
+          "lap": 20,
+          "session": 7
+        },
+        "lap_check": {
+          "declared": 2,
+          "observed": 2,
+          "count_ok": true,
+          "ordered": true,
+          "timer_s_delta": 0.0,
+          "timer_s_ok": true,
+          "distance_m_delta": 0.0,
+          "distance_m_ok": true
+        },
+        "matched": 5,
+        "unmatched_s": [
+          0.0
+        ]
+      }
+    },
+    "c": {
+      "map": {
+        "commands_ms": {
+          "start": 37,
+          "play": 251,
+          "lap": 9269,
+          "stop": 24526,
+          "save": 26762
+        },
+        "save_delay_ms": 2236,
+        "sha256": "7824186cafbfb5880732aff3f130718e6e868cbef702d91467273c3d7a6310c1",
+        "actions": {
+          "pause": [],
+          "resume": [],
+          "manual": [
+            10.0
+          ],
+          "distance": [],
+          "stop": [
+            25.0
+          ]
+        },
+        "issues": [
+          "最后一圈与停止计时不一致"
+        ],
+        "positions": 8,
+        "timer_s": 24.481,
+        "elapsed_s": 24.481,
+        "hr_positive": 0,
+        "cadence_positive": 0,
+        "edges": {
+          "first_s": 0.0,
+          "last_s": 25.0,
+          "head_timer_s": 0.0,
+          "tail_timer_s": 0.0
+        },
+        "finish": {
+          "lap_minus_stop_s": 2.0,
+          "session_minus_stop_s": 2.0,
+          "distance_after_fix_m": 0.0,
+          "record_to_lap_m": 0.0,
+          "record_to_session_m": 58.8,
+          "lap_to_session_m": 58.8,
+          "first_lap_to_session_m": 0.0
+        },
+        "indices": {
+          "first": 30,
+          "lap_start": 30,
+          "session_start": 30,
+          "record": 24,
+          "lap": 24,
+          "session": 8
+        },
+        "lap_check": {
+          "declared": 2,
+          "observed": 2,
+          "count_ok": true,
+          "ordered": true,
+          "timer_s_delta": 0.0,
+          "timer_s_ok": true,
+          "distance_m_delta": 0.0,
+          "distance_m_ok": true
+        },
+        "matched": 7,
+        "unmatched_s": [
+          0.0
+        ]
+      },
+      "control": {
+        "commands_ms": {
+          "start": 40,
+          "play": 252,
+          "lap": 9274,
+          "stop": 24519,
+          "save": 24756
+        },
+        "save_delay_ms": 237,
+        "sha256": "1db4736717ed3783cc3592494b2694bd8d27f1c2238d4791bb8fa336ea411b6b",
+        "actions": {
+          "pause": [],
+          "resume": [],
+          "manual": [
+            9.0
+          ],
+          "distance": [],
+          "stop": [
+            25.0
+          ]
+        },
+        "issues": [],
+        "positions": 6,
+        "timer_s": 24.479,
+        "elapsed_s": 24.479,
+        "hr_positive": 0,
+        "cadence_positive": 0,
+        "edges": {
+          "first_s": 0.0,
+          "last_s": 21.0,
+          "head_timer_s": 0.0,
+          "tail_timer_s": 4.0
+        },
+        "finish": {
+          "lap_minus_stop_s": 0.0,
+          "session_minus_stop_s": 0.0,
+          "distance_after_fix_m": 11.5,
+          "record_to_lap_m": 11.02,
+          "record_to_session_m": 47.78,
+          "lap_to_session_m": 58.8,
+          "first_lap_to_session_m": 0.0
+        },
+        "indices": {
+          "first": 0,
+          "lap_start": 0,
+          "session_start": 0,
+          "record": 21,
+          "lap": 24,
+          "session": 8
+        },
+        "lap_check": {
+          "declared": 2,
+          "observed": 2,
+          "count_ok": true,
+          "ordered": true,
+          "timer_s_delta": 0.0,
+          "timer_s_ok": true,
+          "distance_m_delta": 0.0,
+          "distance_m_ok": true
+        },
+        "matched": 6,
+        "unmatched_s": []
+      }
+    },
+    "d": {
+      "map": {
+        "commands_ms": {
+          "start": 44,
+          "play": 254,
+          "lap": 9268,
+          "stop": 24510,
+          "save": 24753
+        },
+        "save_delay_ms": 243,
+        "sha256": "c8e7972a522a9b113ca3ba153618d4d0ca865c306a29be1e8ab4b02ed913938b",
+        "actions": {
+          "pause": [],
+          "resume": [],
+          "manual": [
+            9.0
+          ],
+          "distance": [],
+          "stop": [
+            24.0
+          ]
+        },
+        "issues": [],
+        "positions": 8,
+        "timer_s": 24.439,
+        "elapsed_s": 24.439,
+        "hr_positive": 0,
+        "cadence_positive": 0,
+        "edges": {
+          "first_s": 0.0,
+          "last_s": 23.0,
+          "head_timer_s": 0.0,
+          "tail_timer_s": 1.0
+        },
+        "finish": {
+          "lap_minus_stop_s": 0.0,
+          "session_minus_stop_s": 0.0,
+          "distance_after_fix_m": 0.0,
+          "record_to_lap_m": 0.0,
+          "record_to_session_m": 55.13,
+          "lap_to_session_m": 55.13,
+          "first_lap_to_session_m": 0.0
+        },
+        "indices": {
+          "first": 0,
+          "lap_start": 0,
+          "session_start": 0,
+          "record": 23,
+          "lap": 23,
+          "session": 8
+        },
+        "lap_check": {
+          "declared": 2,
+          "observed": 2,
+          "count_ok": true,
+          "ordered": true,
+          "timer_s_delta": 0.0,
+          "timer_s_ok": true,
+          "distance_m_delta": 0.01,
+          "distance_m_ok": true
+        },
+        "matched": 8,
+        "unmatched_s": []
+      },
+      "control": {
+        "commands_ms": {
+          "start": 15,
+          "play": 254,
+          "lap": 9268,
+          "stop": 24508,
+          "save": 26756
+        },
+        "save_delay_ms": 2248,
+        "sha256": "2641a109f1f396ea8e33e77e8449e4434c4a73e0370dd4caef560ad1ca942da7",
+        "actions": {
+          "pause": [],
+          "resume": [],
+          "manual": [
+            10.0
+          ],
+          "distance": [],
+          "stop": [
+            25.0
+          ]
+        },
+        "issues": [
+          "最后一圈与停止计时不一致"
+        ],
+        "positions": 8,
+        "timer_s": 24.483,
+        "elapsed_s": 24.483,
+        "hr_positive": 0,
+        "cadence_positive": 0,
+        "edges": {
+          "first_s": 0.0,
+          "last_s": 25.0,
+          "head_timer_s": 0.0,
+          "tail_timer_s": 0.0
+        },
+        "finish": {
+          "lap_minus_stop_s": 2.0,
+          "session_minus_stop_s": 2.0,
+          "distance_after_fix_m": 0.0,
+          "record_to_lap_m": 0.0,
+          "record_to_session_m": 58.8,
+          "lap_to_session_m": 58.8,
+          "first_lap_to_session_m": 0.0
+        },
+        "indices": {
+          "first": 30,
+          "lap_start": 30,
+          "session_start": 30,
+          "record": 24,
+          "lap": 24,
+          "session": 8
+        },
+        "lap_check": {
+          "declared": 2,
+          "observed": 2,
+          "count_ok": true,
+          "ordered": true,
+          "timer_s_delta": 0.0,
+          "timer_s_ok": true,
+          "distance_m_delta": 0.0,
+          "distance_m_ok": true
+        },
+        "matched": 7,
+        "unmatched_s": [
+          0.0
+        ]
+      }
+    },
+    "cold/b": {
+      "map": {
+        "commands_ms": {
+          "start": 7,
+          "play": 251,
+          "lap": 9262,
+          "stop": 21517,
+          "save": 23758
+        },
+        "save_delay_ms": 2241,
+        "sha256": "57add28a7c2736474ea253ba8ec85ced011f49c77938fba49ea63b802fc2bf6f",
+        "actions": {
+          "pause": [],
+          "resume": [],
+          "manual": [
+            9.0
+          ],
+          "distance": [],
+          "stop": [
+            21.0
+          ]
+        },
+        "issues": [
+          "第 2 圈经过时长缺失或与事件不符",
+          "最后一圈与停止计时不一致"
+        ],
+        "positions": 7,
+        "timer_s": 21.527,
+        "elapsed_s": 21.527,
+        "hr_positive": 0,
+        "cadence_positive": 0,
+        "edges": {
+          "first_s": 0.0,
+          "last_s": 21.0,
+          "head_timer_s": 0.0,
+          "tail_timer_s": 0.0
+        },
+        "finish": {
+          "lap_minus_stop_s": 3.0,
+          "session_minus_stop_s": 3.0,
+          "distance_after_fix_m": 0.0,
+          "record_to_lap_m": 0.0,
+          "record_to_session_m": 47.78,
+          "lap_to_session_m": 47.78,
+          "first_lap_to_session_m": 0.0
+        },
+        "indices": {
+          "first": 0,
+          "lap_start": 0,
+          "session_start": 0,
+          "record": 21,
+          "lap": 21,
+          "session": 8
+        },
+        "lap_check": {
+          "declared": 2,
+          "observed": 2,
+          "count_ok": true,
+          "ordered": true,
+          "timer_s_delta": 0.0,
+          "timer_s_ok": true,
+          "distance_m_delta": 0.0,
+          "distance_m_ok": true
+        },
+        "matched": 7,
+        "unmatched_s": []
+      },
+      "control": {
+        "commands_ms": {
+          "start": 6,
+          "play": 251,
+          "lap": 9261,
+          "stop": 21510,
+          "save": 21752
+        },
+        "save_delay_ms": 242,
+        "sha256": "daed715005208299ae0fcc44f569b27688365dbac8f91e6d99f9c7b0a995ad59",
+        "actions": {
+          "pause": [],
+          "resume": [],
+          "manual": [
+            9.0
+          ],
+          "distance": [],
+          "stop": [
+            21.0
+          ]
+        },
+        "issues": [],
+        "positions": 6,
+        "timer_s": 21.502,
+        "elapsed_s": 21.502,
+        "hr_positive": 0,
+        "cadence_positive": 0,
+        "edges": {
+          "first_s": 0.0,
+          "last_s": 15.0,
+          "head_timer_s": 0.0,
+          "tail_timer_s": 6.0
+        },
+        "finish": {
+          "lap_minus_stop_s": 0.0,
+          "session_minus_stop_s": 0.0,
+          "distance_after_fix_m": 19.17,
+          "record_to_lap_m": 18.37,
+          "record_to_session_m": 25.73,
+          "lap_to_session_m": 44.1,
+          "first_lap_to_session_m": 0.0
+        },
+        "indices": {
+          "first": 0,
+          "lap_start": 0,
+          "session_start": 0,
+          "record": 15,
+          "lap": 20,
+          "session": 8
+        },
+        "lap_check": {
+          "declared": 2,
+          "observed": 2,
+          "count_ok": true,
+          "ordered": true,
+          "timer_s_delta": 0.0,
+          "timer_s_ok": true,
+          "distance_m_delta": 0.0,
+          "distance_m_ok": true
+        },
+        "matched": 6,
+        "unmatched_s": []
+      }
+    },
+    "cold/c": {
+      "map": {
+        "commands_ms": {
+          "start": 148,
+          "play": 256,
+          "lap": 9257,
+          "stop": 24506,
+          "save": 26755
+        },
+        "save_delay_ms": 2249,
+        "sha256": "a4c6ace93f03d6fa415a462e7756a2344f16776c2d58610c51af0bc754de4171",
+        "actions": {
+          "pause": [],
+          "resume": [],
+          "manual": [
+            9.0
+          ],
+          "distance": [],
+          "stop": [
+            24.0
+          ]
+        },
+        "issues": [
+          "最后一圈与停止计时不一致"
+        ],
+        "positions": 8,
+        "timer_s": 24.325,
+        "elapsed_s": 24.325,
+        "hr_positive": 0,
+        "cadence_positive": 0,
+        "edges": {
+          "first_s": 0.0,
+          "last_s": 24.0,
+          "head_timer_s": 0.0,
+          "tail_timer_s": 0.0
+        },
+        "finish": {
+          "lap_minus_stop_s": 2.0,
+          "session_minus_stop_s": 2.0,
+          "distance_after_fix_m": 0.0,
+          "record_to_lap_m": 0.0,
+          "record_to_session_m": 58.8,
+          "lap_to_session_m": 58.8,
+          "first_lap_to_session_m": 0.0
+        },
+        "indices": {
+          "first": 0,
+          "lap_start": 0,
+          "session_start": 0,
+          "record": 24,
+          "lap": 24,
+          "session": 8
+        },
+        "lap_check": {
+          "declared": 2,
+          "observed": 2,
+          "count_ok": true,
+          "ordered": true,
+          "timer_s_delta": 0.0,
+          "timer_s_ok": true,
+          "distance_m_delta": 0.0,
+          "distance_m_ok": true
+        },
+        "matched": 8,
+        "unmatched_s": []
+      },
+      "control": {
+        "commands_ms": {
+          "start": 141,
+          "play": 260,
+          "lap": 9260,
+          "stop": 24512,
+          "save": 24753
+        },
+        "save_delay_ms": 241,
+        "sha256": "e15d71c738392059596ea774926c458ddcfeaead2f931286d3e796ecf82b7d61",
+        "actions": {
+          "pause": [],
+          "resume": [],
+          "manual": [
+            9.0
+          ],
+          "distance": [],
+          "stop": [
+            24.0
+          ]
+        },
+        "issues": [],
+        "positions": 8,
+        "timer_s": 24.338,
+        "elapsed_s": 24.338,
+        "hr_positive": 0,
+        "cadence_positive": 0,
+        "edges": {
+          "first_s": 0.0,
+          "last_s": 24.0,
+          "head_timer_s": 0.0,
+          "tail_timer_s": 0.0
+        },
+        "finish": {
+          "lap_minus_stop_s": 1.0,
+          "session_minus_stop_s": 1.0,
+          "distance_after_fix_m": 0.0,
+          "record_to_lap_m": 0.0,
+          "record_to_session_m": 58.8,
+          "lap_to_session_m": 58.8,
+          "first_lap_to_session_m": 0.0
+        },
+        "indices": {
+          "first": 0,
+          "lap_start": 0,
+          "session_start": 0,
+          "record": 24,
+          "lap": 24,
+          "session": 8
+        },
+        "lap_check": {
+          "declared": 2,
+          "observed": 2,
+          "count_ok": true,
+          "ordered": true,
+          "timer_s_delta": 0.0,
+          "timer_s_ok": true,
+          "distance_m_delta": 0.0,
+          "distance_m_ok": true
+        },
+        "matched": 8,
+        "unmatched_s": []
+      }
+    },
+    "cold/d": {
+      "map": {
+        "commands_ms": {
+          "start": 159,
+          "play": 267,
+          "lap": 9275,
+          "stop": 24520,
+          "save": 24751
+        },
+        "save_delay_ms": 231,
+        "sha256": "d98999507cc0f36f5d9b7bca1f2a37de5376fc4d2a6ee8bc7903830fd3fde29b",
+        "actions": {
+          "pause": [],
+          "resume": [],
+          "manual": [
+            9.0
+          ],
+          "distance": [],
+          "stop": [
+            24.0
+          ]
+        },
+        "issues": [],
+        "positions": 7,
+        "timer_s": 24.36,
+        "elapsed_s": 24.36,
+        "hr_positive": 0,
+        "cadence_positive": 0,
+        "edges": {
+          "first_s": 0.0,
+          "last_s": 21.0,
+          "head_timer_s": 0.0,
+          "tail_timer_s": 3.0
+        },
+        "finish": {
+          "lap_minus_stop_s": 0.0,
+          "session_minus_stop_s": 0.0,
+          "distance_after_fix_m": 7.66,
+          "record_to_lap_m": 7.35,
+          "record_to_session_m": 47.78,
+          "lap_to_session_m": 55.13,
+          "first_lap_to_session_m": 0.0
+        },
+        "indices": {
+          "first": 0,
+          "lap_start": 0,
+          "session_start": 0,
+          "record": 21,
+          "lap": 23,
+          "session": 8
+        },
+        "lap_check": {
+          "declared": 2,
+          "observed": 2,
+          "count_ok": true,
+          "ordered": true,
+          "timer_s_delta": 0.0,
+          "timer_s_ok": true,
+          "distance_m_delta": 0.01,
+          "distance_m_ok": true
+        },
+        "matched": 7,
+        "unmatched_s": []
+      },
+      "control": {
+        "commands_ms": {
+          "start": 155,
+          "play": 262,
+          "lap": 9277,
+          "stop": 24519,
+          "save": 26776
+        },
+        "save_delay_ms": 2257,
+        "sha256": "9efe0d5dbabb8793add33f179bf9538d467adb9e1471811b50d0874c8fbaf4c3",
+        "actions": {
+          "pause": [],
+          "resume": [],
+          "manual": [
+            10.0
+          ],
+          "distance": [],
+          "stop": [
+            25.0
+          ]
+        },
+        "issues": [
+          "最后一圈与停止计时不一致"
+        ],
+        "positions": 7,
+        "timer_s": 24.357,
+        "elapsed_s": 24.357,
+        "hr_positive": 0,
+        "cadence_positive": 0,
+        "edges": {
+          "first_s": 2.0,
+          "last_s": 25.0,
+          "head_timer_s": 2.0,
+          "tail_timer_s": 0.0
+        },
+        "finish": {
+          "lap_minus_stop_s": 2.0,
+          "session_minus_stop_s": 2.0,
+          "distance_after_fix_m": 0.0,
+          "record_to_lap_m": 0.0,
+          "record_to_session_m": 58.8,
+          "lap_to_session_m": 58.8,
+          "first_lap_to_session_m": 0.0
+        },
+        "indices": {
+          "first": 1,
+          "lap_start": 0,
+          "session_start": 0,
+          "record": 24,
+          "lap": 24,
+          "session": 8
+        },
+        "lap_check": {
+          "declared": 2,
+          "observed": 2,
+          "count_ok": true,
+          "ordered": true,
+          "timer_s_delta": 0.0,
+          "timer_s_ok": true,
+          "distance_m_delta": 0.0,
+          "distance_m_ok": true
+        },
+        "matched": 7,
+        "unmatched_s": []
+      }
+    }
+  }
+}

@@ -26,6 +26,14 @@ class Outdoor(unittest.TestCase):
             with self.subTest(key=key):
                 self.assertTrue(review(self.row,{**self.fit,key:value}))
 
+    def test_finish_comparison(self):
+        for key in ('lap_to_marker_m','session_to_marker_m'):
+            for delta in (None,0,30,30.01):
+                fit = dict(self.fit,finish={key:delta})
+                self.assertEqual(bool(review(self.row,fit)),delta==30.01)
+        self.assertTrue(review(self.row,dict(self.fit,ends_ok=False,
+                        finish=dict(lap_to_marker_m=0,session_to_marker_m=0))))
+
     def test_duplicate_activity(self):
         with tempfile.TemporaryDirectory() as folder, patch('tools.outdoor.inspect',return_value=self.fit):
             root = Path(folder)
