@@ -1,0 +1,103 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data:; script-src 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>西山 · 定位回放复核</title>
+<style>
+*{box-sizing:border-box}body{background:#0e1a23;color:#e1eff3;font:15px/1.6 system-ui,sans-serif;max-width:880px;margin:0 auto;padding:16px;font-variant-numeric:tabular-nums}
+header{letter-spacing:.11em;color:#9bdcc7;font-weight:bold}h1{margin:6px 0 10px;font-size:clamp(21px,4vw,32px)}
+p{margin:8px 0;color:#bdcdd7}section{background:#172d39;margin:16px 0;padding:12px;border-radius:12px}
+nav,.bar{display:flex;gap:8px;align-items:center;flex-wrap:wrap}nav{margin:12px 0}
+button,select{color:#ecf7fb;background:#1d3849;font:inherit;border-radius:6px;border:1px solid #4e7282;padding:6px 10px;max-width:100%;cursor:pointer}
+button:focus-visible,select:focus-visible{outline:2px solid #85ebce}
+.bar{flex-wrap:nowrap}input{width:0;flex:1;min-width:0;accent-color:#91f0c8}
+output{font-size:18px;font-weight:bold;color:#96f5d5}canvas{width:100%;height:162px;display:block;cursor:crosshair;touch-action:pan-y}
+table{border-collapse:collapse;width:100%;margin:12px 0;text-align:left}
+th,td{border-bottom:1px solid #325361;padding:6px 3px;vertical-align:top}td{color:#88ead1}
+.miss{color:#ffbf79}#details{font-size:14px;color:#b6d6e5}
+#images{display:grid;grid-template-columns:1fr 1fr;gap:8px}figure{margin:0;text-align:center}img{width:100%;max-width:260px;image-rendering:pixelated}
+figcaption{font-size:14px;color:#cfdfeb}footer{font-size:12px;color:#95b6c7}a{color:inherit}
+@media(max-width:460px){body{padding:12px 8px;font-size:14px}section{padding:10px}th,td{padding:5px 1px;font-size:13px}button,select{font-size:14px;padding:5px 7px}}
+</style>
+<header>FR255 PRO · 西山 33.2 至 34.2 公里</header>
+<h1>输入的位置，手表画出来了吗？</h1>
+<p>SDK 模拟回放，沿线每秒移动约 5 米。橙色表示在该组样本中没看到对应位置，绿色表示看到了。两次回放各自独立。</p>
+<section>
+<canvas id="chart" aria-label="194 个位置在两轮回放及诊断中的出现情况，可用下方滑块逐个查看"></canvas>
+<nav><select id="gaps" aria-label="选择待复核点"></select><button id="prior">上一处</button><button id="next">下一处</button></nav>
+<output id="pos" for="at"></output>
+<div class="bar"><button id="left" aria-label="前一秒">−</button><input type="range" id="at" min="4" max="197" step="1" aria-label="输入时间"><button id="right" aria-label="后一秒">＋</button></div>
+<table><thead><tr><th>观测项目</th><th>全市版</th><th>诊断版</th></tr></thead><tbody id="values"></tbody></table>
+<p id="details"></p>
+<div id="images"></div>
+</section>
+<p>全市版使用原安装包。诊断版仅含 25 块底图，增加了日志。两者同时回放相同的 GPX。每秒 4 帧的复测取自同一组每秒 20 帧的截图。原厂 FIT 可能只保留部分定位点。</p>
+<p>截图时差从计划输入时刻算起。诊断版另按程序内部时钟，统计收到位置到首次绘图结束的间隔。两种时差不可直接相减。截图间也可能出现短暂画面。</p>
+<footer>SDK 9.3.0 · 位置和速度为模拟输入，不能代表真机性能。<br>© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap 贡献者</a> · ODbL · Geofabrik · AWS Terrain Tiles Skadi</footer>
+<script>
+'use strict'
+const data=/*DATA*/,el=id=>document.getElementById(id),at=el('at'),gaps=el('gaps')
+const lines=[['首轮全市 4 帧',data.first],['复测全市 4 帧',data.map.slow],['复测全市 20 帧',data.map.fast],['诊断版收到',data.trace.fix],['诊断版画完',data.trace.draw],['诊断版 20 帧',data.trace.fast]]
+const targets=Object.keys(data.photos).map(Number)
+targets.forEach(t=>gaps.add(new Option('第 '+t+' 秒 · '+(data.first[t]==null?'首轮缺样':'复测缺样'),t)))
+gaps.add(new Option('选择待复核点',''))
+const c=el('chart'),left=107
+function chart(){
+ const w=c.clientWidth,dpr=window.devicePixelRatio||1,dx=(w-left)/194
+ c.width=w*dpr;c.height=162*dpr
+ const g=c.getContext('2d')
+ g.scale(dpr,dpr);g.font='13px system-ui'
+ lines.forEach(([name,values],i)=>{
+   g.fillStyle='#e1eff3';g.fillText(name,0,i*27+17)
+   g.fillStyle='#69c8ac';g.fillRect(left,i*27+3,w-left,18)
+   for(let t=4;t<=197;t++)if(values[t]==null){
+     g.fillStyle='#f4a44b';g.fillRect(left+dx*(t-4),i*27+3,Math.max(dx,1.4),18)
+   }
+ })
+ g.fillStyle='#fff';g.fillRect(left+dx*(+at.value-3.5),0,1.5,158)
+}
+function show(t){
+ at.value=t
+ t=+at.value
+ gaps.value=targets.includes(t)?t:''
+ el('pos').textContent='输入第 '+t+' 秒 · '+(33.2+t*.005).toFixed(3)+' km'
+ el('left').disabled=t===4;el('right').disabled=t===197
+ const [a,b]=[data.map,data.trace]
+ const body=el('values');body.replaceChildren()
+ function row(name,x,y,delta=false){
+   const tr=body.insertRow();tr.insertCell().textContent=name
+   for(const val of [x,y]){
+     const td=tr.insertCell()
+     if(val==null)td.className='miss'
+     td.textContent=val==null?'未见':delta?(val-t*1000)+' ms':val
+   }
+ }
+ row('首轮截图',''+(data.first[t]==null?'未见':(data.first[t]-1000*t)+' ms'),'—')
+ row('复测 4 帧/秒',a.slow[t],b.slow[t],true)
+ row('复测 20 帧/秒',a.fast[t],b.fast[t],true)
+ row('FIT 记录',a.fit[t],b.fit[t])
+ row('送达至画完','无日志',b.draw[t]==null?null:b.draw[t]+' ms')
+ el('details').textContent='纯计时 FIT '+(data.control[t]||'未见该点')+'。'+(b.fix[t]==null?'诊断版未记录到该输入的回调。':'诊断版收到该位置 '+b.fix[t]+' 次。')
+ const host=el('images');host.replaceChildren()
+ if(data.photos[t]){
+  for(const [title,src] of data.photos[t]){
+    const fig=document.createElement('figure'),img=new Image(),cap=document.createElement('figcaption')
+    img.src=src;img.alt=title;cap.textContent=title
+    fig.append(img,cap);host.append(fig)
+  }
+ }
+ chart()
+}
+function step(dir){
+ const t=+at.value
+ const options=dir>0?targets:[...targets].reverse()
+ show(options.find(n=>(n-t)*dir>0)??options[0])
+}
+at.oninput=()=>show(+at.value)
+gaps.onchange=()=>{if(gaps.value)show(+gaps.value)}
+el('left').onclick=()=>show(+at.value-1)
+el('right').onclick=()=>show(+at.value+1)
+el('prior').onclick=()=>step(-1);el('next').onclick=()=>step(1)
+window.onresize=chart
+c.onclick=e=>{if(e.offsetX>=left)show(4+Math.floor(194*(e.offsetX-left)/(c.clientWidth-left)))}
+show(targets[0])
+</script></html>
