@@ -76,10 +76,19 @@ def distance_m(a,b):
 
 
 def reference_points(path):
-    segments = ET.parse(path).findall('.//{*}trkseg')
+    try:
+        root = ET.parse(path).getroot()
+    except ET.ParseError as exc:
+        raise ValueError('无法读取参考 GPX') from exc
+    if root.tag.split('}')[-1]!='gpx':
+        raise ValueError('请提供 GPX 文件')
+    segments = root.findall('.//{*}trkseg')
     if len(segments)!=1:
         raise ValueError('请提供单段 GPX 轨迹')
-    route = [(float(p.attrib['lat']),float(p.attrib['lon'])) for p in segments[0].findall('{*}trkpt')]
+    try:
+        route = [(float(p.attrib['lat']),float(p.attrib['lon'])) for p in segments[0].findall('{*}trkpt')]
+    except (ValueError,KeyError) as exc:
+        raise ValueError('参考轨迹坐标异常') from exc
     if len(route)<2 or any(not (-90<=lat<=90 and -180<=lon<=180) for lat,lon in route):
         raise ValueError('参考轨迹坐标异常')
     return route

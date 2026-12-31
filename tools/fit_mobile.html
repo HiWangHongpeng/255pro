@@ -29,6 +29,12 @@ th:first-child,td:first-child{text-align:left;width:43%}thead{background:#e9f4f1
 .track{height:9px;background:#dbe6e4;border-radius:5px;overflow:hidden;margin:4px 0 10px}
 .track div{height:100%}.fit{background:#146c65}.gps{background:#4566ae}
 @media(max-width:480px){.card{padding:12px}main{padding:18px 9px}th,td{font-size:14px;padding:8px 2px}input{font-size:16px}}
+#marks{background:#f3f8f7;border-radius:12px;padding:12px;margin:12px 0}
+#marks td.far{background:#ffe8c4;color:#823600}#marks td.near{color:#006758}
+#marks small{color:inherit}#marks th:first-child,#marks td:first-child{width:36%}
+#marks .absent{color:#586b75}#marks p{font-size:14px}
+.marker{display:block;margin-top:10px}.marker small{display:block}
+@media(max-width:400px){#marks{padding:8px}#marks small{font-size:12px}}
 </style>
 <main>
 <header>FR255 PRO　/　离线 FIT 检查</header>
@@ -39,12 +45,17 @@ th:first-child,td:first-child{text-align:left;width:43%}thead{background:#e9f4f1
 <label>② 使用地图字段<input type="file" id="field" accept=".fit"></label>
 </div>
 <p class="small">在 Garmin Connect 网页版的活动详情中导出原始文件，先解压 ZIP。文件只在本页内存中读取，不上传、不保存。请用浏览器打开本页。</p>
+<label class="marker">可选 · 实测起终点 GPX<input type="file" id="markers" accept=".gpx,application/gpx+xml">
+<small>选择独立实测的单段轨迹，仅使用首尾两点。请先去掉开始前和停止后的轨迹。两次活动共用同一组标记，起终点不同时请分开检查。</small></label>
+<button id="removeMarkers" hidden>移除标记</button>
 <button id="clear">清空记录</button>
 </section>
 <section class="card" id="example" hidden>
 <h2>北京模拟器对照</h2>
 <p>同一段 96 秒合成轨迹。两轮都暂停再恢复，只有第一轮按下分圈键。纯计时字段也使用 Connect IQ。选择示例将清空上方文件。</p>
 <div class="row"><button id="lap">有手动分圈</button><button id="no-lap">无手动分圈</button></div>
+<div id="markerDemo" hidden><p>只改变参照终点，查看同一份 FIT 的判断差异。</p>
+<div class="row"><button id="planned">第 200 秒 · 计划终点</button><button id="extra">第 205 秒 · 缓冲末点</button></div></div>
 <div id="plot"></div><div id="images"></div><small>第 90 秒模拟器截图 · © OpenStreetMap 贡献者，ODbL · Geofabrik · AWS Terrain Tiles Skadi</small></section>
 <div role="alert" class="warn" id="error"></div>
 <section class="card" id="result" aria-live="polite"></section>
@@ -226,7 +237,58 @@ function heights(groups) {
     return '<h2 class="compare">海拔与爬升 / 下降</h2><div class="comparegrid heights">'+cards.join('')+
         '</div><p class="small">各图独立设置纵轴。每列显示对应时段内实际记录的海拔范围。逐点值仅累加相邻 1 至 5 秒的高度变化，跳过同秒多条、暂停和缺测。未滤波，不能直接代替原厂累计爬升。</p>';
 }
-function analyze(bytes) {
+// 标记仅用于计算距离。不要将标记、活动原始坐标或绝对时间加入展示对象。
+function markerPoints(text) {
+    requireFit(!/<!DOCTYPE/i.test(text),'标记 GPX 不能含有文档类型声明');
+    const xml=new DOMParser().parseFromString(text,'application/xml');
+    requireFit(xml.documentElement.localName==='gpx' && !xml.querySelector('parsererror'),'无法读取标记 GPX');
+    const parts=xml.getElementsByTagNameNS('*','trkseg');
+    requireFit(parts.length===1,'请提供单段 GPX 轨迹，不能合并多段或只用航点');
+    let first=null,last=null,count=0;
+    function coord(p,key,limit) {
+        const s=(p.getAttribute(key)??'').trim();
+        requireFit(/^[+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:[eE][+-]?\d+)?$/.test(s) &&
+            Math.abs(Number(s))<=limit,'标记 GPX 中的经纬度缺失或越界');
+        return Number(s)*2**31/180;
+    }
+    for (const p of parts[0].children) {
+        if (p.localName!=='trkpt') continue;
+        last=[coord(p,'lat',90),coord(p,'lon',180)];
+        if (!first) first=last;
+        count++;
+    }
+    requireFit(count>=2,'标记 GPX 至少需要两个轨迹点');
+    return [first,last];
+}
+function markDistances(markers,first,last,lap,session) {
+    if (!markers) return null;
+    // 30.004 米显示为 30.00 米时仍须告警。缺少位置不能当作零误差。
+    return [first,last,lap,session].map((p,i)=>{
+        const m=arc(p,markers[i===0?0:1]);
+        return m==null?null:{m:Math.round(m*100)/100,outside:m>30};
+    });
+}
+function markerTable(groups,titles,mode,buffer) {
+    if (!groups[0][1].marks) return '';
+    const names=['首条定位 → 起点','末条定位 → 终点','末圈 → 终点','活动摘要 → 终点'];
+    const body=names.map((name,i)=>'<tr><td>'+name+'</td>'+groups.map(([,d])=>{
+        const m=d.marks[i];
+        if (!m) return '<td class="absent">无坐标</td>';
+        return '<td class="'+(m.outside?'far':'near')+'">'+m.m.toFixed(2)+' m<br><small>'+
+            (m.outside?'超过 30 米':'30 米内')+'</small></td>';
+    }).join('')+'</tr>').join('');
+    const notes=groups.map(([name,d])=>{
+        if (d.firstLag==null) return '<p>'+name+'组无有效定位。</p>';
+        return '<p>'+name+'组首个定位在启动后 '+d.firstLag+' 秒，最后定位距停止 '+d.lastGap+' 秒。</p>';
+    }).join('');
+    const note=buffer?'当前把第 205 秒的缓冲末点当成终点，与计划终点相距约 25 米。此选项仅演示误用标记的影响。':
+        '示例使用输入第 0 和 200 秒的位置，不含后续 5 秒缓冲。';
+    return '<div id="marks"><h2>'+(mode?'模拟输入首尾':'核对 GPX 首尾标记')+'</h2>'+
+        '<table><thead><tr><th>水平距离</th>'+titles+'</tr></thead><tbody>'+body+'</tbody></table>'+
+        notes+'<p class="small">'+(mode?note:'请确认所选标记与活动起终点、行进方向一致。')+
+        '判定使用未舍入的距离。无坐标的项目无法判断。</p></div>';
+}
+function analyze(bytes,markers=null) {
     const data=decode(bytes),session=data[18][0],laps=data[19];
     const events=data[21].filter(e=>e[0]===0);
     const spans=[];
@@ -282,9 +344,13 @@ function analyze(bytes) {
         fix=p; points++;
     }
     gapTo(elapsed,null,spans.length-1);
+    const first=active.find(r=>r.p),lastFix=active.findLast(r=>r.p);
+    const marks=markDistances(markers,first?.p,fix,end,summary);
+    const firstLag=first?first.t-spans[0].start:null;
+    const lastGap=lastFix?spans.at(-1).end-lastFix.t:null;
     const height=elevation(active,session,laps);
     const profile=heightChart(active,spans.at(-1).end-spans[0].start,height);
-    return {points,trace,height,profile,aligned:aligned(active,elapsed),longest:points?longest:null,over:points?over:null,maxGap:points?maxGap:null,hr,cadence,
+    return {marks,firstLag,lastGap,points,trace,height,profile,aligned:aligned(active,elapsed),longest:points?longest:null,over:points?over:null,maxGap:points?maxGap:null,hr,cadence,
         distance:session[9]==null?null:session[9]/100,timer:session[8]==null?null:session[8]/1000,
         pauses:spans.length-1,laps:laps.length,declared:session[26]??null,
         manual:laps.filter(l=>l[24]===0).length,auto:laps.filter(l=>l[24]===2).length,
@@ -407,12 +473,12 @@ function detail([name,d]) {
         t.positions+' 条定位'+(t.positions?'，最远离摘要终点 '+t.max_departure_m+' 米。':'。'));
     return lines.length?'<p><b>'+name+'</b> · '+lines.join(' ')+'</p>':'';
 }
-function show(buffers,mode) {
+function show(buffers,mode,markers=null,buffer=false) {
     const names=mode?['纯计时','地图']:['原厂','地图'];
     const groups=[];
     for (let i=0;i<buffers.length;i++) {
         if (!buffers[i]) continue;
-        try { groups.push([names[i],analyze(buffers[i])]); }
+        try { groups.push([names[i],analyze(buffers[i],markers)]); }
         catch(e) { throw new Error(names[i]+'组 · '+e.message); }
     }
     if (!groups.length) return;
@@ -427,28 +493,48 @@ function show(buffers,mode) {
         return issues.length?'<div class="warn"><b>'+name+'</b> · '+issues.join('。')+'。</div>':'';
     });
     qs('result').innerHTML='<h2>'+caption+'</h2><p class="small">文件 CRC 通过。记录稀疏不等于字段导致丢点。</p>'+
-        '<table><thead><tr><th>记录项目</th>'+titles+'</tr></thead><tbody>'+cells+'</tbody></table>'+groups.map(detail).join('')+heights(groups)+distances(groups)+checks.join('');
+        markerTable(groups,titles,mode,buffer)+'<table><thead><tr><th>记录项目</th>'+titles+'</tr></thead><tbody>'+cells+'</tbody></table>'+groups.map(detail).join('')+heights(groups)+distances(groups)+checks.join('');
 }
 let revision=0;
 function reset(mode=null) {
     revision++;
+    qs('markerDemo').hidden=true;
     for (const id of ['result','images','error','plot']) qs(id).replaceChildren();
     for (const id of ['lap','no-lap']) qs(id).setAttribute('aria-pressed',String(id===mode));
 }
-function clearFiles() { for (const field of files) field.value=''; }
+function clearFiles() {
+    for (const field of [...files,qs('markers')]) field.value='';
+    qs('removeMarkers').hidden=true;
+}
 qs('clear').onclick=()=>{clearFiles();reset();};
 async function readLocal() {
     reset();
     const current=revision;
     try {
         const selected=files.map(el=>el.files[0]);
+        const gpx=qs('markers').files[0];
+        qs('removeMarkers').hidden=!gpx;
+        if (gpx && gpx.size>16*1024*1024) throw new Error('标记 GPX 超过 16 MiB，请先裁剪。');
+        const markers=gpx?markerPoints(await gpx.text()):null;
+        if (current!==revision) return;
+        if (markers && !selected.some(Boolean)) {
+            qs('result').textContent='已读取起终点标记，请选择要核对的 FIT。';
+            return;
+        }
         for (const file of selected) if(file && file.size>16*1024*1024) throw new Error('单份文件上限为 16 MiB，请改用桌面复核工具。');
         const buffers=await Promise.all(selected.map(async f=>f?new Uint8Array(await f.arrayBuffer()):null));
-        if (current===revision) show(buffers,null);
+        if (current===revision) show(buffers,null,markers);
     } catch(e) { if (current===revision) qs('error').textContent=e.message; }
 }
-files.forEach(el=>el.onchange=readLocal);
+[...files,qs('markers')].forEach(el=>el.onchange=readLocal);
+qs('removeMarkers').onclick=()=>{qs('markers').value='';readLocal();};
 if (examples) {
+    if (examples.markers) {
+        document.querySelector('#example p').textContent='西山 33.2–34.2 公里 · 两轮模拟均在第 100 秒分圈，第 200 秒停止。纯计时字段也运行 Connect IQ。选择示例会清空本地文件和标记。';
+        qs('lap').textContent='首轮回放';
+        qs('no-lap').textContent='高频复测';
+        document.querySelector('#example small').textContent='第 100 秒附近的地图画面 · © OpenStreetMap 贡献者，ODbL · Geofabrik · AWS Terrain Tiles Skadi';
+    }
     if (examples.height) {
         document.querySelector('#example p').textContent='西山 · 两次模拟都在第 13 秒手动分圈，第 26 秒暂停，第 35 秒恢复。坐标和时间相同，切换查看补入地形海拔前后的记录。纯计时字段也运行 Connect IQ。选择示例将清空上方文件。';
         qs('lap').textContent='含 DEM 海拔';
@@ -467,17 +553,30 @@ if (examples) {
             clearFiles();reset(mode);
             try {
                 const sample=examples[mode];
-                show(sample.fits.map(b=>Uint8Array.from(atob(b),c=>c.charCodeAt(0))),mode);
+                const buffers=sample.fits.map(b=>Uint8Array.from(atob(b),c=>c.charCodeAt(0)));
+                if (examples.markers) {
+                    const active=revision;
+                    const select=buffer=>{
+                        if (active!==revision) return;
+                        qs('planned').setAttribute('aria-pressed',String(!buffer));
+                        qs('extra').setAttribute('aria-pressed',String(buffer));
+                        show(buffers,mode,markerPoints(buffer?examples.buffer:examples.markers),buffer);
+                    };
+                    qs('markerDemo').hidden=false;
+                    qs('planned').onclick=()=>select(false);
+                    qs('extra').onclick=()=>select(true);
+                    select(false);
+                } else show(buffers,mode);
                 if (sample.chart) chart(sample.chart);
                 if (sample.readings) heightExample(sample.readings);
                 const frame=document.createElement('img');
                 frame.src='data:image/png;base64,'+sample.image;
-                frame.alt=examples.height?'西山回放第 85 秒':examples.mile?'全市四米版回放第 121 秒':'增强版回放第 90 秒';
+                frame.alt=examples.markers?'西山分圈附近的地图画面':examples.height?'西山回放第 85 秒':examples.mile?'全市四米版回放第 121 秒':'增强版回放第 90 秒';
                 qs('images').append(frame);
             } catch(e) { qs('error').textContent=e.message; }
         };
     }
-    qs(examples.lap.chart?'no-lap':'lap').click();
+    qs(examples.lap.chart||examples.markers?'no-lap':'lap').click();
 }
 </script>
 </html>

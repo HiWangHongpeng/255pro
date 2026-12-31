@@ -1,0 +1,169 @@
+{
+  "shift_m": 24.763,
+  "west51": {
+    "control": {
+      "sha256": "8a523664e8f2649432d3f92cbde17e376de68e8b2f8838704a2c94d649f69f9b",
+      "record_s": [
+        199
+      ],
+      "lap_s": [
+        199
+      ],
+      "session_s": [
+        99
+      ],
+      "markers": {
+        "first_m": 4.99,
+        "last_m": 4.99,
+        "ends_ok": true,
+        "lap_m": 4.99,
+        "session_m": 458.14,
+        "exceeded": {
+          "lap_to_marker_m": false,
+          "session_to_marker_m": true
+        },
+        "issues": [
+          "活动摘要终点距独立标记超过 30 米，请核对逐点位置与摘要"
+        ]
+      },
+      "buffer": {
+        "first_m": 4.99,
+        "last_m": 29.75,
+        "ends_ok": true,
+        "lap_m": 29.75,
+        "session_m": 480.79,
+        "exceeded": {
+          "lap_to_marker_m": false,
+          "session_to_marker_m": true
+        },
+        "issues": [
+          "活动摘要终点距独立标记超过 30 米，请核对逐点位置与摘要"
+        ]
+      }
+    },
+    "map": {
+      "sha256": "f875220c8fcd22b3f6d7d7de1ca7741b05b9dbc8a499a8ac99d58ddd41f76862",
+      "record_s": [
+        200
+      ],
+      "lap_s": [
+        200
+      ],
+      "session_s": [
+        99
+      ],
+      "markers": {
+        "first_m": 0.01,
+        "last_m": 0.0,
+        "ends_ok": true,
+        "lap_m": 0.0,
+        "session_m": 458.14,
+        "exceeded": {
+          "lap_to_marker_m": false,
+          "session_to_marker_m": true
+        },
+        "issues": [
+          "活动摘要终点距独立标记超过 30 米，请核对逐点位置与摘要"
+        ]
+      },
+      "buffer": {
+        "first_m": 0.01,
+        "last_m": 24.76,
+        "ends_ok": true,
+        "lap_m": 24.76,
+        "session_m": 480.79,
+        "exceeded": {
+          "lap_to_marker_m": false,
+          "session_to_marker_m": true
+        },
+        "issues": [
+          "活动摘要终点距独立标记超过 30 米，请核对逐点位置与摘要"
+        ]
+      }
+    }
+  },
+  "timing": {
+    "control": {
+      "sha256": "ef1be9b2177df0d99e8dee79770b9933833a1e230cc3c14d73293a1e9b2b15bf",
+      "record_s": [
+        199
+      ],
+      "lap_s": [
+        199
+      ],
+      "session_s": [
+        99
+      ],
+      "markers": {
+        "first_m": 4.99,
+        "last_m": 4.99,
+        "ends_ok": true,
+        "lap_m": 4.99,
+        "session_m": 458.14,
+        "exceeded": {
+          "lap_to_marker_m": false,
+          "session_to_marker_m": true
+        },
+        "issues": [
+          "活动摘要终点距独立标记超过 30 米，请核对逐点位置与摘要"
+        ]
+      },
+      "buffer": {
+        "first_m": 4.99,
+        "last_m": 29.75,
+        "ends_ok": true,
+        "lap_m": 29.75,
+        "session_m": 480.79,
+        "exceeded": {
+          "lap_to_marker_m": false,
+          "session_to_marker_m": true
+        },
+        "issues": [
+          "活动摘要终点距独立标记超过 30 米，请核对逐点位置与摘要"
+        ]
+      }
+    },
+    "map": {
+      "sha256": "90aaf0f2d7520ca3d05e5feb5fb5b86eb3d2489ae1f5d0d170a9d1b2cdf2cfbf",
+      "record_s": [
+        197
+      ],
+      "lap_s": [
+        198
+      ],
+      "session_s": [
+        99
+      ],
+      "markers": {
+        "first_m": 0.01,
+        "last_m": 14.98,
+        "ends_ok": true,
+        "lap_m": 9.99,
+        "session_m": 458.14,
+        "exceeded": {
+          "lap_to_marker_m": false,
+          "session_to_marker_m": true
+        },
+        "issues": [
+          "活动摘要终点距独立标记超过 30 米，请核对逐点位置与摘要"
+        ]
+      },
+      "buffer": {
+        "first_m": 0.01,
+        "last_m": 39.74,
+        "ends_ok": false,
+        "lap_m": 34.75,
+        "session_m": 480.79,
+        "exceeded": {
+          "lap_to_marker_m": true,
+          "session_to_marker_m": true
+        },
+        "issues": [
+          "起点或终点偏差超过 30 米",
+          "末圈终点距独立标记超过 30 米，请核对逐点位置与摘要",
+          "活动摘要终点距独立标记超过 30 米，请核对逐点位置与摘要"
+        ]
+      }
+    }
+  }
+}
