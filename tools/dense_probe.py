@@ -30,48 +30,12 @@ def window(source,output):
 
 def build(folder,source,manifest):
     """在独立目录中，用原包清单锁定的地图缓存和相同编译输入生成诊断版本。"""
-    import os
-    import shutil
-    import subprocess
-    from tempfile import TemporaryDirectory
-    from maps import tracks
-    from tools.check_navigation import read_pages
-    from prepare import bounds_for, mosaic, write_package
-
+    from tools.diagnostic_build import build_profiles
     spec = json.loads(manifest.read_text())
     if spec['gpx']!=DENSE or digest(source)!=DENSE:
         raise ValueError('需要密集路线原始制图报告和 GPX')
-    route = next(tracks(source))
-    bounds = bounds_for(route,250)
-    cache = Path('build/cache')
-    z,area,files = mosaic(bounds,cache,True)
-    osm, = [cache/k for k in spec['inputs'] if k.endswith('.osm') and Path(k).name==k]
-    if {p.name:digest(p) for p in [*files,osm]}!=spec['inputs']:
-        raise ValueError('缓存输入与原包报告不一致')
-    folder.mkdir(parents=True,exist_ok=True)
-    if any(folder.iterdir()):
-        raise ValueError("请指定空目录，避免混入旧模拟器结果")
-    with TemporaryDirectory(dir=folder) as tmp:
-        work = Path(tmp)
-        out = work/'output'
-        out.mkdir()
-        write_package(out,source,250,False,route,bounds,files,osm,z,area,'field',None,print)
-        actual = json.loads((out/'report.json').read_text())
-        if any(actual[key]!=spec[key] for key in actual if key!='programs'):
-            raise ValueError('诊断地图与原包制图结果不同')
-        pages = read_pages(work/'build')
-        if any(len(pages.get(k,[]))!=count for k,count in PAGES.items()):
-            raise ValueError('编译资源与回放窗口的导航页不匹配')
-        for part in ('field','source','resources','profile'):
-            shutil.copytree(part,work/part)
-        for file in ('field.jungle','field.xml','tools/profile-build.sh'):
-            shutil.copyfile(file,work/Path(file).name)
-        env = os.environ.copy()
-        if env.get('CIQ_KEY'):
-            env['CIQ_KEY'] = str(Path(env['CIQ_KEY']).resolve())
-        subprocess.run(['bash','profile-build.sh'],cwd=work,env=env,check=True)
-        window(source,folder/'window.gpx')
-        (work/'build/probe.prg').replace(folder/'probe.prg')
+    build_profiles(folder,source,spec,expected_pages=PAGES)
+    window(source,folder/'window.gpx')
 
 
 def profile_stats(text,expected):

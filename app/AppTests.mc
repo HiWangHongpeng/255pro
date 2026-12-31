@@ -41,3 +41,19 @@ class ReplayTarget {
     function inject(location,quality) { view.accept(location,quality); }
     function finish() { view.expiry.stop(); }
 }
+
+(:test)
+function nullTileTest(logger) {
+    var chart = new CoverageMap();
+    chart.failAt=2;
+    var view = new MapView(chart);
+    var buffer = Toybox.Graphics.createBufferedBitmap({:width=>260,:height=>260});
+    var dc = buffer.get().getDc();
+    view.onUpdate(dc);
+    Test.assert(view.failed && chart.cache.size()==0 && chart.attempts==2);
+    view.onHide();
+    view.onShow();
+    view.onUpdate(dc);
+    Test.assert(!view.tracking && chart.attempts==2);
+    return true;
+}

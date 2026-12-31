@@ -234,3 +234,54 @@ function staleFixTest(logger) {
     target.finish();
     return true;
 }
+
+(:test)
+class CoverageMap extends TrailMap {
+    var gaps = 0;
+    var failAt = null;
+    var attempts = 0;
+
+    function initialize() { TrailMap.initialize(); }
+    function loadTile(resource) {
+        attempts++;
+        if (attempts==failAt) { return null; }
+        return TrailMap.loadTile(resource);
+    }
+    function drawGap(dc,x,y,size) {
+        gaps++;
+        TrailMap.drawGap(dc,x,y,size);
+    }
+}
+
+(:test)
+function coverageTest(logger) {
+    var chart = new CoverageMap();
+    var buffer = Graphics.createBufferedBitmap({:width=>260,:height=>260});
+    var dc = buffer.get().getDc();
+    for (var z=1; z<=4; z*=2) {
+        chart.zoom=z;
+        chart.panX=0;
+        chart.panY=0;
+        chart.gaps=0;
+        chart.render(dc);
+        var area=(chart.right-chart.left+1)*(chart.bottom-chart.top+1);
+        Test.assert(chart.cache.size()>0 && chart.cache.size()+chart.gaps==area);
+        var before=chart.loads;
+        chart.render(dc);
+        Test.assertEqual(before,chart.loads);
+        // 列号增加 10000、行号减少 1 在未检查边界时会误命中原地图。
+        chart.panX=640000;
+        chart.panY=-64;
+        chart.gaps=0;
+        chart.render(dc);
+        area=(chart.right-chart.left+1)*(chart.bottom-chart.top+1);
+        Test.assertEqual(0,chart.cache.size());
+        Test.assertEqual(area,chart.gaps);
+        Test.assertEqual(before,chart.loads);
+        chart.panX=0;
+        chart.panY=0;
+        chart.render(dc);
+        Test.assert(chart.cache.size()>0 && chart.loads>before);
+    }
+    return true;
+}

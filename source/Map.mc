@@ -85,11 +85,16 @@ class TrailMap {
         }
         for (var cy=t; cy<=b; cy++) {
             for (var cx=l; cx<=r; cx++) {
+                // 编译器限制为 ±4095 格。任意平移时避免超界列与其他行共用索引。
+                if (cx < -4095 || cx > 4095 || cy < -4095 || cy > 4095) { continue; }
                 var key = cy*10000+cx;
                 if (!cache.hasKey(key)) {
                     var resource = Offline.tile(key,!rasterMode);
                     if (resource==null) { continue; }
-                    cache[key] = loadTile(resource);
+                    var loaded = loadTile(resource);
+                    // 已编入索引但读取失败，不能当作走廊外的空白区域。
+                    if (loaded==null) { throw new Lang.Exception(); }
+                    cache[key] = loaded;
                     loads++;
                 }
             }
@@ -115,6 +120,17 @@ class TrailMap {
         dc.fillRectangle(px-width/2-1,py-height/2,width+2,height);
         dc.setColor(0xFFAA55,Graphics.COLOR_BLACK);
         dc.drawText(px,py-height/2,Graphics.FONT_XTINY,text,Graphics.TEXT_JUSTIFY_CENTER);
+    }
+
+    // 只标记未打包的区域。线宽和间距与缩放无关，端点不侵入相邻瓦片。
+    function drawGap(dc,x,y,size) {
+        dc.setColor(0x555555,Graphics.COLOR_BLACK);
+        dc.setPenWidth(1);
+        var end = size-1;
+        for (var offset=16; offset<size; offset+=32) {
+            dc.drawLine(x,y+offset,x+offset,y);
+            dc.drawLine(x+offset,y+end,x+end,y+offset);
+        }
     }
 
     function render(dc) {
@@ -144,7 +160,10 @@ class TrailMap {
         for (var row=top; row<=bottom; row++) {
             for (var col=left; col<=right; col++) {
                 var key = row*10000+col;
-                if (!cache.hasKey(key)) { continue; }
+                if (!cache.hasKey(key)) {
+                    drawGap(dc,ox.toNumber()+col*64*scale,oy.toNumber()+row*64*scale,64*scale);
+                    continue;
+                }
                 var x = ox+col*64*scale;
                 var y = oy+row*64*scale;
                 if (rasterMode) {

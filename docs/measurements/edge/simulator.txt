@@ -1,0 +1,103 @@
+Connect IQ Compiler version: 9.3.0
+field
+WARNING: fr255: /tmp/project/source/MapTests.mc:64,12: Cannot determine if container access is using container type.
+BUILD SUCCESSFUL
+------------------------------------------------------------------------------
+Executing test fallbackTest...
+PASS
+------------------------------------------------------------------------------
+Executing test nullTileTest...
+PASS
+------------------------------------------------------------------------------
+Executing test locationTest...
+PASS
+------------------------------------------------------------------------------
+Executing test renderTest...
+PASS
+------------------------------------------------------------------------------
+Executing test replayTest...
+pass=0 used=259840 loads=804
+pass=1 used=259840 loads=1589
+pass=2 used=259840 loads=2374
+maxProgressError=0.628906 uncertain=0
+peakTiles=30 swapMaxMs=137 p95Ms=8
+frames=5151 moves=5148 maxUsed=266080 minFree=8118488 total=8384568
+PASS
+------------------------------------------------------------------------------
+Executing test navigationTest...
+PASS
+------------------------------------------------------------------------------
+Executing test climbTest...
+climbs=14 ascent=2272
+PASS
+------------------------------------------------------------------------------
+Executing test staleFixTest...
+PASS
+------------------------------------------------------------------------------
+Executing test coverageTest...
+PASS
+
+==============================================================================
+RESULTS
+Test:                               Status:
+fallbackTest                        PASS
+nullTileTest                        PASS
+locationTest                        PASS
+renderTest                          PASS
+replayTest                          PASS
+navigationTest                      PASS
+climbTest                           PASS
+staleFixTest                        PASS
+coverageTest                        PASS
+Ran 9 tests
+
+PASSED (passed=9, failed=0, errors=0)
+app
+BUILD SUCCESSFUL
+WARNING: fr255: /tmp/project/source/MapTests.mc:64,12: Cannot determine if container access is using container type.
+------------------------------------------------------------------------------
+Executing test nullTileTest...
+PASS
+------------------------------------------------------------------------------
+Executing test locationTest...
+PASS
+------------------------------------------------------------------------------
+Executing test renderTest...
+PASS
+------------------------------------------------------------------------------
+Executing test replayTest...
+pass=0 used=259688 loads=815
+pass=1 used=259688 loads=1630
+pass=2 used=259688 loads=2445
+maxProgressError=0.628906 uncertain=0
+peakTiles=30 swapMaxMs=260 p95Ms=8
+frames=5151 moves=5148 maxUsed=265928 minFree=8118000 total=8383928
+PASS
+------------------------------------------------------------------------------
+Executing test navigationTest...
+PASS
+------------------------------------------------------------------------------
+Executing test climbTest...
+climbs=14 ascent=2272
+PASS
+------------------------------------------------------------------------------
+Executing test staleFixTest...
+PASS
+------------------------------------------------------------------------------
+Executing test coverageTest...
+PASS
+
+==============================================================================
+RESULTS
+Test:                               Status:
+nullTileTest                        PASS
+locationTest                        PASS
+renderTest                          PASS
+replayTest                          PASS
+navigationTest                      PASS
+climbTest                           PASS
+staleFixTest                        PASS
+coverageTest                        PASS
+Ran 8 tests
+
+PASSED (passed=8, failed=0, errors=0)

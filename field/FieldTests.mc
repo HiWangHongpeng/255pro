@@ -95,3 +95,32 @@ function fallbackTest(logger) {
     Test.assert(view.chart!=null && view.chart.loads>0);
     return true;
 }
+
+(:test)
+function nullTileTest(logger) {
+    var target = new ReplayTarget();
+    var view = target.view;
+    var chart = new CoverageMap();
+    chart.failAt=2;
+    view.chart=chart;
+    var buffer = Toybox.Graphics.createBufferedBitmap({:width=>260,:height=>260});
+    var dc = buffer.get().getDc();
+    target.timerTime=61000;
+    view.compute(target);
+    view.onUpdate(dc);
+    Test.assert(view.chart==null && chart.attempts==2 && chart.loads==1);
+    Test.assertEqual("00:01:01",view.timerText());
+    view.onTimerPause();
+    view.onUpdate(dc);
+    view.onTimerResume();
+    view.onTimerLap();
+    target.timerTime=67000;
+    view.compute(target);
+    view.onUpdate(dc);
+    Test.assert(view.chart==null && chart.attempts==2);
+    Test.assertEqual("00:01:07",view.timerText());
+    view.onTimerReset();
+    view.onUpdate(dc);
+    Test.assert(view.chart!=null && view.chart.loads>0);
+    return true;
+}

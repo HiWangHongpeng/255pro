@@ -6,6 +6,8 @@
 
 [技术研究](docs/research.md) · [路线图](ROADMAP.md) · [验证记录](PROGRESS.md)
 
+[离开地图、定位恢复与故障后的 FIT](docs/edge.md) · 灰色斜线表示未打包区域。图外隐藏红点，读图失败时字段显示原厂计时。
+
 [回放里程偏差对照](docs/distance-trial.md) · 在三种纬度检查东西与南北方向的 FIT 距离，说明模拟器里程的适用范围。
 
 [等速回放与 FIT 逐秒复核](docs/recording-trial.md) · 检查直线与转弯路段的记录密度，区分缺记录、缺位置和缺心率。

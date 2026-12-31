@@ -13,25 +13,43 @@ class Explorer extends Application.AppBase {
 
 class MapView extends WatchUi.View {
     var chart;
+    var failed = false;
+    var tracking = false;
     var expiry = new Toybox.Timer.Timer();
     function initialize(model) {
         View.initialize();
         chart = model;
     }
     function onShow() {
+        if (failed) { return; }
         Position.enableLocationEvents(Position.LOCATION_CONTINUOUS, method(:receive));
+        tracking = true;
     }
-    function onHide() {
+    function onHide() { stopTracking(); }
+    function stopTracking() {
         expiry.stop();
         chart.locate(null);
-        Position.enableLocationEvents(Position.LOCATION_DISABLE, method(:receive));
+        if (tracking) {
+            tracking = false;
+            Position.enableLocationEvents(Position.LOCATION_DISABLE, method(:receive));
+        }
+    }
+    function disableMap() {
+        failed = true;
+        chart.cache = {};
+        stopTracking();
     }
     function receive(info as Position.Info) as Void {
         accept(info.position,info.accuracy);
     }
     function accept(location,quality) {
+        if (failed) { return; }
         expiry.stop();
-        chart.receiveFix(location,quality);
+        try {
+            chart.receiveFix(location,quality);
+        } catch (e) {
+            disableMap();
+        }
         if (chart.fix!=null) { expiry.start(method(:checkExpiry),5000,false); }
         WatchUi.requestUpdate();
     }
@@ -45,7 +63,20 @@ class MapView extends WatchUi.View {
         }
     }
     function onUpdate(dc) {
-        chart.render(dc);
+        if (!failed) {
+            try {
+                chart.render(dc);
+            } catch (e) {
+                disableMap();
+            }
+        }
+        if (failed) {
+            dc.setColor(Graphics.COLOR_WHITE,Graphics.COLOR_BLACK);
+            dc.clear();
+            dc.drawText(dc.getWidth()/2,dc.getHeight()/2,Graphics.FONT_XTINY,
+                        "MAP OFF",Graphics.TEXT_JUSTIFY_CENTER);
+            return;
+        }
         dc.setColor(Graphics.COLOR_WHITE, Graphics.COLOR_BLACK);
         dc.drawText(dc.getWidth()/2, dc.getHeight()*3/4, Graphics.FONT_XTINY,
                     chart.mode==0 ? "ZOOM" : (chart.mode==1 ? "E/W" : "N/S"),
