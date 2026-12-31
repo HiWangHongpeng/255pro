@@ -22,7 +22,7 @@ else
   if cmp -s "$2" "$3"; then exit 2; fi
   mkdir -- "$root"
   scenario=${4:-}
-  if [[ "$scenario" == --drift || "$scenario" == --return-guard ]]; then
+  if [[ "$scenario" == --drift || "$scenario" == --return-guard || "$scenario" == --far-branch ]]; then
     slots=(old new)
     cp "$2" "$root/new.prg"
     cp "$3" "$root/old.prg"
@@ -52,6 +52,7 @@ case "$scenario" in
     module=tools.endpoint_trial; seconds=88; extra=(--memory); prepare=(--checked)
     slots=(near-map far-map near-control far-control) ;;
   --transition) module=tools.transition_trial; seconds=119; extra=(--ahead --memory); prepare=(--checked) ;;
+  --far-branch) module=tools.far_branch_trial; seconds=171; extra=(--ahead --memory --frames); prepare=(--checked) ;;
   --return-guard) module=tools.return_guard_trial; seconds=119; extra=(--ahead --memory); prepare=(--checked) ;;
   --drift) module=tools.drift_trial; seconds=119; extra=(--ahead --memory); prepare=(--checked) ;;
   --turn) module=tools.turn_trial; seconds=151; extra=(--ahead --memory) ;;
@@ -60,7 +61,7 @@ case "$scenario" in
   --meter) module=tools.meter_trial; seconds=144; extra=(--meter --memory) ;;
   --tail) module=tools.tail_trial; seconds=84; extra=(--ahead --memory) ;;
   --repeat) module=tools.repeat_trial; seconds=84; ext=fit; prepare=(--fit) ;;
-  *) echo '写入试验请在第二个参数使用 --writes。其他试验的第四个参数只支持 --counter-check、--counter、--pulse、--turn、--arrival、--speed、--drift、--transition、--endpoint、--return-guard、--repeat、--tail、--laps 或 --meter' >&2; exit 2 ;;
+  *) echo '写入试验请在第二个参数使用 --writes。其他试验的第四个参数只支持 --counter-check、--counter、--pulse、--turn、--arrival、--speed、--drift、--transition、--endpoint、--return-guard、--far-branch、--repeat、--tail、--laps 或 --meter' >&2; exit 2 ;;
 esac
 if [[ "$scenario" != --tempo ]]; then python -m "$module" "$root" --generate; fi
 prefix=fr255-dwell-$(python -c 'import uuid;print(uuid.uuid4().hex)')-
@@ -105,7 +106,7 @@ run_trials() {
     docker exec -d "$c" bash -c 'monkeydo /tmp/f.prg fr255 >/tmp/program.log 2>&1'
   done
   case "$module" in
-    tools.tempo_trial|tools.endpoint_trial|tools.transition_trial|tools.return_guard_trial|tools.drift_trial|tools.arrival_trial|tools.turn_trial|tools.pulse_trial)
+    tools.far_branch_trial|tools.tempo_trial|tools.endpoint_trial|tools.transition_trial|tools.return_guard_trial|tools.drift_trial|tools.arrival_trial|tools.turn_trial|tools.pulse_trial)
       sleep 28 ;;
     *) sleep 18 ;;
   esac
@@ -143,13 +144,15 @@ if [[ "$scenario" == --tempo ]]; then
   python -m "$module" "$root" --screens "$root/screens" --html "$root/report.html" > "$root/report.json"
   exit 0
 fi
-if [[ "$scenario" == --endpoint || "$scenario" == --transition || "$scenario" == --drift || "$scenario" == --return-guard ]]; then
+if [[ "$scenario" == --endpoint || "$scenario" == --transition || "$scenario" == --drift || "$scenario" == --return-guard || "$scenario" == --far-branch ]]; then
   if [[ "$scenario" == --endpoint ]]; then
     run_trials "${slots[@]}"
   elif [[ "$scenario" == --transition ]]; then
     run_trials jump-map ramp-map jump-control ramp-control
   elif [[ "$scenario" == --drift ]]; then
     run_trials drift-old drift-new
+  elif [[ "$scenario" == --far-branch ]]; then
+    run_trials far-old far-new
   else
     run_trials return-old return-new
   fi

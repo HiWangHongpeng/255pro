@@ -31,9 +31,9 @@ def arrival_label(tag,i):
     return f'出发后 {i*SPEED} 米' if tag=='out-map' else f'距终点 {max(0,ARRIVAL-i)*SPEED} 米'
 
 
-def panel(folder, tag, i, run, label):
+def panel(folder, tag, i, run, label, *, fps=1):
     out = BytesIO()
-    screenshot(folder,tag,i).save(out,format='PNG')
+    screenshot(folder,tag,i*fps).save(out,format='PNG')
     data = b64encode(out.getvalue()).decode('ascii')
     capture = run['screen']['screens_ms'][str(i)]/1000
     return (f'<figure><figcaption>{label}</figcaption>'
@@ -41,13 +41,13 @@ def panel(folder, tag, i, run, label):
             f'<small>起播后 {capture:.3f} 秒</small></figure>')
 
 
-def gallery(folder,runs,shots,tags,initial,label):
+def gallery(folder,runs,shots,tags,initial,label,*,fps=1):
     controls,views,rules = [],[],[]
     for n in shots:
         selected = ' checked' if n==initial else ''
         controls.append(f'<input type="radio" id="at{n}" name="t"{selected}>'
                         f'<label for="at{n}">{n} 秒</label>')
-        images = ''.join(panel(folder,tag,n,runs[tag],label(tag,n)) for tag in tags)
+        images = ''.join(panel(folder,tag,n,runs[tag],label(tag,n),fps=fps) for tag in tags)
         rules.append(f'#at{n}:checked ~ #view{n}{{display:flex}}')
         views.append(f'<section id="view{n}">{images}</section>')
     return ''.join(controls)+''.join(views),''.join(rules)

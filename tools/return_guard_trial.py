@@ -60,19 +60,19 @@ def state(image,standard,unsure):
     return label(image,*standard)
 
 
-def frames(folder,tag,times,screens):
+def frames(folder,tag,times,screens,*,seconds,shots,fps):
     standard,unsure = templates(),question()
     states,missing,profile = [],[],[]
-    for i in range(SECONDS):
+    for i in range(seconds*fps):
         img = screenshot(folder,tag,i)
         states.append(state(img,standard,unsure))
         profile.append(marker(img))
         if img.getpixel((130,130))!=(255,0,0):
             missing.append(i)
-        if screens and i in SHOTS:
-            img.save(screens/f'{tag}-{i}.png')
-    return dict(states=states,profile=profile,missing_red=missing,frame_ms=times[::4],
-                screens_ms={str(i):times[4*i] for i in SHOTS})
+        if screens and i%fps==0 and i//fps in shots:
+            img.save(screens/f'{tag}-{i//fps}.png')
+    return dict(states=states,profile=profile,missing_red=missing,frame_ms=times[::4//fps],
+                screens_ms={str(i):times[4*i] for i in shots})
 
 
 def checks(tag,screen):
@@ -93,32 +93,41 @@ def checks(tag,screen):
     return issues
 
 
-def review(folder,source,screens):
+def review_pair(folder,source,screens,*,tags,seconds,plan,shots,fps,generate,validate):
+    """对照两版字段。两组以相同频率留存截图，按键日志与内存均按 4 Hz 采样。"""
+    name = tags[0].split('-')[0]+'.gpx'
+    if fps not in (1,4):
+        raise ValueError('仅支持每秒一帧或四帧')
     from tools.arrival_trial import recorded_run
     from tools.field_memory import measure
-    if (folder/'return.gpx').read_bytes()!=trajectory(source):
+    if (folder/name).read_bytes()!=generate(source):
         raise ValueError('回放输入与预设路线不符')
     if screens:
         screens.mkdir(parents=True,exist_ok=True)
     starts,runs,issues = [],{},[]
-    for tag in TAGS:
-        start,times,run = recorded_run(folder,tag,PLAN,SECONDS,issues)
+    for tag in tags:
+        start,times,run = recorded_run(folder,tag,plan,seconds,issues)
         starts.append(start)
-        run['screen'] = frames(folder,tag,times,screens)
-        issues.extend(checks(tag,run['screen']))
+        run['screen'] = frames(folder,tag,times,screens,seconds=seconds,shots=shots,fps=fps)
+        issues.extend(validate(tag,run['screen']))
         if any(not run['decoded'][k]['positive'] for k in ('heart_rate','cadence')):
             issues.append(tag+' 缺少有效心率或步频')
-        run['stored_drift_s'] = stored_drift(folder,tag,'return.gpx',76)
+        run['stored_drift_s'] = stored_drift(folder,tag,name,76)
         runs[tag] = run
     skew = max(starts)-min(starts)
     if (skew>250 or len({r['program'] for r in runs.values()})!=2 or
             len({r['decoded']['sha256'] for r in runs.values()})!=2):
         raise ValueError('起播不同步或程序与活动文件重复')
-    memory = measure(folder,TAGS,SECONDS,screens)
+    memory = measure(folder,tags,seconds,screens)
     for tag,result in memory.items():
         if result['unknown']:
             issues.append(tag+' 含未核对的内存读数')
     return dict(skew_ms=skew,runs=runs,memory=memory,issues=issues)
+
+
+def review(folder,source,screens):
+    return review_pair(folder,source,screens,tags=TAGS,seconds=SECONDS,plan=PLAN,
+                       shots=SHOTS,fps=1,generate=trajectory,validate=checks)
 
 
 if __name__=='__main__':

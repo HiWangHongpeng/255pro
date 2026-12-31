@@ -113,9 +113,12 @@ def read_schedule(path,target,*,plan=None,seconds=SECONDS):
     if ([key for key,*_ in events if key!='sample']!=list(plan) or
             any(abs(actions[key]-planned)>500 for key,planned in plan.items())):
         raise ValueError('模拟器操作顺序不符或与计划相差超过 500 毫秒')
-    if (len(stamps)!=seconds*4 or any(b<a for a,b in zip(stamps,stamps[1:]))
-            or any(abs(t-250*i-125)>1000 for i,t in enumerate(stamps))):
-        raise ValueError('采样时间异常或与计划相差超过 1 秒')
+    if len(stamps)!=seconds*4 or any(b<a for a,b in zip(stamps,stamps[1:])):
+        raise ValueError(f'{path.name} 采样条数不符或时间倒退')
+    error,index = max((abs(t-250*i-125),i) for i,t in enumerate(stamps))
+    if error>1000:
+        raise ValueError(f'{path.name} 采样时间与计划相差超过 1 秒，'
+                         f'最大偏差 {error} 毫秒，样本编号 {index}')
     return zero, actions, stamps
 
 
