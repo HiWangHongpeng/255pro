@@ -82,3 +82,28 @@ class PauseTrials(unittest.TestCase):
         split = data['before']['gaps']['map'][-1]
         self.assertEqual(split,dict(source_indices=[19,25],timer_s=6,kind='split',
                                    other_inside=[20],other_intervals_s=[1,5]))
+
+    def test_continuous(self):
+        actions = dict(pause=[],resume=[],manual=[],stop=[40])
+        self.assertTrue(trials.in_window(actions,None,40))
+        self.assertFalse(trials.in_window(actions|dict(pause=[24],resume=[35]),None,40))
+        self.assertFalse(trials.in_window(actions,24,40))
+
+    def test_repeat_archive(self):
+        data = json.loads(Path('docs/measurements/pause-recheck.json').read_text())
+        first = json.loads(Path('docs/measurements/pause-trials.json').read_text())['before']
+        self.assertEqual(data['gpx_sha256'],first['input']['sha256'])
+        hashes = set()
+        for name,pair in data['runs'].items():
+            for kind in ('map','timer'):
+                row = pair[kind]
+                hashes.add(row['sha256'])
+                self.assertEqual(row['matched'],len(row['fixes']))
+                self.assertTrue(row['timing_agrees'])
+                if name=='before':
+                    self.assertEqual(row['sha256'],first[kind]['sha256'])
+                if name=='continuous':
+                    self.assertTrue(row['continuous_as_planned'])
+                else:
+                    self.assertTrue(row['pause_pair_in_window'])
+        self.assertEqual(len(hashes),6)

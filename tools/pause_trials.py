@@ -49,6 +49,8 @@ def in_window(actions,pause_s,elapsed_s):
     if (len(actions['stop'])!=1 or abs(actions['stop'][0]-40)>2 or
         abs(elapsed_s-40)>2 or actions['manual']):
         raise ValueError('停止时间、活动时长或手动圈不符合试验安排，请从零重新回放')
+    if pause_s is None:
+        return not actions['pause'] and not actions['resume']
     return (len(actions['pause'])==len(actions['resume'])==1 and
             abs(actions['pause'][0]-pause_s)<=2 and abs(actions['resume'][0]-pause_s-11)<=2)
 
@@ -68,6 +70,8 @@ def review(path,pause_s,track):
                 pause_pair_in_window=paired,distance_m=fit['distance_m'],
                 replay=fit['replay'],positive_hr=decoded['heart_rate']['positive'],
                 gps_samples=fit['timer_gps'],max_gap_s=fit['max_gap_s'])
+    if pause_s is None:
+        result['continuous_as_planned'] = result.pop('pause_pair_in_window')
     if track.name=='stress.gpx':
         # 密集跳点特意按序另算一次，保留原始按秒误差，禁止以重排消除偏差。
         from tools.activity_fit import read_activity, reference_points
@@ -120,12 +124,36 @@ def report(source,folder):
     return pairs
 
 
+def recheck(source,folder):
+    """重放同一个跳点，分别重复原暂停操作和全程计时。"""
+    from tools.replay_gaps import playback, report as match_report
+    track = source/'pause-mile.gpx'
+    digest = hashlib.sha256(track.read_bytes()).hexdigest()
+    if digest!='0f406fd63ae6f788e4ab47c64af7a23ec63827a3e3c8e0850c75bf9b3a2b124e':
+        raise ValueError('回放路线版本不符，请先运行 python -m tools.pause_trials')
+    route = playback(track)
+    cases = {name:(track.name,pause) for name,pause in [('before',24),('repeat1',24),('continuous',None)]}
+    pairs = summarize(folder,cases,source)
+    for name,pair in pairs.items():
+        paths = [folder/f'{name}-{kind}.fit' for kind in ('map','timer')]
+        for kind,path in zip(('map','timer'),paths):
+            detail = match_report(path,route,timeline=True)
+            pair[kind]['fixes'] = detail['fixes']
+            pair[kind]['matched'] = detail['matched']
+        pair['gaps'] = paired_gaps(track,*paths)
+    return dict(gpx_sha256=digest,runs=pairs)
+
+
 if __name__=='__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--source',type=Path,default=Path('build/hk'))
-    parser.add_argument('--review',type=Path,help='存放各组 map 和 timer FIT 文件的目录')
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument('--recheck',type=Path,help='复测第 19 至 25 秒间隙的三组 FIT 目录')
+    mode.add_argument('--review',type=Path,help='存放各组 map 和 timer FIT 文件的目录')
     args = parser.parse_args()
-    if args.review:
+    if args.recheck:
+        print(json.dumps(recheck(args.source,args.recheck),ensure_ascii=False,indent=2))
+    elif args.review:
         print(json.dumps(report(args.source,args.review),ensure_ascii=False,indent=2))
     else:
         print('第 18 秒位置变化量（米）',generate(args.source))

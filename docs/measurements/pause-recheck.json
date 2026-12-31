@@ -1,0 +1,662 @@
+{
+  "gpx_sha256": "0f406fd63ae6f788e4ab47c64af7a23ec63827a3e3c8e0850c75bf9b3a2b124e",
+  "runs": {
+    "before": {
+      "map": {
+        "sha256": "7e074425231b2e704ba66273add0774a5d258570c6a571b702eabc745ce32c79",
+        "timing_agrees": true,
+        "timer_events": 4,
+        "actions": {
+          "pause": [
+            25.0
+          ],
+          "resume": [
+            35.0
+          ],
+          "manual": [],
+          "distance": [
+            18.0
+          ],
+          "stop": [
+            41.0
+          ]
+        },
+        "issues": [],
+        "elapsed_s": 40.747,
+        "timer_s": 30.73,
+        "paused_s": 10.017,
+        "pause_pair_in_window": true,
+        "distance_m": 1920.96,
+        "replay": {
+          "compared": 10,
+          "outside": 0,
+          "p95_m": 0.01,
+          "max_m": 0.01,
+          "over_30m": 0
+        },
+        "positive_hr": 0,
+        "gps_samples": 10,
+        "max_gap_s": 7.0,
+        "fixes": [
+          [
+            0.0,
+            0
+          ],
+          [
+            1.0,
+            1
+          ],
+          [
+            3.0,
+            3
+          ],
+          [
+            10.0,
+            10
+          ],
+          [
+            15.0,
+            15
+          ],
+          [
+            18.0,
+            18
+          ],
+          [
+            19.0,
+            19
+          ],
+          [
+            25.0,
+            25
+          ],
+          [
+            35.0,
+            35
+          ],
+          [
+            37.0,
+            37
+          ]
+        ],
+        "matched": 10
+      },
+      "timer": {
+        "sha256": "dd935de26a9fcb612fa44e325980f0ddf03bcc9a491c117cc7c63054d075c23f",
+        "timing_agrees": true,
+        "timer_events": 4,
+        "actions": {
+          "pause": [
+            25.0
+          ],
+          "resume": [
+            35.0
+          ],
+          "manual": [],
+          "distance": [
+            18.0
+          ],
+          "stop": [
+            40.0
+          ]
+        },
+        "issues": [],
+        "elapsed_s": 40.738,
+        "timer_s": 30.738,
+        "paused_s": 10.0,
+        "pause_pair_in_window": true,
+        "distance_m": 1920.96,
+        "replay": {
+          "compared": 12,
+          "outside": 0,
+          "p95_m": 0.01,
+          "max_m": 0.01,
+          "over_30m": 0
+        },
+        "positive_hr": 0,
+        "gps_samples": 12,
+        "max_gap_s": 7.0,
+        "fixes": [
+          [
+            0.0,
+            0
+          ],
+          [
+            1.0,
+            1
+          ],
+          [
+            3.0,
+            3
+          ],
+          [
+            10.0,
+            10
+          ],
+          [
+            15.0,
+            15
+          ],
+          [
+            18.0,
+            18
+          ],
+          [
+            19.0,
+            19
+          ],
+          [
+            20.0,
+            20
+          ],
+          [
+            25.0,
+            25
+          ],
+          [
+            35.0,
+            35
+          ],
+          [
+            37.0,
+            37
+          ],
+          [
+            40.0,
+            40
+          ]
+        ],
+        "matched": 12
+      },
+      "gaps": {
+        "map": [
+          {
+            "source_indices": [
+              3,
+              10
+            ],
+            "timer_s": 7.0,
+            "kind": "shared",
+            "other_inside": [],
+            "other_intervals_s": [
+              7.0
+            ]
+          },
+          {
+            "source_indices": [
+              19,
+              25
+            ],
+            "timer_s": 6.0,
+            "kind": "split",
+            "other_inside": [
+              20
+            ],
+            "other_intervals_s": [
+              1.0,
+              5.0
+            ]
+          }
+        ],
+        "timer": [
+          {
+            "source_indices": [
+              3,
+              10
+            ],
+            "timer_s": 7.0,
+            "kind": "shared",
+            "other_inside": [],
+            "other_intervals_s": [
+              7.0
+            ]
+          }
+        ]
+      }
+    },
+    "repeat1": {
+      "map": {
+        "sha256": "cbd189e1231493f111c18b8a1b5463e8b2cc7123b1c795686414d4534b58bbb7",
+        "timing_agrees": true,
+        "timer_events": 4,
+        "actions": {
+          "pause": [
+            26.0
+          ],
+          "resume": [
+            37.0
+          ],
+          "manual": [],
+          "distance": [
+            18.0
+          ],
+          "stop": [
+            42.0
+          ]
+        },
+        "issues": [],
+        "elapsed_s": 40.768,
+        "timer_s": 30.679,
+        "paused_s": 10.089,
+        "pause_pair_in_window": true,
+        "distance_m": 1921.09,
+        "replay": {
+          "compared": 10,
+          "outside": 0,
+          "p95_m": 3.0,
+          "max_m": 3.0,
+          "over_30m": 0
+        },
+        "positive_hr": 0,
+        "gps_samples": 10,
+        "max_gap_s": 7.0,
+        "fixes": [
+          [
+            0.0,
+            0
+          ],
+          [
+            1.0,
+            1
+          ],
+          [
+            3.0,
+            3
+          ],
+          [
+            10.0,
+            10
+          ],
+          [
+            15.0,
+            15
+          ],
+          [
+            18.0,
+            18
+          ],
+          [
+            19.0,
+            19
+          ],
+          [
+            26.0,
+            26
+          ],
+          [
+            37.0,
+            36
+          ],
+          [
+            39.0,
+            38
+          ]
+        ],
+        "matched": 10
+      },
+      "timer": {
+        "sha256": "5540565598691030374675d3bdf06ba5ce908537d5c2c9820dc1f833e3d309a1",
+        "timing_agrees": true,
+        "timer_events": 4,
+        "actions": {
+          "pause": [
+            26.0
+          ],
+          "resume": [
+            36.0
+          ],
+          "manual": [],
+          "distance": [
+            19.0
+          ],
+          "stop": [
+            41.0
+          ]
+        },
+        "issues": [],
+        "elapsed_s": 41.039,
+        "timer_s": 31.039,
+        "paused_s": 10.0,
+        "pause_pair_in_window": true,
+        "distance_m": 1920.96,
+        "replay": {
+          "compared": 10,
+          "outside": 0,
+          "p95_m": 3.01,
+          "max_m": 3.01,
+          "over_30m": 0
+        },
+        "positive_hr": 0,
+        "gps_samples": 10,
+        "max_gap_s": 7.0,
+        "fixes": [
+          [
+            2.0,
+            1
+          ],
+          [
+            4.0,
+            3
+          ],
+          [
+            11.0,
+            10
+          ],
+          [
+            16.0,
+            15
+          ],
+          [
+            19.0,
+            18
+          ],
+          [
+            20.0,
+            19
+          ],
+          [
+            26.0,
+            25
+          ],
+          [
+            36.0,
+            35
+          ],
+          [
+            38.0,
+            37
+          ],
+          [
+            41.0,
+            40
+          ]
+        ],
+        "matched": 10
+      },
+      "gaps": {
+        "map": [
+          {
+            "source_indices": [
+              3,
+              10
+            ],
+            "timer_s": 7.0,
+            "kind": "shared",
+            "other_inside": [],
+            "other_intervals_s": [
+              7.0
+            ]
+          },
+          {
+            "source_indices": [
+              19,
+              26
+            ],
+            "timer_s": 7.0,
+            "kind": "unresolved"
+          }
+        ],
+        "timer": [
+          {
+            "source_indices": [
+              3,
+              10
+            ],
+            "timer_s": 7.0,
+            "kind": "shared",
+            "other_inside": [],
+            "other_intervals_s": [
+              7.0
+            ]
+          },
+          {
+            "source_indices": [
+              19,
+              25
+            ],
+            "timer_s": 6.0,
+            "kind": "unresolved"
+          }
+        ]
+      }
+    },
+    "continuous": {
+      "map": {
+        "sha256": "715c42e81c14abaea10e2c712ff47314c67578a37a9e47fc71b99cdecfe4000e",
+        "timing_agrees": true,
+        "timer_events": 2,
+        "actions": {
+          "pause": [],
+          "resume": [],
+          "manual": [],
+          "distance": [
+            18.0
+          ],
+          "stop": [
+            40.0
+          ]
+        },
+        "issues": [],
+        "elapsed_s": 40.093,
+        "timer_s": 40.093,
+        "paused_s": 0.0,
+        "distance_m": 1949.96,
+        "replay": {
+          "compared": 11,
+          "outside": 0,
+          "p95_m": 0.01,
+          "max_m": 0.01,
+          "over_30m": 0
+        },
+        "positive_hr": 0,
+        "gps_samples": 11,
+        "max_gap_s": 7.0,
+        "continuous_as_planned": true,
+        "fixes": [
+          [
+            0.0,
+            0
+          ],
+          [
+            1.0,
+            1
+          ],
+          [
+            3.0,
+            3
+          ],
+          [
+            10.0,
+            10
+          ],
+          [
+            15.0,
+            15
+          ],
+          [
+            18.0,
+            18
+          ],
+          [
+            19.0,
+            19
+          ],
+          [
+            26.0,
+            26
+          ],
+          [
+            33.0,
+            33
+          ],
+          [
+            34.0,
+            34
+          ],
+          [
+            35.0,
+            35
+          ]
+        ],
+        "matched": 11
+      },
+      "timer": {
+        "sha256": "dc4ea5ab85b66a19af51000b02e6c056547a045f1b48010f98fe222b6c64e1d2",
+        "timing_agrees": true,
+        "timer_events": 2,
+        "actions": {
+          "pause": [],
+          "resume": [],
+          "manual": [],
+          "distance": [
+            18.0
+          ],
+          "stop": [
+            40.0
+          ]
+        },
+        "issues": [],
+        "elapsed_s": 40.022,
+        "timer_s": 40.022,
+        "paused_s": 0.0,
+        "distance_m": 1949.96,
+        "replay": {
+          "compared": 11,
+          "outside": 0,
+          "p95_m": 0.01,
+          "max_m": 0.01,
+          "over_30m": 0
+        },
+        "positive_hr": 0,
+        "gps_samples": 11,
+        "max_gap_s": 7.0,
+        "continuous_as_planned": true,
+        "fixes": [
+          [
+            0.0,
+            0
+          ],
+          [
+            1.0,
+            1
+          ],
+          [
+            3.0,
+            3
+          ],
+          [
+            10.0,
+            10
+          ],
+          [
+            15.0,
+            15
+          ],
+          [
+            18.0,
+            18
+          ],
+          [
+            19.0,
+            19
+          ],
+          [
+            26.0,
+            26
+          ],
+          [
+            33.0,
+            33
+          ],
+          [
+            34.0,
+            34
+          ],
+          [
+            35.0,
+            35
+          ]
+        ],
+        "matched": 11
+      },
+      "gaps": {
+        "map": [
+          {
+            "source_indices": [
+              3,
+              10
+            ],
+            "timer_s": 7.0,
+            "kind": "shared",
+            "other_inside": [],
+            "other_intervals_s": [
+              7.0
+            ]
+          },
+          {
+            "source_indices": [
+              19,
+              26
+            ],
+            "timer_s": 7.0,
+            "kind": "shared",
+            "other_inside": [],
+            "other_intervals_s": [
+              7.0
+            ]
+          },
+          {
+            "source_indices": [
+              26,
+              33
+            ],
+            "timer_s": 7.0,
+            "kind": "shared",
+            "other_inside": [],
+            "other_intervals_s": [
+              7.0
+            ]
+          }
+        ],
+        "timer": [
+          {
+            "source_indices": [
+              3,
+              10
+            ],
+            "timer_s": 7.0,
+            "kind": "shared",
+            "other_inside": [],
+            "other_intervals_s": [
+              7.0
+            ]
+          },
+          {
+            "source_indices": [
+              19,
+              26
+            ],
+            "timer_s": 7.0,
+            "kind": "shared",
+            "other_inside": [],
+            "other_intervals_s": [
+              7.0
+            ]
+          },
+          {
+            "source_indices": [
+              26,
+              33
+            ],
+            "timer_s": 7.0,
+            "kind": "shared",
+            "other_inside": [],
+            "other_intervals_s": [
+              7.0
+            ]
+          }
+        ]
+      }
+    }
+  }
+}
