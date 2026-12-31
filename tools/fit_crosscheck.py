@@ -59,7 +59,7 @@ def decode_checked(path):
         convert_datetimes_to_dates=False,convert_types_to_strings=False)
     if errors:
         raise ValueError(f'Garmin FIT SDK 报告 {len(errors)} 个解码错误')
-    messages,events = decode_activity(data)
+    messages,events = decode_activity(data,compact=True)
     check_timing(decoded,messages)
     check_source_fields(decoded,messages)
     records = [m for m in messages if m.name=='record']

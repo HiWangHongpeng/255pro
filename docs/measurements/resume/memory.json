@@ -1,0 +1,18 @@
+{
+  "source": "synthetic",
+  "input_sha256": "fdc8d6a0d7f306a7d2fcbb456a67fbe5812d739f163efe63d51e17cd5fbd10e6",
+  "linux_repeat": [
+    {
+      "mode": "full",
+      "elapsed_s": 64.895,
+      "peak_rss_kib": 1369728,
+      "report_sha256": "4b1dd645169245a913e41ae2af84bf3da0b007c87997b12e35dd3c5cca4b1f50"
+    },
+    {
+      "mode": "compact",
+      "elapsed_s": 37.36,
+      "peak_rss_kib": 43212,
+      "report_sha256": "4b1dd645169245a913e41ae2af84bf3da0b007c87997b12e35dd3c5cca4b1f50"
+    }
+  ]
+}

@@ -1,6 +1,6 @@
 """读入单活动 FIT，核对原厂计时事件并统计计时期间的位置、心率和步频间隙。依赖 fit-tool==0.10.0。"""
 import argparse
-from collections import Counter
+from collections import Counter, namedtuple
 import json
 import math
 import xml.etree.ElementTree as ET
@@ -99,13 +99,37 @@ def replay_stats(fixes,start,route):
                 max_m=round(max(errors),2),over_30m=sum(e>30 for e in errors))
 
 
-def decode_activity(data):
+_Sample = namedtuple('_Sample', 'timestamp position_lat position_long distance heart_rate cadence name',
+                     defaults=('record',))
+
+
+def _compact_messages(data):
+    """用于分段复核和双解码校验。读完一条 record 后只保留复核所需值。"""
+    from fit_tool.fit_file import FitFile
+    from io import BytesIO
+
+    stream = BytesIO(data)
+    for row in FitFile.iter_stream(stream):
+        if row.is_definition:
+            continue
+        m = row.message
+        if m.name=='record':
+            yield _Sample(m.timestamp,m.position_lat,m.position_long,m.distance,m.heart_rate,m.cadence)
+        else:
+            yield m
+    # 流式接口只解码首个 FIT 段。不得静默忽略附加的活动或尾部数据。
+    if stream.tell()!=len(data):
+        raise ValueError('单次活动后存在额外 FIT 段或尾部数据')
+
+
+def decode_activity(data, *, compact=False):
     """校验并解码单次活动。时间窗由调用方另行严格核验。"""
     from fit_tool.fit_file import FitFile
     from fit_tool.utils.crc import crc16
     if len(data)<14 or crc16(data)!=0:
         raise ValueError('FIT CRC 校验失败')
-    messages = [r.message for r in FitFile.from_bytes(data).records if not r.is_definition]
+    messages = (list(_compact_messages(data)) if compact else
+                [r.message for r in FitFile.from_bytes(data).records if not r.is_definition])
     sessions = [m for m in messages if m.name=='session']
     if len(sessions)!=1 or sum(m.name=='activity' for m in messages)!=1:
         raise ValueError('仅支持包含一个 session 的单次活动')
@@ -113,9 +137,9 @@ def decode_activity(data):
     return messages,events
 
 
-def read_activity(path):
+def read_activity(path, *, compact=False):
     data = path.read_bytes()
-    messages,events = decode_activity(data)
+    messages,events = decode_activity(data,compact=compact)
     return len(data),messages,events,timer_windows(events)
 
 
@@ -158,6 +182,40 @@ def recording_seconds(records,windows):
                 recorded_without_hr_s=sum(not hr for gps,hr in observed.values()),
                 duplicate_records=active-boundary-len(observed),boundary_records=boundary,
                 outside_records=len(records)-active)
+
+
+def timer_segments(active, windows):
+    """逐段核对计时内的记录和定位，不会把暂停两侧的空档拼在一起。"""
+    from bisect import bisect_left, bisect_right
+
+    origin = windows[0][0]
+    # 同秒重复写入只占一个格。即使另有记录没有位置，也保留已写入的定位。
+    seconds = {}
+    for row in active:
+        valid = row.position_lat is not None and row.position_long is not None
+        if valid or row.timestamp not in seconds:
+            seconds[row.timestamp] = 'P' if valid else 'R'
+    times = list(seconds)
+    result = []
+    for i,(start,end) in enumerate(windows):
+        inside = times[bisect_left(times,start):bisect_right(times,end)]
+        fixes = [t for t in inside if seconds[t]=='P']
+        # 计时边界仅供计算到首末定位的时长。没有任何定位时首尾等待均未知。
+        ticks = [start,*fixes,end]
+        gaps = [(b-a)/1000 for a,b in zip(ticks,ticks[1:])]
+        limit = min(12,(end-start)//1000)
+        def strip(left):
+            return ''.join(seconds.get(left+j*1000,'-') for j in range(limit+1))
+
+        result.append(dict(window=i+1,start_s=(start-origin)/1000,end_s=(end-origin)/1000,
+                           record_seconds=len(inside),position_seconds=len(fixes),
+                           first_delay_s=(fixes[0]-start)/1000 if fixes else None,
+                           last_delay_s=(end-fixes[-1])/1000 if fixes else None,
+                           max_gap_s=max(gaps),over_5s=sum(g>5 for g in gaps),
+                           start_strip=strip(start),end_strip=strip(end-limit*1000),
+                           shared_start=bool(i and windows[i-1][1]==start),
+                           shared_end=i+1<len(windows) and windows[i+1][0]==end))
+    return result
 
 
 def position_gaps(active, windows):
@@ -513,7 +571,7 @@ def finish_summary(active,laps,session,stop,marker=None):
 
 
 def inspect(path,markers=None,replay=None,prefix=None,after=None,*,source_batch=None,losses=(),capture=None):
-    size,messages,events,windows = read_activity(path)
+    size,messages,events,windows = read_activity(path,compact=True)
     lap_records = [m for m in messages if m.name=='lap']
     laps = [m.lap_trigger for m in lap_records]
     records = [m for m in messages if m.name=='record']
@@ -537,6 +595,7 @@ def inspect(path,markers=None,replay=None,prefix=None,after=None,*,source_batch=
     active = list(timed_records(records,windows))
     if capture is not None:
         capture(active,windows)
+    result['timer_segments'] = timer_segments(active,windows)
     result['position_gaps'] = position_gaps(active,windows)
     result['gap_context'] = gap_context(result['position_gaps'],windows,times,losses)
     result['distance_m'] = session.total_distance

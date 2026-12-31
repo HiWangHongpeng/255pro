@@ -10,6 +10,8 @@
 
 [技术研究](docs/research.md) · [路线图](ROADMAP.md) · [验证记录](PROGRESS.md)
 
+[暂停与恢复对照](docs/resume.md) · 四份模拟器 FIT 中都出现过 6 秒定位间隔。用[离线分段页](docs/outdoor.md#分开查看每个计时段)查看每段首尾记录。
+
 [原厂 FIT 终点核对](docs/laps.md) · 对照末条定位、每圈终点和活动摘要，支持用实测 GPX 检查 30 米偏差。
 
 [离线现场记录页](docs/observer.html) · [使用与复核](docs/observer.md) · 观察员可独立记录分圈、暂停、恢复、停止和保存，再与同名 FIT 逐项核对。请先下载 HTML 到本地。

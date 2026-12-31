@@ -39,7 +39,7 @@ def source_second(elapsed,stalls):
 def report(path, route, *, timeline=False, stalls=(), explain=False, sequence=False):
     """stalls 是从计时启动起算的 GPX 停播时段，独立于活动暂停。"""
     summary = inspect(path)
-    _, messages, _, windows = read_activity(path)
+    _, messages, _, windows = read_activity(path,compact=True)
     previous = 0
     for lo,hi in stalls:
         if not previous<=lo<hi<=(windows[-1][1]-windows[0][0])/1000:

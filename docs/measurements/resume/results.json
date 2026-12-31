@@ -1,0 +1,1774 @@
+{
+  "input_sha256": "42cbc22cfeeafbbeea62137b5d3b2e8fc340c14054f722d7e72af35cd2c2d08a",
+  "trials": {
+    "one-map": {
+      "decoded": {
+        "sha256": "54e2e7eb11adac6c869792c2911e6c573492a9b13dcf1d9db18321cdbd52e971",
+        "records": 34,
+        "laps": 2,
+        "timer_events": 4,
+        "pauses": 1,
+        "timing_agrees": true,
+        "issues": [],
+        "actions": {
+          "pause": [
+            16.0
+          ],
+          "resume": [
+            36.0
+          ],
+          "manual": [
+            65.0
+          ],
+          "distance": [],
+          "stop": [
+            119.0
+          ]
+        },
+        "heart_rate": {
+          "present": 0,
+          "positive": 0
+        },
+        "cadence": {
+          "present": 0,
+          "positive": 0
+        }
+      },
+      "commands_ms": {
+        "start": 25,
+        "play": 257,
+        "pause1": 15026,
+        "resume1": 36020,
+        "lap": 65044,
+        "stop": 119058,
+        "save": 119352
+      },
+      "operations": {
+        "tolerance_s": 2,
+        "matched": [
+          {
+            "kind": "pause",
+            "observed_s": 15.001,
+            "fit_s": 16.0
+          },
+          {
+            "kind": "resume",
+            "observed_s": 35.995,
+            "fit_s": 36.0
+          },
+          {
+            "kind": "manual",
+            "observed_s": 65.019,
+            "fit_s": 65.0
+          },
+          {
+            "kind": "stop",
+            "observed_s": 119.033,
+            "fit_s": 119.0
+          }
+        ],
+        "missing": [],
+        "extra": []
+      },
+      "clock": {
+        "observed": {
+          "elapsed_s": 119.033,
+          "paused_s": 20.994,
+          "timer_s": 98.039,
+          "pauses_s": [
+            20.994
+          ]
+        },
+        "events": {
+          "elapsed_s": 119.0,
+          "paused_s": 20.0,
+          "timer_s": 99.0,
+          "pauses_s": [
+            20.0
+          ]
+        },
+        "summary": {
+          "elapsed_s": 119.032,
+          "timer_s": 99.032,
+          "paused_s": 20.0
+        },
+        "summary_minus_observed": {
+          "elapsed_s": -0.001,
+          "paused_s": -0.994,
+          "timer_s": 0.993
+        },
+        "summary_minus_events": {
+          "elapsed_s": 0.032,
+          "paused_s": 0.0,
+          "timer_s": 0.032
+        },
+        "pause_deltas_s": [
+          -0.994
+        ],
+        "outside_tolerance": []
+      },
+      "issues": [
+        "活动摘要终点只与较早一圈重合"
+      ],
+      "matched": 34,
+      "unresolved": [],
+      "gaps": [
+        {
+          "start_s": 91.0,
+          "end_s": 97.0,
+          "timer_s": 6.0,
+          "paused_s": 0.0,
+          "records_inside": 0,
+          "heart_inside": 0,
+          "cadence_inside": 0,
+          "source_indices": [
+            91,
+            97
+          ],
+          "source_span_s": 6,
+          "timer_minus_source_s": 0.0
+        },
+        {
+          "start_s": 97.0,
+          "end_s": 103.0,
+          "timer_s": 6.0,
+          "paused_s": 0.0,
+          "records_inside": 0,
+          "heart_inside": 0,
+          "cadence_inside": 0,
+          "source_indices": [
+            97,
+            103
+          ],
+          "source_span_s": 6,
+          "timer_minus_source_s": 0.0
+        },
+        {
+          "start_s": 103.0,
+          "end_s": 109.0,
+          "timer_s": 6.0,
+          "paused_s": 0.0,
+          "records_inside": 0,
+          "heart_inside": 0,
+          "cadence_inside": 0,
+          "source_indices": [
+            103,
+            109
+          ],
+          "source_span_s": 6,
+          "timer_minus_source_s": 0.0
+        },
+        {
+          "start_s": 109.0,
+          "end_s": 115.0,
+          "timer_s": 6.0,
+          "paused_s": 0.0,
+          "records_inside": 0,
+          "heart_inside": 0,
+          "cadence_inside": 0,
+          "source_indices": [
+            109,
+            115
+          ],
+          "source_span_s": 6,
+          "timer_minus_source_s": 0.0
+        }
+      ],
+      "fixes": [
+        [
+          0.0,
+          0
+        ],
+        [
+          1.0,
+          1
+        ],
+        [
+          2.0,
+          2
+        ],
+        [
+          5.0,
+          5
+        ],
+        [
+          8.0,
+          8
+        ],
+        [
+          11.0,
+          11
+        ],
+        [
+          14.0,
+          14
+        ],
+        [
+          16.0,
+          16
+        ],
+        [
+          36.0,
+          36
+        ],
+        [
+          39.0,
+          39
+        ],
+        [
+          42.0,
+          42
+        ],
+        [
+          45.0,
+          45
+        ],
+        [
+          46.0,
+          46
+        ],
+        [
+          48.0,
+          48
+        ],
+        [
+          50.0,
+          50
+        ],
+        [
+          53.0,
+          53
+        ],
+        [
+          54.0,
+          54
+        ],
+        [
+          57.0,
+          57
+        ],
+        [
+          60.0,
+          60
+        ],
+        [
+          63.0,
+          63
+        ],
+        [
+          65.0,
+          65
+        ],
+        [
+          68.0,
+          68
+        ],
+        [
+          71.0,
+          71
+        ],
+        [
+          74.0,
+          74
+        ],
+        [
+          77.0,
+          77
+        ],
+        [
+          80.0,
+          80
+        ],
+        [
+          83.0,
+          83
+        ],
+        [
+          86.0,
+          86
+        ],
+        [
+          89.0,
+          89
+        ],
+        [
+          91.0,
+          91
+        ],
+        [
+          97.0,
+          97
+        ],
+        [
+          103.0,
+          103
+        ],
+        [
+          109.0,
+          109
+        ],
+        [
+          115.0,
+          115
+        ]
+      ],
+      "timer_segments": [
+        {
+          "window": 1,
+          "start_s": 0.0,
+          "end_s": 16.0,
+          "record_seconds": 8,
+          "position_seconds": 8,
+          "first_delay_s": 0.0,
+          "last_delay_s": 0.0,
+          "max_gap_s": 3.0,
+          "over_5s": 0,
+          "start_strip": "PPP--P--P--P-",
+          "end_strip": "-P--P--P--P-P",
+          "shared_start": false,
+          "shared_end": false
+        },
+        {
+          "window": 2,
+          "start_s": 36.0,
+          "end_s": 119.0,
+          "record_seconds": 26,
+          "position_seconds": 26,
+          "first_delay_s": 0.0,
+          "last_delay_s": 4.0,
+          "max_gap_s": 6.0,
+          "over_5s": 4,
+          "start_strip": "P--P--P--PP-P",
+          "end_strip": "--P-----P----",
+          "shared_start": false,
+          "shared_end": false
+        }
+      ],
+      "timer_gps": 34,
+      "over_5s": 4,
+      "lap_check": {
+        "declared": 2,
+        "observed": 2,
+        "count_ok": true,
+        "ordered": true,
+        "timer_s_delta": 0.0,
+        "timer_s_ok": true,
+        "distance_m_delta": 0.01,
+        "distance_m_ok": true
+      },
+      "recording_seconds": {
+        "interior_s": 97,
+        "recorded_s": 31,
+        "missing_record_s": 66,
+        "recorded_without_position_s": 0,
+        "recorded_without_hr_s": 31,
+        "duplicate_records": 0,
+        "boundary_records": 3,
+        "outside_records": 0
+      },
+      "finish": {
+        "lap_minus_stop_s": 0.0,
+        "session_minus_stop_s": 0.0,
+        "distance_after_fix_m": 11.5,
+        "record_to_lap_m": 11.02,
+        "record_to_session_m": 281.1,
+        "lap_to_session_m": 290.61,
+        "first_lap_to_session_m": 0.0
+      },
+      "distance_m": 714.16,
+      "compare_field": [
+        {
+          "source_indices": [
+            91,
+            97
+          ],
+          "timer_s": 6.0,
+          "kind": "shared",
+          "other_inside": [],
+          "other_intervals_s": [
+            6.0
+          ]
+        },
+        {
+          "source_indices": [
+            97,
+            103
+          ],
+          "timer_s": 6.0,
+          "kind": "shared",
+          "other_inside": [],
+          "other_intervals_s": [
+            6.0
+          ]
+        },
+        {
+          "source_indices": [
+            103,
+            109
+          ],
+          "timer_s": 6.0,
+          "kind": "shared",
+          "other_inside": [],
+          "other_intervals_s": [
+            6.0
+          ]
+        },
+        {
+          "source_indices": [
+            109,
+            115
+          ],
+          "timer_s": 6.0,
+          "kind": "shared",
+          "other_inside": [],
+          "other_intervals_s": [
+            6.0
+          ]
+        }
+      ],
+      "compare_pause": [
+        {
+          "source_indices": [
+            91,
+            97
+          ],
+          "timer_s": 6.0,
+          "kind": "unresolved"
+        },
+        {
+          "source_indices": [
+            97,
+            103
+          ],
+          "timer_s": 6.0,
+          "kind": "unresolved"
+        },
+        {
+          "source_indices": [
+            103,
+            109
+          ],
+          "timer_s": 6.0,
+          "kind": "shared",
+          "other_inside": [],
+          "other_intervals_s": [
+            6.0
+          ]
+        },
+        {
+          "source_indices": [
+            109,
+            115
+          ],
+          "timer_s": 6.0,
+          "kind": "shared",
+          "other_inside": [],
+          "other_intervals_s": [
+            6.0
+          ]
+        }
+      ]
+    },
+    "one-control": {
+      "decoded": {
+        "sha256": "564585248e9244420b7b95524d939f27d14858775a992f8e30b72494d3285870",
+        "records": 36,
+        "laps": 2,
+        "timer_events": 4,
+        "pauses": 1,
+        "timing_agrees": true,
+        "issues": [],
+        "actions": {
+          "pause": [
+            16.0
+          ],
+          "resume": [
+            36.0
+          ],
+          "manual": [
+            65.0
+          ],
+          "distance": [],
+          "stop": [
+            119.0
+          ]
+        },
+        "heart_rate": {
+          "present": 0,
+          "positive": 0
+        },
+        "cadence": {
+          "present": 0,
+          "positive": 0
+        }
+      },
+      "commands_ms": {
+        "start": 30,
+        "play": 269,
+        "pause1": 15019,
+        "resume1": 36003,
+        "lap": 65041,
+        "stop": 119056,
+        "save": 119361
+      },
+      "operations": {
+        "tolerance_s": 2,
+        "matched": [
+          {
+            "kind": "pause",
+            "observed_s": 14.989,
+            "fit_s": 16.0
+          },
+          {
+            "kind": "resume",
+            "observed_s": 35.973,
+            "fit_s": 36.0
+          },
+          {
+            "kind": "manual",
+            "observed_s": 65.011,
+            "fit_s": 65.0
+          },
+          {
+            "kind": "stop",
+            "observed_s": 119.026,
+            "fit_s": 119.0
+          }
+        ],
+        "missing": [],
+        "extra": []
+      },
+      "clock": {
+        "observed": {
+          "elapsed_s": 119.026,
+          "paused_s": 20.984,
+          "timer_s": 98.042,
+          "pauses_s": [
+            20.984
+          ]
+        },
+        "events": {
+          "elapsed_s": 119.0,
+          "paused_s": 20.0,
+          "timer_s": 99.0,
+          "pauses_s": [
+            20.0
+          ]
+        },
+        "summary": {
+          "elapsed_s": 119.021,
+          "timer_s": 99.022,
+          "paused_s": 19.999
+        },
+        "summary_minus_observed": {
+          "elapsed_s": -0.005,
+          "paused_s": -0.985,
+          "timer_s": 0.98
+        },
+        "summary_minus_events": {
+          "elapsed_s": 0.021,
+          "paused_s": -0.001,
+          "timer_s": 0.022
+        },
+        "pause_deltas_s": [
+          -0.984
+        ],
+        "outside_tolerance": []
+      },
+      "issues": [
+        "活动摘要终点只与较早一圈重合"
+      ],
+      "matched": 35,
+      "unresolved": [],
+      "gaps": [
+        {
+          "start_s": 92.0,
+          "end_s": 98.0,
+          "timer_s": 6.0,
+          "paused_s": 0.0,
+          "records_inside": 0,
+          "heart_inside": 0,
+          "cadence_inside": 0,
+          "source_indices": [
+            91,
+            97
+          ],
+          "source_span_s": 6,
+          "timer_minus_source_s": 0.0
+        },
+        {
+          "start_s": 98.0,
+          "end_s": 104.0,
+          "timer_s": 6.0,
+          "paused_s": 0.0,
+          "records_inside": 0,
+          "heart_inside": 0,
+          "cadence_inside": 0,
+          "source_indices": [
+            97,
+            103
+          ],
+          "source_span_s": 6,
+          "timer_minus_source_s": 0.0
+        },
+        {
+          "start_s": 104.0,
+          "end_s": 110.0,
+          "timer_s": 6.0,
+          "paused_s": 0.0,
+          "records_inside": 0,
+          "heart_inside": 0,
+          "cadence_inside": 0,
+          "source_indices": [
+            103,
+            109
+          ],
+          "source_span_s": 6,
+          "timer_minus_source_s": 0.0
+        },
+        {
+          "start_s": 110.0,
+          "end_s": 116.0,
+          "timer_s": 6.0,
+          "paused_s": 0.0,
+          "records_inside": 0,
+          "heart_inside": 0,
+          "cadence_inside": 0,
+          "source_indices": [
+            109,
+            115
+          ],
+          "source_span_s": 6,
+          "timer_minus_source_s": 0.0
+        }
+      ],
+      "fixes": [
+        [
+          2.0,
+          1
+        ],
+        [
+          3.0,
+          2
+        ],
+        [
+          6.0,
+          5
+        ],
+        [
+          9.0,
+          8
+        ],
+        [
+          12.0,
+          11
+        ],
+        [
+          15.0,
+          14
+        ],
+        [
+          16.0,
+          15
+        ],
+        [
+          36.0,
+          35
+        ],
+        [
+          39.0,
+          38
+        ],
+        [
+          42.0,
+          41
+        ],
+        [
+          45.0,
+          44
+        ],
+        [
+          47.0,
+          46
+        ],
+        [
+          49.0,
+          48
+        ],
+        [
+          51.0,
+          50
+        ],
+        [
+          54.0,
+          53
+        ],
+        [
+          55.0,
+          54
+        ],
+        [
+          58.0,
+          57
+        ],
+        [
+          61.0,
+          60
+        ],
+        [
+          64.0,
+          63
+        ],
+        [
+          65.0,
+          64
+        ],
+        [
+          66.0,
+          65
+        ],
+        [
+          69.0,
+          68
+        ],
+        [
+          72.0,
+          71
+        ],
+        [
+          75.0,
+          74
+        ],
+        [
+          78.0,
+          77
+        ],
+        [
+          81.0,
+          80
+        ],
+        [
+          84.0,
+          83
+        ],
+        [
+          87.0,
+          86
+        ],
+        [
+          90.0,
+          89
+        ],
+        [
+          92.0,
+          91
+        ],
+        [
+          98.0,
+          97
+        ],
+        [
+          104.0,
+          103
+        ],
+        [
+          110.0,
+          109
+        ],
+        [
+          116.0,
+          115
+        ],
+        [
+          119.0,
+          118
+        ]
+      ],
+      "timer_segments": [
+        {
+          "window": 1,
+          "start_s": 0.0,
+          "end_s": 16.0,
+          "record_seconds": 8,
+          "position_seconds": 7,
+          "first_delay_s": 2.0,
+          "last_delay_s": 0.0,
+          "max_gap_s": 3.0,
+          "over_5s": 0,
+          "start_strip": "R-PP--P--P--P",
+          "end_strip": "--P--P--P--PP",
+          "shared_start": false,
+          "shared_end": false
+        },
+        {
+          "window": 2,
+          "start_s": 36.0,
+          "end_s": 119.0,
+          "record_seconds": 28,
+          "position_seconds": 28,
+          "first_delay_s": 0.0,
+          "last_delay_s": 0.0,
+          "max_gap_s": 6.0,
+          "over_5s": 4,
+          "start_strip": "P--P--P--P-P-",
+          "end_strip": "---P-----P--P",
+          "shared_start": false,
+          "shared_end": false
+        }
+      ],
+      "timer_gps": 35,
+      "over_5s": 4,
+      "lap_check": {
+        "declared": 2,
+        "observed": 2,
+        "count_ok": true,
+        "ordered": true,
+        "timer_s_delta": 0.0,
+        "timer_s_ok": true,
+        "distance_m_delta": 0.0,
+        "distance_m_ok": true
+      },
+      "recording_seconds": {
+        "interior_s": 97,
+        "recorded_s": 32,
+        "missing_record_s": 65,
+        "recorded_without_position_s": 0,
+        "recorded_without_hr_s": 32,
+        "duplicate_records": 0,
+        "boundary_records": 4,
+        "outside_records": 0
+      },
+      "finish": {
+        "lap_minus_stop_s": 1.0,
+        "session_minus_stop_s": 1.0,
+        "distance_after_fix_m": 0.0,
+        "record_to_lap_m": 0.0,
+        "record_to_session_m": 298.37,
+        "lap_to_session_m": 298.37,
+        "first_lap_to_session_m": 0.0
+      },
+      "distance_m": 714.16,
+      "compare_field": [
+        {
+          "source_indices": [
+            91,
+            97
+          ],
+          "timer_s": 6.0,
+          "kind": "shared",
+          "other_inside": [],
+          "other_intervals_s": [
+            6.0
+          ]
+        },
+        {
+          "source_indices": [
+            97,
+            103
+          ],
+          "timer_s": 6.0,
+          "kind": "shared",
+          "other_inside": [],
+          "other_intervals_s": [
+            6.0
+          ]
+        },
+        {
+          "source_indices": [
+            103,
+            109
+          ],
+          "timer_s": 6.0,
+          "kind": "shared",
+          "other_inside": [],
+          "other_intervals_s": [
+            6.0
+          ]
+        },
+        {
+          "source_indices": [
+            109,
+            115
+          ],
+          "timer_s": 6.0,
+          "kind": "shared",
+          "other_inside": [],
+          "other_intervals_s": [
+            6.0
+          ]
+        }
+      ],
+      "compare_pause": [
+        {
+          "source_indices": [
+            91,
+            97
+          ],
+          "timer_s": 6.0,
+          "kind": "unresolved"
+        },
+        {
+          "source_indices": [
+            97,
+            103
+          ],
+          "timer_s": 6.0,
+          "kind": "unresolved"
+        },
+        {
+          "source_indices": [
+            103,
+            109
+          ],
+          "timer_s": 6.0,
+          "kind": "unresolved"
+        },
+        {
+          "source_indices": [
+            109,
+            115
+          ],
+          "timer_s": 6.0,
+          "kind": "unresolved"
+        }
+      ]
+    },
+    "two-map": {
+      "decoded": {
+        "sha256": "85e3c7278824d12b983b499af9552c3b8ad20fbd24918ab5cf941fb06396348c",
+        "records": 34,
+        "laps": 2,
+        "timer_events": 6,
+        "pauses": 2,
+        "timing_agrees": true,
+        "issues": [],
+        "actions": {
+          "pause": [
+            16.0,
+            93.0
+          ],
+          "resume": [
+            36.0,
+            103.0
+          ],
+          "manual": [
+            65.0
+          ],
+          "distance": [],
+          "stop": [
+            119.0
+          ]
+        },
+        "heart_rate": {
+          "present": 0,
+          "positive": 0
+        },
+        "cadence": {
+          "present": 0,
+          "positive": 0
+        }
+      },
+      "commands_ms": {
+        "start": 24,
+        "play": 257,
+        "pause1": 15019,
+        "resume1": 36019,
+        "lap": 65044,
+        "pause2": 92027,
+        "resume2": 103009,
+        "stop": 119014,
+        "save": 119351
+      },
+      "operations": {
+        "tolerance_s": 2,
+        "matched": [
+          {
+            "kind": "pause",
+            "observed_s": 14.995,
+            "fit_s": 16.0
+          },
+          {
+            "kind": "pause",
+            "observed_s": 92.003,
+            "fit_s": 93.0
+          },
+          {
+            "kind": "resume",
+            "observed_s": 35.995,
+            "fit_s": 36.0
+          },
+          {
+            "kind": "resume",
+            "observed_s": 102.985,
+            "fit_s": 103.0
+          },
+          {
+            "kind": "manual",
+            "observed_s": 65.02,
+            "fit_s": 65.0
+          },
+          {
+            "kind": "stop",
+            "observed_s": 118.99,
+            "fit_s": 119.0
+          }
+        ],
+        "missing": [],
+        "extra": []
+      },
+      "clock": {
+        "observed": {
+          "elapsed_s": 118.99,
+          "paused_s": 31.982,
+          "timer_s": 87.008,
+          "pauses_s": [
+            21.0,
+            10.982
+          ]
+        },
+        "events": {
+          "elapsed_s": 119.0,
+          "paused_s": 30.0,
+          "timer_s": 89.0,
+          "pauses_s": [
+            20.0,
+            10.0
+          ]
+        },
+        "summary": {
+          "elapsed_s": 118.987,
+          "timer_s": 88.987,
+          "paused_s": 30.0
+        },
+        "summary_minus_observed": {
+          "elapsed_s": -0.003,
+          "paused_s": -1.982,
+          "timer_s": 1.979
+        },
+        "summary_minus_events": {
+          "elapsed_s": -0.013,
+          "paused_s": 0.0,
+          "timer_s": -0.013
+        },
+        "pause_deltas_s": [
+          -1.0,
+          -0.982
+        ],
+        "outside_tolerance": []
+      },
+      "issues": [
+        "活动摘要终点只与较早一圈重合"
+      ],
+      "matched": 34,
+      "unresolved": [],
+      "gaps": [
+        {
+          "start_s": 103.0,
+          "end_s": 109.0,
+          "timer_s": 6.0,
+          "paused_s": 0.0,
+          "records_inside": 0,
+          "heart_inside": 0,
+          "cadence_inside": 0,
+          "source_indices": [
+            103,
+            109
+          ],
+          "source_span_s": 6,
+          "timer_minus_source_s": 0.0
+        },
+        {
+          "start_s": 109.0,
+          "end_s": 115.0,
+          "timer_s": 6.0,
+          "paused_s": 0.0,
+          "records_inside": 0,
+          "heart_inside": 0,
+          "cadence_inside": 0,
+          "source_indices": [
+            109,
+            115
+          ],
+          "source_span_s": 6,
+          "timer_minus_source_s": 0.0
+        }
+      ],
+      "fixes": [
+        [
+          0.0,
+          0
+        ],
+        [
+          1.0,
+          1
+        ],
+        [
+          2.0,
+          2
+        ],
+        [
+          5.0,
+          5
+        ],
+        [
+          8.0,
+          8
+        ],
+        [
+          11.0,
+          11
+        ],
+        [
+          14.0,
+          14
+        ],
+        [
+          16.0,
+          16
+        ],
+        [
+          36.0,
+          36
+        ],
+        [
+          39.0,
+          39
+        ],
+        [
+          42.0,
+          42
+        ],
+        [
+          45.0,
+          45
+        ],
+        [
+          46.0,
+          46
+        ],
+        [
+          48.0,
+          48
+        ],
+        [
+          50.0,
+          50
+        ],
+        [
+          53.0,
+          53
+        ],
+        [
+          54.0,
+          54
+        ],
+        [
+          57.0,
+          57
+        ],
+        [
+          60.0,
+          60
+        ],
+        [
+          63.0,
+          63
+        ],
+        [
+          65.0,
+          65
+        ],
+        [
+          68.0,
+          68
+        ],
+        [
+          71.0,
+          71
+        ],
+        [
+          74.0,
+          74
+        ],
+        [
+          77.0,
+          77
+        ],
+        [
+          80.0,
+          80
+        ],
+        [
+          83.0,
+          83
+        ],
+        [
+          86.0,
+          86
+        ],
+        [
+          89.0,
+          89
+        ],
+        [
+          91.0,
+          91
+        ],
+        [
+          93.0,
+          93
+        ],
+        [
+          103.0,
+          103
+        ],
+        [
+          109.0,
+          109
+        ],
+        [
+          115.0,
+          115
+        ]
+      ],
+      "timer_segments": [
+        {
+          "window": 1,
+          "start_s": 0.0,
+          "end_s": 16.0,
+          "record_seconds": 8,
+          "position_seconds": 8,
+          "first_delay_s": 0.0,
+          "last_delay_s": 0.0,
+          "max_gap_s": 3.0,
+          "over_5s": 0,
+          "start_strip": "PPP--P--P--P-",
+          "end_strip": "-P--P--P--P-P",
+          "shared_start": false,
+          "shared_end": false
+        },
+        {
+          "window": 2,
+          "start_s": 36.0,
+          "end_s": 93.0,
+          "record_seconds": 23,
+          "position_seconds": 23,
+          "first_delay_s": 0.0,
+          "last_delay_s": 0.0,
+          "max_gap_s": 3.0,
+          "over_5s": 0,
+          "start_strip": "P--P--P--PP-P",
+          "end_strip": "--P--P--P-P-P",
+          "shared_start": false,
+          "shared_end": false
+        },
+        {
+          "window": 3,
+          "start_s": 103.0,
+          "end_s": 119.0,
+          "record_seconds": 3,
+          "position_seconds": 3,
+          "first_delay_s": 0.0,
+          "last_delay_s": 4.0,
+          "max_gap_s": 6.0,
+          "over_5s": 2,
+          "start_strip": "P-----P-----P",
+          "end_strip": "--P-----P----",
+          "shared_start": false,
+          "shared_end": false
+        }
+      ],
+      "timer_gps": 34,
+      "over_5s": 2,
+      "lap_check": {
+        "declared": 2,
+        "observed": 2,
+        "count_ok": true,
+        "ordered": true,
+        "timer_s_delta": 0.0,
+        "timer_s_ok": true,
+        "distance_m_delta": 0.01,
+        "distance_m_ok": true
+      },
+      "recording_seconds": {
+        "interior_s": 86,
+        "recorded_s": 29,
+        "missing_record_s": 57,
+        "recorded_without_position_s": 0,
+        "recorded_without_hr_s": 29,
+        "duplicate_records": 0,
+        "boundary_records": 5,
+        "outside_records": 0
+      },
+      "finish": {
+        "lap_minus_stop_s": 0.0,
+        "session_minus_stop_s": 0.0,
+        "distance_after_fix_m": 11.5,
+        "record_to_lap_m": 11.02,
+        "record_to_session_m": 281.1,
+        "lap_to_session_m": 290.61,
+        "first_lap_to_session_m": 0.0
+      },
+      "distance_m": 675.82,
+      "compare_field": [
+        {
+          "source_indices": [
+            103,
+            109
+          ],
+          "timer_s": 6.0,
+          "kind": "unresolved"
+        },
+        {
+          "source_indices": [
+            109,
+            115
+          ],
+          "timer_s": 6.0,
+          "kind": "unresolved"
+        }
+      ],
+      "compare_pause": [
+        {
+          "source_indices": [
+            103,
+            109
+          ],
+          "timer_s": 6.0,
+          "kind": "shared",
+          "other_inside": [],
+          "other_intervals_s": [
+            6.0
+          ]
+        },
+        {
+          "source_indices": [
+            109,
+            115
+          ],
+          "timer_s": 6.0,
+          "kind": "shared",
+          "other_inside": [],
+          "other_intervals_s": [
+            6.0
+          ]
+        }
+      ]
+    },
+    "two-control": {
+      "decoded": {
+        "sha256": "c40d68c60418611275588c9e12e4af27202256bae56d2150985e97b7c5fe0fbf",
+        "records": 35,
+        "laps": 2,
+        "timer_events": 6,
+        "pauses": 2,
+        "timing_agrees": true,
+        "issues": [],
+        "actions": {
+          "pause": [
+            16.0,
+            93.0
+          ],
+          "resume": [
+            36.0,
+            103.0
+          ],
+          "manual": [
+            65.0
+          ],
+          "distance": [],
+          "stop": [
+            119.0
+          ]
+        },
+        "heart_rate": {
+          "present": 0,
+          "positive": 0
+        },
+        "cadence": {
+          "present": 0,
+          "positive": 0
+        }
+      },
+      "commands_ms": {
+        "start": 25,
+        "play": 252,
+        "pause1": 15024,
+        "resume1": 36003,
+        "lap": 65031,
+        "pause2": 92026,
+        "resume2": 103010,
+        "stop": 119017,
+        "save": 119351
+      },
+      "operations": {
+        "tolerance_s": 2,
+        "matched": [
+          {
+            "kind": "pause",
+            "observed_s": 14.999,
+            "fit_s": 16.0
+          },
+          {
+            "kind": "pause",
+            "observed_s": 92.001,
+            "fit_s": 93.0
+          },
+          {
+            "kind": "resume",
+            "observed_s": 35.978,
+            "fit_s": 36.0
+          },
+          {
+            "kind": "resume",
+            "observed_s": 102.985,
+            "fit_s": 103.0
+          },
+          {
+            "kind": "manual",
+            "observed_s": 65.006,
+            "fit_s": 65.0
+          },
+          {
+            "kind": "stop",
+            "observed_s": 118.992,
+            "fit_s": 119.0
+          }
+        ],
+        "missing": [],
+        "extra": []
+      },
+      "clock": {
+        "observed": {
+          "elapsed_s": 118.992,
+          "paused_s": 31.963,
+          "timer_s": 87.029,
+          "pauses_s": [
+            20.979,
+            10.984
+          ]
+        },
+        "events": {
+          "elapsed_s": 119.0,
+          "paused_s": 30.0,
+          "timer_s": 89.0,
+          "pauses_s": [
+            20.0,
+            10.0
+          ]
+        },
+        "summary": {
+          "elapsed_s": 118.983,
+          "timer_s": 88.986,
+          "paused_s": 29.997
+        },
+        "summary_minus_observed": {
+          "elapsed_s": -0.009,
+          "paused_s": -1.966,
+          "timer_s": 1.957
+        },
+        "summary_minus_events": {
+          "elapsed_s": -0.017,
+          "paused_s": -0.003,
+          "timer_s": -0.014
+        },
+        "pause_deltas_s": [
+          -0.979,
+          -0.984
+        ],
+        "outside_tolerance": []
+      },
+      "issues": [
+        "活动摘要终点只与较早一圈重合"
+      ],
+      "matched": 34,
+      "unresolved": [],
+      "gaps": [
+        {
+          "start_s": 103.0,
+          "end_s": 109.0,
+          "timer_s": 6.0,
+          "paused_s": 0.0,
+          "records_inside": 0,
+          "heart_inside": 0,
+          "cadence_inside": 0,
+          "source_indices": [
+            102,
+            108
+          ],
+          "source_span_s": 6,
+          "timer_minus_source_s": 0.0
+        },
+        {
+          "start_s": 109.0,
+          "end_s": 115.0,
+          "timer_s": 6.0,
+          "paused_s": 0.0,
+          "records_inside": 0,
+          "heart_inside": 0,
+          "cadence_inside": 0,
+          "source_indices": [
+            108,
+            114
+          ],
+          "source_span_s": 6,
+          "timer_minus_source_s": 0.0
+        }
+      ],
+      "fixes": [
+        [
+          2.0,
+          1
+        ],
+        [
+          3.0,
+          2
+        ],
+        [
+          6.0,
+          5
+        ],
+        [
+          9.0,
+          8
+        ],
+        [
+          12.0,
+          11
+        ],
+        [
+          15.0,
+          14
+        ],
+        [
+          16.0,
+          15
+        ],
+        [
+          36.0,
+          35
+        ],
+        [
+          39.0,
+          38
+        ],
+        [
+          42.0,
+          41
+        ],
+        [
+          45.0,
+          44
+        ],
+        [
+          47.0,
+          46
+        ],
+        [
+          49.0,
+          48
+        ],
+        [
+          51.0,
+          50
+        ],
+        [
+          54.0,
+          53
+        ],
+        [
+          55.0,
+          54
+        ],
+        [
+          58.0,
+          57
+        ],
+        [
+          61.0,
+          60
+        ],
+        [
+          64.0,
+          63
+        ],
+        [
+          65.0,
+          64
+        ],
+        [
+          68.0,
+          67
+        ],
+        [
+          71.0,
+          70
+        ],
+        [
+          74.0,
+          73
+        ],
+        [
+          77.0,
+          76
+        ],
+        [
+          80.0,
+          79
+        ],
+        [
+          83.0,
+          82
+        ],
+        [
+          86.0,
+          85
+        ],
+        [
+          89.0,
+          88
+        ],
+        [
+          92.0,
+          91
+        ],
+        [
+          93.0,
+          92
+        ],
+        [
+          103.0,
+          102
+        ],
+        [
+          109.0,
+          108
+        ],
+        [
+          115.0,
+          114
+        ],
+        [
+          119.0,
+          118
+        ]
+      ],
+      "timer_segments": [
+        {
+          "window": 1,
+          "start_s": 0.0,
+          "end_s": 16.0,
+          "record_seconds": 8,
+          "position_seconds": 7,
+          "first_delay_s": 2.0,
+          "last_delay_s": 0.0,
+          "max_gap_s": 3.0,
+          "over_5s": 0,
+          "start_strip": "R-PP--P--P--P",
+          "end_strip": "--P--P--P--PP",
+          "shared_start": false,
+          "shared_end": false
+        },
+        {
+          "window": 2,
+          "start_s": 36.0,
+          "end_s": 93.0,
+          "record_seconds": 23,
+          "position_seconds": 23,
+          "first_delay_s": 0.0,
+          "last_delay_s": 0.0,
+          "max_gap_s": 3.0,
+          "over_5s": 0,
+          "start_strip": "P--P--P--P-P-",
+          "end_strip": "--P--P--P--PP",
+          "shared_start": false,
+          "shared_end": false
+        },
+        {
+          "window": 3,
+          "start_s": 103.0,
+          "end_s": 119.0,
+          "record_seconds": 4,
+          "position_seconds": 4,
+          "first_delay_s": 0.0,
+          "last_delay_s": 0.0,
+          "max_gap_s": 6.0,
+          "over_5s": 2,
+          "start_strip": "P-----P-----P",
+          "end_strip": "--P-----P---P",
+          "shared_start": false,
+          "shared_end": false
+        }
+      ],
+      "timer_gps": 34,
+      "over_5s": 2,
+      "lap_check": {
+        "declared": 2,
+        "observed": 2,
+        "count_ok": true,
+        "ordered": true,
+        "timer_s_delta": -0.0,
+        "timer_s_ok": true,
+        "distance_m_delta": -0.0,
+        "distance_m_ok": true
+      },
+      "recording_seconds": {
+        "interior_s": 86,
+        "recorded_s": 29,
+        "missing_record_s": 57,
+        "recorded_without_position_s": 0,
+        "recorded_without_hr_s": 29,
+        "duplicate_records": 0,
+        "boundary_records": 6,
+        "outside_records": 0
+      },
+      "finish": {
+        "lap_minus_stop_s": 1.0,
+        "session_minus_stop_s": 1.0,
+        "distance_after_fix_m": 0.0,
+        "record_to_lap_m": 0.0,
+        "record_to_session_m": 298.37,
+        "lap_to_session_m": 298.37,
+        "first_lap_to_session_m": 0.0
+      },
+      "distance_m": 675.82,
+      "compare_field": [
+        {
+          "source_indices": [
+            102,
+            108
+          ],
+          "timer_s": 6.0,
+          "kind": "unresolved"
+        },
+        {
+          "source_indices": [
+            108,
+            114
+          ],
+          "timer_s": 6.0,
+          "kind": "unresolved"
+        }
+      ],
+      "compare_pause": [
+        {
+          "source_indices": [
+            102,
+            108
+          ],
+          "timer_s": 6.0,
+          "kind": "unresolved"
+        },
+        {
+          "source_indices": [
+            108,
+            114
+          ],
+          "timer_s": 6.0,
+          "kind": "unresolved"
+        }
+      ]
+    }
+  },
+  "common_spans": []
+}

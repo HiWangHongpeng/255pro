@@ -84,7 +84,7 @@ def issues(fit, operations, trace):
 
 
 def common_spans(traces):
-    """用两组各出现一次的相邻公共点，查找包含长间隔的路段。仅限短回放。"""
+    """用各组都只出现一次的相邻公共点，查找包含长间隔的路段。仅限短回放。"""
     from collections import Counter
 
     indexes = {}
@@ -92,7 +92,9 @@ def common_spans(traces):
         counts = Counter(i for _, i in trace['fixes'])
         indexes[name] = {i: n for n, (_, i) in enumerate(trace['fixes'])
                          if i is not None and counts[i] == 1}
-    anchors = sorted(indexes['map'].keys() & indexes['control'].keys())
+    if len(indexes)<2:
+        raise ValueError('公共点对照至少需要两组回放')
+    anchors = sorted(set.intersection(*(set(index) for index in indexes.values())))
     result = []
     for a, b in zip(anchors, anchors[1:]):
         row = dict(indices=[a, b])

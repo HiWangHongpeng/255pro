@@ -58,6 +58,29 @@ python -m tools.activity_fit build/outdoor/field01.fit --markers build/outdoor/f
 
 每秒记录是本项目的真机对照设置。缺整秒或有记录却没位置时，批量报告提示复核设置、原厂基线与失锁时段。单个缺秒不直接判定 A6 失败，超过 5 秒的计时位置间隙仍按实际时间单独检查。上述统计无法从文件反推出设备的记录开关。参见[等速回放对照](recording-trial.md)。
 
+### 分开查看每个计时段
+
+在项目根目录执行下面的命令，打开生成的离线网页。可以只传一份 FIT，或按需要增加文件。活动按输入顺序编号，页面不写入文件名、绝对时间、坐标、设备标识或心率原值。
+
+```bash
+python -m tools.resume_report build/outdoor/stock01.fit build/outdoor/field01.fit --html build/outdoor/segments.html
+```
+
+点击“开始和恢复后”或“暂停和停止前”。每段显示从边界起算的 12 秒，含边界共 13 格。短段只显示实际长度。时间从第一次开始计时算起，暂停期间不画格。圆点表示该秒有至少一条记录包含完整位置，叉号表示有记录但没有完整位置，灰点表示没有运动记录。FIT 同秒写入的位置无法证明发生在操作前还是操作后。
+
+单文件和批量 JSON 中的 `timer_segments` 也按计时段给出结果。
+
+|字段|含义|
+|---|---|
+|start_s / end_s|该段打开和关闭计时的经过秒数，包含边界秒|
+|first_delay_s / last_delay_s|从开始或恢复到本段首次有效定位、从本段末次有效定位到暂停或停止。整段无位置时均为 null|
+|record_seconds / position_seconds|有运动记录的秒数、有定位的秒数。同秒多条只占一格|
+|max_gap_s / over_5s|本段最长定位间隔、超过 5 秒的次数，含首尾等待。整段无定位时按整段长度检查一次|
+|start_strip / end_strip|开头、结尾的逐秒状态，P 有定位，R 有记录但没有定位，短横线无记录|
+|shared_start / shared_end|是否与前段或后段共用同一边界秒。两段均展示该秒，不能将各段秒数相加作为活动总数|
+
+全程 `position_gaps` 会扣除暂停并连接计时段，分段统计则在每次暂停处断开。例如暂停前 4 秒和恢复后 4 秒都没有位置，且两个边界也没有位置时，全程可能报一个 8 秒间隔，两个单段却均未超过 5 秒。两种结果都保留。分段页不改变原有告警或通过条件，也无法从位置写入时间反推导航显示延迟。见[模拟器对照](resume.md)。
+
 ### 核对每次暂停、恢复和分圈
 
 单份 `python -m tools.activity_fit 活动.fit` 的 `event_samples` 与批量报告中每条 `runs[].fit.event_samples` 使用相同规则。按启动、暂停、恢复、手动圈、距离自动圈、停止逐条列出。每行有相对秒数 `at_s` 和从 1 开始的计时段编号 `window`。定位 `position`、正值心率 `heart_rate`、正值步频 `cadence` 分开统计。仅使用 FIT 的逐点记录。

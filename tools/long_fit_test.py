@@ -91,6 +91,12 @@ def run(*,gaps=False):
                 or clock['observed']['timer_s'] != counts['timer_s']
                 or any(clock['summary_minus_observed'].values())):
             raise ValueError('合成 FIT 的操作表、事件和活动摘要计时不一致')
+        first,second = fit['timer_segments']
+        if (first['last_delay_s']!=(4 if gaps else 0) or
+                second['first_delay_s']!=(4 if gaps else 1) or
+                [first['over_5s'],second['over_5s']]!=([2,1] if gaps else [0,0]) or
+                [first['max_gap_s'],second['max_gap_s']]!=([8,6] if gaps else [1,1])):
+            raise ValueError('合成 FIT 的分段首尾或连续定位间隔不符')
         samples = fit['event_samples']
         pause, resume = [s for s in samples if s['kind'] in ('pause', 'resume')]
         delay = 4 if gaps else 1

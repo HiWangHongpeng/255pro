@@ -81,7 +81,7 @@ if __name__=='__main__':
     batch = SourceBatch()
     rows = []
     for i,path in enumerate(args.activities,1):
-        _,messages,_,windows = read_activity(path)
+        _,messages,_,windows = read_activity(path,compact=True)
         rows.append(dict(index=i,**batch.add(messages,windows)))
         del messages
     print(json.dumps(rows,indent=2,ensure_ascii=False))
