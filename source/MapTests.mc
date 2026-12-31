@@ -42,7 +42,8 @@ function renderTest(logger) {
 (:test)
 function replayTest(logger) {
     var target = new ReplayTarget();
-    var samples = ReplayData.points() as Toybox.Lang.Array;
+    var size = ReplayData.count();
+    var samples = [];
     var buffer = Graphics.createBufferedBitmap({:width => 260, :height => 260});
     var dc = buffer.get().getDc();
     var high = 0;
@@ -51,13 +52,14 @@ function replayTest(logger) {
     var prev = [0,0];
     var peak = 0;
     var maxSwap = 0;
-    var durations = new [samples.size()*3];
+    var durations = new [size*3];
     for (var pass=0; pass<3; pass++) {
         target.chart.mode = 0;
         target.chart.zoom = 1;
-        for (var i=0; i<samples.size(); i++) {
-            var p = samples[i] as Toybox.Lang.Array;
-            if (i == samples.size()/2) {
+        for (var i=0; i<size; i++) {
+            if (i%32==0) { samples = ReplayData.page(i); }
+            var p = samples[i%32] as Toybox.Lang.Array;
+            if (i == size/2) {
                 target.step(null, -1);
                 target.view.onUpdate(dc);
                 Test.assert(target.chart.fix == null);
@@ -74,7 +76,7 @@ function replayTest(logger) {
             prev = fix;
             target.view.onUpdate(dc);
             var ms = Toybox.System.getTimer()-tick;
-            durations[pass*samples.size()+i] = ms;
+            durations[pass*size+i] = ms;
             if (target.chart.loads>before && ms>maxSwap) { maxSwap=ms; }
             var count = target.chart.cache.size();
             if (count>peak) { peak=count; }

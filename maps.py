@@ -192,7 +192,7 @@ def export(params, tiles, replay=()):
         resources.append(f'<jsonData id="tile{i}">{lines}</jsonData>')
         index.append(f'{y*10000+x} => Rez.JsonData.tile{i}')
         raster(tiles, x, y).save(folder/f'b{i}.png')
-        bitmaps.append(f'<bitmap id="b{i}" filename="b{i}.png"/>')
+        bitmaps.append(f'<bitmap compress="true" automaticPalette="true" id="b{i}" filename="b{i}.png"/>')
         images.append(f'{y*10000+x} => Rez.Drawables.b{i}')
     bitmaps.append('</drawables>')
     (folder/'bitmaps.xml').write_text('\n'.join(bitmaps))
@@ -204,7 +204,17 @@ def export(params, tiles, replay=()):
     for x, y in replay:
         px, py = round(128+(x-lon)*sx), round(128+(lat-y)*sy)
         samples.append(f"[{x}d,{y}d,{px},{py}]")
-    code += "(:test)\nclass ReplayData { static function points() { return [\n" + ",\n".join(samples) + "\n]; } }\n"
+    # 测试夹具分页，避免整条 GPX 坐标数组掩盖地图缓存的内存变化。
+    code += "(:test)\nclass ReplayData {\n"
+    code += f" static function count() {{ return {len(samples)}; }}\n"
+    code += " static function page(offset) {\n"
+    for offset in range(0, len(samples), 32):
+        code += f"  if (offset=={offset}) {{ return part{offset}(); }}\n"
+    code += "  return [];\n }\n"
+    for offset in range(0, len(samples), 32):
+        code += f" static function part{offset}() {{ return [\n"
+        code += ",\n".join(samples[offset:offset+32]) + "\n ]; }\n"
+    code += "}\n"
     (target/'generated').mkdir(exist_ok=True)
     (target/'generated/Offline.mc').write_text(code)
     xs, ys = zip(*tiles)

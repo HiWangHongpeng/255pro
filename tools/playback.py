@@ -6,9 +6,15 @@ import xml.etree.ElementTree as ET
 
 folder = Path(sys.argv[1] if len(sys.argv)>1 else "build/real")
 tree = ET.parse(folder / "route.gpx")
-ET.register_namespace("", tree.getroot().tag[1:].split("}")[0])
+namespace, _, _ = tree.getroot().tag.rpartition("}")
+if namespace:
+    ET.register_namespace("", namespace[1:])
 start = datetime(2025, 1, 1, tzinfo=timezone.utc)
-for i, stamp in enumerate(tree.findall(".//{*}trkpt/{*}time")):
+for i, point in enumerate(tree.findall(".//{*}trkpt")):
+    stamp = point.find("{*}time")
+    if stamp is None:
+        stamp = ET.Element(point.tag[:-5]+"time")
+        point.insert(1 if point.find("{*}ele") is not None else 0, stamp)
     stamp.text = (start + timedelta(seconds=i)).isoformat().replace("+00:00", "Z")
 for path in ("{*}time", "{*}metadata/{*}time"):
     stamp = tree.find(path)

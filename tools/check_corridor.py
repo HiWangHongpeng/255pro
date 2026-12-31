@@ -8,7 +8,8 @@ import xml.etree.ElementTree as ET
 from PIL import Image
 
 
-def verify(build):
+def verify(build, sample='long'):
+    minimum = {'long':10000, 'hk':50000}[sample]
     source = (build/'generated/Offline.mc').read_text()
     coords = {name: float(value) for name, value in re.findall(r'const (\w+)=([^;]+)d;',source)}
     index = {name:int(key) for key,name in re.findall(r'(-?\d+) => Rez.JsonData.(tile\d+)',source)}
@@ -39,7 +40,7 @@ def verify(build):
                 graph[a].add(b)
                 graph[b].add(a)
 
-    gpx = ET.parse(build/'long/route.gpx')
+    gpx = ET.parse(build/sample/'route.gpx')
     route = [(float(p.get('lon')),float(p.get('lat'))) for p in gpx.findall('.//{*}trkpt')]
     projected = [(128+(lon-coords['LON'])*coords['SX'],128+(coords['LAT']-lat)*coords['SY'])
                  for lon,lat in route]
@@ -79,10 +80,11 @@ def verify(build):
             seen.add(node)
             stack.extend(graph[node]-seen)
     if (not graph or seen!=set(graph) or tuple(map(round,projected[-1])) not in seen
-            or set(layers)!={0,1,2,3} or distance<10000 or len(index)!=len(tiles)):
+            or set(layers)!={0,1,2,3} or distance < minimum or len(index)!=len(tiles)):
         raise ValueError('路线连通性、距离或图层不合格')
     print(f'{distance:.1f} m，{checks} 个走廊断面，{len(graph)} 个连通顶点，{len(pixels)} 个连通像素，{len(tiles)} 块，分层线段 {layers}')
 
 
 if __name__ == '__main__':
-    verify(Path('build'))
+    import sys
+    verify(Path('build'),sys.argv[1] if len(sys.argv)>1 else 'long')

@@ -10,6 +10,8 @@
 
 10 km 样本可执行 `make long` 生成地图，`make long-build` 构建，`make long-sim` 连续回放三遍。更换地图后，之前生成的程序需重新编译。使用自己的路线时可给 make map 等命令追加 `CORRIDOR=250`，单位为路线单侧米数。需准备覆盖整个走廊的 DEM 和 OSM XML。
 
+[v0.4 香港 51.71 km 覆盖与模拟器证据](docs/v04.md) · 使用 `make hk` 检查覆盖，`make hk-build` 编译，`make hk-sim` 运行回放。使用自己的单段 GPX 可执行 `python prepare.py my-route.gpx --build`。首次联网下载会向地图服务发送路线外接框和高程瓦片编号。缓存齐全后可加 `--offline`。
+
 ![合成地形的桌面预览](docs/demo.png)
 
 棕色为等高线，白色为道路，绿色为山径，青色为 GPX。上北下南。示例数据完全虚构。图片来自 Python 渲染，不代表手表画面或性能。
