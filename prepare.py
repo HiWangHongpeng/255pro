@@ -151,12 +151,12 @@ def write_package(dest,gpx,corridor,build,route,bounds,files,osm,z,area,target,f
     params,tiles = compile_map(gpx,dem,osm,40,4,1,corridor)
     generated = work/'build'
     export(params,tiles,route,dem,generated)
-    coverage = check_route(generated,route,corridor)
+    coverage = check_route(generated,route,corridor,dem=dem)
     report = dict(device="fr255",coverage=coverage,dem_missing=0,
                   sources=dict(osm='https://overpass-api.de/api/interpreter',
                                dem='https://s3.amazonaws.com/elevation-tiles-prod/skadi/'),
                   gpx=digest(gpx),bounds=bounds,corridor_m=corridor,scale_m=4,interval_m=40,
-                  points=len(route),tiles=len(tiles),segments=sum(map(len,tiles.values())),
+                  points=len(route),tiles=len(tiles),contour_labels=len(tiles.labels),segments=sum(map(len,tiles.values())),
                   inputs={p.name:digest(p) for p in files+[osm]},programs={})
     sx,sy = params[2:]
     report['distance_m'] = round(sum(math.hypot((x-u)*sx,(y-v)*sy)*4

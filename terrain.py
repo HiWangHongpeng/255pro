@@ -3,7 +3,7 @@ import numpy as np
 import contourpy
 
 
-def contours(path, interval):
+def contour_levels(path, interval):
     with np.load(path, allow_pickle=False) as data:
         z = data["z"]
         west, south, east, north = data["bounds"]
@@ -15,7 +15,12 @@ def contours(path, interval):
     low = np.ceil(np.nanmin(z) / interval) * interval
     for level in np.arange(low, np.nanmax(z), interval):
         for line in generator.lines(level):
-            yield line.tolist()
+            yield float(level), line.tolist()
+
+
+def contours(path, interval):
+    for _,line in contour_levels(path,interval):
+        yield line
 
 
 if __name__ == "__main__":

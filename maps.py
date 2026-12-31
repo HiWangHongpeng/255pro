@@ -4,7 +4,7 @@ import math
 from pathlib import Path
 import xml.etree.ElementTree as ET
 from PIL import Image, ImageDraw
-from terrain import contours
+from terrain import contour_levels
 from navigation import export_navigation
 from resource_index import lookup
 from climbs import export_climbs
@@ -99,6 +99,30 @@ def cells(a, b, pad=0):
             yield x,y
 
 
+class Tiles(dict):
+    """保持矢量线段编码不变，单独记录标注锚点。"""
+    def __init__(self, *args):
+        super().__init__(*args)
+        self.labels = {}
+
+
+def choose_labels(tiles, candidates):
+    # 每块最多一处，给文字预留 44×24 像素。用成图检查路线和道路遮挡。
+    selected = {}
+    for (col,row),options in sorted(candidates.items()):
+        bitmap = raster(tiles,col,row)
+        for _,x,y,level in sorted(options,reverse=True):
+            box = bitmap.crop((x-22,y-12,x+23,y+13))
+            if any(rgb in ((0,255,255),(0,255,0),(255,255,255)) for _,rgb in box.getcolors()):
+                continue
+            gx,gy = col*64+x,row*64+y
+            if any(abs(gx-a)<85 and abs(gy-b)<52 for a,b in selected.values()):
+                continue
+            selected[col,row] = gx,gy
+            tiles.labels[col,row] = (x,y,level)
+            break
+
+
 def compile_map(gpx, dem, osm, interval, scale, tolerance=.65, corridor=0):
     if not math.isfinite(tolerance) or tolerance < 0:
         raise ValueError("无效简化容差")
@@ -127,7 +151,7 @@ def compile_map(gpx, dem, osm, interval, scale, tolerance=.65, corridor=0):
         if not (west <= min(xs)-pad/sx and east >= max(xs)+pad/sx and
                 south <= min(ys)-pad/sy and north >= max(ys)+pad/sy):
             raise ValueError("DEM 未覆盖路线走廊")
-        tiles = {}
+        tiles = Tiles()
         for route in routes:
             for a,b in zip(route, route[1:]):
                 for key in cells(project(a),project(b),pad):
@@ -135,11 +159,12 @@ def compile_map(gpx, dem, osm, interval, scale, tolerance=.65, corridor=0):
                     if len(tiles)>2000 or max(map(abs,key))>4095:
                         raise ValueError("路线走廊过大")
     else:
-        tiles = {(i%4,i//4): [] for i in range(16)}
-    layers = [(0, c) for c in contours(dem, interval)]
-    layers.extend(roads(osm))
-    layers.extend((3, r) for r in routes)
-    for kind, line in layers:
+        tiles = Tiles({(i%4,i//4): [] for i in range(16)})
+    candidates = {}
+    layers = [(0,c,level) for level,c in contour_levels(dem,interval)]
+    layers.extend((kind,line,None) for kind,line in roads(osm))
+    layers.extend((3,r,None) for r in routes)
+    for kind,line,level in layers:
         if len(line) < 2:
             continue
         points = simplify(list(map(project, line)), tolerance)
@@ -151,10 +176,17 @@ def compile_map(gpx, dem, osm, interval, scale, tolerance=.65, corridor=0):
                 coords = clip(a, b, 64*x, 64*y)
                 if coords:
                     tile.append(pack(kind, coords))
+                    if kind==0 and -500<=level<=9000 and abs(level-round(level))<1e-6:
+                        ax,ay,bx,by = coords
+                        u,v = round((ax+bx)/2),round((ay+by)/2)
+                        if 23<=u<=40 and 13<=v<=50:
+                            score = abs(bx-ax)-abs(by-ay)*.4
+                            candidates.setdefault((x,y),[]).append((score,u,v,round(level)))
     if max(map(len, tiles.values())) > 400 or (not corridor and sum(map(len, tiles.values())) > 800):
         raise ValueError("地图过密，请裁剪数据或增大等高距")
     if not any(w >> 28 == 3 for tile in tiles.values() for w in tile):
         raise ValueError("轨迹小于像素精度")
+    choose_labels(tiles,candidates)
     return (lon, lat, sx, sy), tiles
 
 
@@ -200,7 +232,11 @@ def export(params, tiles, replay, dem, target=Path('build')):
     (folder/'bitmaps.xml').write_text('\n'.join(bitmaps))
     resources.append('</jsonDataResources>')
     (target/'tiles/tiles.xml').write_text('\n'.join(resources))
-    code += lookup('tile',index,vector=True)+'}\n'
+    code += lookup('tile',index,vector=True)
+    labels = [(row*10000+col,((level+500)<<12)|(y<<6)|x)
+              for (col,row),(x,y,level) in tiles.labels.items()]
+    code += f' const LABEL_COUNT={len(labels)};\n'
+    code += lookup('contour',labels)+'}\n'
     samples = []
     for (x, y),distance in zip(replay,distances):
         px, py = round(128+(x-lon)*sx), round(128+(lat-y)*sy)

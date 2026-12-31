@@ -17,6 +17,10 @@ class PerformanceTests(unittest.TestCase):
                         for i in range(1,21))
         result = summarize(log,20)
         self.assertEqual(result['callback']['p95_ms'],19)
+        self.assertEqual(result['max_fix_gap_ms'],999)
+        self.assertEqual(result['fix_gaps_over_5s'],0)
+        late = log.replace('FR08,20000,','FR08,25000,')
+        self.assertEqual(summarize(late,20)['fix_gaps_over_5s'],1)
         self.assertEqual(result['used_max_bytes'],130000)
         self.assertTrue(result['within_memory'])
         for broken in (log+'\nEncountered an app crash.',log.replace('258496','8384568'),
@@ -77,7 +81,7 @@ class RecordedProbeTests(unittest.TestCase):
     def test_ordinary_budget(self):
         from pathlib import Path
         folder = Path(__file__).resolve().parents[1]/'docs'/'measurements'
-        for name,count in [('baseline',95),('indexed',95),('recovery',186)]:
+        for name,count in [('baseline',95),('indexed',95),('recovery',186),('mile',401)]:
             text = (folder/(name+'.csv')).read_text()
             result = summarize(text,count)
             self.assertTrue(result['lost_after'])
@@ -87,3 +91,11 @@ class RecordedProbeTests(unittest.TestCase):
             self.assertLessEqual(result['callback']['p95_ms'],2000)
             with self.assertRaises(ValueError):
                 summarize(text,96)
+
+    def test_slow_replay(self):
+        from pathlib import Path
+        folder = Path(__file__).resolve().parents[1]/'docs'/'measurements'
+        result = summarize((folder/'slow.csv').read_text(),196)
+        self.assertEqual(result['fix_gaps_over_5s'],0)
+        self.assertTrue(result['within_memory'])
+        self.assertLessEqual(result['callback']['p95_ms'],2000)

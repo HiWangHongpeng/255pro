@@ -73,6 +73,26 @@ class TrailMap {
         left=l; top=t; right=r; bottom=b;
     }
 
+    // 编码低 12 位为块内 x、y，高位为带 500 米偏移的高程。
+    function drawContour(dc,key,x,y,w,h) {
+        if (w<230 || h<230 || y>h/2+20 || y+64*zoom<h/2-42) { return; }
+        var code = Offline.contour(key);
+        if (code==null) { return; }
+        var px = x+(code&63)*zoom;
+        var py = y+((code>>6)&63)*zoom;
+        var dx = (px-w/2).abs();
+        var dy = py-h/2;
+        if (dy < -42 || dy>20 || dx>92 || (dx<32 && dy.abs()<20)) { return; }
+        var text = ((code>>12)-500).toString();
+        var width = dc.getTextWidthInPixels(text,Graphics.FONT_XTINY);
+        var height = Graphics.getFontHeight(Graphics.FONT_XTINY);
+        if (width>42 || height>24) { return; }
+        dc.setColor(Graphics.COLOR_BLACK,Graphics.COLOR_BLACK);
+        dc.fillRectangle(px-width/2-1,py-height/2,width+2,height);
+        dc.setColor(0xFFAA55,Graphics.COLOR_BLACK);
+        dc.drawText(px,py-height/2,Graphics.FONT_XTINY,text,Graphics.TEXT_JUSTIFY_CENTER);
+    }
+
     function render(dc) {
         var w = dc.getWidth();
         var h = dc.getHeight();
@@ -104,6 +124,7 @@ class TrailMap {
                 var y = oy+row*64*scale;
                 if (rasterMode) {
                     dc.drawBitmap(ox.toNumber()+col*64,oy.toNumber()+row*64,cache[key]);
+                    drawContour(dc,key,ox.toNumber()+col*64,oy.toNumber()+row*64,w,h);
                     continue;
                 }
                 var tile = cache[key] as Lang.Array;
@@ -121,6 +142,7 @@ class TrailMap {
                                 (x+((v>>7)&127)*scale).toNumber(),
                                 (y+(v&127)*scale).toNumber());
                 }
+                drawContour(dc,key,x.toNumber(),y.toNumber(),w,h);
             }
         }
         dc.setPenWidth(1);

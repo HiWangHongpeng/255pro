@@ -43,11 +43,11 @@ LONG_ARGS = GPX=build/long/route.gpx DEM=build/long/map.npz OSM=build/long/highw
 long long-sim long-build:
 	bash tools/long-map.sh
 	$(if $(filter long-build,$@),bash tools/cloud-build.sh,$(MAKE) $(if $(filter long-sim,$@),sim,map)) $(LONG_ARGS)
-	$(PYTHON) tools/check_corridor.py
+	$(PYTHON) -m tools.check_corridor
 
 HK_ARGS = GPX=build/hk/route.gpx DEM=build/hk/map.npz OSM=build/hk/highways.osm SCALE=4 INTERVAL=40 TOLERANCE=1 CORRIDOR=250
 .PHONY: hk hk-sim hk-build
 hk hk-sim hk-build:
 	bash tools/hk-map.sh
 	$(if $(filter hk-build,$@),bash tools/cloud-build.sh,$(MAKE) $(if $(filter hk-sim,$@),sim,map)) $(HK_ARGS)
-	$(PYTHON) tools/check_corridor.py hk
+	$(PYTHON) -m tools.check_corridor hk

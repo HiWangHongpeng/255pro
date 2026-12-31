@@ -48,3 +48,21 @@ class ClimbTests(unittest.TestCase):
             np.testing.assert_allclose(heights(dem,np.array([0,.5,1]),np.array([1,.5,0])),[10,25,40])
             with self.assertRaises(ValueError):
                 heights(dem,np.array([-1]),np.array([0]))
+
+    def test_watch_quarters(self):
+        from climbs import checkpoints
+        self.assertEqual(checkpoints([100500,90500,80500,70500,60500,50500,500]),[100,80,70,50])
+
+    def test_reference(self):
+        from tools.check_ascent import evaluate
+        report = dict(gpx='a'*64,elevation=dict(low_relief=False,quarter_remaining_m=[550,230,120,30]))
+        row = dict(gpx_sha256='a'*64,reference='fixture',remaining_0_m=500,remaining_25_m=200,
+                   remaining_50_m=100,remaining_75_m=0)
+        self.assertTrue(evaluate([report],[row])[0]['within_all'])
+        self.assertFalse(evaluate([report],[dict(row,remaining_0_m=499)])[0]['within_all'])
+        for bad in (dict(row,remaining_0_m='nan'),dict(row,remaining_0_m=100),
+                    dict(row,gpx_sha256='b'*64),dict(row,reference='')):
+            with self.assertRaises(ValueError):
+                evaluate([report],[bad])
+        with self.assertRaises(ValueError):
+            evaluate([report,report],[row,row])

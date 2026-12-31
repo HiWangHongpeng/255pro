@@ -1,6 +1,9 @@
 """读入单活动 FIT，核对原厂计时事件并统计计时期间的位置间隙。依赖 fit-tool==0.10.0。"""
 import argparse
+from collections import Counter
 import json
+import math
+import xml.etree.ElementTree as ET
 from pathlib import Path
 
 
@@ -17,7 +20,7 @@ def timer_windows(events):
     return windows
 
 
-def coverage(times,windows):
+def coverage(times,windows,details=False):
     if any(b<a for a,b in zip(times,times[1:])):
         raise ValueError('位置时间倒序')
     # 将时间投影到仅含计时期间的轴，暂停中取得的位置不参与计算。
@@ -32,11 +35,55 @@ def coverage(times,windows):
         elapsed+=end-start
     timeline.append(elapsed)
     gaps = [b-a for a,b in zip(timeline,timeline[1:])]
-    return dict(timer_gps=len(timeline)-2,max_gap_s=max(gaps)/1000,
-                over_5s=sum(g>5000 for g in gaps))
+    stats = dict(timer_gps=len(timeline)-2,max_gap_s=max(gaps)/1000,
+                 over_5s=sum(g>5000 for g in gaps))
+    if details:
+        stats['gaps_ms'] = dict(sorted(Counter(gaps).items()))
+    return stats
 
 
-def inspect(path):
+def prefix_coverage(times,windows,seconds):
+    """从首次启动开始取相同墙钟时长，截断末段，扣除其中的暂停。"""
+    end = windows[0][0]+seconds*1000
+    if seconds<=0 or end>windows[-1][1]:
+        raise ValueError('对照窗口超过活动范围')
+    spans = [(a,min(b,end)) for a,b in windows if a<end]
+    return dict(wall_s=seconds,timer_window_s=sum(b-a for a,b in spans)/1000,
+                **coverage(times,spans,details=True))
+
+
+def distance_m(a,b):
+    lat,lon = map(math.radians,a)
+    y,x = map(math.radians,b)
+    hav = math.sin((y-lat)/2)**2+math.cos(lat)*math.cos(y)*math.sin((x-lon)/2)**2
+    return 12742000*math.asin(min(1,math.sqrt(hav)))
+
+
+def reference_points(path):
+    segments = ET.parse(path).findall('.//{*}trkseg')
+    if len(segments)!=1:
+        raise ValueError('请提供单段 GPX 轨迹')
+    route = [(float(p.attrib['lat']),float(p.attrib['lon'])) for p in segments[0].findall('{*}trkpt')]
+    if len(route)<2 or any(not (-90<=lat<=90 and -180<=lon<=180) for lat,lon in route):
+        raise ValueError('参考轨迹坐标异常')
+    return route
+
+
+def replay_stats(fixes,start,route):
+    # 仅用于 1 Hz 等时间间隔回放。以首次启动计时为零点，保留暂停时间和起始异常点。
+    errors = []
+    for timestamp,lat,lon in fixes:
+        index = round((timestamp-start)/1000)
+        if 0<=index<len(route):
+            errors.append(distance_m((lat,lon),route[index]))
+    if not errors:
+        raise ValueError('无可对齐的定位记录')
+    return dict(compared=len(errors),outside=len(fixes)-len(errors),
+                p95_m=round(sorted(errors)[math.ceil(.95*len(errors))-1],2),
+                max_m=round(max(errors),2),over_30m=sum(e>30 for e in errors))
+
+
+def inspect(path,markers=None,replay=None,prefix=None):
     from fit_tool.fit_file import FitFile
     from fit_tool.utils.crc import crc16
     data = path.read_bytes()
@@ -48,9 +95,14 @@ def inspect(path):
         raise ValueError('仅支持包含一个 session 的单次活动')
     events = [(m.timestamp,m.event_type) for m in messages if m.name=='event' and m.event==0]
     windows = timer_windows(events)
-    laps = [m.lap_trigger for m in messages if m.name=='lap']
+    lap_records = [m for m in messages if m.name=='lap']
+    laps = [m.lap_trigger for m in lap_records]
     records = [m for m in messages if m.name=='record']
-    times = [m.timestamp for m in records if m.position_lat is not None and m.position_long is not None]
+    points = [(m.timestamp,m.position_lat,m.position_long) for m in records
+              if m.position_lat is not None and m.position_long is not None]
+    if any(t is None or not (-90<=lat<=90 and -180<=lon<=180) for t,lat,lon in points):
+        raise ValueError('FIT 位置或时间异常')
+    times = [p[0] for p in points]
     session = sessions[0]
     result = dict(bytes=len(data),crc=True,elapsed_s=session.total_elapsed_time,
                   timer_s=session.total_timer_time,timer_events=len(events),pauses=len(windows)-1,
@@ -59,6 +111,28 @@ def inspect(path):
                   **coverage(times,windows))
     if not result['timer_gps'] or not 0<result['timer_s']<=result['elapsed_s']:
         raise ValueError('计时或有效坐标缺失')
+    result['distance_m'] = session.total_distance
+    result['laps'] = [dict(trigger=m.lap_trigger,distance_m=m.total_distance,timer_s=m.total_timer_time)
+                      for m in lap_records]
+    result['timer_window_s'] = sum(b-a for a,b in windows)/1000
+    if prefix is not None:
+        result['prefix'] = prefix_coverage(times,windows,prefix)
+    if markers or replay:
+        it = iter(windows)
+        a,b = next(it)
+        fixes = []
+        for p in points:
+            while p[0]>b:
+                a,b = next(it,(math.inf,math.inf))
+            if a<=p[0]<=b:
+                fixes.append(p)
+        if markers:
+            route = reference_points(markers)
+            first = distance_m(fixes[0][1:],route[0])
+            last = distance_m(fixes[-1][1:],route[-1])
+            result.update(first_m=round(first,2),last_m=round(last,2),ends_ok=max(first,last)<=30)
+        if replay:
+            result['replay'] = replay_stats(fixes,windows[0][0],reference_points(replay))
     return result
 
 
@@ -67,10 +141,18 @@ if __name__=='__main__':
     parser.add_argument('fit',type=Path)
     parser.add_argument('--pause',action='store_true',help='本次手动执行了暂停并恢复')
     parser.add_argument('--lap',action='store_true',help='本次手动分圈')
+    parser.add_argument('--auto-lap',action='store_true',help='要求检出距离自动分圈')
+    parser.add_argument('--markers',type=Path,help='以独立实测 GPX 首尾点核对 30 米门槛')
+    parser.add_argument('--replay',type=Path,help='模拟器 1 Hz GPX，从计时启动时刻对齐')
+    parser.add_argument('--prefix',type=int,help='另统计前 N 秒内的计时位置间隙，供等长对照')
     args = parser.parse_args()
-    result = inspect(args.fit)
+    result = inspect(args.fit,args.markers,args.replay,args.prefix)
     print(json.dumps(result,indent=2))
     if args.pause and not result['pauses']:
         parser.exit(1,'未检出预期的暂停与恢复事件\n')
     if args.lap and not result['manual_laps']:
         parser.exit(1,'未检出预期的手动分圈\n')
+    if args.auto_lap and not result['distance_laps']:
+        parser.exit(1,'未检出距离自动分圈\n')
+    if args.markers and not result['ends_ok']:
+        parser.exit(1,'首尾至少一处偏差超过 30 米\n')

@@ -32,8 +32,13 @@ def summarize(text,expected):
     if any(g<0 for g in gaps):
         raise ValueError('时钟回退或多次启动混在一起，请分段统计')
     recoveries = sum(a[12]==0 and a[1]>0 and b[12]==1 for a,b in zip(rows,rows[1:]))
+    arrivals = [r[0]-r[2] for r in frames]
+    intervals = [b-a for a,b in zip(arrivals,arrivals[1:])]
+    if any(g<0 for g in intervals):
+        raise ValueError('定位回调时间倒序')
     peak = max(max(r[7],r[8]) for r in rows)
     return dict(max_update_gap_ms=max(gaps,default=0),recoveries=recoveries,
+                max_fix_gap_ms=max(intervals,default=0),fix_gaps_over_5s=sum(g>5000 for g in intervals),
                 enough_samples=len(frames)>=100,fixes=len(frames),updates=len(rows),switches=len(swaps),
                 tiles_max=max(r[6] for r in rows),used_max_bytes=peak,
                 min_free_bytes=min(r[9] for r in rows),budget_bytes=max(r[10] for r in rows),

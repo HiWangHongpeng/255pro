@@ -1,0 +1,49 @@
+from pathlib import Path
+import tempfile
+import unittest
+from unittest.mock import patch
+
+from tools.outdoor import audit, review
+from tools.power import COLUMNS
+
+
+class Outdoor(unittest.TestCase):
+    def setUp(self):
+        self.row = dict(zip(COLUMNS,map(str,['a','device','firmware','settings','route','long',
+                                           36000,30000,100,24,50,20,'dry'])))
+        self.fit = dict(timer_s=36000,timer_window_s=36000,distance_m=50000,
+                        ends_ok=True,over_5s=0,hr_samples=35000,manual_laps=1,
+                        distance_laps=48,pauses=1)
+
+    def test_review(self):
+        self.assertEqual(review(self.row,self.fit),[])
+        for key,value in [('distance_m',49999),('timer_s',35999.5),('hr_samples',0),
+                          ('ends_ok',False),('over_5s',1),('manual_laps',0),('distance_laps',0),
+                          ('pauses',0),('timer_window_s',35995),('distance_m',None)]:
+            with self.subTest(key=key):
+                self.assertTrue(review(self.row,{**self.fit,key:value}))
+
+    def test_duplicate_activity(self):
+        with tempfile.TemporaryDirectory() as folder, patch('tools.outdoor.inspect',return_value=self.fit):
+            root = Path(folder)
+            for name in ('a.fit','b.fit'):
+                (root/name).write_bytes(b'fixture')
+            result = audit([self.row],root)
+            self.assertTrue(result['power']['long_runs'][0]['timer_10h'])
+            with self.assertRaisesRegex(ValueError,'同一个'):
+                audit([self.row,{**self.row,'run_id':'b'}],root)
+            with self.assertRaisesRegex(ValueError,'活动编号'):
+                audit([{**self.row,'run_id':'../a'}],root)
+
+    def test_prefix(self):
+        from tools.activity_fit import prefix_coverage
+        windows = [(5000,9000),(13000,25000)]
+        times = [6000,8000,11000,16000,24000]
+        stats = prefix_coverage(times,windows,15)
+        self.assertEqual(stats['timer_window_s'],11)
+        self.assertEqual(stats['timer_gps'],3)
+        self.assertEqual(stats['gaps_ms'],{1000:1,2000:1,4000:2})
+        self.assertEqual(prefix_coverage(times,windows,6)['timer_window_s'],4)
+        for bad in (0,21):
+            with self.assertRaises(ValueError):
+                prefix_coverage(times,windows,bad)

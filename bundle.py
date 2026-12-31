@@ -70,6 +70,8 @@ def summary(report):
              f"{report['distance_m']/1000:.2f} 公里  ·  两侧各 {report['corridor_m']} 米",
              f"{report['tiles']} 个分块  ·  {len(height['climbs'])} 段爬坡  ·  {up}",
              f"已检查 {report['coverage']['probes']:,} 个位置，等高距 40 米，未发现 DEM 缺测。"]
+    if 'contour_labels' in report:
+        lines.append(f"已放置 {report['contour_labels']} 处高程标注，手表按可用空间显示。")
     for key,label in [('contour','等高线'),('road','道路'),('trail','山径')]:
         if not layers[key]:
             lines.append('提示：本走廊内没有'+label+'线段。')

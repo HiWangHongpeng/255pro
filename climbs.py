@@ -58,6 +58,11 @@ def analyze(x,z):
     return h,remaining,grade,hills
 
 
+def checkpoints(packed):
+    # 与 ClimbPlan.update 在整四分位处的最近样本规则一致，半格向前。
+    return [packed[((len(packed)-1)*q+2)//4]//1000 for q in range(4)]
+
+
 def export_climbs(folder,dem,route,distances):
     x,lon,lat = resample(route,distances)
     h,remaining,grade,hills = analyze(x,heights(dem,lon,lat))
@@ -74,7 +79,8 @@ def export_climbs(folder,dem,route,distances):
     resources.append('</jsonDataResources>')
     (folder/'slopes.xml').write_text('\n'.join(resources))
     low_relief = bool(np.ptp(h)<30)
-    report = dict(low_relief=low_relief,ascent_m=round(remaining[0]),sample_count=len(x),
+    report = dict(low_relief=low_relief,quarter_remaining_m=checkpoints(packed),
+                  ascent_m=round(remaining[0]),sample_count=len(x),
                   min_m=round(h.min()),max_m=round(h.max()),
                   climbs=[dict(zip(('start_m','end_m','route_gain_after_m','avg_pct','level'),c)) for c in hills])
     (folder.parent/'climbs.json').write_text(json.dumps(report,indent=2)+'\n')
