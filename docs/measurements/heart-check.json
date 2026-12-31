@@ -1,0 +1,67 @@
+[
+  {
+    "sha256": "48a6515a3ce01cea108284c51db2355768fe74ec589c3717773337cea9518b17",
+    "records": 401,
+    "laps": 1,
+    "heart_rate": {
+      "present": 401,
+      "positive": 401
+    },
+    "cadence": {
+      "present": 401,
+      "positive": 401
+    }
+  },
+  {
+    "sha256": "c1866db5bab8ea9f2c978754c85f5d31fc34f500e39d248d60b52504b6d475a3",
+    "records": 151,
+    "laps": 3,
+    "heart_rate": {
+      "present": 0,
+      "positive": 0
+    },
+    "cadence": {
+      "present": 0,
+      "positive": 0
+    }
+  },
+  {
+    "sha256": "244572e6ab9f775d737e56623a4448409dde057e5b3c3a7b7dba362c06e36ac9",
+    "records": 150,
+    "laps": 3,
+    "heart_rate": {
+      "present": 0,
+      "positive": 0
+    },
+    "cadence": {
+      "present": 0,
+      "positive": 0
+    }
+  },
+  {
+    "sha256": "21d84e488fc0b6fdc61986203c8169c12b02c93471aa5b3b5c4dfd80e9849ac5",
+    "records": 152,
+    "laps": 3,
+    "heart_rate": {
+      "present": 0,
+      "positive": 0
+    },
+    "cadence": {
+      "present": 0,
+      "positive": 0
+    }
+  },
+  {
+    "sha256": "e32e3f6560245763a904ee0061669f41ce6a5e59af4bc44af480b5a6046e36e4",
+    "records": 41,
+    "laps": 1,
+    "heart_rate": {
+      "present": 0,
+      "positive": 0
+    },
+    "cadence": {
+      "present": 0,
+      "positive": 0
+    }
+  }
+]

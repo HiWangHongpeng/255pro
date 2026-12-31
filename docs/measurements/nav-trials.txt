@@ -1,0 +1,39 @@
+修正前，SDK 9.3.0，fr255，原始匹配算法
+CLOCK fixes=36001 pages=280 alarms=0 ambiguous=0 jumps=0 maxError=137.705078 maxDistance=8.936232
+修正后，make hk-nav，测试模式，断网模拟器
+GPX 线段 16 起测里程 790 米
+GPX 线段 180 起测里程 7337 米
+GPX 线段 291 起测里程 11045 米
+GPX 线段 641 起测里程 20219 米
+GPX 线段 675 起测里程 21439 米
+GPX 线段 927 起测里程 28114 米
+GPX 线段 1076 起测里程 34263 米
+GPX 线段 1319 起测里程 41014 米
+GPX 线段 1437 起测里程 44136 米
+GPX 线段 1624 起测里程 48979 米
+Connect IQ Compiler version: 9.3.0
+WARNING: fr255: /tmp/project/source/MapTests.mc:64,12: Cannot determine if container access is using container type.
+WARNING: fr255: /tmp/project/source/NavTrials.mc:69,12: Cannot determine if container access is using container type.
+maxProgressError=0.628906 uncertain=0
+peakTiles=30 swapMaxMs=155 p95Ms=7
+frames=5151 moves=5148 maxUsed=265416 minFree=8119152 total=8384568
+DETOUR segment=16 out=15 back=10 loss=ok
+DETOUR segment=180 out=15 back=10 loss=ok
+DETOUR segment=291 out=15 back=10 loss=ok
+DETOUR segment=641 out=15 back=10 loss=ok
+DETOUR segment=675 out=15 back=10 loss=ok
+DETOUR segment=927 out=15 back=10 loss=ok
+DETOUR segment=1076 out=15 back=10 loss=ok
+DETOUR segment=1319 out=15 back=10 loss=ok
+DETOUR segment=1437 out=15 back=10 loss=ok
+DETOUR segment=1624 out=15 back=10 loss=ok
+CLOCK fixes=36001 pages=280 alarms=0 ambiguous=0 jumps=0 maxError=37.732422 maxDistance=8.936232
+fallbackTest                        PASS
+locationTest                        PASS
+renderTest                          PASS
+replayTest                          PASS
+navigationTest                      PASS
+climbTest                           PASS
+detoursTest                         PASS
+courseClockTest                     PASS
+PASSED (passed=8, failed=0, errors=0)

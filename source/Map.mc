@@ -1,0 +1,204 @@
+import Toybox.Graphics;
+import Toybox.Lang;
+import Toybox.WatchUi;
+import Toybox.Math;
+
+class TrailMap {
+    var cache as Lang.Dictionary = {};
+    var nav;
+    var plan;
+    var loads = 0;
+    var rasterMode = true;
+    var lastFix = 0;
+    var centerX = Offline.START_X;
+    var centerY = Offline.START_Y;
+    var left;
+    var right;
+    var top;
+    var bottom;
+    var fix as Toybox.Lang.Array or Null = null;
+    var mode = 0;
+    var zoom = 1;
+    var panX = 0;
+    var panY = 0;
+
+    function initialize() {
+        nav = new Navigation();
+        plan = new ClimbPlan();
+    }
+
+    function receiveFix(location,quality) {
+        // null 表示字段没有质量信息，不能根据坐标未移动判断定位失效。
+        if (quality==Toybox.Position.QUALITY_NOT_AVAILABLE ||
+                quality==Toybox.Position.QUALITY_LAST_KNOWN) {
+            locate(null);
+        } else {
+            locate(location);
+        }
+    }
+
+    function expire(now) {
+        if (fix!=null && now-lastFix>=5000) {
+            locate(null);
+            return true;
+        }
+        return false;
+    }
+
+    function locate(location as Toybox.Position.Location or Null) as Void {
+        fix = null;
+        if (location != null) {
+            lastFix = Toybox.System.getTimer();
+            var ll = location.toDegrees();
+            fix = [128 + (ll[1]-Offline.LON)*Offline.SX,
+                   128 + (Offline.LAT-ll[0])*Offline.SY];
+            nav.update(((fix[0]-128)*Offline.MPP).toFloat(),
+                       ((fix[1]-128)*Offline.MPP).toFloat(),lastFix);
+        } else {
+            nav.missing();
+        }
+    }
+
+    function cell(value) {
+        return Math.floor(value/64.0).toNumber();
+    }
+
+    function covered(x,y) {
+        return x>=-262080 && x<262144 && y>=-262080 && y<262144 &&
+            Offline.tile(cell(y)*10000+cell(x),!rasterMode)!=null;
+    }
+
+    function loadTile(resource) {
+        return WatchUi.loadResource(resource);
+    }
+
+    function refresh(l,t,r,b) {
+        if (l==left && t==top && r==right && b==bottom) { return; }
+        // 先移除已离开屏幕的资源，再载入新块，避免两套地图同时常驻。
+        var keys = cache.keys();
+        for (var i=0; i<keys.size(); i++) {
+            var k = keys[i];
+            var row = ((k+5000)/10000.0).toFloat();
+            var y = Math.floor(row).toNumber();
+            var x = k-y*10000;
+            if (x<l || x>r || y<t || y>b) { cache.remove(k); }
+        }
+        for (var cy=t; cy<=b; cy++) {
+            for (var cx=l; cx<=r; cx++) {
+                var key = cy*10000+cx;
+                if (!cache.hasKey(key)) {
+                    var resource = Offline.tile(key,!rasterMode);
+                    if (resource==null) { continue; }
+                    cache[key] = loadTile(resource);
+                    loads++;
+                }
+            }
+        }
+        left=l; top=t; right=r; bottom=b;
+    }
+
+    // 编码低 12 位为块内 x、y，高位为带 500 米偏移的高程。
+    function drawContour(dc,key,x,y,w,h) {
+        if (w<230 || h<230 || y>h/2+20 || y+64*zoom<h/2-42) { return; }
+        var code = Offline.contour(key);
+        if (code==null) { return; }
+        var px = x+(code&63)*zoom;
+        var py = y+((code>>6)&63)*zoom;
+        var dx = (px-w/2).abs();
+        var dy = py-h/2;
+        if (dy < -42 || dy>20 || dx>92 || (dx<32 && dy.abs()<20)) { return; }
+        var text = ((code>>12)-500).toString();
+        var width = dc.getTextWidthInPixels(text,Graphics.FONT_XTINY);
+        var height = Graphics.getFontHeight(Graphics.FONT_XTINY);
+        if (width>42 || height>24) { return; }
+        dc.setColor(Graphics.COLOR_BLACK,Graphics.COLOR_BLACK);
+        dc.fillRectangle(px-width/2-1,py-height/2,width+2,height);
+        dc.setColor(0xFFAA55,Graphics.COLOR_BLACK);
+        dc.drawText(px,py-height/2,Graphics.FONT_XTINY,text,Graphics.TEXT_JUSTIFY_CENTER);
+    }
+
+    function render(dc) {
+        var w = dc.getWidth();
+        var h = dc.getHeight();
+        if (rasterMode != (zoom==1)) {
+            rasterMode = zoom==1;
+            cache = {};
+            left = null;
+        }
+        var scale = zoom;
+        expire(Toybox.System.getTimer());
+        var inside = fix != null && covered(fix[0],fix[1]);
+        if (inside) {
+            centerX = fix[0];
+            centerY = fix[1];
+        }
+        // 无定位或超出地图时保留最后一次已绘制的区域，隐藏当前位置。
+        var cx = centerX;
+        var cy = centerY;
+        var ox = w/2 - (cx+panX)*scale;
+        var oy = h/2 - (cy+panY)*scale;
+        dc.setColor(Graphics.COLOR_WHITE, Graphics.COLOR_BLACK);
+        dc.clear();
+        var colors = [0xAA5500, 0xFFFFFF, 0x00FF00, 0x00FFFF];
+        refresh(cell(-ox/scale),cell(-oy/scale),cell((w-ox)/scale),cell((h-oy)/scale));
+        for (var row=top; row<=bottom; row++) {
+            for (var col=left; col<=right; col++) {
+                var key = row*10000+col;
+                if (!cache.hasKey(key)) { continue; }
+                var x = ox+col*64*scale;
+                var y = oy+row*64*scale;
+                if (rasterMode) {
+                    dc.drawBitmap(ox.toNumber()+col*64,oy.toNumber()+row*64,cache[key]);
+                    drawContour(dc,key,ox.toNumber()+col*64,oy.toNumber()+row*64,w,h);
+                    continue;
+                }
+                var tile = cache[key] as Lang.Array;
+                var last = -1;
+                for (var j=0; j<tile.size(); j++) {
+                    var v = tile[j];
+                    var kind = v>>28;
+                    if (kind != last) {
+                        dc.setColor(colors[kind], Graphics.COLOR_BLACK);
+                        dc.setPenWidth(kind==3 ? 3 : 1);
+                        last = kind;
+                    }
+                    dc.drawLine((x+((v>>21)&127)*scale).toNumber(),
+                                (y+((v>>14)&127)*scale).toNumber(),
+                                (x+((v>>7)&127)*scale).toNumber(),
+                                (y+(v&127)*scale).toNumber());
+                }
+                drawContour(dc,key,x.toNumber(),y.toNumber(),w,h);
+            }
+        }
+        dc.setPenWidth(1);
+        if (w>=200 && h>=200) {
+            var meters = (50 * Offline.MPP / zoom).toNumber();
+            var len = (meters*scale/Offline.MPP).toNumber();
+            var start = (w-len)/2;
+            var barY = (h*7)/8;
+            dc.setColor(Graphics.COLOR_WHITE, Graphics.COLOR_BLACK);
+            dc.drawLine(start, barY, start+len, barY);
+            dc.drawText(w/2, barY-Graphics.getFontHeight(Graphics.FONT_XTINY),
+                Graphics.FONT_XTINY, meters.toString()+"m", Graphics.TEXT_JUSTIFY_CENTER);
+        }
+        if (!covered(cx+panX,cy+panY)) {
+            dc.setColor(Graphics.COLOR_WHITE, Graphics.COLOR_BLACK);
+            dc.drawText(w/2,h/2,Graphics.FONT_XTINY,"NO MAP",Graphics.TEXT_JUSTIFY_CENTER);
+        }
+        if (fix!=null && w>=150 && h>=120) {
+            dc.setColor(nav.off ? Graphics.COLOR_YELLOW : Graphics.COLOR_WHITE, Graphics.COLOR_BLACK);
+            dc.drawText(w/2,h/9,Graphics.FONT_XTINY,nav.label(Toybox.System.getTimer()),Graphics.TEXT_JUSTIFY_CENTER);
+        }
+        if (inside && w>=230 && h>=230 && !nav.off && !nav.uncertain && nav.progress!=null) {
+            plan.update(nav.progress);
+            plan.draw(dc,(Toybox.System.getTimer()/4000)%4);
+        }
+        if (inside) {
+            dc.setColor(Graphics.COLOR_RED, Graphics.COLOR_BLACK);
+            dc.fillCircle((w/2-panX*scale).toNumber(), (h/2-panY*scale).toNumber(), 5);
+        } else {
+            dc.setColor(Graphics.COLOR_WHITE, Graphics.COLOR_BLACK);
+            dc.drawText(w/2, h/4, Graphics.FONT_XTINY, fix==null ? "NO GPS" : "OUT", Graphics.TEXT_JUSTIFY_CENTER);
+        }
+    }
+}

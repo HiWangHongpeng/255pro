@@ -1,1 +1,98 @@
-# 255pro
+# FR255 Pro
+
+[1.0 目标与验收标准](docs/acceptance.md) · 普通版 FR255 离线完成 50 km 山地路线、连续运行 10 小时，并保留原厂运动记录。[v0.3 走廊地图验证](docs/v03.md) · 真机对照待验。
+
+面向普通版 Garmin Forerunner 255 的离线地形图实验。只使用 Connect IQ 应用接口，不修改固件、引导程序和升级流程。**两个入口均已针对 fr255 编译。示例地形虚构，未做真机验证，不可依赖本原型导航。**
+
+[技术研究](docs/research.md) · [路线图](ROADMAP.md) · [验证记录](PROGRESS.md)
+
+[原厂暂停与跳点对照](docs/pause-trials.md) · 对照普通地图字段与纯计时字段的 FIT 计时和距离分圈。
+
+[定位失锁与恢复测试](docs/gps-recovery.md) · 丢失定位时保留最后可用的地图区域，隐藏当前位置，显示 NO GPS。
+
+[四条山地路线爬升复测](docs/hill-trials.md) · 生成地图时会比较 GPX 自带高程与 DEM 的剩余爬升，提示分歧明显的位置。
+
+## 导入自己的路线
+
+[中文地图管理工具与安装说明](docs/v07.md) · [核对原始 GPX 和复制后的 PRG](docs/v07.md#核对原始路线和复制结果) · 已配置依赖时运行 `python map_manager.py`，选择 GPX，默认生成保留原厂活动记录的 Data Field。无桌面时可运行 `python prepare.py my-route.gpx --build --target field`。生成的 ZIP 可用 `python bundle.py /path/to/FR255-Pro.zip` 校验。仍需真机确认兼容性和容量。
+
+## 样本和实测记录
+
+[原厂计时和分圈复核](docs/fit-timing.md) · [合成心率和步频回放](docs/heart.md) · 使用含已知传感器数值的 FIT，对照普通字段、故障字段和纯计时字段。户外复核工具会检查心率缺测、计时间隙、圈次和分圈总计。
+
+[地图异常与原厂计时](docs/fallback.md) · [四组 FIT 逐段复核](docs/fallback.md#逐段复核定位间隙) · 可捕获异常发生后，字段显示 MAP OFF 和原厂活动计时。该次活动中地图停用，请使用备用导航。模拟器故障程序仅用于开发测试。
+
+[v0.9 真机测试准备与模拟器回放](docs/v09.md) · 香港样本带 148 处高程标注。查看[原厂活动对照流程](docs/outdoor.md)，可在本地核对 FIT、起终点和耗电表。尚无真机成绩。
+
+[第三阶段实测报告与模拟器截图](docs/phase3.md) · 使用 `make real` 获取真实样本，`make real-build` 构建，`make real-sim` 运行两组模拟器测试。默认 make map 仍使用合成地图。
+
+10 km 样本可执行 `make long` 生成地图，`make long-build` 构建，`make long-sim` 连续回放三遍。更换地图后，之前生成的程序需重新编译。使用自己的路线时可给 make map 等命令追加 `CORRIDOR=250`，单位为路线单侧米数。需准备覆盖整个走廊的 DEM 和 OSM XML。
+
+[v0.4 香港 51.71 km 覆盖与模拟器证据](docs/v04.md) · 使用 `make hk` 检查覆盖，`make hk-build` 编译，`make hk-sim` 运行回放。使用自己的单段 GPX 可执行 `python prepare.py my-route.gpx --build`。首次联网下载会向地图服务发送路线外接框和高程瓦片编号。缓存齐全后可加 `--offline`。
+
+[香港路线十处偏航与折返回归](docs/nav-trials.md) · 运行 `make hk-nav`，在模拟器中检查十处偏航、失锁与 36,001 次加速导航更新。真机十小时测试待完成。
+
+[v0.5 路线进度、偏航与返回测试](docs/v05.md) · 两个入口支持显示完成比例和剩余距离。运行 `make hk-build` 后用 `python tools/hk_offset.py` 生成模拟偏航轨迹。字段使用原厂按键，建议整页显示。
+
+[v0.6 爬坡规划与三条路线高程对照](docs/v06.md) · 地图生成时同步生成爬坡计划和海拔剖面。可查看 build/climbs.json，或在自动打包报告中检查 elevation。低起伏路线的估值可能偏差很大，手表对此类路线显示 LOW RELIEF。参见[低起伏路线修正](docs/relief.md)及[密集短坡对照与模拟器复测](docs/short-slopes.md)。
+
+[v0.8 性能与内存采样](docs/v08.md) · 用普通字段内存预算复测换块和失锁恢复。包含匿名诊断数据、复测命令和空白耗电记录表。尚无真机耗电数据。
+
+![合成地形的桌面预览](docs/demo.png)
+
+棕色为等高线，白色为道路，绿色为山径，青色为 GPX。上北下南。示例数据完全虚构。图片来自 Python 渲染，不代表手表画面或性能。
+
+## 快速运行
+
+在仓库根目录使用 Python 3.12、GNU Make。可先用 python -m venv .venv 创建并激活虚拟环境。
+
+```sh
+python -m pip install -r requirements.txt
+make test
+```
+
+查看 build/preview.png 和 build/generated/Offline.mc。仅生成地图执行 make map。预览模拟圆屏裁切，不含动态位置和文字。
+
+## 更换路线
+
+使用同一区域的 WGS84 GPX、OSM XML 小型摘录和高程数据。下例坐标仅说明单瓦片裁剪，需配套自己的路线与道路。
+
+```sh
+python hgt.py N30E120.hgt 120.09 30.09 120.11 30.11 local.npz
+make map GPX=local.gpx OSM=local.osm DEM=local.npz INTERVAL=20 SCALE=8
+```
+
+- GPX 接受 trkseg 和 rte。OSM 解析 highway，path、footway、steps、bridleway 归入步道，缺失节点处分段。未处理通行权和桥隧，不能据此判定可通行。发布真实数据时遵守 [OSM 署名与 ODbL](https://www.openstreetmap.org/copyright) 及 DEM 来源条款。私有轨迹保存在仓库外，编译后的程序也包含路线。
+- 高程输入支持单个 1201 或 3601 边长的大端 SRTM HGT。也可直接提供 NPZ，z 为自北向南、从西到东的米制二维数组，缺测填 NaN，bounds 为西南和东北角采样点的经纬度。等高距单位米，默认 20。不跨日期变更线，不支持极区。
+- 局部等距近似以轨迹包围盒中心为原点，默认 8 米/像素，默认方形边长约 2.048 km。走廊模式可覆盖更长路线。道路和等高线裁到地图内，数据缺失区域不会补全。符合避让条件的等高线在手表上标注整数米值。桌面预览只显示线条。
+- Douglas-Peucker 简化阈值默认 0.65 像素，可用 TOLERANCE 调整。固定图 4×4 块，走廊图按路线展开，每块 64 像素，边界允许坐标 64。每个 Number 从高到低为 2 位图层及四个 7 位坐标 x1、y1、x2、y2。固定图最多 800 段，走廊图最多 2000 块，单块最多 400 段，仅为编译前保护阈值。默认倍率使用预绘图块，放大时切换矢量，两种模式均只缓存可见块。放大不增加细节。
+
+可选检查：安装 Node.js 和 npm 后运行 `make syntax`。此命令在 build 下安装固定版本的第三方 Monkey C 解析器并检查两个入口、共享绘图代码和生成地图的语法。仍需 Garmin SDK 验证 API 和编译结果。
+
+## 云端构建和模拟器测试
+
+在 /workspace/255pro 执行以下命令。需要 Java、OpenSSL、Docker 和上面的 Python 依赖。首次使用需下载数 GB 数据。云端使用的 Docker vfs 存储驱动建议预留 25 GB 空间。
+
+```sh
+bash tools/cloud-sdk.sh
+bash tools/cloud-build.sh
+make sim
+```
+
+第一条安装官方 Linux SDK 9.3.1 并从固定摘要的 [社区测试镜像](https://github.com/matco/connectiq-tester) 提取 fr255 设备资料。下载校验值来自本次官方 HTTPS 下载。第二条生成 build/field.prg 和 build/app.prg。未设置 CIQ_KEY 时每次使用新临时密钥，不能用于持续签名升级。需要稳定签名时指定自己的 DER 密钥。
+
+make sim 通过同一镜像中的 9.3.0 工具链独立编译带测试的程序，分别在 fr255 模拟器中运行。容器断网，不挂载私钥。测试检查第一段全部点的逐帧投影、内存采样、失锁清除，以及 260×260 离屏画布在无定位、居中、放大平移和图外状态下能否完成绘制。没有做像素比对、物理按键或 GPS 信号测试。
+
+## 本机 SDK 与交互检查
+
+1. 按 [Garmin 入门文档](https://developer.garmin.com/connect-iq/connect-iq-basics/getting-started/) 安装 SDK Manager、Connect IQ SDK 和 fr255 设备包。将 SDK 的 bin 加入 PATH，检查 java -version、monkeyc -v。用官方工具生成开发者签名密钥，将 CIQ_KEY 设置为仓库外 DER 私钥路径，不上传密钥。
+2. 在根目录运行以下命令。每次构建都会重新生成地图，使用真实路线时要把上一节的 GPX、OSM、DEM、INTERVAL、SCALE 传给对应 make 命令。
+```sh
+make field
+make app
+# 在图形环境另一个终端启动 connectiq，待其就绪后分别执行
+monkeydo build/field.prg fr255
+monkeydo build/app.prg fr255
+```
+3. Data Field 优先用原厂跑步活动单字段整页布局。设计为读取活动位置，不接管按键或启动第二份记录。独立 App 不记录活动，设计为 START 循环选择缩放、东西、南北，UP/DOWN 调整，缩放时重置平移。定位有效且在图内时以红点跟随，平移相对当前位置。无位置显示 NO GPS，越界显示 OUT。连续 5 秒未收到有效位置时，在下次重绘清除红点。
+4. 模拟器先注入无位置、北纬 30 东经 120、沿示例轨迹移动、图外位置，检查状态、红点、缩放、裁切及峰值内存。真机再用本地路线核对五键、强光可读性、活动开始暂停保存、FIT 轨迹完整性和耗电。记录地区、固件、SDK 和设备包版本。

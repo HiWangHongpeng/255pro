@@ -1,0 +1,144 @@
+"""将模拟器 FIT 的定位间隙两端对应到同一条逐秒回放 GPX。仅供模拟器复核。"""
+import argparse
+from collections import Counter, defaultdict
+from datetime import datetime, timedelta
+import hashlib
+import json
+from pathlib import Path
+import xml.etree.ElementTree as ET
+
+from tools.activity_fit import distance_m, inspect, read_activity, reference_points, timed_records
+
+
+def playback(path):
+    route = reference_points(path)
+    points = ET.parse(path).findall('.//{*}trkseg/{*}trkpt')
+    times = [datetime.fromisoformat(p.findtext('{*}time','').replace('Z','+00:00')) for p in points]
+    if any(b-a != timedelta(seconds=1) for a,b in zip(times,times[1:])):
+        raise ValueError('仅支持每秒一条的回放 GPX')
+    return route
+
+
+def match(route, seconds, point):
+    # 不强制挑选最近点。折返时可能同时接近多个时刻。
+    lo = max(0, int(seconds)-3)
+    hi = min(len(route), int(seconds)+4)
+    ids = [i for i in range(lo,hi)
+           if abs(i-seconds)<=3 and distance_m(point,route[i])<=1]
+    return ids[0] if len(ids)==1 else None
+
+
+def report(path, route, *, timeline=False):
+    summary = inspect(path)
+    _, messages, _, windows = read_activity(path)
+    records = (m for m in messages if m.name=='record')
+    by_time = {}
+    offsets = Counter()
+    for m in timed_records(records,windows):
+        if m.position_lat is None or m.position_long is None:
+            continue
+        seconds = (m.timestamp-windows[0][0])/1000
+        idx = match(route,seconds,(m.position_lat,m.position_long))
+        if idx is not None:
+            offsets[round(idx-seconds,3)] += 1
+        # 同一时刻的多条位置无法唯一确定间隙端点。
+        by_time[seconds] = idx if seconds not in by_time else None
+    if not offsets:
+        raise ValueError('没有可唯一匹配的位置，请核对回放输入和启动时间')
+    gaps = summary['position_gaps']
+    for g in gaps:
+        a,b = by_time.get(g['start_s']),by_time.get(g['end_s'])
+        g['source_indices'] = [a,b]
+        if a is not None and b is not None and b>a and not g['paused_s']:
+            g['source_span_s'] = b-a
+            g['timer_minus_source_s'] = g['timer_s']-(b-a)
+    result = dict(fit_sha256=hashlib.sha256(path.read_bytes()).hexdigest(),
+                timer_gps=summary['timer_gps'], matched=sum(offsets.values()),
+                offsets_s=dict(sorted(offsets.items())), gaps=gaps,
+                source_points=sorted({i for i in by_time.values() if i is not None}))
+
+    if timeline:
+        result['fixes'] = list(by_time.items())
+        result['windows'] = [((a-windows[0][0])/1000,(b-windows[0][0])/1000) for a,b in windows]
+    return result
+
+
+def classify(target, reference):
+    """对每个长间隙核查另一侧同一对端点之间的实际采样时刻。"""
+    counts = Counter(point for _,point in target['fixes'])
+    fixes = reference['fixes']
+    indices = defaultdict(list)
+    for i,(_,point) in enumerate(fixes):
+        if point is not None:
+            indices[point].append(i)
+    rows = []
+    for gap in target['gaps']:
+        a,b = gap['source_indices']
+        row = dict(source_indices=[a,b],timer_s=gap['timer_s'],kind='unresolved')
+        rows.append(row)
+        if ('source_span_s' not in gap or counts[a]!=1 or counts[b]!=1 or
+                len(indices[a])!=1 or len(indices[b])!=1):
+            continue
+        start,end = indices[a][0],indices[b][0]
+        if end<=start:
+            continue
+        segment = fixes[start:end+1]
+        if not any(lo<=segment[0][0] and segment[-1][0]<=hi for lo,hi in reference['windows']):
+            continue
+        points = [j for _,j in segment]
+        if None in points or any(x>=y for x,y in zip(points,points[1:])):
+            continue
+        durations = [round(y[0]-x[0],3) for x,y in zip(segment,segment[1:])]
+        row.update(other_inside=points[1:-1],other_intervals_s=durations)
+        if len(durations)==1:
+            row['kind'] = 'shared' if durations[0]>5 else 'timing_only'
+        else:
+            row['kind'] = 'split' if max(durations)<=5 else 'still_long'
+    return rows
+
+
+def paired_gaps(gpx, field, control):
+    route = playback(gpx)
+    left,right = [report(p,route,timeline=True) for p in (field,control)]
+    if left['fit_sha256']==right['fit_sha256']:
+        raise ValueError('对照不能复用同一份 FIT')
+    return dict(map=classify(left,right),timer=classify(right,left))
+
+
+def compare(gpx, paths):
+    route = playback(gpx)
+    reports = [report(p,route) for p in paths]
+    if len({r['fit_sha256'] for r in reports})!=len(paths):
+        raise ValueError('对照不能复用同一份 FIT')
+    if len(reports)<2:
+        raise ValueError('需要至少一个对照')
+    common = set.intersection(*(set(r['source_points']) for r in reports[1:]))
+    controls = []
+    for other in reports[1:]:
+        index = defaultdict(list)
+        for g in other['gaps']:
+            if 'source_span_s' in g:
+                index[tuple(g['source_indices'])].append(g)
+        controls.append(index)
+    for gap in reports[0]['gaps']:
+        matches = []
+        if 'source_span_s' in gap:
+            a,b = gap['source_indices']
+            gap['all_controls_inside'] = [j for j in range(a+1,b) if j in common]
+            for i, index in enumerate(controls,1):
+                candidates = index.get(tuple(gap['source_indices']),[])
+                if len(candidates)==1:
+                    ref = candidates[0]
+                    matches.append(dict(run=i,start_s=ref['start_s'],end_s=ref['end_s'],
+                                        timer_delta_s=round(gap['timer_s']-ref['timer_s'],3)))
+        gap['same_endpoints'] = matches
+    return dict(gpx_sha256=hashlib.sha256(gpx.read_bytes()).hexdigest(),runs=reports)
+
+
+if __name__=='__main__':
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('gpx',type=Path)
+    parser.add_argument('field',type=Path)
+    parser.add_argument('controls',nargs='+',type=Path)
+    args = parser.parse_args()
+    print(json.dumps(compare(args.gpx,[args.field,*args.controls]),indent=2))

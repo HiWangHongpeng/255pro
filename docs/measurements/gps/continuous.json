@@ -1,0 +1,154 @@
+{
+  "decoded": {
+    "sha256": "e8a29d72ed1e70c99a480d3a338abac4eb4e35b2a1e18cb615dd51c850975af0",
+    "records": 15,
+    "laps": 2,
+    "timer_events": 4,
+    "pauses": 1,
+    "timing_agrees": true,
+    "issues": [],
+    "actions": {
+      "pause": [
+        22.0
+      ],
+      "resume": [
+        32.0
+      ],
+      "manual": [
+        13.0
+      ],
+      "distance": [],
+      "stop": [
+        54.0
+      ]
+    },
+    "heart_rate": {
+      "present": 0,
+      "positive": 0
+    },
+    "cadence": {
+      "present": 0,
+      "positive": 0
+    }
+  },
+  "activity": {
+    "bytes": 3722,
+    "crc": true,
+    "elapsed_s": 54.189,
+    "timer_s": 44.183,
+    "timer_events": 4,
+    "pauses": 1,
+    "manual_laps": 1,
+    "distance_laps": 0,
+    "records": 15,
+    "hr_samples": 0,
+    "sensors": {
+      "timer_records": 15,
+      "heart_rate": {
+        "samples": 0,
+        "missing_records": 15,
+        "max_gap_s": 44.0,
+        "over_5s": 1
+      },
+      "cadence": {
+        "samples": 0,
+        "missing_records": 15,
+        "max_gap_s": 44.0,
+        "over_5s": 1
+      }
+    },
+    "timer_gps": 15,
+    "max_gap_s": 7.0,
+    "over_5s": 3,
+    "position_gaps": [
+      {
+        "start_s": 1.0,
+        "end_s": 8.0,
+        "timer_s": 7.0,
+        "paused_s": 0.0,
+        "records_inside": 0,
+        "heart_inside": 0,
+        "cadence_inside": 0
+      },
+      {
+        "start_s": 14.0,
+        "end_s": 21.0,
+        "timer_s": 7.0,
+        "paused_s": 0.0,
+        "records_inside": 0,
+        "heart_inside": 0,
+        "cadence_inside": 0
+      },
+      {
+        "start_s": 40.0,
+        "end_s": 47.0,
+        "timer_s": 7.0,
+        "paused_s": 0.0,
+        "records_inside": 0,
+        "heart_inside": 0,
+        "cadence_inside": 0
+      }
+    ],
+    "distance_m": 131.68,
+    "lap_check": {
+      "declared": 2,
+      "observed": 2,
+      "count_ok": true,
+      "ordered": true,
+      "timer_s_delta": 0.0,
+      "timer_s_ok": true,
+      "distance_m_delta": 0.0,
+      "distance_m_ok": true
+    },
+    "timeline": {
+      "issues": [],
+      "intervals": [
+        {
+          "lap": 1,
+          "start_s": 0.0,
+          "end_s": 13.0,
+          "timer_window_s": 13.0,
+          "tolerance_s": 2
+        },
+        {
+          "lap": 2,
+          "start_s": 13.0,
+          "end_s": 54.0,
+          "timer_window_s": 31.0,
+          "tolerance_s": 3
+        }
+      ],
+      "actions": [
+        {
+          "kind": "manual",
+          "at_s": 13.0
+        },
+        {
+          "kind": "pause",
+          "at_s": 22.0
+        },
+        {
+          "kind": "resume",
+          "at_s": 32.0
+        },
+        {
+          "kind": "stop",
+          "at_s": 54.0
+        }
+      ]
+    },
+    "laps": [
+      {
+        "trigger": 0,
+        "distance_m": 36.42,
+        "timer_s": 13.391
+      },
+      {
+        "trigger": 7,
+        "distance_m": 95.26,
+        "timer_s": 30.792
+      }
+    ],
+    "timer_window_s": 44.0
+  }
+}

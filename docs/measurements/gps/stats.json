@@ -1,0 +1,54 @@
+{
+  "max_update_gap_ms": 1388,
+  "recoveries": 2,
+  "max_fix_gap_ms": 21035,
+  "fix_gaps_over_5s": 2,
+  "enough_samples": true,
+  "fixes": 190,
+  "updates": 260,
+  "switches": 179,
+  "tiles_max": 26,
+  "used_max_bytes": 119592,
+  "min_free_bytes": 138904,
+  "budget_bytes": 258496,
+  "within_memory": true,
+  "callback": {
+    "p95_ms": 57,
+    "max_ms": 161
+  },
+  "compute": {
+    "p95_ms": 17,
+    "max_ms": 109
+  },
+  "render": {
+    "p95_ms": 33,
+    "max_ms": 101
+  },
+  "swap": {
+    "p95_ms": 59,
+    "max_ms": 161
+  },
+  "lost_after": true,
+  "quality_counts": {
+    "null": 70,
+    "2": 190
+  },
+  "losses": 3,
+  "recovery_draw_ms": [
+    18,
+    10
+  ],
+  "programs": {
+    "field.prg": {
+      "bytes": 653628,
+      "sha256": "2f44864f7c26db7181351ac97490dce6343365ed994e81a23dadaa9f0c1b956c"
+    },
+    "app.prg": {
+      "bytes": 654268,
+      "sha256": "9966d53f15678f4038515787a149525d65aa3df7b636811e0081831e73484bdf"
+    }
+  },
+  "zip_sha256": "7e9739afc2a6293e7604b443507f64fdd76584e4ce63384f79814817ebb62725",
+  "probe_sha256": "1229dff4cc745e13f6a05961490638f12e8e521341e0c59121cd6f121939f735",
+  "gpx_sha256": "d1d0a814c31c345941def44592a93f4f8db0a3893802629b2978fc65c5b7280d"
+}

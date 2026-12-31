@@ -1,0 +1,324 @@
+"""读入单活动 FIT，核对原厂计时事件并统计计时期间的位置、心率和步频间隙。依赖 fit-tool==0.10.0。"""
+import argparse
+from collections import Counter
+import json
+import math
+import xml.etree.ElementTree as ET
+from pathlib import Path
+
+
+def timer_windows(events):
+    if not events or len(events)%2:
+        raise ValueError('计时事件缺失或不成对')
+    windows = []
+    for i in range(0,len(events),2):
+        start,on = events[i]
+        end,off = events[i+1]
+        if on!=0 or off not in (1,4) or start>=end or (windows and windows[-1][1]>start):
+            raise ValueError('计时事件顺序异常')
+        windows.append((start,end))
+    return windows
+
+
+def coverage(times,windows,details=False):
+    if any(b<a for a,b in zip(times,times[1:])):
+        raise ValueError('位置时间倒序')
+    # 将时间投影到仅含计时期间的轴，暂停中取得的位置不参与计算。
+    cursor = 0
+    elapsed = 0
+    timeline = [0]
+    for start,end in windows:
+        while cursor<len(times) and times[cursor]<=end:
+            if times[cursor]>=start:
+                timeline.append(elapsed+times[cursor]-start)
+            cursor+=1
+        elapsed+=end-start
+    timeline.append(elapsed)
+    gaps = [b-a for a,b in zip(timeline,timeline[1:])]
+    stats = dict(timer_gps=len(timeline)-2,max_gap_s=max(gaps)/1000,
+                 over_5s=sum(g>5000 for g in gaps))
+    if details:
+        stats['gaps_ms'] = dict(sorted(Counter(gaps).items()))
+    return stats
+
+
+def prefix_coverage(times,windows,seconds):
+    """从首次启动开始取相同墙钟时长，截断末段，扣除其中的暂停。"""
+    end = windows[0][0]+seconds*1000
+    if seconds<=0 or end>windows[-1][1]:
+        raise ValueError('对照窗口超过活动范围')
+    spans = [(a,min(b,end)) for a,b in windows if a<end]
+    return dict(wall_s=seconds,timer_window_s=sum(b-a for a,b in spans)/1000,
+                **coverage(times,spans,details=True))
+
+
+def after_coverage(times,windows,seconds):
+    """从指定墙钟偏移开始统计计时窗口，保留至活动结束。"""
+    start = windows[0][0]+seconds*1000
+    if seconds<0 or start>=windows[-1][1]:
+        raise ValueError('复核起点超过活动范围')
+    spans = [(max(a,start),b) for a,b in windows if b>start]
+    return dict(from_s=seconds,timer_window_s=sum(b-a for a,b in spans)/1000,
+                **coverage(times,spans,details=True))
+
+
+def distance_m(a,b):
+    lat,lon = map(math.radians,a)
+    y,x = map(math.radians,b)
+    hav = math.sin((y-lat)/2)**2+math.cos(lat)*math.cos(y)*math.sin((x-lon)/2)**2
+    return 12742000*math.asin(min(1,math.sqrt(hav)))
+
+
+def reference_points(path):
+    segments = ET.parse(path).findall('.//{*}trkseg')
+    if len(segments)!=1:
+        raise ValueError('请提供单段 GPX 轨迹')
+    route = [(float(p.attrib['lat']),float(p.attrib['lon'])) for p in segments[0].findall('{*}trkpt')]
+    if len(route)<2 or any(not (-90<=lat<=90 and -180<=lon<=180) for lat,lon in route):
+        raise ValueError('参考轨迹坐标异常')
+    return route
+
+
+def replay_stats(fixes,start,route):
+    # 仅用于 1 Hz 等时间间隔回放。以首次启动计时为零点，保留暂停时间和起始异常点。
+    errors = []
+    for timestamp,lat,lon in fixes:
+        index = round((timestamp-start)/1000)
+        if 0<=index<len(route):
+            errors.append(distance_m((lat,lon),route[index]))
+    if not errors:
+        raise ValueError('无可对齐的定位记录')
+    return dict(compared=len(errors),outside=len(fixes)-len(errors),
+                p95_m=round(sorted(errors)[math.ceil(.95*len(errors))-1],2),
+                max_m=round(max(errors),2),over_30m=sum(e>30 for e in errors))
+
+
+def read_activity(path):
+    from fit_tool.fit_file import FitFile
+    from fit_tool.utils.crc import crc16
+    data = path.read_bytes()
+    if len(data)<14 or crc16(data)!=0:
+        raise ValueError('FIT CRC 校验失败')
+    messages = [r.message for r in FitFile.from_bytes(data).records if not r.is_definition]
+    sessions = [m for m in messages if m.name=='session']
+    if len(sessions)!=1 or sum(m.name=='activity' for m in messages)!=1:
+        raise ValueError('仅支持包含一个 session 的单次活动')
+    events = [(m.timestamp,m.event_type) for m in messages if m.name=='event' and m.event==0]
+    windows = timer_windows(events)
+    return len(data),messages,events,windows
+
+
+def timed_records(records,windows):
+    """按事件窗口筛选原始 record，暂停期间的传感器记录不计入。"""
+    i = 0
+    previous = None
+    for record in records:
+        t = record.timestamp
+        if t is None or (previous is not None and t<previous):
+            raise ValueError('活动记录时间缺失或倒序')
+        previous = t
+        while i<len(windows) and windows[i][1]<t:
+            i += 1
+        if i<len(windows) and windows[i][0]<=t:
+            yield record
+
+
+def position_gaps(active, windows):
+    """列出超过 5 秒的计时定位间隙。输入按时间排序且已排除暂停记录。"""
+    from bisect import bisect_left, bisect_right
+
+    start = windows[0][0]
+    end = windows[-1][1]
+    stamps = [m.timestamp for m in active]
+    previous = start
+    previous_elapsed = 0
+    i = 0
+    paused = 0
+    gaps = []
+    for record in [*active, None]:
+        if record is None:
+            t = end
+        elif record.position_lat is None or record.position_long is None:
+            continue
+        else:
+            t = record.timestamp
+        while t > windows[i][1]:
+            paused += windows[i+1][0] - windows[i][1]
+            i += 1
+        elapsed = t - start - paused
+        gap = elapsed - previous_elapsed
+        if gap > 5000:
+            inside = active[bisect_right(stamps,previous):bisect_left(stamps,t)]
+            gaps.append(dict(start_s=(previous-start)/1000, end_s=(t-start)/1000,
+                             timer_s=gap/1000, paused_s=(t-previous-gap)/1000,
+                             records_inside=len(inside),
+                             heart_inside=sum((m.heart_rate or 0)>0 for m in inside),
+                             cadence_inside=sum((m.cadence or 0)>0 for m in inside)))
+        previous = t
+        previous_elapsed = elapsed
+    return gaps
+
+
+def sensor_coverage(records,windows):
+    """独立统计各传感器，避免 GPS 空白掩盖心率或步频。"""
+    active = list(timed_records(records,windows))
+    result = dict(timer_records=len(active))
+    for key in ('heart_rate','cadence'):
+        times = [m.timestamp for m in active if (getattr(m,key) or 0)>0]
+        stats = coverage(times,windows)
+        count = stats.pop('timer_gps')
+        result[key] = dict(samples=count,missing_records=len(active)-count,**stats)
+    return result
+
+
+def lap_summary(laps,session):
+    """比较 FIT 圈次和 session。按原始字段精度给每圈及总计各留一个最小刻度。"""
+    declared = session.num_laps
+    result = dict(declared=declared,observed=len(laps),count_ok=declared==len(laps) and bool(laps))
+    spans = [(m.start_time,m.timestamp) for m in laps]
+    result['ordered'] = bool(spans) and all(a is not None and b is not None and a<=b for a,b in spans)
+    if result['ordered']:
+        result['ordered'] = all(a<=c and b<=d for (a,b),(c,d) in zip(spans,spans[1:]))
+    for name,key,precision in (('total_timer_time','timer_s',3),('total_distance','distance_m',2)):
+        values = [getattr(m,name) for m in laps]
+        total = getattr(session,name)
+        diff = None
+        if values and all(v is not None and math.isfinite(v) and v>=0 for v in [total,*values]):
+            diff = round(sum(values)-total,precision)
+        result[key+'_delta'] = diff
+        result[key+'_ok'] = diff is not None and abs(diff)<=(len(laps)+1)/10**precision
+    return result
+
+
+def event_timeline(laps, windows):
+    """用分圈时间和计时区间独立推算每圈计时，不使用活动的汇总计时。"""
+    origin = windows[0][0]
+    actions = []
+    issues = []
+    for (_,stop),(resume,_) in zip(windows,windows[1:]):
+        actions.extend([('pause',stop),('resume',resume)])
+    previous = origin
+    indices = []
+    checks = []
+    for n,lap in enumerate(laps,1):
+        a,b = lap.start_time,lap.timestamp
+        idx = lap.message_index
+        if idx is not None:
+            # FIT message_index 的低 12 位表示编号，其余位含标志。
+            indices.append(idx & 0xfff)
+        if a is None or b is None or a>b:
+            issues.append(f'第 {n} 圈起止时间无效')
+            continue
+        if abs(a-previous)>1000:
+            issues.append(f'第 {n} 圈开始与前一边界不连续')
+        previous = b
+        if lap.lap_trigger in (0,2):
+            actions.append(('manual' if lap.lap_trigger==0 else 'distance',b))
+            if not any(start-1000<=b<=end+1000 for start,end in windows):
+                issues.append(f'第 {n} 圈触发时间在计时区间外')
+        if lap.lap_trigger==7 and n!=len(laps):
+            issues.append(f'第 {n} 圈提前出现结束圈')
+        durations = [min(b,end)-max(a,start) for start,end in windows if start<b and end>a]
+        timer = sum(durations)/1000
+        elapsed = (b-a)/1000
+        # 起止位置各允许 1 秒量化误差。跨暂停时每次再允许 1 秒。
+        tolerance = 2+max(0,len(durations)-1)
+        for label,value,expected,limit in [('经过',lap.total_elapsed_time,elapsed,2),
+                                           ('计时',lap.total_timer_time,timer,tolerance)]:
+            if value is None or not math.isfinite(value) or value<0 or abs(expected-value)>limit:
+                issues.append(f'第 {n} 圈{label}时长缺失或与事件不符')
+        if (lap.total_elapsed_time is not None and lap.total_timer_time is not None
+                and lap.total_timer_time>lap.total_elapsed_time):
+            issues.append(f'第 {n} 圈计时超过经过时长')
+        checks.append(dict(lap=n,start_s=(a-origin)/1000,end_s=(b-origin)/1000,
+                           timer_window_s=timer,tolerance_s=tolerance))
+    if not laps or abs(previous-windows[-1][1])>1000:
+        issues.append('最后一圈与停止计时不一致')
+    if indices and (len(indices)!=len(laps) or any((a+1)%4096!=b for a,b in zip(indices,indices[1:]))):
+        issues.append('分圈编号缺失、重复或不连续')
+    actions.append(('stop',windows[-1][1]))
+    return dict(issues=issues,intervals=checks,
+                actions=[dict(kind=k,at_s=(t-origin)/1000)
+                         for k,t in sorted(actions,key=lambda item:item[1])])
+
+
+def inspect(path,markers=None,replay=None,prefix=None,after=None):
+    size,messages,events,windows = read_activity(path)
+    lap_records = [m for m in messages if m.name=='lap']
+    laps = [m.lap_trigger for m in lap_records]
+    records = [m for m in messages if m.name=='record']
+    points = [(m.timestamp,m.position_lat,m.position_long) for m in records
+              if m.position_lat is not None and m.position_long is not None]
+    if any(t is None or not (-90<=lat<=90 and -180<=lon<=180) for t,lat,lon in points):
+        raise ValueError('FIT 位置或时间异常')
+    times = [p[0] for p in points]
+    session = next(m for m in messages if m.name=='session')
+    sensors = sensor_coverage(records,windows)
+    result = dict(bytes=size,crc=True,elapsed_s=session.total_elapsed_time,
+                  timer_s=session.total_timer_time,timer_events=len(events),pauses=len(windows)-1,
+                  manual_laps=laps.count(0),distance_laps=laps.count(2),records=len(records),
+                  hr_samples=sensors['heart_rate']['samples'],sensors=sensors,
+                  **coverage(times,windows))
+    if not result['timer_gps'] or not 0<result['timer_s']<=result['elapsed_s']:
+        raise ValueError('计时或有效坐标缺失')
+    result['position_gaps'] = position_gaps(list(timed_records(records,windows)),windows)
+    result['distance_m'] = session.total_distance
+    result['lap_check'] = lap_summary(lap_records,session)
+    result['timeline'] = event_timeline(lap_records,windows)
+    result['laps'] = [dict(trigger=m.lap_trigger,distance_m=m.total_distance,timer_s=m.total_timer_time)
+                      for m in lap_records]
+    result['timer_window_s'] = sum(b-a for a,b in windows)/1000
+    if prefix is not None:
+        result['prefix'] = prefix_coverage(times,windows,prefix)
+    if after is not None:
+        since = windows[0][0]+after*1000
+        result['after'] = after_coverage(times,windows,after)
+        result['after']['timer_events'] = [dict(offset_s=(t-windows[0][0])/1000,kind=k)
+                                           for t,k in events if t>=since]
+        result['after']['manual_at_s'] = [(m.timestamp-windows[0][0])/1000 for m in lap_records
+                                           if m.lap_trigger==0 and m.timestamp is not None and m.timestamp>=since]
+        suffix = [(max(a,since),b) for a,b in windows if b>since]
+        result['after']['sensors'] = sensor_coverage(records,suffix)
+    if markers or replay:
+        it = iter(windows)
+        a,b = next(it)
+        fixes = []
+        for p in points:
+            while p[0]>b:
+                a,b = next(it,(math.inf,math.inf))
+            if a<=p[0]<=b:
+                fixes.append(p)
+        if markers:
+            route = reference_points(markers)
+            first = distance_m(fixes[0][1:],route[0])
+            last = distance_m(fixes[-1][1:],route[-1])
+            result.update(first_m=round(first,2),last_m=round(last,2),ends_ok=max(first,last)<=30)
+        if replay:
+            result['replay'] = replay_stats(fixes,windows[0][0],reference_points(replay))
+    return result
+
+
+if __name__=='__main__':
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('fit',type=Path)
+    parser.add_argument('--heart',action='store_true',help='要求计时期间存在正值心率样本')
+    parser.add_argument('--pause',action='store_true',help='本次手动执行了暂停并恢复')
+    parser.add_argument('--lap',action='store_true',help='本次手动分圈')
+    parser.add_argument('--auto-lap',action='store_true',help='要求检出距离自动分圈')
+    parser.add_argument('--markers',type=Path,help='以独立实测 GPX 首尾点核对 30 米门槛')
+    parser.add_argument('--replay',type=Path,help='模拟器 1 Hz GPX，从计时启动时刻对齐')
+    parser.add_argument('--prefix',type=int,help='另统计前 N 秒内的计时位置间隙，供等长对照')
+    parser.add_argument('--after',type=int,help='单独复核首次启动 N 秒后的计时、分圈和定位间隙')
+    args = parser.parse_args()
+    result = inspect(args.fit,args.markers,args.replay,args.prefix,args.after)
+    print(json.dumps(result,indent=2))
+    if args.heart and not result['hr_samples']:
+        parser.exit(1,'计时期间未检出有效心率样本\n')
+    if args.pause and not result['pauses']:
+        parser.exit(1,'未检出预期的暂停与恢复事件\n')
+    if args.lap and not result['manual_laps']:
+        parser.exit(1,'未检出预期的手动分圈\n')
+    if args.auto_lap and not result['distance_laps']:
+        parser.exit(1,'未检出距离自动分圈\n')
+    if args.markers and not result['ends_ok']:
+        parser.exit(1,'首尾至少一处偏差超过 30 米\n')

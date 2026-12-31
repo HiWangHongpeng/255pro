@@ -1,0 +1,66 @@
+{
+  "device": "fr255",
+  "coverage": {
+    "verified_tiles": 612,
+    "verified_segments": 12754,
+    "probes": 15488,
+    "route_vertices": 1324,
+    "route_pixels": 36159,
+    "label_dem_delta": {
+      "p95_m": 2.03,
+      "max_m": 4.21
+    }
+  },
+  "dem_missing": 0,
+  "sources": {
+    "osm": "https://overpass-api.de/api/interpreter",
+    "dem": "https://s3.amazonaws.com/elevation-tiles-prod/skadi/"
+  },
+  "gpx": "a668f55a2fa09d29874fcf240446669654ebf19829b794fc550fa29d4c2158b1",
+  "bounds": [
+    114.275,
+    22.354,
+    114.386,
+    22.457
+  ],
+  "corridor_m": 250,
+  "scale_m": 4,
+  "interval_m": 40,
+  "points": 1717,
+  "tiles": 612,
+  "contour_labels": 148,
+  "segments": 12754,
+  "inputs": {
+    "N22E114.hgt.gz": "18fb0d6bbe88c5032b36b197e9db9b3e933936b818fb666ec551b9be7e1c010e",
+    "8d3df3f4ac6d30d15259.osm": "87953afc142f3451d459b76fe53697d110b900068a05a6042be6d1a365d03ab5"
+  },
+  "programs": {
+    "field.prg": {
+      "bytes": 653308,
+      "sha256": "627472e8230c316df6ba7e62861df996f04b78761bc507f2a856f40d895e8774"
+    }
+  },
+  "distance_m": 51709.5,
+  "max_segments_per_tile": 99,
+  "layers": {
+    "contour": 6124,
+    "road": 834,
+    "trail": 4471,
+    "route": 1325
+  },
+  "signature": "temporary",
+  "capacity": {
+    "required_bytes": 653308,
+    "free_kib": 800,
+    "checked": true
+  },
+  "format_version": 2,
+  "attachments": {
+    "说明.txt": "48b9ee8a7d0c98a99e40d4c86e813a65b2399411ce79140ea998c09c349c85ef",
+    "preview.png": "074b2b0b920f4a8609a1fd509c4ade64e67ed7a864afcb1752e1151389d2e751"
+  },
+  "archive": {
+    "bytes": 445722,
+    "sha256": "aaeeeb36baeca8eb8debe5e0e61b302ef002d18bc3261e619cf6819417fa7217"
+  }
+}

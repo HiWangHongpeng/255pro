@@ -1,0 +1,24 @@
+Connect IQ Compiler version: 9.3.0
+field
+maxProgressError=0.628906 uncertain=0
+peakTiles=30 swapMaxMs=88 p95Ms=11
+frames=5151 moves=5148 maxUsed=264448 minFree=8120120 total=8384568
+fallbackTest                        PASS
+locationTest                        PASS
+renderTest                          PASS
+replayTest                          PASS
+navigationTest                      PASS
+climbTest                           PASS
+staleFixTest                        PASS
+PASSED (passed=7, failed=0, errors=0)
+app
+maxProgressError=0.628906 uncertain=0
+peakTiles=30 swapMaxMs=78 p95Ms=10
+frames=5151 moves=5148 maxUsed=264120 minFree=8119808 total=8383928
+locationTest                        PASS
+renderTest                          PASS
+replayTest                          PASS
+navigationTest                      PASS
+climbTest                           PASS
+staleFixTest                        PASS
+PASSED (passed=6, failed=0, errors=0)

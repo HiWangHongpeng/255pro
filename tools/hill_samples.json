@@ -1,0 +1,38 @@
+{
+  "fuji": {
+    "route": "mt-fuji-100-2026-70k.gpx",
+    "tile": "N35E138",
+    "sha256": {
+      "route.gpx": "16be1d6b23cb6a8e70f21aef19039773d95288fb8fd73ea1cd4c6266ca1391a5",
+      "tile.gz": "2b05933c73a67f5aa9c1cf831943bbedc8d4340ec1227048a1c49deefe95a3b9",
+      "cop.tif": "06d8b0fa3ebe34ec2c2d2900d7576aeb457beb40f0216d9bebd234610e5ecf03"
+    }
+  },
+  "kaga": {
+    "route": "kaga-spa-2026-50k.gpx",
+    "tile": "N36E136",
+    "sha256": {
+      "route.gpx": "ade3c954c4c32476fc8a96eeb0b31232124341c12bbf7fdf8793ba0868f60632",
+      "tile.gz": "23e24464bc51ef61dc20c59c57da91606fd6c1dea7b9bd85e5332a4f8d984201",
+      "cop.tif": "8f8f5513fe15c2ea3a5f7279ff12dfb683b047571316ff95e0d56160ae83d68d"
+    }
+  },
+  "cm6": {
+    "route": "cm6-2026-i3.gpx",
+    "tile": "N18E098",
+    "sha256": {
+      "route.gpx": "97ecd0507c178af69e74e95109a0145d829b9341e739b29c203599ff65eb2320",
+      "tile.gz": "49e78a2df86a87f642dcb0f562ca89cfae98cb16fbaf8695c39ab4858556e735",
+      "cop.tif": "19b4e37886d541b604a4a4362113e91f68932650e74a5da860e126b6c8c50310"
+    }
+  },
+  "mantra": {
+    "route": "mantra116-2026-34k.gpx",
+    "tile": "S08E112",
+    "sha256": {
+      "route.gpx": "7eceae24141a7d1b48ba2a419df8e95212cabae17fe94739fe1a8ebc0ab8a24b",
+      "tile.gz": "273da76fa2a29861c29081304ad6586e2e8b8af9386b0fe73440853d60305afe",
+      "cop.tif": "780d4e16049fc0fab1c0f68215b4fa02cf920353b46818d443d9e214cffd36cd"
+    }
+  }
+}

@@ -1,0 +1,90 @@
+from pathlib import Path
+import tempfile
+import unittest
+from unittest.mock import patch
+
+from tools.outdoor import audit, review
+from tools.power import COLUMNS
+
+
+class Outdoor(unittest.TestCase):
+    def setUp(self):
+        self.row = dict(zip(COLUMNS,map(str,['a','device','firmware','settings','route','long',
+                                           36000,30000,100,24,50,20,'dry'])))
+        self.fit = dict(timer_s=36000,timer_window_s=36000,distance_m=50000,
+                        ends_ok=True,over_5s=0,hr_samples=35000,manual_laps=1,
+                        distance_laps=48,pauses=1,timeline=dict(issues=[],actions=[]),
+                        lap_check=dict(count_ok=True,ordered=True,timer_s_ok=True,distance_m_ok=True),
+                        sensors={'heart_rate':dict(missing_records=0,over_5s=0)})
+
+    def test_review(self):
+        self.assertEqual(review(self.row,self.fit),[])
+        for key,value in [('distance_m',49999),('timer_s',35999.5),('hr_samples',0),
+                          ('ends_ok',False),('over_5s',1),('manual_laps',0),('distance_laps',0),
+                          ('pauses',0),('timer_window_s',35995),('distance_m',None)]:
+            with self.subTest(key=key):
+                self.assertTrue(review(self.row,{**self.fit,key:value}))
+
+    def test_duplicate_activity(self):
+        with tempfile.TemporaryDirectory() as folder, patch('tools.outdoor.inspect',return_value=self.fit):
+            root = Path(folder)
+            for name in ('a.fit','b.fit'):
+                (root/name).write_bytes(b'fixture')
+            result = audit([self.row],root)
+            self.assertTrue(result['power']['long_runs'][0]['timer_10h'])
+            with self.assertRaisesRegex(ValueError,'同一个'):
+                audit([self.row,{**self.row,'run_id':'b'}],root)
+            with self.assertRaisesRegex(ValueError,'活动编号'):
+                audit([{**self.row,'run_id':'../a'}],root)
+
+    def test_prefix(self):
+        from tools.activity_fit import prefix_coverage
+        windows = [(5000,9000),(13000,25000)]
+        times = [6000,8000,11000,16000,24000]
+        stats = prefix_coverage(times,windows,15)
+        self.assertEqual(stats['timer_window_s'],11)
+        self.assertEqual(stats['timer_gps'],3)
+        self.assertEqual(stats['gaps_ms'],{1000:1,2000:1,4000:2})
+        self.assertEqual(prefix_coverage(times,windows,6)['timer_window_s'],4)
+        for bad in (0,21):
+            with self.assertRaises(ValueError):
+                prefix_coverage(times,windows,bad)
+
+    def test_after_coverage(self):
+        from tools.activity_fit import after_coverage
+        windows = [(5000,9000),(13000,25000)]
+        times = [6000,8000,11000,16000,24000]
+        stats = after_coverage(times,windows,3)
+        self.assertEqual(stats['timer_window_s'],13)
+        self.assertEqual(stats['timer_gps'],3)
+        self.assertEqual(stats['max_gap_s'],8)
+        self.assertEqual(stats['over_5s'],1)
+        for offset in (4,6,8):
+            resumed = after_coverage(times,windows,offset)
+            self.assertEqual(resumed['timer_window_s'],12)
+            self.assertEqual(resumed['timer_gps'],2)
+        self.assertEqual(after_coverage([],windows,10)['max_gap_s'],10)
+        for offset in (-1,20,30):
+            with self.assertRaises(ValueError):
+                after_coverage(times,windows,offset)
+
+    def test_heart_review(self):
+        for key in ('over_5s','missing_records'):
+            self.fit['sensors']['heart_rate'][key] = 1
+            self.assertTrue(any('心率' in msg for msg in review(self.row,self.fit)))
+            self.fit['sensors']['heart_rate'][key] = 0
+
+    def test_observed_actions(self):
+        self.fit['timeline']['actions'] = [dict(kind='stop',at_s=36010)]
+        with tempfile.TemporaryDirectory() as folder, patch('tools.outdoor.inspect',return_value=self.fit):
+            root = Path(folder)
+            (root/'a.fit').write_bytes(b'fixture')
+            path = root/'a.events.csv'
+            path.write_text('kind,at_s\nmanual,100\nstop,36010\n')
+            run = audit([self.row],root)['runs'][0]
+            self.assertEqual(run['fit']['action_check']['missing'],[dict(kind='manual',observed_s=100)])
+            self.assertTrue(run['review'])
+            path.write_text('kind,at_s\nstop,36010\n')
+            self.assertFalse(audit([self.row],root)['runs'][0]['review'])
+            self.fit['timeline']['issues'].append('分圈异常')
+            self.assertIn('分圈异常',review(self.row,self.fit))

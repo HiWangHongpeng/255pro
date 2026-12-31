@@ -1,0 +1,3 @@
+project.manifest = field.xml
+base.sourcePath = source;field;build/generated
+base.resourcePath = resources;build/tiles
