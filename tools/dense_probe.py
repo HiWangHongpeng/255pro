@@ -157,7 +157,7 @@ def review(folder,manifest,expected):
         runs[name] = report(path,route,timeline=True)
         row['fixes'] = runs[name]['fixes']
         for item in ('timer_s','elapsed_s','distance_m','timer_gps','max_gap_s',
-                     'over_5s','prefix','replay','lap_check'):
+                     'over_5s','prefix','replay','lap_check','recording_seconds'):
             row[item] = fit[item]
         result[name] = row
     for name,other in [('diagnostic','release'),('release','diagnostic'),

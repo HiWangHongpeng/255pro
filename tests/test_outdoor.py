@@ -96,3 +96,12 @@ class Outdoor(unittest.TestCase):
         self.assertIn('来源冲突',review(self.row,self.fit))
         del self.fit['source']
         self.assertTrue(review(self.row,self.fit))
+
+    def test_review_recording_seconds(self):
+        seconds = dict(missing_record_s=0,recorded_without_position_s=0)
+        self.fit['recording_seconds'] = seconds
+        self.assertEqual(review(self.row,self.fit),[])
+        for key in seconds:
+            seconds[key] = 1
+            self.assertEqual(len(review(self.row,self.fit)),1)
+            seconds[key] = 0

@@ -75,13 +75,18 @@ def run():
         for key,value in counts.items():
             if fit[key]!=value:
                 raise ValueError(f'{key} 实际 {fit[key]}，预期 {value}')
+        seconds = fit['recording_seconds']
+        if seconds!=dict(interior_s=35998,recorded_s=35998,missing_record_s=0,
+                         recorded_without_position_s=0,recorded_without_hr_s=0,
+                         duplicate_records=0,boundary_records=3,outside_records=0):
+            raise ValueError(f'合成活动逐秒统计异常 {seconds}')
         # 该文件由开发编码器生成，不应作为真机来源通过。
         source = fit['source']
         if (not source['issues'] or source['has_serial'] or source['creator_messages'] or
                 result['review']!=source['issues'] or len(fit['action_check']['matched'])!=52):
             raise ValueError(f'合成活动核查异常 {result["review"]}')
         return dict(source='synthetic',source_check=source,decoded=decoded,activity={k:fit[k] for k in counts},
-                    matched_actions=len(fit['action_check']['matched']),review=result['review'])
+                    recording_seconds=seconds,matched_actions=len(fit['action_check']['matched']),review=result['review'])
 
 
 if __name__=='__main__':

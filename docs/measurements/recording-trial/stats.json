@@ -1,0 +1,635 @@
+{
+  "gpx_sha256": "0c4590b13cf5aec45a7167e656404760b52621f3572468d3aac992d9367e2193",
+  "points": 145,
+  "input_length_m": 288.0,
+  "profile_sha256": "11f1839463a1c2afa6b9c1c807aa097b33b2faf4e9a849eba9e02a3a615c3811",
+  "profile": {
+    "max_update_gap_ms": 1369,
+    "recoveries": 0,
+    "max_fix_gap_ms": 1338,
+    "fix_gaps_over_5s": 0,
+    "enough_samples": true,
+    "fixes": 144,
+    "updates": 200,
+    "switches": 3,
+    "tiles_max": 26,
+    "used_max_bytes": 119992,
+    "min_free_bytes": 138504,
+    "budget_bytes": 258496,
+    "within_memory": true,
+    "callback": {
+      "p95_ms": 36,
+      "max_ms": 92
+    },
+    "compute": {
+      "p95_ms": 18,
+      "max_ms": 39
+    },
+    "render": {
+      "p95_ms": 17,
+      "max_ms": 50
+    },
+    "swap": {
+      "p95_ms": 24,
+      "max_ms": 24
+    },
+    "lost_after": true,
+    "quality_counts": {
+      "null": 56,
+      "2": 144
+    },
+    "losses": 1,
+    "recovery_draw_ms": []
+  },
+  "probe": {
+    "program_sha256": "2eb481051aabe456c83341e5d0fb6ae7c6791b0fb6adbb045e55eaafb25efadc",
+    "decoded": {
+      "sha256": "720b3aa987bb9fe265b4d99d46535494f9e588d822746ad017494a932d3ff9f8",
+      "records": 44,
+      "laps": 1,
+      "timer_events": 2,
+      "pauses": 0,
+      "timing_agrees": true,
+      "issues": [],
+      "actions": {
+        "pause": [],
+        "resume": [],
+        "manual": [],
+        "distance": [],
+        "stop": [
+          142.0
+        ]
+      },
+      "heart_rate": {
+        "present": 0,
+        "positive": 0
+      },
+      "cadence": {
+        "present": 0,
+        "positive": 0
+      }
+    },
+    "exceeds_full_input_m": 9.96,
+    "fixes": [
+      [
+        2.0,
+        1
+      ],
+      [
+        5.0,
+        4
+      ],
+      [
+        15.0,
+        14
+      ],
+      [
+        25.0,
+        24
+      ],
+      [
+        35.0,
+        34
+      ],
+      [
+        42.0,
+        41
+      ],
+      [
+        45.0,
+        44
+      ],
+      [
+        46.0,
+        45
+      ],
+      [
+        48.0,
+        47
+      ],
+      [
+        50.0,
+        49
+      ],
+      [
+        52.0,
+        51
+      ],
+      [
+        54.0,
+        53
+      ],
+      [
+        56.0,
+        55
+      ],
+      [
+        58.0,
+        57
+      ],
+      [
+        60.0,
+        59
+      ],
+      [
+        62.0,
+        61
+      ],
+      [
+        64.0,
+        63
+      ],
+      [
+        66.0,
+        65
+      ],
+      [
+        68.0,
+        67
+      ],
+      [
+        70.0,
+        69
+      ],
+      [
+        72.0,
+        71
+      ],
+      [
+        74.0,
+        73
+      ],
+      [
+        77.0,
+        76
+      ],
+      [
+        87.0,
+        86
+      ],
+      [
+        97.0,
+        96
+      ],
+      [
+        106.0,
+        105
+      ],
+      [
+        109.0,
+        108
+      ],
+      [
+        110.0,
+        109
+      ],
+      [
+        112.0,
+        111
+      ],
+      [
+        114.0,
+        113
+      ],
+      [
+        116.0,
+        115
+      ],
+      [
+        118.0,
+        117
+      ],
+      [
+        120.0,
+        119
+      ],
+      [
+        122.0,
+        121
+      ],
+      [
+        124.0,
+        123
+      ],
+      [
+        126.0,
+        125
+      ],
+      [
+        128.0,
+        127
+      ],
+      [
+        130.0,
+        129
+      ],
+      [
+        132.0,
+        131
+      ],
+      [
+        134.0,
+        133
+      ],
+      [
+        136.0,
+        135
+      ],
+      [
+        138.0,
+        137
+      ],
+      [
+        141.0,
+        140
+      ]
+    ],
+    "phases": [
+      {
+        "kind": "straight",
+        "start_s": 8,
+        "source_indices": [
+          14,
+          24,
+          34
+        ]
+      },
+      {
+        "kind": "turns",
+        "start_s": 40,
+        "source_indices": [
+          41,
+          44,
+          45,
+          47,
+          49,
+          51,
+          53,
+          55,
+          57,
+          59,
+          61,
+          63,
+          65,
+          67,
+          69,
+          71
+        ]
+      },
+      {
+        "kind": "straight",
+        "start_s": 72,
+        "source_indices": [
+          73,
+          76,
+          86,
+          96
+        ]
+      },
+      {
+        "kind": "turns",
+        "start_s": 104,
+        "source_indices": [
+          105,
+          108,
+          109,
+          111,
+          113,
+          115,
+          117,
+          119,
+          121,
+          123,
+          125,
+          127,
+          129,
+          131,
+          133,
+          135
+        ]
+      }
+    ],
+    "distinct_points": {
+      "straight": 7,
+      "turns": 32
+    },
+    "elapsed_s": 141.555,
+    "timer_gps": 43,
+    "max_gap_s": 10.0,
+    "distance_m": 297.96,
+    "over_5s": 7,
+    "replay": {
+      "compared": 43,
+      "outside": 0,
+      "p95_m": 2.01,
+      "max_m": 2.01,
+      "over_30m": 0
+    },
+    "recording_seconds": {
+      "interior_s": 141,
+      "recorded_s": 43,
+      "missing_record_s": 98,
+      "recorded_without_position_s": 0,
+      "recorded_without_hr_s": 43,
+      "duplicate_records": 0,
+      "boundary_records": 1,
+      "outside_records": 0
+    }
+  },
+  "control": {
+    "program_sha256": "c14392630fdf1d173cf003659ae3c731a1080715080a9700e0786543e0ab8684",
+    "decoded": {
+      "sha256": "6337e6324a0937174722e83fdf8f0b353f1b06719921ff57219450b2978dea3e",
+      "records": 44,
+      "laps": 1,
+      "timer_events": 2,
+      "pauses": 0,
+      "timing_agrees": true,
+      "issues": [],
+      "actions": {
+        "pause": [],
+        "resume": [],
+        "manual": [],
+        "distance": [],
+        "stop": [
+          142.0
+        ]
+      },
+      "heart_rate": {
+        "present": 0,
+        "positive": 0
+      },
+      "cadence": {
+        "present": 0,
+        "positive": 0
+      }
+    },
+    "exceeds_full_input_m": 9.96,
+    "fixes": [
+      [
+        2.0,
+        1
+      ],
+      [
+        5.0,
+        4
+      ],
+      [
+        15.0,
+        14
+      ],
+      [
+        25.0,
+        24
+      ],
+      [
+        35.0,
+        34
+      ],
+      [
+        42.0,
+        41
+      ],
+      [
+        45.0,
+        44
+      ],
+      [
+        46.0,
+        45
+      ],
+      [
+        48.0,
+        47
+      ],
+      [
+        50.0,
+        49
+      ],
+      [
+        52.0,
+        51
+      ],
+      [
+        54.0,
+        53
+      ],
+      [
+        56.0,
+        55
+      ],
+      [
+        58.0,
+        57
+      ],
+      [
+        60.0,
+        59
+      ],
+      [
+        62.0,
+        61
+      ],
+      [
+        64.0,
+        63
+      ],
+      [
+        66.0,
+        65
+      ],
+      [
+        68.0,
+        67
+      ],
+      [
+        70.0,
+        69
+      ],
+      [
+        72.0,
+        71
+      ],
+      [
+        74.0,
+        73
+      ],
+      [
+        77.0,
+        76
+      ],
+      [
+        87.0,
+        86
+      ],
+      [
+        97.0,
+        96
+      ],
+      [
+        106.0,
+        105
+      ],
+      [
+        109.0,
+        108
+      ],
+      [
+        110.0,
+        109
+      ],
+      [
+        112.0,
+        111
+      ],
+      [
+        114.0,
+        113
+      ],
+      [
+        116.0,
+        115
+      ],
+      [
+        118.0,
+        117
+      ],
+      [
+        120.0,
+        119
+      ],
+      [
+        122.0,
+        121
+      ],
+      [
+        124.0,
+        123
+      ],
+      [
+        126.0,
+        125
+      ],
+      [
+        128.0,
+        127
+      ],
+      [
+        130.0,
+        129
+      ],
+      [
+        132.0,
+        131
+      ],
+      [
+        134.0,
+        133
+      ],
+      [
+        136.0,
+        135
+      ],
+      [
+        138.0,
+        137
+      ],
+      [
+        141.0,
+        140
+      ]
+    ],
+    "phases": [
+      {
+        "kind": "straight",
+        "start_s": 8,
+        "source_indices": [
+          14,
+          24,
+          34
+        ]
+      },
+      {
+        "kind": "turns",
+        "start_s": 40,
+        "source_indices": [
+          41,
+          44,
+          45,
+          47,
+          49,
+          51,
+          53,
+          55,
+          57,
+          59,
+          61,
+          63,
+          65,
+          67,
+          69,
+          71
+        ]
+      },
+      {
+        "kind": "straight",
+        "start_s": 72,
+        "source_indices": [
+          73,
+          76,
+          86,
+          96
+        ]
+      },
+      {
+        "kind": "turns",
+        "start_s": 104,
+        "source_indices": [
+          105,
+          108,
+          109,
+          111,
+          113,
+          115,
+          117,
+          119,
+          121,
+          123,
+          125,
+          127,
+          129,
+          131,
+          133,
+          135
+        ]
+      }
+    ],
+    "distinct_points": {
+      "straight": 7,
+      "turns": 32
+    },
+    "elapsed_s": 141.494,
+    "timer_gps": 43,
+    "max_gap_s": 10.0,
+    "distance_m": 297.96,
+    "over_5s": 7,
+    "replay": {
+      "compared": 43,
+      "outside": 0,
+      "p95_m": 2.01,
+      "max_m": 2.01,
+      "over_30m": 0
+    },
+    "recording_seconds": {
+      "interior_s": 141,
+      "recorded_s": 43,
+      "missing_record_s": 98,
+      "recorded_without_position_s": 0,
+      "recorded_without_hr_s": 43,
+      "duplicate_records": 0,
+      "boundary_records": 1,
+      "outside_records": 0
+    }
+  },
+  "same_fix_times_and_indices": true
+}

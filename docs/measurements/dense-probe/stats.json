@@ -250,6 +250,16 @@
       "distance_m_delta": 0.01,
       "distance_m_ok": true
     },
+    "recording_seconds": {
+      "interior_s": 134,
+      "recorded_s": 16,
+      "missing_record_s": 118,
+      "recorded_without_position_s": 0,
+      "recorded_without_hr_s": 16,
+      "duplicate_records": 0,
+      "boundary_records": 4,
+      "outside_records": 0
+    },
     "compared_to": "release",
     "gaps": [
       {
@@ -547,6 +557,16 @@
       "timer_s_ok": true,
       "distance_m_delta": 0.0,
       "distance_m_ok": true
+    },
+    "recording_seconds": {
+      "interior_s": 133,
+      "recorded_s": 18,
+      "missing_record_s": 115,
+      "recorded_without_position_s": 0,
+      "recorded_without_hr_s": 18,
+      "duplicate_records": 0,
+      "boundary_records": 3,
+      "outside_records": 0
     },
     "compared_to": "diagnostic",
     "gaps": [
@@ -850,6 +870,16 @@
       "timer_s_ok": true,
       "distance_m_delta": 0.0,
       "distance_m_ok": true
+    },
+    "recording_seconds": {
+      "interior_s": 133,
+      "recorded_s": 18,
+      "missing_record_s": 115,
+      "recorded_without_position_s": 0,
+      "recorded_without_hr_s": 18,
+      "duplicate_records": 0,
+      "boundary_records": 3,
+      "outside_records": 0
     },
     "compared_to": "control",
     "gaps": [
@@ -1160,6 +1190,16 @@
       "timer_s_ok": true,
       "distance_m_delta": 0.0,
       "distance_m_ok": true
+    },
+    "recording_seconds": {
+      "interior_s": 133,
+      "recorded_s": 15,
+      "missing_record_s": 118,
+      "recorded_without_position_s": 0,
+      "recorded_without_hr_s": 15,
+      "duplicate_records": 0,
+      "boundary_records": 3,
+      "outside_records": 0
     },
     "compared_to": "repeat",
     "gaps": [

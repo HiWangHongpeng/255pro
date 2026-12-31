@@ -107,6 +107,16 @@
     "over_5s": 0,
     "max_gap_s": 1.0
   },
+  "recording_seconds": {
+    "interior_s": 35998,
+    "recorded_s": 35998,
+    "missing_record_s": 0,
+    "recorded_without_position_s": 0,
+    "recorded_without_hr_s": 0,
+    "duplicate_records": 0,
+    "boundary_records": 3,
+    "outside_records": 0
+  },
   "matched_actions": 52,
   "review": [
     "缺少记录设备信息，无法核对手表来源",

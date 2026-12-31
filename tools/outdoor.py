@@ -73,6 +73,12 @@ def review(row, fit):
         issues.append('FIT 短测不足 1 小时')
     if not fit['ends_ok']:
         issues.append('起点或终点偏差超过 30 米')
+    seconds = fit.get('recording_seconds')
+    if seconds is not None:
+        if seconds['missing_record_s']:
+            issues.append('计时段内有整秒未写入 record，请核实每秒记录设置并对照原厂活动')
+        if seconds['recorded_without_position_s']:
+            issues.append('部分整秒有运动记录但没有位置，请核实卫星定位状态')
     if fit['over_5s']:
         issues.append('有超过 5 秒的位置间隙，请结合失锁记录和对照活动核查')
     if not fit['hr_samples']:

@@ -123,6 +123,32 @@ def timed_records(records,windows):
             yield record
 
 
+def recording_seconds(records,windows):
+    """只核对各计时段严格内部的整秒，起停边界另计。实际 FIT 时间戳为整秒。"""
+    if any(t%1000 for span in windows for t in span):
+        raise ValueError('计时事件未对齐到整秒')
+    edges = {t for span in windows for t in span}
+    slots = sum(max(0,(b-a)//1000-1) for a,b in windows)
+    observed = {}
+    boundary = active = 0
+    for record in timed_records(records,windows):
+        t = record.timestamp
+        active += 1
+        if t%1000:
+            raise ValueError('运动记录未对齐到整秒')
+        if t in edges:
+            boundary += 1
+            continue
+        flags = observed.setdefault(t,[False,False])
+        flags[0] |= record.position_lat is not None and record.position_long is not None
+        flags[1] |= (record.heart_rate or 0)>0
+    return dict(interior_s=slots,recorded_s=len(observed),missing_record_s=slots-len(observed),
+                recorded_without_position_s=sum(not gps for gps,hr in observed.values()),
+                recorded_without_hr_s=sum(not hr for gps,hr in observed.values()),
+                duplicate_records=active-boundary-len(observed),boundary_records=boundary,
+                outside_records=len(records)-active)
+
+
 def position_gaps(active, windows):
     """列出超过 5 秒的计时定位间隙。输入按时间排序且已排除暂停记录。"""
     from bisect import bisect_left, bisect_right
@@ -263,6 +289,7 @@ def inspect(path,markers=None,replay=None,prefix=None,after=None,*,source_batch=
         raise ValueError('计时或有效坐标缺失')
     if source_batch is not None:
         result['source'] = source_batch.add(messages,windows)
+    result['recording_seconds'] = recording_seconds(records,windows)
     result['position_gaps'] = position_gaps(list(timed_records(records,windows)),windows)
     result['distance_m'] = session.total_distance
     result['lap_check'] = lap_summary(lap_records,session)

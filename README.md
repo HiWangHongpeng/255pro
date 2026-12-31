@@ -6,6 +6,8 @@
 
 [技术研究](docs/research.md) · [路线图](ROADMAP.md) · [验证记录](PROGRESS.md)
 
+[等速回放与 FIT 逐秒复核](docs/recording-trial.md) · 检查直线与转弯路段的记录密度，区分缺记录、缺位置和缺心率。
+
 [原厂暂停与跳点对照](docs/pause-trials.md) · 对照普通地图字段与纯计时字段的 FIT 计时和距离分圈。
 
 [定位失锁与恢复测试](docs/gps-recovery.md) · 丢失定位时保留最后可用的地图区域，隐藏当前位置，显示 NO GPS。
