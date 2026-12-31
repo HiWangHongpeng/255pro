@@ -10,11 +10,13 @@ from tools.outdoor import audit
 from tools.power import COLUMNS
 
 
-def generate(folder,*,gaps=False,repeats=False,jumps=False,endpoint=None):
+def generate(folder,*,gaps=False,repeats=False,jumps=False,endpoint=None,excursion=False):
     from garmin_fit_sdk import Encoder, Profile
 
-    if endpoint not in (None,'last','first') or endpoint and (gaps or jumps or repeats):
+    if endpoint not in (None,'last','first') or endpoint and (gaps or jumps or repeats or excursion):
         raise ValueError('终点对照请单独运行')
+    if excursion and (gaps or jumps):
+        raise ValueError('折返间隔样本不可同时注入其他间隔或跳变')
     encoder = Encoder()
     start = 1104624000  # FIT 纪元秒，固定时间便于复算
     pause = 15000
@@ -30,6 +32,9 @@ def generate(folder,*,gaps=False,repeats=False,jumps=False,endpoint=None):
     event(0,0)
     end_lon = 50000/111320
     def longitude(pos):
+        if excursion and pos>=6060:
+            # 在第 6000 秒之后折返，60 秒后回到原处，里程继续累加。
+            pos -= 60
         if endpoint:
             # 去程 25,488 米后折返，终点位于第一个自动圈终点附近。
             meters = 50000*pos/total
@@ -41,7 +46,7 @@ def generate(folder,*,gaps=False,repeats=False,jumps=False,endpoint=None):
     for i in range(total+1):
         t = i+10*(i>pause)
         # 故障样本在中途连续漏写七条记录，起点、跨暂停和终点只缺位置。
-        if not (gaps and 6000<i<6008):
+        if not ((gaps and 6000<i<6008) or (excursion and 6000<i<6060)):
             # 第九小时末连续重复同一坐标，计时、传感器和累计里程继续更新。
             pos = 32400 if repeats and 32400<=i<=32418 else i
             record = dict(timestamp=start+t,position_lat=0,
@@ -82,6 +87,8 @@ def generate(folder,*,gaps=False,repeats=False,jumps=False,endpoint=None):
     send('ACTIVITY',timestamp=start+t,total_timer_time=total,num_sessions=1,event=26,event_type=1)
     path = folder/'synthetic.fit'
     path.write_bytes(encoder.close())
+    if excursion:
+        end_lon *= (total-60)/total
     (folder/'synthetic.gpx').write_text('<gpx><trk><trkseg><trkpt lat="0" lon="0"/>'
         f'<trkpt lat="0" lon="{end_lon}"/></trkseg></trk></gpx>')
     with (folder/'synthetic.events.csv').open('w',newline='') as out:

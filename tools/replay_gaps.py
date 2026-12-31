@@ -73,7 +73,7 @@ def motion_ranges(route, rows, gaps, *, steps=False):
     return result
 
 
-def report(path, route, *, timeline=False, stalls=(), explain=False, sequence=False, motion=False, steps=False):
+def report(path, route, *, timeline=False, stalls=(), explain=False, sequence=False, motion=False, steps=False, allow_repeats=False):
     """stalls 是从计时启动起算的 GPX 停播时段，独立于活动暂停。"""
     summary = inspect(path)
     _, messages, _, windows = read_activity(path,compact=True)
@@ -103,7 +103,8 @@ def report(path, route, *, timeline=False, stalls=(), explain=False, sequence=Fa
             offsets[round(idx-source_time,3)] += 1
         # 同一时刻的多条位置无法唯一确定间隙端点。
         by_time[seconds] = idx if seconds not in by_time else None
-    if not offsets:
+    if not offsets and not (allow_repeats and candidate_rows and
+                            all(row['candidates'] for row in candidate_rows)):
         raise ValueError('没有可唯一匹配的位置，请核对回放输入和启动时间')
     gaps = summary['position_gaps']
     for g in gaps:
@@ -202,12 +203,41 @@ def compare(gpx, paths, *, motion=False, steps=False):
     return dict(gpx_sha256=hashlib.sha256(gpx.read_bytes()).hexdigest(),runs=reports)
 
 
+def single(gpx,path):
+    """单次模拟器回放的长间隔。没有末条定位时保留空端点，不据停止时刻补点。"""
+    route = playback(gpx)
+    data = report(path,route,sequence=True,steps=True,allow_repeats=True)
+    times = defaultdict(list)
+    for row in data['candidate_rows']:
+        times[row['elapsed_s']].append(row['candidates'])
+    intervals = []
+    for g in data['gaps']:
+        ends = [times[g[key]] for key in ('start_s','end_s')]
+        possible = None
+        if g['input_motion'] is not None:
+            left,right = ends
+            possible = [j for j in range(min(left[0])+1,max(right[0])+1)
+                        if route[j]!=route[j-1]]
+        intervals.append(dict(gap=g,end_candidates=ends,possible_changes=possible))
+    return dict(gpx_sha256=hashlib.sha256(gpx.read_bytes()).hexdigest(),
+                fit_sha256=data['fit_sha256'],intervals=intervals)
+
+
 if __name__=='__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('gpx',type=Path)
     parser.add_argument('field',type=Path)
-    parser.add_argument('controls',nargs='+',type=Path)
+    parser.add_argument('controls',nargs='*',type=Path)
+    parser.add_argument('--single',action='store_true',help='仅列出单份模拟器活动的长间隔及端点候选')
     parser.add_argument('--motion',action='store_true',help='保留所有候选输入段的路径长度和重复坐标秒数范围')
     parser.add_argument('--steps',action='store_true',help='在移动范围中增加最大单秒位移和坐标变化秒数')
     args = parser.parse_args()
-    print(json.dumps(compare(args.gpx,[args.field,*args.controls],motion=args.motion,steps=args.steps),indent=2))
+    if args.single:
+        if args.controls or args.motion or args.steps:
+            parser.error('--single 已包含位移与步长，不能同时提供对照或其他选项')
+        result = single(args.gpx,args.field)
+    else:
+        if not args.controls:
+            parser.error('需要对照活动，单份回放请使用 --single')
+        result = compare(args.gpx,[args.field,*args.controls],motion=args.motion,steps=args.steps)
+    print(json.dumps(result,indent=2))

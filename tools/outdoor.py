@@ -141,6 +141,7 @@ def review(row, fit):
         issues.append('FIT 短测不足 1 小时')
     issues.extend(marker_issues(fit))
     issues.extend(end_issues(fit))
+    issues.extend(fit.get('reference',{}).get('issues',[]))
     seconds = fit.get('recording_seconds')
     if seconds is not None:
         if seconds['missing_record_s']:
@@ -266,6 +267,7 @@ def audit(rows,folder,observations=None):
             tracks[name] = Track(losses[name])
         course = path.with_suffix('.course.gpx')
         check_course = course.exists()
+        reference = path.with_suffix('.reference.gpx')
         order = {}
 
         def capture(records,windows):
@@ -280,7 +282,8 @@ def audit(rows,folder,observations=None):
 
         try:
             fit = inspect(path,markers=folder/(name+'.gpx'),source_batch=batch,losses=losses[name],
-                          capture=capture if check_course or name in tracks else None)
+                          capture=capture if check_course or name in tracks else None,
+                          reference=reference if reference.exists() else None)
             if check_course:
                 fit['course'] = order
         except TimerSequenceError as error:

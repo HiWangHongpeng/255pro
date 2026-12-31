@@ -128,6 +128,51 @@ def trace_detail(fit):
             '<small>不计分圈同秒位置。重合只说明坐标相同，需结合实际路线核对，不据此断定丢点。</small>')
 
 
+def reference_detail(fit):
+    result = fit.get('reference')
+    if result is None:
+        return ''
+    a = result['alignment']
+    parts = ['<details open class="reference"><summary>同步参考轨迹</summary>',
+             f'<p>按时间配对 {a["matched"]:,} / {a["fixes"]:,} 条定位，'
+             f'距离偏差 P95 为 {meters(a["p95_m"])}，最大 {meters(a["max_m"])}。</p>']
+    parts.extend(f'<p><b>{escape(note)}</b></p>' for note in result['issues'])
+    labels = {'pause':'跨暂停，不连线','sparse':'参考采样稀疏或未覆盖两端',
+              'segment':'跨参考轨迹段，不连线','insufficient':'参考点不足'}
+    if not result['sections']:
+        parts.append('<p>未检出超过 5 秒的定位间隔或逐秒重复位置。</p>')
+    parts.append('<div class="comparison">')
+    for row in result['sections']:
+        kind = '定位间隔' if row['kind']=='gap' else '逐秒重复'
+        left,right = row['start_s'],row['end_s']
+        parts.append(f'<div><b>{kind} {row["number"]}　{left:g} 至 {right:g} 秒</b>')
+        if row['status']!='sampled':
+            parts.append(f'<p>{labels[row["status"]]}</p></div>')
+            continue
+        peak = row['farthest_m']
+        points = ' '.join(f'{42+t/(right-left)*250:.2f},{68-d/max(1,peak)*58:.2f}'
+                          for t,d in row['profile'])
+        parts.append(f'<p>FIT 两端位移 {meters(row["fit_displacement_m"])}，'
+                     f'累计里程变化 {meters(row["fit_delta_m"])}。</p>'
+                     f'<p>参考轨迹共 {row["samples"]} 点，首末相距 {meters(row["displacement_m"])}，'
+                     f'折线长 {meters(row["path_m"])}，最远离开首点 <strong>{meters(peak)}</strong>。</p>'
+                     '<svg viewBox="0 0 300 90" width="100%" role="img" aria-label="区间内参考位置距首个参考点的距离">'
+                     '<path d="M42 10V68H292M42 10H292" fill="none" stroke="#b1c8c5"/>'
+                     '<g font-size="11" fill="#3f5b5d">'
+                     f'<text x="37" y="14" text-anchor="end">{max(1,peak):.1f}</text>'
+                     '<text x="37" y="69" text-anchor="end">0 m</text>'
+                     '<text x="42" y="85">0 s</text>'
+                     f'<text x="292" y="85" text-anchor="end">{right-left:g} s</text></g>'
+                     f'<polyline points="{points}" fill="none" stroke="#147663" stroke-width="2.5"/></svg>'
+                     f'<small>相邻参考点最大间隔 {row["max_interval_ms"]:g} 毫秒，'
+                     f'最大单步 {meters(row["peak_step_m"])}。</small></div>')
+    parts.append('</div>')
+    if result['sections']:
+        parts.append('<p>横轴为本段时间，纵轴为距首个参考点的距离，逐图缩放。'
+                     '长区间按时间分组保留最远点。定位漂移也可能产生位移。</p>')
+    return ''.join(parts)+'</details>'
+
+
 def detail(name, fit):
     data = fit['lap_positions']
     finish = fit['finish']
@@ -144,7 +189,7 @@ def detail(name, fit):
                   ('末圈到实测终点',finish['lap_to_marker_m']),
                   ('摘要到实测终点',finish['session_to_marker_m'])]
     flag = ' class="alert"' if data['status']=='earlier' else ''
-    parts = [f'<article><h3>{escape(name)}</h3><p{flag}>活动摘要{label}</p>{trace_detail(fit)}{tail_detail(fit)}{before_last(fit)}<dl>']
+    parts = [f'<article><h3>{escape(name)}</h3>{reference_detail(fit)}<p{flag}>活动摘要{label}</p>{trace_detail(fit)}{tail_detail(fit)}{before_last(fit)}<dl>']
     parts.extend(f'<div><dt>{k}</dt><dd>{meters(v)}</dd></div>' for k,v in items)
     parts.append('</dl>')
     if 'ends_ok' in fit:
@@ -165,6 +210,15 @@ TAIL_STYLE = """
 .ends .tail-bar{display:flex;width:100%;height:10px;overflow:hidden;border-radius:4px;margin:8px 0}
 .tail-other{background:#16756b}.tail-loss{background:#d47923}.tail-pause{background:#93a3b8}
 .ends small{font-size:14px;display:block}.ends details p{font-size:14px}
+"""
+
+REFERENCE_STYLE = """
+.ends .reference{border-bottom:1px solid #cedbd9;padding:12px 0}
+.reference .comparison{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(min(100%,310px),1fr))}
+.reference .comparison>div{background:#edf5f2;padding:14px;border-radius:10px}
+.reference svg{max-width:480px;display:block;margin:10px auto}
+.reference small{display:block;font-size:13px;color:#395457}
+.reference>p b{font-weight:500;color:#994315}
 """
 
 STYLE = """
@@ -189,7 +243,8 @@ def section(rows):
                   '时间从启动算起。展开末段可核对每段秒数。</p>')
     if not cards:
         return ''
-    return ('<h2>终点核对</h2><p>末条定位取计时期间最后一个有效位置。重合要求经纬度完全一致。'
+    heading = '同步轨迹与终点核对' if any('reference' in f for _,f in rows) else '终点核对'
+    return (f'<h2>{heading}</h2><p>末条定位取计时期间最后一个有效位置。重合要求经纬度完全一致。'
             '重复经过同一地点时可能匹配多圈。圈次从 1 开始，按文件顺序排列。</p>'
             '<p>三种位置分别核对，不能用摘要补齐缺失轨迹。只有独立实测的起终点标记能用于现场偏差检查。</p>'
             f'{legend}<div class="ends">{cards}</div>')
@@ -200,9 +255,13 @@ def render(rows, notice='本地 FIT 复核'):
     style = STYLE
     if any('gap_context' in fit and fit.get('timer_segments') for _,fit in rows):
         style += TAIL_STYLE
+    title = '终点核对'
+    if any('reference' in f for _,f in rows):
+        title = '同步轨迹与终点核对'
+        style += REFERENCE_STYLE
     return f'''<!doctype html><html lang="zh-CN"><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>FR255 Pro · 终点核对</title><style>
+<title>FR255 Pro · {title}</title><style>
 *{{box-sizing:border-box}}body{{max-width:920px;margin:auto;padding:28px 16px 56px;
 font:16px/1.6 system-ui,sans-serif;background:#f2f6f5;color:#183344;overflow-wrap:anywhere}}
 header{{color:#176455;font-weight:700}}h2{{font-size:30px;margin:12px 0 0}}p{{margin:8px 0 16px}}
@@ -213,6 +272,7 @@ if __name__=='__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('activities',nargs='+',type=Path)
     parser.add_argument('--check-summary',action='store_true',help='摘要终点只匹配较早分圈时提示复核并返回 1')
+    parser.add_argument('--reference',action='store_true',help='使用各活动同名的 .reference.gpx 同步实测轨迹')
     parser.add_argument('--markers',action='store_true',help='用同名 .gpx 的独立实测首尾标记核对偏差')
     parser.add_argument('--html',type=Path,required=True)
     args = parser.parse_args()
@@ -221,7 +281,8 @@ if __name__=='__main__':
         if args.html.suffix.lower()!='.html':
             raise ValueError('请将报告存为 .html 文件')
         for i,path in enumerate(args.activities,1):
-            fit = inspect(path,markers=path.with_suffix('.gpx') if args.markers else None)
+            fit = inspect(path,markers=path.with_suffix('.gpx') if args.markers else None,
+                          reference=path.with_suffix('.reference.gpx') if args.reference else None)
             rows.append((f'活动 {i}',fit))
         args.html.write_text(render(rows),encoding='utf-8')
     except (OSError,ValueError) as error:
@@ -229,6 +290,8 @@ if __name__=='__main__':
     alerts = []
     if args.markers and any(marker_issues(fit) for _,fit in rows):
         alerts.append('独立标记对照存在超过 30 米的偏差')
+    if args.reference and any(fit['reference']['issues'] for _,fit in rows):
+        alerts.append('同步参考轨迹存在待核对项')
     if args.check_summary and any(end_issues(fit) for _,fit in rows):
         alerts.append('活动摘要终点仅重合于较早分圈')
     if alerts:

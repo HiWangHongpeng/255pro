@@ -1,0 +1,35 @@
+{
+  "gpx_sha256": "cdd6910db962327952c2dcf594cd0ca2e2bf7feec550415efc569de2d35f4e54",
+  "fit_sha256": "a34713d3cfa6855909c493b05916e41d84af80c00782746a47aa61a9719bd91e",
+  "intervals": [
+    {
+      "gap": {
+        "start_s": 240.0,
+        "end_s": 246.0,
+        "timer_s": 6.0,
+        "paused_s": 0.0,
+        "records_inside": 0,
+        "heart_inside": 0,
+        "cadence_inside": 0,
+        "source_indices": [
+          null,
+          null
+        ],
+        "input_motion": null
+      },
+      "end_candidates": [
+        [
+          [
+            239,
+            240,
+            241,
+            242,
+            243
+          ]
+        ],
+        []
+      ],
+      "possible_changes": null
+    }
+  ]
+}

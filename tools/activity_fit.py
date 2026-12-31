@@ -731,7 +731,7 @@ def finish_summary(active,laps,session,stop,marker=None):
     return result
 
 
-def inspect(path,markers=None,replay=None,prefix=None,after=None,*,source_batch=None,losses=(),capture=None):
+def inspect(path,markers=None,replay=None,prefix=None,after=None,*,source_batch=None,losses=(),capture=None,reference=None):
     size,messages,events,windows = read_activity(path,compact=True)
     lap_records = [m for m in messages if m.name=='lap']
     laps = [m.lap_trigger for m in lap_records]
@@ -760,6 +760,9 @@ def inspect(path,markers=None,replay=None,prefix=None,after=None,*,source_batch=
     result['position_gaps'] = position_gaps(active,windows)
     result['position_steps'] = position_steps(active,windows,lap_records)
     result['repeated_positions'] = repeated_positions(active,windows)
+    if reference is not None:
+        from tools.reference_track import compare
+        result['reference'] = compare(reference,active,windows,result)
     result['gap_context'] = gap_context(result['position_gaps'],windows,times,losses)
     result['distance_m'] = session.total_distance
     result['lap_check'] = lap_summary(lap_records,session)
@@ -817,6 +820,7 @@ if __name__=='__main__':
     parser.add_argument('--auto-lap',action='store_true',help='要求检出距离自动分圈')
     parser.add_argument('--check-summary',action='store_true',help='摘要终点仅重合于较早分圈时返回 1')
     parser.add_argument('--markers',type=Path,help='以独立实测 GPX 首尾点核对 30 米门槛')
+    parser.add_argument('--reference',type=Path,help='按绝对时间核对同步记录的独立 GPX')
     parser.add_argument('--replay',type=Path,help='模拟器 1 Hz GPX，从计时启动时刻对齐')
     parser.add_argument('--prefix',type=int,help='另统计前 N 秒内的计时位置间隙，供等长对照')
     parser.add_argument('--after',type=int,help='单独复核首次启动 N 秒后的计时、分圈和定位间隙')
@@ -824,7 +828,7 @@ if __name__=='__main__':
                         metavar=('START','END'),help='失锁起止经过秒数，可重复提供，包含暂停时间')
     args = parser.parse_args()
     try:
-        result = inspect(args.fit,args.markers,args.replay,args.prefix,args.after,losses=args.lost)
+        result = inspect(args.fit,args.markers,args.replay,args.prefix,args.after,losses=args.lost,reference=args.reference)
     except TimerSequenceError as error:
         parser.error(f'{error}。可用 python -m tools.fit_crosscheck --timer-events 复核原始事件')
     except (OSError,ValueError) as error:
@@ -839,6 +843,8 @@ if __name__=='__main__':
     if args.auto_lap and not result['distance_laps']:
         parser.exit(1,'未检出距离自动分圈\n')
     issues = marker_issues(result) if args.markers else []
+    if args.reference:
+        issues.extend(result['reference']['issues'])
     if args.check_summary:
         issues.extend(end_issues(result))
     if issues:

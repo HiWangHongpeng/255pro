@@ -152,6 +152,7 @@ def render(report, *, synthetic=False):
     records = {r['run_id']:r for r in report['runs'] if r['mode'] in ('stock','field')}
     items = data['details']
     filters = {'all':'全部', **GROUPS}
+    extra = lap_report.REFERENCE_STYLE if any('reference' in r['fit'] for r in records.values()) else ''
     style = ''.join(f'#pick-{k}:checked ~ section details:not(.{k}){{display:none}}' for k in GROUPS)
     buttons = ''.join(
         f'<input type="radio" name="status" id="pick-{k}" {"checked" if k=="all" else ""}>'
@@ -184,7 +185,7 @@ time{{font-variant-numeric:tabular-nums;white-space:nowrap}}b{{font-size:15px;co
 div{{padding:8px 0;border-top:1px solid #d8e2e4}}details p,div{{font-size:15px}}
 @media(max-width:680px){{body{{padding-top:20px}}section summary{{grid-template-columns:1fr auto}}h1{{font-size:26px}}}}
 {style}
-{lap_report.STYLE}{lap_report.TAIL_STYLE}
+{lap_report.STYLE}{lap_report.TAIL_STYLE}{extra}
 </style>
 <header>FR255 Pro　/　{notice}</header>
 <h1>定位间隔对照</h1>

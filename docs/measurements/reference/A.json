@@ -1,0 +1,62 @@
+{
+  "gpx_sha256": "2eb726eb763479bf0eb07f1ca090cec566ea4cc32692cc192bc15594df3819cf",
+  "fit_sha256": "ac9b14a4bb34edcaca43bdf0bdec0519bbbcd8f7e689442d5a4b90fdb1acc3cb",
+  "intervals": [
+    {
+      "gap": {
+        "start_s": 215.0,
+        "end_s": 222.0,
+        "timer_s": 7.0,
+        "paused_s": 0.0,
+        "records_inside": 0,
+        "heart_inside": 0,
+        "cadence_inside": 0,
+        "displacement_m": 0.0,
+        "recorded_delta_m": 0.0,
+        "source_indices": [
+          null,
+          null
+        ],
+        "input_motion": {
+          "pairs": 18,
+          "repeated_s": [
+            1,
+            8
+          ],
+          "path_m": [
+            0.0,
+            0.0
+          ],
+          "peak_step_m": [
+            0.0,
+            0.0
+          ],
+          "changed_s": [
+            0,
+            0
+          ]
+        }
+      },
+      "end_candidates": [
+        [
+          [
+            213,
+            214,
+            215,
+            216,
+            217,
+            218
+          ]
+        ],
+        [
+          [
+            219,
+            220,
+            221
+          ]
+        ]
+      ],
+      "possible_changes": []
+    }
+  ]
+}

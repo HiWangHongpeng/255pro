@@ -154,7 +154,8 @@ class MatchGaps(TestCase):
         from tools.outdoor import audit
         from tools.power import COLUMNS
 
-        def inspect_stub(path, *, markers, source_batch, losses, capture):
+        def inspect_stub(path, *, markers, source_batch, losses, capture, reference):
+            self.assertIsNone(reference)
             is_field = path.stem.startswith('f')
             if path.stem=='long':
                 self.assertIsNone(capture)
