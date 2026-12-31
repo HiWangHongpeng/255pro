@@ -19,8 +19,10 @@ class Navigation {
     var distance;
     var recovered;
     var lost = false;
+    var trial as Toybox.Lang.Array or Null;
 
     function missing() {
+        trial = null;
         recentPeak = null;
         lost = last != null;
         since = null;
@@ -103,6 +105,53 @@ class Navigation {
         }
     }
 
+    // 超过一分钟未确认进度时，不再按旧里程给所有分支打分。
+    // 仅在几何位置有歧义时，用旧里程排除相距很远的圈次，再观察一段前进。
+    function rejoin(x,y,now,nearest) {
+        var reach=30+(now-matched)*0.006;
+        var low=null;
+        var high=null;
+        var pick=null;
+        var best=nearest+5;
+        for (var i=0; i<lines.size(); i+=6) {
+            var ax=x-lines[i];
+            var ay=y-lines[i+1];
+            var dx=lines[i+2].toFloat();
+            var dy=lines[i+3].toFloat();
+            var t=projection(ax,ay,dx,dy);
+            var at=lines[i+4]+t*lines[i+5];
+            if ((at-progress).abs()>reach) { continue; }
+            ax-=t*dx;
+            ay-=t*dy;
+            var d=Math.sqrt(ax*ax+ay*ay);
+            if (d>=nearest+5 || d>10) { continue; }
+            if (low==null || at<low) { low=at; }
+            if (high==null || at>high) { high=at; }
+            if (d<best) { best=d; pick=at; }
+        }
+        if (pick==null || high-low>150) {
+            trial=null;
+            return null;
+        }
+        // 起始时刻、坐标、候选里程、上次时刻与里程、样本数。单点跳变重新观察。
+        var a=trial;
+        if (a==null || now-a[0]>30000 || (pick-a[5]).abs()>6+(now-a[4])*0.008) {
+            trial=[now,x,y,pick,now,pick,1];
+            return null;
+        }
+        if (now<=a[4]) { return null; }
+        a[4]=now;
+        a[5]=pick;
+        a[6]++;
+        var advance=pick-a[3];
+        if (a[6]<4 || now-a[0]<3000 || advance<20) { return null; }
+        var mx=x-a[1];
+        var my=y-a[2];
+        var move=Math.sqrt(mx*mx+my*my);
+        if (move<20 || advance<0.8*move || advance>1.35*move) { return null; }
+        return pick;
+    }
+
     function matchPoint(x,y,now) {
         if (last!=null && now-last>=5000) { missing(); }
         if (lost) { recovered=now; lost=false; }
@@ -155,6 +204,16 @@ class Navigation {
         }
         distance=nearest;
         alert(nearest,now);
+        if (ambiguous && nearest<=10 && !prior && matched!=null && now-matched<=300000) {
+            var confirmed=rejoin(x,y,now,nearest);
+            if (confirmed!=null) {
+                along=confirmed;
+                ambiguous=false;
+                trial=null;
+            }
+        } else {
+            trial=null;
+        }
         uncertain=ambiguous || nearest>50;
         if (!uncertain) {
             recentPeak=reference!=null && reference>along ? reference : along;

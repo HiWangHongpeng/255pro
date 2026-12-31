@@ -285,3 +285,62 @@ function coverageTest(logger) {
     }
     return true;
 }
+
+// 同一路面对应相隔约四公里的去程和回程。先有一次可靠定位，再模拟中断。
+(:test)
+function branchHistoryTest(logger) {
+    for (var reverse=0; reverse<2; reverse++) {
+        var nav=new Navigation();
+        nav.lines=reverse==0 ? [0,0,200,0,1000,200] : [200,0,-200,0,5000,200];
+        nav.matchPoint(100.0,0.0,0);
+        var prior=nav.progress;
+        nav.lines=[0,0,200,0,1000,200,200,0,-200,0,5000,200];
+        var dir=reverse==0 ? 1 : -1;
+        for (var n=0; n<=12; n++) {
+            nav.matchPoint(100.0+dir*n*2,0.0,60000+n*1000);
+            if (n<10) {
+                Test.assert(nav.uncertain && nav.progress==prior);
+            } else {
+                Test.assert(!nav.uncertain && (nav.progress-prior-n*2).abs()<0.1);
+            }
+        }
+    }
+
+    var testNav=new Navigation();
+    testNav.lines=[0,0,200,0,1000,200];
+    testNav.matchPoint(100.0,0.0,0);
+    testNav.lines=[0,0,200,0,1000,200,200,0,-200,0,5000,200];
+    for (var t=0; t<12; t++) {
+        testNav.matchPoint(100.0+t%3,0.0,70000+t*1000);
+        Test.assert(testNav.uncertain);
+    }
+    // 静止后的单次漂移、原路后退都没有持续前进的证据。
+    testNav.matchPoint(130.0,0.0,82000);
+    Test.assert(testNav.uncertain);
+    for (var u=1; u<=12; u++) {
+        testNav.matchPoint(130.0-3*u,0.0,82000+u*1000);
+        Test.assert(testNav.uncertain);
+    }
+    testNav.missing();
+    Test.assert(testNav.trial==null);
+    for (var s=0; s<=8; s++) {
+        testNav.matchPoint(100.0+s*2,0.0,100000+s*1000);
+    }
+    // 前后两段 16 米之间失锁 5 秒，不能拼起来通过。
+    for (var k=0; k<=8; k++) {
+        testNav.matchPoint(116.0+k*2,0.0,113000+k*1000);
+        Test.assert(testNav.uncertain);
+    }
+    // 同样的移动，若两条分支都在可能里程范围内，或旧记录已超过五分钟，保持未知。
+    testNav.lines=[0,0,200,0,1000,200,200,0,-200,0,1300,200];
+    for (var j=0; j<=12; j++) {
+        testNav.matchPoint(100.0+j*2,0.0,130000+j*1000);
+        Test.assert(testNav.uncertain);
+    }
+    testNav.lines=[0,0,200,0,1000,200,200,0,-200,0,5000,200];
+    for (var q=0; q<=12; q++) {
+        testNav.matchPoint(100.0+q*2,0.0,301000+q*1000);
+        Test.assert(testNav.uncertain);
+    }
+    return true;
+}

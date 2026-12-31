@@ -6,6 +6,8 @@
 
 [技术研究](docs/research.md) · [路线图](ROADMAP.md) · [验证记录](PROGRESS.md)
 
+[重合路段恢复进度](docs/rejoin.md) · 香港路线两轮模拟器回放均恢复去程里程。第一轮 FIT 唯一匹配率、复测按回调序号核对方向未通过。
+
 [偏航后最远 250 米的返回方向](docs/return-guidance.md) · 100 个位置的跨块测试和普通预算回放。方向指向 GPX 最近点，请沿安全道路返回。
 
 [FIT 终点和保存时机](docs/finish.md) · [八份 FIT 的位置间隔对照](docs/coexist.md) · [真机记录和失锁时段复核](docs/outdoor.md#用现场观察复核长间隔) · 单独报告启动和停止边界，保留无法配对的间隔。

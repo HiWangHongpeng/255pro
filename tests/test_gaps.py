@@ -75,6 +75,22 @@ class Gaps(TestCase):
 
     @patch('tools.replay_gaps.inspect')
     @patch('tools.replay_gaps.read_activity')
+    def test_ambiguous_and_absent_candidates(self,read,inspect):
+        rows=[sample(1000),sample(3000),sample(4000)]
+        for row,lon in zip(rows,(114,114.001,114.002)):
+            row.name='record'
+            row.position_long=lon
+        read.return_value=(0,rows,[],[(1000,5000)])
+        inspect.return_value=dict(timer_gps=3,position_gaps=[])
+        route=[(22,114),(22,114.001),(22,114.003),(22,114.001)]
+        data=report(Path(__file__),route,explain=True)
+        self.assertEqual(data['matched'],1)
+        self.assertEqual(data['unresolved'],[dict(elapsed_s=2,candidates=[1,3]),
+                                              dict(elapsed_s=3,candidates=[])])
+        self.assertNotIn('unresolved',report(Path(__file__),route))
+
+    @patch('tools.replay_gaps.inspect')
+    @patch('tools.replay_gaps.read_activity')
     def test_missing_endpoint_and_pause(self, read, inspect):
         points = [sample(1000),sample(12000)]
         for i,m in enumerate(points):

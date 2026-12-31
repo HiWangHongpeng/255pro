@@ -147,3 +147,35 @@ function returnRangeTest(logger) {
     Test.assert(shown+beyond==100 && empty>0 && switched>0 && beyond>0);
     return true;
 }
+
+// 香港样本的起点和终点相隔约 2 米。向西离图后，沿去程首段重新出发。
+(:test)
+function loopRejoinTest(logger) {
+    var first=ReplayData.page(0) as Toybox.Lang.Array;
+    var start=first[0] as Toybox.Lang.Array;
+    var x=((start[0]-Offline.LON)*Offline.SX*Offline.MPP).toFloat();
+    var y=((Offline.LAT-start[1])*Offline.SY*Offline.MPP).toFloat();
+    var nav=new Navigation();
+    for (var t=0; t<=90; t++) {
+        var m=t<=45 ? t*8 : (90-t)*8;
+        nav.update(x-m,y,t*1000);
+        Test.assert(nav.off==(t>=22));
+        Test.assert(nav.progress!=null && nav.progress<5);
+    }
+    var confirmed=null;
+    for (var i=1; i<=30; i++) {
+        // 首段走向由原始 GPX 前两点确定，使用固定的米制位移兼容密集插值测试。
+        var d=i*3.679;
+        nav.update(x+0.718*d,y-0.696*d,90000+i*1000);
+        Test.assert(nav.off==(i<7));
+        if (!nav.uncertain) {
+            if (confirmed==null) { confirmed=i; }
+            Test.assert((nav.progress-d).abs()<2);
+        }
+        if (i==8) { Test.assertEqual("ON ROUTE",nav.label(98000)); }
+    }
+    Test.assert(confirmed!=null && confirmed<=10 && !nav.uncertain);
+    Test.assert(nav.label(120000).find("0% ")==0);
+    System.println("REJOIN first="+confirmed+" progress="+nav.progress+" label="+nav.label(120000));
+    return true;
+}

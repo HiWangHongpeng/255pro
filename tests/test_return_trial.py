@@ -70,3 +70,71 @@ class ReturnTrial(TestCase):
         self.assertEqual([g['timer_s'] for g in saved['gaps']],[6,6,6,7])
         self.assertFalse(saved['decoded']['issues'])
         self.assertEqual(saved['decoded']['actions']['manual'],[60])
+
+    def test_branch_counts(self):
+        from tools.return_trial import branch_stats
+        log='\n'.join(['NAV25,1,0,0,0,0,0','NAV25,2,0,0,0,1,1',
+                      'NAV25,3,0,0,22,0,1','NAV25,4,0,0,29,0,0',
+                      'NAV25,5,0,0,29,1,0'])
+        r=branch_stats(log)
+        self.assertEqual((r['first_reliable'],r['cleared_off']),(3,4))
+        self.assertEqual((r['reliable_after'],r['total_after']),(1,2))
+        self.assertTrue(r['final_uncertain'])
+        self.assertEqual(r['max_progress_m'],29)
+        for broken in ('',log.replace('NAV25,4','NAV25,3'),log+'\nNAV25,6,0,0,29,1,1'):
+            with self.assertRaises(ValueError):
+                branch_stats(broken)
+
+    def test_rejoin_progress_and_fit_are_independent(self):
+        from tools.return_trial import branch_stats, fit_match
+        root=Path('docs/measurements/rejoin')
+        result=json.loads((root/'results.json').read_text())
+        for phase,log in [('before',root.parent/'return/profile.csv'),('after',root/'profile.csv')]:
+            r=branch_stats(log.read_text())
+            self.assertEqual(r,result['branches'][phase])
+            if phase=='before':
+                self.assertEqual(r['reliable_after'],0)
+            else:
+                self.assertGreater(r['reliable_after'],0)
+                self.assertEqual(r['reliable_after'],r['total_after'])
+                self.assertLessEqual(abs(result['branches']['expected_m']-r['final_m']),5)
+        self.assertEqual(result['log_sha256'],digest(root/'profile.csv'))
+        trace=dict(matched=result['matched'],timer_gps=result['positions'],
+                   unresolved=result['fit_match']['unresolved'])
+        self.assertEqual(result['fit_match'],fit_match(trace))
+        self.assertFalse(fit_match(trace)['ok'])
+        self.assertTrue(fit_match(dict(matched=19,timer_gps=20))['ok'])
+        self.assertEqual([r['candidates'] for r in trace['unresolved']],[[43,47],[44,46]])
+
+    def test_repeat_clocks_and_original_gate(self):
+        from tools.return_trial import branch_stats, diagnose_prompts
+        root=Path('docs/measurements/rejoin/repeat')
+        data=json.loads((root/'results.json').read_text())
+        text=(root/'profile.csv').read_text()
+        self.assertEqual(data['log_sha256'],digest(root/'profile.csv'))
+        self.assertEqual(data['branches']['after'],branch_stats(text))
+        self.assertEqual(data['profile'],profile_stats(text,116))
+        self.assertFalse(data['returns']['ok'])
+        self.assertTrue(data['clock_prompts']['ok'] and data['fit_match']['ok'])
+        self.assertEqual(data['clock_prompts']['direction_frames'],37)
+        self.assertEqual(data['branches']['after']['reliable_after'],22)
+        self.assertEqual(data['branches']['after']['total_after'],22)
+        self.assertFalse(diagnose_prompts('NAV25,1,0,0,0,0,0',[0]*100,True)['ok'])
+
+    def test_clock_shift_does_not_override_sequence_failure(self):
+        from tools.return_trial import diagnose_prompts
+        reference=[0]*105
+        reference[24]=reference[80]=160
+        lines=[]
+        for i in range(100):
+            off=i in (24,78)
+            lines.append(f'FIX19,{(i+2*(i>50))*1000},2,1,1')
+            lines.append(f'NAV25,{i+1},0,0,0,1,{int(off)}')
+            if off:
+                lines.append(f'RET31,{i+1},OFF 160m E,1600,0')
+        text='\n'.join(lines)
+        self.assertFalse(diagnose_prompts(text,reference,False)['ok'])
+        by_time=diagnose_prompts(text,reference,True)
+        self.assertTrue(by_time['ok'])
+        self.assertEqual(by_time['samples'][-1]['center_index'],80)
+        self.assertFalse(diagnose_prompts(text.replace('FIX19,81000','FIX19,0'),reference,True)['ok'])

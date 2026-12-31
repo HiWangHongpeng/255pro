@@ -19,12 +19,16 @@ def playback(path):
     return route
 
 
-def match(route, seconds, point):
+def candidates(route, seconds, point):
     # 不强制挑选最近点。折返时可能同时接近多个时刻。
     lo = max(0, int(seconds)-3)
     hi = min(len(route), int(seconds)+4)
-    ids = [i for i in range(lo,hi)
+    return [i for i in range(lo,hi)
            if abs(i-seconds)<=3 and distance_m(point,route[i])<=1]
+
+
+def match(route, seconds, point):
+    ids = candidates(route,seconds,point)
     return ids[0] if len(ids)==1 else None
 
 
@@ -32,7 +36,7 @@ def source_second(elapsed,stalls):
     return elapsed-sum(max(0,min(elapsed,hi)-lo) for lo,hi in stalls)
 
 
-def report(path, route, *, timeline=False, stalls=()):
+def report(path, route, *, timeline=False, stalls=(), explain=False):
     """stalls 是从计时启动起算的 GPX 停播时段，独立于活动暂停。"""
     summary = inspect(path)
     _, messages, _, windows = read_activity(path)
@@ -44,13 +48,17 @@ def report(path, route, *, timeline=False, stalls=()):
     records = (m for m in messages if m.name=='record')
     by_time = {}
     offsets = Counter()
+    unresolved = []
     for m in timed_records(records,windows):
         if m.position_lat is None or m.position_long is None:
             continue
         seconds = (m.timestamp-windows[0][0])/1000
         # FIT 和间隔仍按原厂时间轴报告，只有匹配输入点时才扣除停播。
         source_time = source_second(seconds,stalls)
-        idx = match(route,source_time,(m.position_lat,m.position_long))
+        ids = candidates(route,source_time,(m.position_lat,m.position_long))
+        idx = ids[0] if len(ids)==1 else None
+        if explain and idx is None:
+            unresolved.append(dict(elapsed_s=seconds,candidates=ids))
         if idx is not None:
             offsets[round(idx-source_time,3)] += 1
         # 同一时刻的多条位置无法唯一确定间隙端点。
@@ -69,6 +77,8 @@ def report(path, route, *, timeline=False, stalls=()):
                 offsets_s=dict(sorted(offsets.items())), gaps=gaps,
                 source_points=sorted({i for i in by_time.values() if i is not None}))
 
+    if explain:
+        result['unresolved'] = unresolved
     if timeline:
         result['fixes'] = list(by_time.items())
         result['windows'] = [((a-windows[0][0])/1000,(b-windows[0][0])/1000) for a,b in windows]
