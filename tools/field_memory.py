@@ -10,6 +10,8 @@ from tools.stop_trial import capture_summary
 
 # 每张 PNG 的每行 190×26 像素，数值来自对照图逐行人工复核，分母均为 252.4 kB。
 SHEETS = (
+    ('beijing/route-labels/status-first.png','0279c1d550fb3a33baa9ee3bc226fb24aabdc2af808414160ec9ad64b4a8dad9',
+     (5.3,112.4,114.0,115.4,115.1,113.8,113.7,113.0,114.9,113.6,114.5,116.2,117.5,117.3,116.0,115.9,115.2,117.0,115.7)),
     ('beijing/timing/status.png','2e9c931cb5dc81b31654afce83eaef5ecee5ccb18fb679ef498300b5bb8de6c4',
      (5.3, 172.1, 174.1, 174.4, 174.5, 174.2, 174.0, 173.9, 173.2, 173.4, 173.5, 173.8, 173.7, 70.7, 72.7, 73.0, 73.1, 72.8, 72.6, 72.5, 71.8, 71.9, 72.0, 72.1, 72.4, 72.3)),
     ('beijing/west51/status.png','40c88350e5f2e09003ff3bb93042cf3250452c7e4699c3165043ff15d45d14d9',

@@ -9,8 +9,8 @@ out="$city/west"
 other=small
 seconds=200
 events=(--split middle)
-if [[ ${5:-} == --labels ]];then
-    # 两个全市版本与纯计时共用同一条 GPX，增加暂停与恢复。
+if [[ ${5:-} == --labels || ${5:-} == --route-labels ]];then
+    # 两种标注版本与纯计时共用同一条 GPX，增加暂停与恢复。
     out="$city/label-run"
     other=plain
     seconds=132
@@ -18,7 +18,9 @@ if [[ ${5:-} == --labels ]];then
 fi
 mkdir "$out"
 cp "$control" "$out/control.prg"
-if [[ $other == plain ]];then
+if [[ ${5:-} == --route-labels ]];then
+    python -m tools.route_label_trial "$city" "$small" "$gpx"
+elif [[ $other == plain ]];then
     python -m tools.label_trial "$city" "$small" "$gpx"
 else
     python -m tools.west_trial "$city" "$small" "$gpx"

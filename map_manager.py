@@ -60,6 +60,7 @@ class Manager:
         self.offline = tk.BooleanVar()
         self.fine = tk.BooleanVar()
         self.beijing = tk.BooleanVar()
+        self.route_labels = tk.BooleanVar()
         self.widgets = []
 
         def label(title):
@@ -92,6 +93,10 @@ class Manager:
         fine.pack(side='left')
         self.widgets.append(fine)
         self.widgets.append(offline)
+        labels = tk.Checkbutton(form,text='优先沿路线标注海拔（单条路线包）',
+                                variable=self.route_labels,bg='white',fg=INK)
+        labels.pack(anchor='w')
+        self.widgets.append(labels)
         regional = tk.Checkbutton(form,text='使用北京全市路网提取文件',variable=self.beijing,bg='white',fg=INK)
         regional.pack(anchor='w',pady=(0,5))
         self.widgets.append(regional)
@@ -140,6 +145,8 @@ class Manager:
             if free and not free.isdecimal():
                 raise ValueError('可用空间请填写非负整数 KiB 或留空')
             basemap=None
+            if mode=='combined' and self.route_labels.get():
+                raise ValueError('北京底图合并版请取消“优先沿路线标注海拔”，以免遮挡底图道路')
             if mode=='combined':
                 folder=filedialog.askdirectory(title='选择北京四米底图构建目录（包含 report.json 和 tiles）')
                 if not folder:
@@ -151,7 +158,7 @@ class Manager:
             args = dict(gpx=gpx,corridor=int(self.width.get()),offline=self.offline.get(),
                         build=mode!='preview',target={'preview':'both','beta':'field'}.get(mode,mode),
                         beijing=self.beijing.get() or basemap is not None,beta=mode=='beta',basemap=basemap,
-                        interval=20 if self.fine.get() else None,
+                        interval=20 if self.fine.get() else None,route_labels=self.route_labels.get(),
                         free_kib=int(free) if free else None,output=Path(self.output.get()).expanduser(),
                         progress=lambda msg:self.events.put(('progress',msg)))
         except ValueError as exc:

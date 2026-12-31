@@ -137,7 +137,7 @@ def choose_labels(tiles, candidates):
             break
 
 
-def compile_map(gpx, dem, osm, interval, scale, tolerance=.65, corridor=0):
+def compile_map(gpx, dem, osm, interval, scale, tolerance=.65, corridor=0, *, route_labels=False):
     if not math.isfinite(tolerance) or tolerance < 0:
         raise ValueError("无效简化容差")
     routes = list(tracks(gpx))
@@ -193,14 +193,20 @@ def compile_map(gpx, dem, osm, interval, scale, tolerance=.65, corridor=0):
                     if kind==0 and -500<=level<=9000 and abs(level-round(level))<1e-6:
                         ax,ay,bx,by = coords
                         u,v = round((ax+bx)/2),round((ay+by)/2)
-                        if 23<=u<=40 and 13<=v<=50:
+                        if u<=40 and v<=50 and (route_labels or (23<=u and 13<=v)):
                             score = abs(bx-ax)-abs(by-ay)*.4
                             candidates.setdefault((x,y),[]).append((score,u,v,round(level)))
     if max(map(len, tiles.values())) > 400 or (not corridor and sum(map(len, tiles.values())) > 800):
         raise ValueError("地图过密，请裁剪数据或增大等高距")
     if not any(w >> 28 == 3 for tile in tiles.values() for w in tile):
         raise ValueError("轨迹小于像素精度")
-    choose_labels(tiles,candidates)
+    if route_labels:
+        from tools.route_labels import prioritize
+        if len(routes)!=1 or not corridor or scale!=4:
+            raise ValueError('沿线标注仅支持单路线四米走廊')
+        prioritize(tiles,candidates,(lon,lat,sx,sy),routes[0],dem)
+    else:
+        choose_labels(tiles,candidates)
     return (lon, lat, sx, sy), tiles
 
 

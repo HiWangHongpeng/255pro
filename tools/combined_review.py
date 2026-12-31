@@ -70,12 +70,15 @@ def references(base,data,route):
     return list(points.values()),np.stack(list(images.values()))
 
 
-def identify(image,reference,*,exclude_text=False):
+def identify(image,reference,*,exclude_text=False,exclude_memory=False):
     # 剔除青色规划线和浅蓝轨迹。先比较抽行图案，再核对胜出候选的完整区域。
     # 重复位置保留全部输入秒，不按墙钟猜测是哪一次。
     seconds,images=reference
     observed=region(image)
     usable=(observed!=0x00ffff)&(observed!=0x55aaff)
+    if exclude_memory:
+        # 暂停内存框从 y=146 开始，仅使用其上方的地图。
+        usable[146-76:] = False
     if exclude_text:
         # SDK 9.3.0 的橙色高程数字与百米线同色。字缘的两种抗锯齿色均不在
         # 北京底图调色板内。只剔除这些字缘及其邻近字符和黑底，不按候选位置挑像素。

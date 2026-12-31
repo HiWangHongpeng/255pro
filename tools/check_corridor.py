@@ -79,7 +79,36 @@ def verify_resources(build,rows):
     return tiles
 
 
-def check_route(build,route,corridor,minimum=0,dem=None,osm=None):
+def check_label_windows(labels,bitmap_index,folder):
+    """用最终写入的 PNG 和标注表逐像素复查字框，包含左、上及左上相邻块。"""
+    from functools import lru_cache
+
+    files = {value:folder/(name+'.png') for name,value in bitmap_index.items()}
+    @lru_cache(maxsize=64)
+    def read(key):
+        if key not in files:
+            raise ValueError('高程标注的字框越过地图边界')
+        with Image.open(files[key]) as bitmap:
+            return bitmap.copy()
+
+    occupied = set()
+    for key,code in labels.items():
+        u,v = code&63,(code>>6)&63
+        if u>40 or v>50 or code>>12>9500:
+            raise ValueError('高程标注越界')
+        for y in range(v-12,v+13):
+            j,b = divmod(y,64)
+            for x in range(u-22,u+23):
+                i,a = divmod(x,64)
+                pos = (key+10000*j+i,a,b)
+                if pos in occupied:
+                    raise ValueError('高程标注相互遮挡')
+                occupied.add(pos)
+                if read(pos[0]).getpixel((a,b)) in ((0,255,255),(0,255,0),(255,255,255)):
+                    raise ValueError('高程标注遮挡路线或道路')
+
+
+def check_route(build,route,corridor,minimum=0,dem=None,osm=None,*,route_labels=False):
     # 像素宽度固定为 4 米。验证独立于生成器的检查点及图块索引。
     pad = corridor/4 + min(.5,corridor*.01/4)
     source = (build/'generated/Offline.mc').read_text()
@@ -92,12 +121,14 @@ def check_route(build,route,corridor,minimum=0,dem=None,osm=None):
     count = re.search(r'const LABEL_COUNT=(\d+);',source)
     if not count or int(count[1])!=len(labels) or len(encoded)!=len(labels) or labels.keys()-set(bitmap_index.values()):
         raise ValueError('高程标注索引不一致')
+    if route_labels:
+        check_label_windows(labels,bitmap_index,build/'tiles')
     pixels = set()
     for name,key in bitmap_index.items():
         row = (key+5000)//10000
         col = key-row*10000
         with Image.open(build/f'tiles/{name}.png') as bitmap:
-            if key in labels:
+            if key in labels and not route_labels:
                 code = labels[key]
                 x,y = code&63,(code>>6)&63
                 if not (23<=x<=40 and 13<=y<=50 and code>>12<=9500):
@@ -169,6 +200,8 @@ def check_route(build,route,corridor,minimum=0,dem=None,osm=None):
             or (minimum and set(layers)!={0,1,2,3}) or distance < minimum):
         raise ValueError('路线连通性、距离或图层不合格')
     delta = label_stats(coords,labels,dem) if dem else None
+    if route_labels and delta and delta['max_m']>6:
+        raise ValueError('沿线标注高程与制图输入不符')
     extra = {}
     if osm is not None:
         from tools.check_junctions import verify as verify_junctions

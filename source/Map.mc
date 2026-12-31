@@ -137,6 +137,8 @@ class TrailMap {
         var py = y+((code>>6)&63)*zoom;
         var dx = (px-w/2).abs();
         var dy = py-h/2;
+        // 暂停页的内存框从中心下方 16 像素开始。完整让开最多 24 像素高的数字。
+        if (paused && dy>=4) { return; }
         if (dy < -42 || dy>20 || dx>92 || (dx<32 && dy.abs()<20)) { return; }
         var text = ((code>>12)-500).toString();
         var width = dc.getTextWidthInPixels(text,Graphics.FONT_XTINY);
