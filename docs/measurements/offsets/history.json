@@ -1,0 +1,94 @@
+{
+  "first": {
+    "sha256": "32bb477e3285467426cc78ea3a70ded270747c03a2f586b5e0339a34ff9ece02",
+    "fit_match": {
+      "minimum": 0.95,
+      "ok": false,
+      "unresolved": [
+        {
+          "elapsed_s": 45.0,
+          "candidates": [
+            43,
+            47
+          ]
+        },
+        {
+          "elapsed_s": 47.0,
+          "candidates": [
+            44,
+            46
+          ]
+        }
+      ]
+    },
+    "fit_order": {
+      "total": 39,
+      "unique": 37,
+      "no_match": [],
+      "possible_order": true,
+      "ambiguous": [
+        {
+          "seq": 16,
+          "candidates": [
+            43,
+            47
+          ],
+          "ordered": [
+            43
+          ],
+          "elapsed_s": 45.0
+        },
+        {
+          "seq": 17,
+          "candidates": [
+            44,
+            46
+          ],
+          "ordered": [
+            44,
+            46
+          ],
+          "elapsed_s": 47.0
+        }
+      ],
+      "ordered_unique": 38
+    }
+  },
+  "repeat": {
+    "sha256": "179fa761933c9bd8d4973621cddcc2f9408090fdda19fb400bb5c977e3d020fa",
+    "fit_match": {
+      "minimum": 0.95,
+      "ok": true,
+      "unresolved": [
+        {
+          "elapsed_s": 46.0,
+          "candidates": [
+            44,
+            46
+          ]
+        }
+      ]
+    },
+    "fit_order": {
+      "total": 39,
+      "unique": 38,
+      "no_match": [],
+      "possible_order": true,
+      "ambiguous": [
+        {
+          "seq": 18,
+          "candidates": [
+            44,
+            46
+          ],
+          "ordered": [
+            44,
+            46
+          ],
+          "elapsed_s": 46.0
+        }
+      ],
+      "ordered_unique": 38
+    }
+  }
+}

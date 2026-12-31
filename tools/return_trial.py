@@ -29,6 +29,8 @@ def check_prompt(prompt,dx,dy,reference):
         if (prompt,dx,dy)!=('OFF ROUTE','-','-'):
             raise ValueError('超出范围或已接近路线时应隐藏方向')
         return None
+    if (prompt,dx,dy)==('OFF ROUTE','-','-'):
+        raise ValueError('参考距离在方向显示范围内，日志中方向已隐藏')
     x,y=int(dx)/10,int(dy)/10
     meters=math.hypot(x,y)
     error=abs(meters-reference)
@@ -71,7 +73,11 @@ def review_prompts(text,reference,*,clock=False):
         if not 0<=center<len(reference):
             raise ValueError('返回提示时刻超出回放范围')
         if values[0]=='OFF ROUTE':
-            check_prompt(*values,reference[center])
+            try:
+                check_prompt(*values,reference[center])
+            except ValueError as exc:
+                raise ValueError(f'第 {n} 次回调，输入索引 {center}，'
+                                 f'参考距离 {reference[center]:.3f} 米，{exc}') from exc
             continue
         # 模拟器可能重复上一秒的定位，或跳过一点。按一秒容差找唯一
         # 的距离候选，保留重复点和偏移，不能据此断言回调与输入一一对应。

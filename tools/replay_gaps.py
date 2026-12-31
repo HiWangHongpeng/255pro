@@ -36,7 +36,7 @@ def source_second(elapsed,stalls):
     return elapsed-sum(max(0,min(elapsed,hi)-lo) for lo,hi in stalls)
 
 
-def report(path, route, *, timeline=False, stalls=(), explain=False):
+def report(path, route, *, timeline=False, stalls=(), explain=False, sequence=False):
     """stalls 是从计时启动起算的 GPX 停播时段，独立于活动暂停。"""
     summary = inspect(path)
     _, messages, _, windows = read_activity(path)
@@ -49,6 +49,7 @@ def report(path, route, *, timeline=False, stalls=(), explain=False):
     by_time = {}
     offsets = Counter()
     unresolved = []
+    candidate_rows = []
     for m in timed_records(records,windows):
         if m.position_lat is None or m.position_long is None:
             continue
@@ -57,6 +58,8 @@ def report(path, route, *, timeline=False, stalls=(), explain=False):
         source_time = source_second(seconds,stalls)
         ids = candidates(route,source_time,(m.position_lat,m.position_long))
         idx = ids[0] if len(ids)==1 else None
+        if sequence:
+            candidate_rows.append(dict(elapsed_s=seconds, candidates=ids))
         if explain and idx is None:
             unresolved.append(dict(elapsed_s=seconds,candidates=ids))
         if idx is not None:
@@ -79,6 +82,8 @@ def report(path, route, *, timeline=False, stalls=(), explain=False):
 
     if explain:
         result['unresolved'] = unresolved
+    if sequence:
+        result['candidate_rows'] = candidate_rows
     if timeline:
         result['fixes'] = list(by_time.items())
         result['windows'] = [((a-windows[0][0])/1000,(b-windows[0][0])/1000) for a,b in windows]

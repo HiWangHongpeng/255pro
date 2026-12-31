@@ -87,7 +87,13 @@ class Gaps(TestCase):
         self.assertEqual(data['matched'],1)
         self.assertEqual(data['unresolved'],[dict(elapsed_s=2,candidates=[1,3]),
                                               dict(elapsed_s=3,candidates=[])])
-        self.assertNotIn('unresolved',report(Path(__file__),route))
+        plain=report(Path(__file__),route)
+        self.assertNotIn('unresolved',plain)
+        self.assertNotIn('candidate_rows',plain)
+        detailed=report(Path(__file__),route,sequence=True)
+        self.assertEqual(detailed.pop('candidate_rows'),[
+            dict(elapsed_s=0,candidates=[0]),*data['unresolved']])
+        self.assertEqual(detailed,plain)
 
     @patch('tools.replay_gaps.inspect')
     @patch('tools.replay_gaps.read_activity')
