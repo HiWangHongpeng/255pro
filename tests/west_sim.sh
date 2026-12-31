@@ -3,13 +3,17 @@
 set -euo pipefail
 city=${1:?全市合并包或标注版目录}
 small=${2:?路线小包或原底图目录}
-gpx=${3:?西山 51 公里 GPX}
+gpx=${3:?西山 51 公里 GPX 或中心城试验 OSM PBF}
 control=${4:?纯计时程序}
 out="$city/west"
 other=small
 seconds=200
 events=(--split middle)
-if [[ ${5:-} == --labels || ${5:-} == --route-labels ]];then
+if [[ ${5:-} == --center ]];then
+    out="$city/center-run"
+    other=plain
+    events=(--ahead)
+elif [[ ${5:-} == --labels || ${5:-} == --route-labels ]];then
     # 两种标注版本与纯计时共用同一条 GPX，增加暂停与恢复。
     out="$city/label-run"
     other=plain
@@ -18,7 +22,9 @@ if [[ ${5:-} == --labels || ${5:-} == --route-labels ]];then
 fi
 mkdir "$out"
 cp "$control" "$out/control.prg"
-if [[ ${5:-} == --route-labels ]];then
+if [[ ${5:-} == --center ]];then
+    python -m tools.center_trial "$city" "$gpx"
+elif [[ ${5:-} == --route-labels ]];then
     python -m tools.route_label_trial "$city" "$small" "$gpx"
 elif [[ $other == plain ]];then
     python -m tools.label_trial "$city" "$small" "$gpx"

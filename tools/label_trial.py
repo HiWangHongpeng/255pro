@@ -18,12 +18,16 @@ def read(path):
 
 
 def programs(city,plain):
-    import libarchive
     info = read(city/'report.json')
     original = read(plain/'report.json')
     if (info['labels']['base']!=original['resource_sha256'] or info['dem']!=original['dem']
             or digest(city/'labels.json')!=info['labels']['index']):
         raise ValueError('两组底图来源或标注索引不匹配')
+    return compare_programs(city,plain)
+
+
+def compare_programs(city,plain):
+    import libarchive
     programs = {}
     for slot,path in [('plain',plain),('map',city)]:
         package = path/'FR255-Pro-BJ-Beta.iq'

@@ -245,7 +245,8 @@ class CityField extends WatchUi.DataField {
         if (paused) { text(dc,x,y+30,"RAM "+high+" B",Graphics.COLOR_WHITE); }
         var fine=fineScale();
         var bar=fine ? 50 : (500.0/Beijing.MPP+0.5).toNumber();
-        text(dc,x,h-58,fine ? "N    200m" : "N    500m",Graphics.COLOR_WHITE);
+        var scale=detail && Beijing.MPP==4 ? "N    100m" : (fine ? "N    200m" : "N    500m");
+        text(dc,x,h-58,scale,Graphics.COLOR_WHITE);
         dc.setColor(Graphics.COLOR_BLACK,Graphics.COLOR_BLACK);
         dc.fillRectangle(x-bar/2-4,h-38,bar+8,11);
         dc.setColor(Graphics.COLOR_WHITE,Graphics.COLOR_BLACK);

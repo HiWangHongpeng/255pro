@@ -16,7 +16,8 @@ def module(grid,cols,rows,side,keys,*,detail=None):
     width=height=offset=0
     if detail is not None:
         from tools.beijing_hd import LEFT,TOP,OFFSET
-        left,top,dx,dy=LEFT,TOP,detail.sx,detail.sy
+        left,top=getattr(detail,'west',LEFT),getattr(detail,'north',TOP)
+        dx,dy=detail.sx,detail.sy
         width,height,offset=detail.cols*side,detail.rows*side,OFFSET
     constants=f'''module Beijing {{
  const WEST={WEST}d;
@@ -62,7 +63,12 @@ def check(folder,info=None):
     colors=palette_for(info.get('dem',{}).get('interval_m'))
     grid=Grid(info['mpp'])
     city=Detail() if 'detail' in info else None
-    side=SIDE if city else grid.side
+    if city and grid.mpp==4:
+        from tools.beijing_center import Center
+        city=Center()
+        if info['detail']!=city.description():
+            raise ValueError('二米中心城坐标或覆盖不一致')
+    side=SIDE if city and grid.mpp==12 else grid.side
     cols=(grid.cols*grid.side+side-1)//side
     rows=(grid.rows*grid.side+side-1)//side
     if (info['cols'],info['rows'],info['tile_size'])!=(cols,rows,side) or info['palette']!=colors:

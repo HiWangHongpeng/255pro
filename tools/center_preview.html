@@ -1,0 +1,165 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>北京中心城 · FR255 Pro 离线预览</title>
+<style>
+*{box-sizing:border-box}
+body{background:#f4f4eb;color:#132e31;max-width:820px;padding:24px;margin:auto;font:16px/1.55 system-ui,sans-serif}
+header{font-size:13px;font-weight:700;letter-spacing:1px;color:#086451}
+h1{font-size:clamp(24px,5vw,36px);margin:3px 0 8px}
+p{margin:0 0 12px}button,input,select{min-height:42px;color:inherit;font:inherit;min-width:0}
+button,select{border:1px solid #93aaa4;border-radius:9px;padding:5px 12px;background:#fff;cursor:pointer}
+button[aria-pressed=true]{background:#155447;color:white;border-color:#155447}
+nav{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px}
+nav>*{flex:auto}main{display:flex;align-items:center;gap:16px;background:#0d2e31;color:white;padding:18px;border-radius:18px;justify-content:space-evenly}
+figure{text-align:center;margin:0;max-width:100%}
+canvas{display:block;width:260px;max-width:100%;height:auto;aspect-ratio:1;cursor:grab;touch-action:none;image-rendering:pixelated;border-radius:50%;margin:10px auto 0;background:#000;outline:1px solid #537978}
+canvas:active{cursor:grabbing}canvas:focus-visible{outline:3px solid #ffc963}
+output{color:#ffe19e;font-variant-numeric:tabular-nums}
+[hidden]{display:none}
+aside{border:1px solid #bfcfc4;border-radius:14px;background:#fff;padding:14px}
+#position{text-align:center;margin:8px 0;font-size:14px;font-variant-numeric:tabular-nums}#message{color:#983c1e}
+input{width:100%;accent-color:#086451;display:block;margin:0}
+form{display:flex;gap:6px;margin-bottom:8px}
+form input{flex:1;min-width:0;border:1px solid #93aaa4;border-radius:9px;padding:0 10px}
+#warning{color:#983c1e}
+section{display:flex;gap:6px}section button{flex:auto;background:#f0f6ef;padding:5px}
+#summary{font-weight:600}#status{margin-top:4px;color:#28584f}
+footer{font-size:13px;color:#415b5d;border-top:1px solid #bdc9c6;margin-top:14px;padding:10px 0}a{color:inherit}
+@media(max-width:630px){body{padding:12px;font-size:14px}main{flex-direction:column;padding:14px}button,select{padding:4px 8px}aside{padding:12px}}
+</style>
+<header>FR255 PRO　/　北京中心城</header>
+<h1>跟着脚步切换地图比例尺</h1>
+<p>拖动表盘查看附近道路。进入中心城区后自动放大，靠近边缘时切回全市图。开启对照可查看同一位置的四米图。</p>
+<nav><select id="places" aria-label="测试地点"></select><button id="pair" aria-pressed="false">四米图对照</button><button id="reset">回到起点</button></nav>
+<main>
+<figure><figcaption>自动切换　<output id="level"></output></figcaption><canvas width="260" height="260" id="map" tabindex="0" aria-label="拖动地图或用方向键平移"></canvas></figure>
+<figure id="other" hidden><figcaption>原全市图　<output>4 米/像素</output></figcaption><canvas width="260" height="260" id="base" tabindex="0" aria-label="四米图对照"></canvas></figure>
+</main>
+<div id="position"><span id="coords"></span> <span id="message"></span></div>
+<form id="jump"><input id="address" placeholder="WGS84 经度，纬度" aria-label="WGS84 经度和纬度" autocomplete="off"><button>定位到坐标</button></form>
+<div id="warning" role="alert"></div>
+<aside>
+<div id="summary">北部步道 · 1.2 公里切图演示</div>
+<div id="status"></div>
+<input id="time" aria-label="步道回放秒数" type="range" min="0" max="200" value="0">
+<section><button id="play">4 倍播放</button><button id="leave">第 45 秒 · 缩小</button><button id="enter">第 160 秒 · 放大</button></section>
+</aside>
+<footer>离线预览使用安装包的制图输入，绘制中心城和周边局部。红点表示演示位置。只按计划轨迹推算切换时刻，不读取手机 GPS。浅绿为步道等小路，蓝色为水域，棕色为等高线。样本未实地核验。<br>
+道路 © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap 贡献者</a>，ODbL 1.0，Geofabrik 北京提取。高程来自 AWS Terrain Tiles Skadi。</footer>
+<!--TILES-->
+<script>
+const g=/*DATA*/,d=g.detail,$=id=>document.getElementById(id),cache=new Map()
+let lon,lat,mpp=2,sec=0,timer=0,raf=0
+function schedule(){if(!raf)raf=requestAnimationFrame(draw)}
+function getImage(key){
+ const data=$('b'+key)
+ if(!data)return null
+ if(!cache.has(key)){
+  const im=new Image()
+  cache.set(key,im)
+  im.onload=im.onerror=schedule
+  im.src='data:image/png;base64,'+data.textContent
+ }
+ return cache.get(key)
+}
+function point(scale){
+ const detail=scale===2
+ return [Math.round((lon-(detail?d.west:g.west))*g.sx*(detail?2:1)),
+         Math.round(((detail?d.north:g.north)-lat)*g.sy*(detail?2:1))]
+}
+function paint(canvas,scale,keep,planned){
+ const c=canvas.getContext('2d'),[x,y]=planned||point(scale),s=g.side
+ c.fillStyle='black';c.fillRect(0,0,260,260)
+ let message=''
+ for(let j=Math.floor((y-130)/s);j<=Math.floor((y+129)/s);j++)
+  for(let i=Math.floor((x-130)/s);i<=Math.floor((x+129)/s);i++){
+   const key=(scale===2?g.offset:0)+i+j*g.cols,im=getImage(key)
+   if(!im)return '超出离线预览范围'
+   keep.add(key)
+   if(!im.complete){message='绘制中';continue}
+   if(im.naturalWidth!==s)return '图块读取失败'
+   c.drawImage(im,130-x+i*s,130-y+j*s)
+  }
+ for(const [r,color] of [[7,'white'],[5,'red']]){
+  c.fillStyle=color;c.beginPath();c.arc(130,130,r,0,Math.PI*2);c.fill()
+ }
+ c.fillStyle='black';c.fillRect(91,201,78,35)
+ c.fillStyle='white';c.textAlign='center';c.font='bold 14px sans-serif'
+ c.fillText('N    '+scale*50+'m',130,217)
+ c.fillRect(105,228,51,1);for(const a of [105,155])c.fillRect(a,223,1,6)
+ return message
+}
+function draw(){
+ raf=0
+ const keep=new Set(),planned=sec===null?null:g.route[sec].slice(3)
+ const message=paint($('map'),mpp,keep,planned)
+ const second=$('other').hidden?'':paint($('base'),4,keep)
+ for(const key of cache.keys())if(!keep.has(key))cache.delete(key)
+ $('level').textContent=mpp+' 米/像素'
+ $('coords').textContent='WGS84　'+lon.toFixed(5)+', '+lat.toFixed(5)
+ $('message').textContent=message||second
+ $('status').textContent=sec===null?'自由查看 · 滑动下方进度条可返回步道':sec+' 秒　·　'+sec*6+' 米　·　'+(mpp===2?'中心城图':'全市图')
+}
+function stop(){clearInterval(timer);timer=0;$('play').textContent='4 倍播放'}
+function seek(i){
+ $('warning').textContent=''
+ sec=i
+ ;[lon,lat,mpp]=g.route[i]
+ $('time').value=i;$('places').value='';schedule()
+}
+function move(x,y){
+ stop();sec=null;$('warning').textContent=''
+ lon=Math.max(d.west-.008,Math.min(d.east+.008,x))
+ lat=Math.max(d.south-.006,Math.min(d.north+.006,y))
+ const [u,v]=point(2),margin=Math.min(u,v,d.cols*g.side-1-u,d.rows*g.side-1-v)
+ mpp=margin>=(mpp===2?131:155)?2:4
+ schedule()
+}
+$('jump').onsubmit=e=>{
+ e.preventDefault()
+ stop()
+ const parts=$('address').value.trim().split(/[，,\s]+/).map(Number)
+ if(parts.length!==2||!parts.every(Number.isFinite)){
+  $('warning').textContent='请输入经度和纬度，例如 116.39750, 39.91600'
+  return
+ }
+ const [x,y]=parts
+ if(x<d.west-.008||x>d.east+.008||y<d.south-.006||y>d.north+.006){
+  $('warning').textContent='超出中心城预览范围。北京其他区域可用全市四米预览。'
+  return
+ }
+ move(x,y);$('places').value=''
+}
+$('play').onclick=()=>{
+ if(timer){stop();return}
+ if(sec===null||sec===200)seek(0)
+ $('play').textContent='暂停'
+ timer=setInterval(()=>{seek(sec+1);if(sec===200)stop()},250)
+}
+$('time').oninput=e=>{stop();seek(+e.target.value)}
+for(const [key,n] of [['reset',0],['leave',45],['enter',160]])$(key).onclick=()=>{stop();seek(n)}
+$('pair').onclick=()=>{$('other').hidden=!$('other').hidden;$('pair').setAttribute('aria-pressed',String(!$('other').hidden));schedule()}
+$('places').add(new Option('选择地点',''))
+g.sites.forEach(([name],i)=>$('places').add(new Option(name,i)))
+$('places').onchange=e=>{if(e.target.value!=='')move(...g.sites[+e.target.value].slice(1))}
+for(const el of [$('map'),$('base')]){
+ let drag
+ el.onpointerdown=e=>{stop();drag=[e.clientX,e.clientY];el.setPointerCapture(e.pointerId)}
+ el.onlostpointercapture=()=>{drag=null}
+ el.onpointermove=e=>{
+  if(!drag)return
+  const ratio=260/el.clientWidth*(el===$('base')?1:mpp/4)
+  move(lon+(drag[0]-e.clientX)*ratio/g.sx,lat+(e.clientY-drag[1])*ratio/g.sy)
+  drag=[e.clientX,e.clientY];$('places').value=''
+ }
+ el.onkeydown=e=>{
+  const v={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,1],ArrowDown:[0,-1]}[e.key]
+  if(!v)return
+  e.preventDefault();move(lon+v[0]*15/g.sx,lat+v[1]*15/g.sy);$('places').value=''
+ }
+}
+seek(0)
+</script>
+</html>

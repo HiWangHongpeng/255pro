@@ -70,15 +70,22 @@ def simulated_pixel(grid,lon,lat):
     def pixel(degrees,origin,scale):
         recorded=int(degrees*2**31/180)*180/2**31
         return floor(unpack('f',pack('f',(recorded-origin)*scale+.5))[0])
-    return pixel(lon,WEST,grid.sx),pixel(lat,NORTH,-grid.sy)
+    return pixel(lon,getattr(grid,'west',WEST),grid.sx),pixel(lat,getattr(grid,'north',NORTH),-grid.sy)
 
 
-def expected_view(folder,data,lon,lat,*,missing=()):
+def expected_view(folder,data,lon,lat,*,missing=(),active=False):
     from PIL import Image
     from tools.beijing import Grid
     from tools.beijing_hd import Detail
-    detail = Detail()
-    use_detail = 'detail' in data and detail.includes(lon,lat,155)
+    if data['mpp']==4 and 'detail' in data:
+        from tools.beijing_center import Center
+        detail = Center()
+        x,y = simulated_pixel(detail,lon,lat)
+        edge = 131 if active else 155
+        use_detail = edge<=x<detail.cols*detail.side-edge and edge<=y<detail.rows*detail.side-edge
+    else:
+        detail = Detail()
+        use_detail = 'detail' in data and detail.includes(lon,lat,155)
     grid = detail if use_detail else Grid(data['mpp'])
     size = data['tile_size']
     offset = data['detail']['offset'] if use_detail else 0

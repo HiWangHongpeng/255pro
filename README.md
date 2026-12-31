@@ -6,7 +6,9 @@
 
 ## 北京城区测试选哪一版
 
-推荐[北京全市海拔标注版 FR255-BJ-Labels-Beta.iq](docs/beijing-labels.md)，83.62 MB。保留下表详图的全部道路和地形线，另有 11,115 处海拔数字。不用 GPX，在原厂运动里添加整页数据字段 **FR255 Pro BJ**。没有数据线可参考[个人 Beta 无线安装](docs/wireless-install.md)。安装包单独提供，仓库保留源码、构建说明和实测截图。大包能否通过 Garmin 上传、同步并装进普通版手表仍待确认。
+中心城区试跑可用[北京中心城二米版 FR255-BJ-Center-Beta.iq](docs/beijing-center.md)，86.80 MB。内层约 16.90 × 13.82 公里，表盘横跨约 520 米，外围自动切回四米全市图。可先在手机打开 FR255-BJ-Center.html 预览比对。与其他北京个人 Beta 共用应用标识，每次只安装一个版本。
+
+希望始终保持约 1.04 公里的视野时，可选[北京全市海拔标注版 FR255-BJ-Labels-Beta.iq](docs/beijing-labels.md)，83.62 MB。保留下表详图的全部道路和地形线，另有 11,115 处海拔数字。不用 GPX，在原厂运动里添加整页数据字段 **FR255 Pro BJ**。没有数据线可参考[个人 Beta 无线安装](docs/wireless-install.md)。安装包单独提供，仓库保留源码、构建说明和实测截图。大包能否通过 Garmin 上传、同步并装进普通版手表仍待确认。
 
 |东城同一位置，普通版 FR255 模拟器|[标准版 13.03 MB](docs/beijing.md)|[详图版 82.88 MB](docs/beijing-relief.md)|
 |---|---|---|
