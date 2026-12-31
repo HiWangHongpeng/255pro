@@ -33,11 +33,12 @@
 在项目环境按 README 安装依赖，并安装 `fit-tool==0.10.0` 和 `garmin-fit-sdk==21.225.0`。将上述同名文件与 `field01.fit` 放进 build/outdoor。在仓库根目录执行以下命令。
 
 ```sh
-python -m tools.observer_check build/outdoor/field01.fit
+python -m tools.observer_check build/outdoor/field01.fit --html build/outdoor/field01.html
 ```
 
 - `action_check` 按操作类型和时间一对一配对，容差为两秒。missing 表示现场有记录但附近没有匹配事件，extra 表示 FIT 有事件却没有匹配的现场操作。明显的顺序颠倒列在 order_conflicts，同一秒无法判定的操作不推断顺序。
 - `clock_check` 比较现场、原始事件、活动摘要。所有操作都能配对时，也检查累计暂停和净计时。见[累计时间核对](fit-timing.md)。
+- `lap_clock` [按圈核对暂停差值](lap-clock.md)。可选的 `--html` 生成离线表格，展开后可看整场的经过时间、暂停和净计时。若有警告，保留原始 CSV、日志和 FIT 一起复查。
 - `observer` 记录日志中的撤销和提示数量、停止至保存的秒数。日志与 CSV 冲突时提示复查，绝不从日志补齐 CSV。单独使用 CSV 时没有保存间隔证据。
 - `timer_audit` 给出原始计时与圈事件。无法建立有效时间窗时只保留诊断，跳过依赖时间窗的计算。命令返回 1 代表报告有待核查项，返回 2 代表输入或校验失败。返回 0 仅表示这次操作与计时检查未发现上述差异。
 

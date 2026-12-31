@@ -1,0 +1,1390 @@
+{
+  "gpx": "b0db31240a8762785229f396ef3ccaf3341e57089da844442f10e351bd98b662",
+  "skew_ms": 2,
+  "runs": {
+    "laps-map": {
+      "program": "53a9cc0814194d6d71626145c92024195c7478decbd12f37a9257fc6630fb29c",
+      "actions_ms": {
+        "start": -388,
+        "play": 0,
+        "lap1": 13989,
+        "pause1": 16990,
+        "resume1": 22990,
+        "lap2": 27991,
+        "pause2": 31571,
+        "resume2": 37489,
+        "lap3": 41992,
+        "pause3": 44994,
+        "resume3": 51490,
+        "lap4": 55988,
+        "pause4": 59624,
+        "resume4": 64989,
+        "lap5": 69989,
+        "pause5": 73491,
+        "resume5": 78990,
+        "lap6": 83993,
+        "pause6": 86991,
+        "resume6": 93489,
+        "lap7": 97989,
+        "pause7": 101828,
+        "resume7": 107491,
+        "lap8": 111989,
+        "pause8": 114989,
+        "resume8": 120989,
+        "lap9": 125992,
+        "stop": 139990,
+        "save": 140443
+      },
+      "operations": {
+        "tolerance_s": 2,
+        "matched": [
+          {
+            "kind": "pause",
+            "observed_s": 17.378,
+            "fit_s": 19.0
+          },
+          {
+            "kind": "pause",
+            "observed_s": 31.959,
+            "fit_s": 33.0
+          },
+          {
+            "kind": "pause",
+            "observed_s": 45.382,
+            "fit_s": 47.0
+          },
+          {
+            "kind": "pause",
+            "observed_s": 60.012,
+            "fit_s": 61.0
+          },
+          {
+            "kind": "pause",
+            "observed_s": 73.879,
+            "fit_s": 75.0
+          },
+          {
+            "kind": "pause",
+            "observed_s": 87.379,
+            "fit_s": 89.0
+          },
+          {
+            "kind": "pause",
+            "observed_s": 102.216,
+            "fit_s": 104.0
+          },
+          {
+            "kind": "pause",
+            "observed_s": 115.377,
+            "fit_s": 117.0
+          },
+          {
+            "kind": "resume",
+            "observed_s": 23.378,
+            "fit_s": 24.0
+          },
+          {
+            "kind": "resume",
+            "observed_s": 37.877,
+            "fit_s": 38.0
+          },
+          {
+            "kind": "resume",
+            "observed_s": 51.878,
+            "fit_s": 52.0
+          },
+          {
+            "kind": "resume",
+            "observed_s": 65.377,
+            "fit_s": 66.0
+          },
+          {
+            "kind": "resume",
+            "observed_s": 79.378,
+            "fit_s": 80.0
+          },
+          {
+            "kind": "resume",
+            "observed_s": 93.877,
+            "fit_s": 94.0
+          },
+          {
+            "kind": "resume",
+            "observed_s": 107.879,
+            "fit_s": 108.0
+          },
+          {
+            "kind": "resume",
+            "observed_s": 121.377,
+            "fit_s": 122.0
+          },
+          {
+            "kind": "manual",
+            "observed_s": 14.377,
+            "fit_s": 15.0
+          },
+          {
+            "kind": "manual",
+            "observed_s": 28.379,
+            "fit_s": 29.0
+          },
+          {
+            "kind": "manual",
+            "observed_s": 42.38,
+            "fit_s": 43.0
+          },
+          {
+            "kind": "manual",
+            "observed_s": 56.376,
+            "fit_s": 57.0
+          },
+          {
+            "kind": "manual",
+            "observed_s": 70.377,
+            "fit_s": 71.0
+          },
+          {
+            "kind": "manual",
+            "observed_s": 84.381,
+            "fit_s": 85.0
+          },
+          {
+            "kind": "manual",
+            "observed_s": 98.377,
+            "fit_s": 99.0
+          },
+          {
+            "kind": "manual",
+            "observed_s": 112.377,
+            "fit_s": 113.0
+          },
+          {
+            "kind": "manual",
+            "observed_s": 126.38,
+            "fit_s": 127.0
+          },
+          {
+            "kind": "stop",
+            "observed_s": 140.378,
+            "fit_s": 141.0
+          }
+        ],
+        "missing": [],
+        "extra": []
+      },
+      "clocks": {
+        "observed": {
+          "elapsed_s": 140.378,
+          "paused_s": 47.439,
+          "timer_s": 92.939,
+          "pauses_s": [
+            6.0,
+            5.918,
+            6.496,
+            5.365,
+            5.499,
+            6.498,
+            5.663,
+            6.0
+          ]
+        },
+        "events": {
+          "elapsed_s": 141.0,
+          "paused_s": 39.0,
+          "timer_s": 102.0,
+          "pauses_s": [
+            5.0,
+            5.0,
+            5.0,
+            5.0,
+            5.0,
+            5.0,
+            4.0,
+            5.0
+          ]
+        },
+        "summary": {
+          "elapsed_s": 140.368,
+          "timer_s": 101.37,
+          "paused_s": 38.998
+        },
+        "summary_minus_observed": {
+          "elapsed_s": -0.01,
+          "paused_s": -8.441,
+          "timer_s": 8.431
+        },
+        "summary_minus_events": {
+          "elapsed_s": -0.632,
+          "paused_s": -0.002,
+          "timer_s": -0.63
+        },
+        "pause_deltas_s": [
+          -1.0,
+          -0.918,
+          -1.496,
+          -0.365,
+          -0.499,
+          -1.498,
+          -1.663,
+          -1.0
+        ],
+        "outside_tolerance": [
+          "paused_s",
+          "timer_s"
+        ]
+      },
+      "lap_clock": {
+        "reason": null,
+        "laps": [
+          {
+            "lap": 1,
+            "trigger": "manual",
+            "count": 0,
+            "observed_s": 0,
+            "events_s": 0,
+            "lap_s": 0.0,
+            "shortfall_s": 0.0,
+            "cumulative_s": 0.0
+          },
+          {
+            "lap": 2,
+            "trigger": "manual",
+            "count": 1,
+            "observed_s": 6.0,
+            "events_s": 5.0,
+            "lap_s": 4.992,
+            "shortfall_s": 1.008,
+            "cumulative_s": 1.008
+          },
+          {
+            "lap": 3,
+            "trigger": "manual",
+            "count": 1,
+            "observed_s": 5.918,
+            "events_s": 5.0,
+            "lap_s": 5.0,
+            "shortfall_s": 0.918,
+            "cumulative_s": 1.926
+          },
+          {
+            "lap": 4,
+            "trigger": "manual",
+            "count": 1,
+            "observed_s": 6.496,
+            "events_s": 5.0,
+            "lap_s": 5.007,
+            "shortfall_s": 1.489,
+            "cumulative_s": 3.415
+          },
+          {
+            "lap": 5,
+            "trigger": "manual",
+            "count": 1,
+            "observed_s": 5.365,
+            "events_s": 5.0,
+            "lap_s": 4.998,
+            "shortfall_s": 0.367,
+            "cumulative_s": 3.782
+          },
+          {
+            "lap": 6,
+            "trigger": "manual",
+            "count": 1,
+            "observed_s": 5.499,
+            "events_s": 5.0,
+            "lap_s": 5.0,
+            "shortfall_s": 0.499,
+            "cumulative_s": 4.281
+          },
+          {
+            "lap": 7,
+            "trigger": "manual",
+            "count": 1,
+            "observed_s": 6.498,
+            "events_s": 5.0,
+            "lap_s": 5.0,
+            "shortfall_s": 1.498,
+            "cumulative_s": 5.779
+          },
+          {
+            "lap": 8,
+            "trigger": "manual",
+            "count": 1,
+            "observed_s": 5.663,
+            "events_s": 4.0,
+            "lap_s": 4.0,
+            "shortfall_s": 1.663,
+            "cumulative_s": 7.442
+          },
+          {
+            "lap": 9,
+            "trigger": "manual",
+            "count": 1,
+            "observed_s": 6.0,
+            "events_s": 5.0,
+            "lap_s": 5.001,
+            "shortfall_s": 0.999,
+            "cumulative_s": 8.441
+          },
+          {
+            "lap": 10,
+            "trigger": "stop",
+            "count": 0,
+            "observed_s": 0,
+            "events_s": 0,
+            "lap_s": 0.0,
+            "shortfall_s": 0.0,
+            "cumulative_s": 8.441
+          }
+        ],
+        "shortfall_s": 8.441
+      },
+      "duration_sources": {
+        "lap_pauses_ms": [
+          0,
+          4992,
+          5000,
+          5007,
+          4998,
+          5000,
+          5000,
+          4000,
+          5001,
+          0
+        ],
+        "session_pause_ms": 38998,
+        "lap_sum_minus_session_ms": 0,
+        "activity_minus_session_ms": 0,
+        "issues": []
+      },
+      "fit": {
+        "crosscheck": {
+          "sha256": "cb3c99bf6bdff654e1f948c79acc2471de8f40b92e63d452bd557b192fa51ee4",
+          "records": 37,
+          "laps": 10,
+          "timer_events": 18,
+          "pauses": 8,
+          "timing_agrees": true,
+          "issues": [],
+          "actions": {
+            "pause": [
+              19.0,
+              33.0,
+              47.0,
+              61.0,
+              75.0,
+              89.0,
+              104.0,
+              117.0
+            ],
+            "resume": [
+              24.0,
+              38.0,
+              52.0,
+              66.0,
+              80.0,
+              94.0,
+              108.0,
+              122.0
+            ],
+            "manual": [
+              15.0,
+              29.0,
+              43.0,
+              57.0,
+              71.0,
+              85.0,
+              99.0,
+              113.0,
+              127.0
+            ],
+            "distance": [],
+            "stop": [
+              141.0
+            ]
+          },
+          "heart_rate": {
+            "present": 0,
+            "positive": 0
+          },
+          "cadence": {
+            "present": 0,
+            "positive": 0
+          }
+        },
+        "position_gaps": [],
+        "crc": true,
+        "timer_s": 101.37,
+        "timer_gps": 36,
+        "max_gap_s": 5.0,
+        "over_5s": 0,
+        "distance_m": 421.71
+      },
+      "screen": {
+        "samples": 560,
+        "center_red": 556,
+        "max_gap_ms": 682,
+        "paused": [
+          {
+            "first": 76,
+            "last": 95,
+            "entry_ms": [
+              18961,
+              19121
+            ],
+            "exit_ms": [
+              23864,
+              24114
+            ],
+            "min_ms": 4743,
+            "max_ms": 5153
+          },
+          {
+            "first": 132,
+            "last": 151,
+            "entry_ms": [
+              32870,
+              33114
+            ],
+            "exit_ms": [
+              37864,
+              38114
+            ],
+            "min_ms": 4750,
+            "max_ms": 5244
+          },
+          {
+            "first": 188,
+            "last": 207,
+            "entry_ms": [
+              46865,
+              47124
+            ],
+            "exit_ms": [
+              51864,
+              52121
+            ],
+            "min_ms": 4740,
+            "max_ms": 5256
+          },
+          {
+            "first": 244,
+            "last": 263,
+            "entry_ms": [
+              60867,
+              61124
+            ],
+            "exit_ms": [
+              65863,
+              66113
+            ],
+            "min_ms": 4739,
+            "max_ms": 5246
+          },
+          {
+            "first": 300,
+            "last": 319,
+            "entry_ms": [
+              74864,
+              75115
+            ],
+            "exit_ms": [
+              79868,
+              80114
+            ],
+            "min_ms": 4753,
+            "max_ms": 5250
+          },
+          {
+            "first": 356,
+            "last": 375,
+            "entry_ms": [
+              88866,
+              89117
+            ],
+            "exit_ms": [
+              93866,
+              94115
+            ],
+            "min_ms": 4749,
+            "max_ms": 5249
+          },
+          {
+            "first": 416,
+            "last": 431,
+            "entry_ms": [
+              103882,
+              104114
+            ],
+            "exit_ms": [
+              107864,
+              108114
+            ],
+            "min_ms": 3750,
+            "max_ms": 4232
+          },
+          {
+            "first": 468,
+            "last": 487,
+            "entry_ms": [
+              116867,
+              117114
+            ],
+            "exit_ms": [
+              121864,
+              122118
+            ],
+            "min_ms": 4750,
+            "max_ms": 5251
+          }
+        ]
+      },
+      "lap_check": {
+        "declared": 10,
+        "observed": 10,
+        "count_ok": true,
+        "ordered": true,
+        "timer_s_delta": 0.0,
+        "timer_s_ok": true,
+        "distance_m_delta": 0.01,
+        "distance_m_ok": true
+      },
+      "finish": {
+        "lap_minus_stop_s": 0.0,
+        "session_minus_stop_s": 0.0,
+        "distance_after_fix_m": 12.35,
+        "record_to_lap_m": 11.89,
+        "record_to_session_m": 416.41,
+        "lap_to_session_m": 426.67,
+        "first_lap_to_session_m": 0.0
+      },
+      "timeline": {
+        "issues": [],
+        "intervals": [
+          {
+            "lap": 1,
+            "start_s": 0.0,
+            "end_s": 15.0,
+            "timer_window_s": 15.0,
+            "tolerance_s": 2
+          },
+          {
+            "lap": 2,
+            "start_s": 15.0,
+            "end_s": 29.0,
+            "timer_window_s": 9.0,
+            "tolerance_s": 3
+          },
+          {
+            "lap": 3,
+            "start_s": 29.0,
+            "end_s": 43.0,
+            "timer_window_s": 9.0,
+            "tolerance_s": 3
+          },
+          {
+            "lap": 4,
+            "start_s": 43.0,
+            "end_s": 57.0,
+            "timer_window_s": 9.0,
+            "tolerance_s": 3
+          },
+          {
+            "lap": 5,
+            "start_s": 57.0,
+            "end_s": 71.0,
+            "timer_window_s": 9.0,
+            "tolerance_s": 3
+          },
+          {
+            "lap": 6,
+            "start_s": 71.0,
+            "end_s": 85.0,
+            "timer_window_s": 9.0,
+            "tolerance_s": 3
+          },
+          {
+            "lap": 7,
+            "start_s": 85.0,
+            "end_s": 99.0,
+            "timer_window_s": 9.0,
+            "tolerance_s": 3
+          },
+          {
+            "lap": 8,
+            "start_s": 99.0,
+            "end_s": 113.0,
+            "timer_window_s": 10.0,
+            "tolerance_s": 3
+          },
+          {
+            "lap": 9,
+            "start_s": 113.0,
+            "end_s": 127.0,
+            "timer_window_s": 9.0,
+            "tolerance_s": 3
+          },
+          {
+            "lap": 10,
+            "start_s": 127.0,
+            "end_s": 141.0,
+            "timer_window_s": 14.0,
+            "tolerance_s": 2
+          }
+        ],
+        "actions": [
+          {
+            "kind": "manual",
+            "at_s": 15.0
+          },
+          {
+            "kind": "pause",
+            "at_s": 19.0
+          },
+          {
+            "kind": "resume",
+            "at_s": 24.0
+          },
+          {
+            "kind": "manual",
+            "at_s": 29.0
+          },
+          {
+            "kind": "pause",
+            "at_s": 33.0
+          },
+          {
+            "kind": "resume",
+            "at_s": 38.0
+          },
+          {
+            "kind": "manual",
+            "at_s": 43.0
+          },
+          {
+            "kind": "pause",
+            "at_s": 47.0
+          },
+          {
+            "kind": "resume",
+            "at_s": 52.0
+          },
+          {
+            "kind": "manual",
+            "at_s": 57.0
+          },
+          {
+            "kind": "pause",
+            "at_s": 61.0
+          },
+          {
+            "kind": "resume",
+            "at_s": 66.0
+          },
+          {
+            "kind": "manual",
+            "at_s": 71.0
+          },
+          {
+            "kind": "pause",
+            "at_s": 75.0
+          },
+          {
+            "kind": "resume",
+            "at_s": 80.0
+          },
+          {
+            "kind": "manual",
+            "at_s": 85.0
+          },
+          {
+            "kind": "pause",
+            "at_s": 89.0
+          },
+          {
+            "kind": "resume",
+            "at_s": 94.0
+          },
+          {
+            "kind": "manual",
+            "at_s": 99.0
+          },
+          {
+            "kind": "pause",
+            "at_s": 104.0
+          },
+          {
+            "kind": "resume",
+            "at_s": 108.0
+          },
+          {
+            "kind": "manual",
+            "at_s": 113.0
+          },
+          {
+            "kind": "pause",
+            "at_s": 117.0
+          },
+          {
+            "kind": "resume",
+            "at_s": 122.0
+          },
+          {
+            "kind": "manual",
+            "at_s": 127.0
+          },
+          {
+            "kind": "stop",
+            "at_s": 141.0
+          }
+        ]
+      }
+    },
+    "laps-control": {
+      "program": "1a8323fdedbd7c96b474f339fe93f9805c7b6b1115c3fd8a3424997ef7b22305",
+      "actions_ms": {
+        "start": -381,
+        "play": 0,
+        "lap1": 13991,
+        "pause1": 16994,
+        "resume1": 22992,
+        "lap2": 27992,
+        "pause2": 31550,
+        "resume2": 37499,
+        "lap3": 41993,
+        "pause3": 44994,
+        "resume3": 51493,
+        "lap4": 55991,
+        "pause4": 59564,
+        "resume4": 64992,
+        "lap5": 69991,
+        "pause5": 73492,
+        "resume5": 78991,
+        "lap6": 83994,
+        "pause6": 86993,
+        "resume6": 93491,
+        "lap7": 97991,
+        "pause7": 101782,
+        "resume7": 107495,
+        "lap8": 111992,
+        "pause8": 114990,
+        "resume8": 120996,
+        "lap9": 125998,
+        "stop": 139992,
+        "save": 140469
+      },
+      "operations": {
+        "tolerance_s": 2,
+        "matched": [
+          {
+            "kind": "pause",
+            "observed_s": 17.375,
+            "fit_s": 18.0
+          },
+          {
+            "kind": "pause",
+            "observed_s": 31.931,
+            "fit_s": 33.0
+          },
+          {
+            "kind": "pause",
+            "observed_s": 45.375,
+            "fit_s": 46.0
+          },
+          {
+            "kind": "pause",
+            "observed_s": 59.945,
+            "fit_s": 61.0
+          },
+          {
+            "kind": "pause",
+            "observed_s": 73.873,
+            "fit_s": 75.0
+          },
+          {
+            "kind": "pause",
+            "observed_s": 87.374,
+            "fit_s": 88.0
+          },
+          {
+            "kind": "pause",
+            "observed_s": 102.163,
+            "fit_s": 103.0
+          },
+          {
+            "kind": "pause",
+            "observed_s": 115.371,
+            "fit_s": 116.0
+          },
+          {
+            "kind": "resume",
+            "observed_s": 23.373,
+            "fit_s": 23.0
+          },
+          {
+            "kind": "resume",
+            "observed_s": 37.88,
+            "fit_s": 38.0
+          },
+          {
+            "kind": "resume",
+            "observed_s": 51.874,
+            "fit_s": 52.0
+          },
+          {
+            "kind": "resume",
+            "observed_s": 65.373,
+            "fit_s": 65.0
+          },
+          {
+            "kind": "resume",
+            "observed_s": 79.372,
+            "fit_s": 79.0
+          },
+          {
+            "kind": "resume",
+            "observed_s": 93.872,
+            "fit_s": 94.0
+          },
+          {
+            "kind": "resume",
+            "observed_s": 107.876,
+            "fit_s": 108.0
+          },
+          {
+            "kind": "resume",
+            "observed_s": 121.377,
+            "fit_s": 121.0
+          },
+          {
+            "kind": "manual",
+            "observed_s": 14.372,
+            "fit_s": 14.0
+          },
+          {
+            "kind": "manual",
+            "observed_s": 28.373,
+            "fit_s": 28.0
+          },
+          {
+            "kind": "manual",
+            "observed_s": 42.374,
+            "fit_s": 42.0
+          },
+          {
+            "kind": "manual",
+            "observed_s": 56.372,
+            "fit_s": 56.0
+          },
+          {
+            "kind": "manual",
+            "observed_s": 70.372,
+            "fit_s": 70.0
+          },
+          {
+            "kind": "manual",
+            "observed_s": 84.375,
+            "fit_s": 84.0
+          },
+          {
+            "kind": "manual",
+            "observed_s": 98.372,
+            "fit_s": 98.0
+          },
+          {
+            "kind": "manual",
+            "observed_s": 112.373,
+            "fit_s": 112.0
+          },
+          {
+            "kind": "manual",
+            "observed_s": 126.379,
+            "fit_s": 126.0
+          },
+          {
+            "kind": "stop",
+            "observed_s": 140.373,
+            "fit_s": 140.0
+          }
+        ],
+        "missing": [],
+        "extra": []
+      },
+      "clocks": {
+        "observed": {
+          "elapsed_s": 140.373,
+          "paused_s": 47.59,
+          "timer_s": 92.783,
+          "pauses_s": [
+            5.998,
+            5.949,
+            6.499,
+            5.428,
+            5.499,
+            6.498,
+            5.713,
+            6.006
+          ]
+        },
+        "events": {
+          "elapsed_s": 140.0,
+          "paused_s": 40.0,
+          "timer_s": 100.0,
+          "pauses_s": [
+            5.0,
+            5.0,
+            6.0,
+            4.0,
+            4.0,
+            6.0,
+            5.0,
+            5.0
+          ]
+        },
+        "summary": {
+          "elapsed_s": 140.345,
+          "timer_s": 100.337,
+          "paused_s": 40.008
+        },
+        "summary_minus_observed": {
+          "elapsed_s": -0.028,
+          "paused_s": -7.582,
+          "timer_s": 7.554
+        },
+        "summary_minus_events": {
+          "elapsed_s": 0.345,
+          "paused_s": 0.008,
+          "timer_s": 0.337
+        },
+        "pause_deltas_s": [
+          -0.998,
+          -0.949,
+          -0.499,
+          -1.428,
+          -1.499,
+          -0.498,
+          -0.713,
+          -1.006
+        ],
+        "outside_tolerance": [
+          "paused_s",
+          "timer_s"
+        ]
+      },
+      "lap_clock": {
+        "reason": null,
+        "laps": [
+          {
+            "lap": 1,
+            "trigger": "manual",
+            "count": 0,
+            "observed_s": 0,
+            "events_s": 0,
+            "lap_s": 0.0,
+            "shortfall_s": 0.0,
+            "cumulative_s": 0.0
+          },
+          {
+            "lap": 2,
+            "trigger": "manual",
+            "count": 1,
+            "observed_s": 5.998,
+            "events_s": 5.0,
+            "lap_s": 5.005,
+            "shortfall_s": 0.993,
+            "cumulative_s": 0.993
+          },
+          {
+            "lap": 3,
+            "trigger": "manual",
+            "count": 1,
+            "observed_s": 5.949,
+            "events_s": 5.0,
+            "lap_s": 5.0,
+            "shortfall_s": 0.949,
+            "cumulative_s": 1.942
+          },
+          {
+            "lap": 4,
+            "trigger": "manual",
+            "count": 1,
+            "observed_s": 6.499,
+            "events_s": 6.0,
+            "lap_s": 6.0,
+            "shortfall_s": 0.499,
+            "cumulative_s": 2.441
+          },
+          {
+            "lap": 5,
+            "trigger": "manual",
+            "count": 1,
+            "observed_s": 5.428,
+            "events_s": 4.0,
+            "lap_s": 4.001,
+            "shortfall_s": 1.427,
+            "cumulative_s": 3.868
+          },
+          {
+            "lap": 6,
+            "trigger": "manual",
+            "count": 1,
+            "observed_s": 5.499,
+            "events_s": 4.0,
+            "lap_s": 4.002,
+            "shortfall_s": 1.497,
+            "cumulative_s": 5.365
+          },
+          {
+            "lap": 7,
+            "trigger": "manual",
+            "count": 1,
+            "observed_s": 6.498,
+            "events_s": 6.0,
+            "lap_s": 5.999,
+            "shortfall_s": 0.499,
+            "cumulative_s": 5.864
+          },
+          {
+            "lap": 8,
+            "trigger": "manual",
+            "count": 1,
+            "observed_s": 5.713,
+            "events_s": 5.0,
+            "lap_s": 5.0,
+            "shortfall_s": 0.713,
+            "cumulative_s": 6.577
+          },
+          {
+            "lap": 9,
+            "trigger": "manual",
+            "count": 1,
+            "observed_s": 6.006,
+            "events_s": 5.0,
+            "lap_s": 5.001,
+            "shortfall_s": 1.005,
+            "cumulative_s": 7.582
+          },
+          {
+            "lap": 10,
+            "trigger": "stop",
+            "count": 0,
+            "observed_s": 0,
+            "events_s": 0,
+            "lap_s": 0.0,
+            "shortfall_s": 0.0,
+            "cumulative_s": 7.582
+          }
+        ],
+        "shortfall_s": 7.582
+      },
+      "duration_sources": {
+        "lap_pauses_ms": [
+          0,
+          5005,
+          5000,
+          6000,
+          4001,
+          4002,
+          5999,
+          5000,
+          5001,
+          0
+        ],
+        "session_pause_ms": 40008,
+        "lap_sum_minus_session_ms": 0,
+        "activity_minus_session_ms": 0,
+        "issues": []
+      },
+      "fit": {
+        "crosscheck": {
+          "sha256": "b69e85d77dd8d57c9f433a1595f5d454358263e71efc85900e2c90d040938a16",
+          "records": 47,
+          "laps": 10,
+          "timer_events": 18,
+          "pauses": 8,
+          "timing_agrees": true,
+          "issues": [],
+          "actions": {
+            "pause": [
+              18.0,
+              33.0,
+              46.0,
+              61.0,
+              75.0,
+              88.0,
+              103.0,
+              116.0
+            ],
+            "resume": [
+              23.0,
+              38.0,
+              52.0,
+              65.0,
+              79.0,
+              94.0,
+              108.0,
+              121.0
+            ],
+            "manual": [
+              14.0,
+              28.0,
+              42.0,
+              56.0,
+              70.0,
+              84.0,
+              98.0,
+              112.0,
+              126.0
+            ],
+            "distance": [],
+            "stop": [
+              140.0
+            ]
+          },
+          "heart_rate": {
+            "present": 0,
+            "positive": 0
+          },
+          "cadence": {
+            "present": 0,
+            "positive": 0
+          }
+        },
+        "position_gaps": [
+          {
+            "start_s": 2.0,
+            "end_s": 8.0,
+            "timer_s": 6.0,
+            "paused_s": 0.0,
+            "records_inside": 0,
+            "heart_inside": 0,
+            "cadence_inside": 0,
+            "displacement_m": 19.99,
+            "recorded_delta_m": 21.56
+          }
+        ],
+        "crc": true,
+        "timer_s": 100.337,
+        "timer_gps": 47,
+        "max_gap_s": 6.0,
+        "over_5s": 1,
+        "distance_m": 417.3
+      },
+      "screen": {
+        "samples": 560,
+        "center_red": 0,
+        "max_gap_ms": 587,
+        "paused": []
+      },
+      "lap_check": {
+        "declared": 10,
+        "observed": 10,
+        "count_ok": true,
+        "ordered": true,
+        "timer_s_delta": 0.0,
+        "timer_s_ok": true,
+        "distance_m_delta": 0.0,
+        "distance_m_ok": true
+      },
+      "finish": {
+        "lap_minus_stop_s": 1.0,
+        "session_minus_stop_s": 1.0,
+        "distance_after_fix_m": 0.0,
+        "record_to_lap_m": 0.0,
+        "record_to_session_m": 429.99,
+        "lap_to_session_m": 429.99,
+        "first_lap_to_session_m": 0.0
+      },
+      "timeline": {
+        "issues": [],
+        "intervals": [
+          {
+            "lap": 1,
+            "start_s": 0.0,
+            "end_s": 14.0,
+            "timer_window_s": 14.0,
+            "tolerance_s": 2
+          },
+          {
+            "lap": 2,
+            "start_s": 14.0,
+            "end_s": 28.0,
+            "timer_window_s": 9.0,
+            "tolerance_s": 3
+          },
+          {
+            "lap": 3,
+            "start_s": 28.0,
+            "end_s": 42.0,
+            "timer_window_s": 9.0,
+            "tolerance_s": 3
+          },
+          {
+            "lap": 4,
+            "start_s": 42.0,
+            "end_s": 56.0,
+            "timer_window_s": 8.0,
+            "tolerance_s": 3
+          },
+          {
+            "lap": 5,
+            "start_s": 56.0,
+            "end_s": 70.0,
+            "timer_window_s": 10.0,
+            "tolerance_s": 3
+          },
+          {
+            "lap": 6,
+            "start_s": 70.0,
+            "end_s": 84.0,
+            "timer_window_s": 10.0,
+            "tolerance_s": 3
+          },
+          {
+            "lap": 7,
+            "start_s": 84.0,
+            "end_s": 98.0,
+            "timer_window_s": 8.0,
+            "tolerance_s": 3
+          },
+          {
+            "lap": 8,
+            "start_s": 98.0,
+            "end_s": 112.0,
+            "timer_window_s": 9.0,
+            "tolerance_s": 3
+          },
+          {
+            "lap": 9,
+            "start_s": 112.0,
+            "end_s": 126.0,
+            "timer_window_s": 9.0,
+            "tolerance_s": 3
+          },
+          {
+            "lap": 10,
+            "start_s": 126.0,
+            "end_s": 141.0,
+            "timer_window_s": 14.0,
+            "tolerance_s": 2
+          }
+        ],
+        "actions": [
+          {
+            "kind": "manual",
+            "at_s": 14.0
+          },
+          {
+            "kind": "pause",
+            "at_s": 18.0
+          },
+          {
+            "kind": "resume",
+            "at_s": 23.0
+          },
+          {
+            "kind": "manual",
+            "at_s": 28.0
+          },
+          {
+            "kind": "pause",
+            "at_s": 33.0
+          },
+          {
+            "kind": "resume",
+            "at_s": 38.0
+          },
+          {
+            "kind": "manual",
+            "at_s": 42.0
+          },
+          {
+            "kind": "pause",
+            "at_s": 46.0
+          },
+          {
+            "kind": "resume",
+            "at_s": 52.0
+          },
+          {
+            "kind": "manual",
+            "at_s": 56.0
+          },
+          {
+            "kind": "pause",
+            "at_s": 61.0
+          },
+          {
+            "kind": "resume",
+            "at_s": 65.0
+          },
+          {
+            "kind": "manual",
+            "at_s": 70.0
+          },
+          {
+            "kind": "pause",
+            "at_s": 75.0
+          },
+          {
+            "kind": "resume",
+            "at_s": 79.0
+          },
+          {
+            "kind": "manual",
+            "at_s": 84.0
+          },
+          {
+            "kind": "pause",
+            "at_s": 88.0
+          },
+          {
+            "kind": "resume",
+            "at_s": 94.0
+          },
+          {
+            "kind": "manual",
+            "at_s": 98.0
+          },
+          {
+            "kind": "pause",
+            "at_s": 103.0
+          },
+          {
+            "kind": "resume",
+            "at_s": 108.0
+          },
+          {
+            "kind": "manual",
+            "at_s": 112.0
+          },
+          {
+            "kind": "pause",
+            "at_s": 116.0
+          },
+          {
+            "kind": "resume",
+            "at_s": 121.0
+          },
+          {
+            "kind": "manual",
+            "at_s": 126.0
+          },
+          {
+            "kind": "stop",
+            "at_s": 140.0
+          }
+        ]
+      }
+    }
+  },
+  "issues": [
+    "地图组摘要与末圈终点相距 426.67 米",
+    "地图组累计暂停相差 -8.441 秒（超差）",
+    "地图组净计时相差 +8.431 秒（超差）",
+    "纯计时组摘要与末圈终点相距 429.99 米",
+    "纯计时组有 1 处定位间隔超过 5 秒",
+    "纯计时组累计暂停相差 -7.582 秒（超差）",
+    "纯计时组净计时相差 +7.554 秒（超差）"
+  ]
+}

@@ -3,6 +3,7 @@ import argparse
 import json
 from pathlib import Path
 
+from tools.lap_clock import compare_laps
 from tools.activity_fit import inspect
 from tools.fit_crosscheck import timer_audit
 from tools.outdoor import compare_clocks, read_observations
@@ -23,7 +24,8 @@ def compare(path):
         return result
     fit = inspect(path)
     operations,clocks = compare_clocks(observed,fit)
-    result.update(action_check=operations,clock_check=clocks)
+    result.update(action_check=operations,clock_check=clocks,
+                  lap_clock=compare_laps(observed,fit,operations))
     issues.extend(fit['timeline']['issues'])
     issues.extend(fit['duration_sources']['issues'])
     if operations['missing']:
@@ -40,11 +42,17 @@ def compare(path):
 if __name__=='__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('activity',type=Path)
+    parser.add_argument('--html',type=Path,help='另存离线逐圈复核页')
     args = parser.parse_args()
+    if args.html and args.html.suffix.lower()!='.html':
+        parser.error('复核页请使用 .html 扩展名')
     try:
         result = compare(args.activity)
     except (ValueError,OSError) as error:
         parser.error(str(error))
+    if args.html:
+        from tools.lap_clock_report import render
+        args.html.write_text(render(result),encoding="utf-8")
     print(json.dumps(result,indent=2,ensure_ascii=False))
     if result['issues']:
         parser.exit(1,'操作或计时待复核，详见 issues。\n')

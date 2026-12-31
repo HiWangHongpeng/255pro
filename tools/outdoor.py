@@ -7,6 +7,7 @@ import math
 from pathlib import Path
 import re
 
+from tools.lap_clock import compare_laps
 from tools.activity_fit import marker_issues, TimerSequenceError, inspect
 from tools.power import analyze
 from tools.gap_compare import Track, compare_runs
@@ -252,6 +253,8 @@ def audit(rows,folder,observations=None):
         actions,observer = read_observations(path)
         if actions is not None:
             fit['action_check'],fit['clock_check'] = compare_clocks(actions,fit)
+            if 'duration_sources' in fit:
+                fit['lap_clock'] = compare_laps(actions,fit,fit['action_check'])
         if observer['issues'] or 'undo_count' in observer:
             fit['observer'] = observer
         runs.append(dict(run_id=name,mode=row['mode'],sha256=digest,fit=fit,review=review(row,fit)))

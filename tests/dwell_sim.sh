@@ -14,15 +14,17 @@ ext=gpx
 case "${4:-}" in
   "") module=tools.dwell; seconds=84 ;;
   --speed) module=tools.speed_trial; seconds=160; extra=(--memory) ;;
+  --laps) module=tools.lap_clock_trial; seconds=140; extra=(--laps) ;;
   --meter) module=tools.meter_trial; seconds=144; extra=(--meter --memory) ;;
   --tail) module=tools.tail_trial; seconds=84; extra=(--ahead --memory) ;;
   --repeat) module=tools.repeat_trial; seconds=84; ext=fit; prepare=(--fit) ;;
-  *) echo '第四个参数只支持 --speed、--repeat、--tail 或 --meter' >&2; exit 2 ;;
+  *) echo '第四个参数只支持 --speed、--repeat、--tail、--laps 或 --meter' >&2; exit 2 ;;
 esac
 python -m "$module" "$root" --generate
 prefix=fr255-dwell-$(python -c 'import uuid;print(uuid.uuid4().hex)')-
 slots=(still-map moving-map still-control moving-control)
 if [[ "$module" == tools.meter_trial ]]; then slots=(new old); fi
+if [[ "$module" == tools.lap_clock_trial ]]; then slots=(map control); fi
 image=$(sed -n 's/^image=//p' tests/simulator.sh)
 cleanup() {
   for slot in "${slots[@]}"; do
@@ -49,6 +51,9 @@ run_trials() {
     input=$root/${tag%-*}.$ext
     program=$root/${tag#*-}.prg
     docker cp tests/stop_display.py "$c:/tmp/stop_display.py"
+    if [[ "$module" == tools.lap_clock_trial ]]; then
+      docker cp tools/lap_clock.py "$c:/tmp/lap_clock.py"
+    fi
     docker cp tests/stationary_display.py "$c:/tmp/test.py"
     docker cp "$program" "$c:/tmp/f.prg"
     docker cp "$input" "$c:/tmp/a.$ext"
@@ -80,6 +85,11 @@ run_trials() {
     docker cp "$c:$file" "$root/$tag.fit"
   done
 }
+if [[ "$module" == tools.lap_clock_trial ]]; then
+  run_trials laps-map laps-control
+  python -m "$module" "$root" --html "$root/report.html" > "$root/report.json"
+  exit 0
+fi
 if [[ "$module" == tools.meter_trial ]]; then
   run_trials meter-map meter-control
   python -m "$module" "$root" --screens "$root/screens" > "$root/report.json"
