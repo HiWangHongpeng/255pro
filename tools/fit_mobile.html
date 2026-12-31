@@ -1,0 +1,275 @@
+<!doctype html>
+<html lang="zh-CN"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'">
+<title>FR255 Pro · 原厂活动复核</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#eef3f1;color:#142f35;font:16px/1.6 system-ui,sans-serif}
+main{max-width:890px;margin:auto;padding:26px 14px 52px}
+header{font-size:14px;letter-spacing:.09em;color:#006758;font-weight:700}
+h1{font-size:clamp(24px,4vw,34px);margin:6px 0}h2{font-size:19px;margin:0 0 10px}
+.card{background:white;margin:14px 0;padding:18px;border-radius:16px;border:1px solid #d8e3df}
+p{margin:8px 0}.small,small,summary{font-size:14px;color:#426069}summary{cursor:pointer}
+.row{display:flex;flex-wrap:wrap;gap:10px}label{flex:1;min-width:min(100%,230px);background:#eff6f4;padding:12px;border-radius:10px}
+input{display:block;width:100%;font:inherit;font-size:14px;margin:6px 0}button,input::file-selector-button{
+border:1px solid #056859;border-radius:9px;background:white;font:inherit;cursor:pointer;color:#005f55;padding:8px 13px}
+input::file-selector-button{background:#006455;color:white;margin-right:9px}button:hover{background:#d6efe9}
+table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums;table-layout:fixed}
+th,td{text-align:right;border-bottom:1px solid #dae6e3;padding:9px 4px;overflow-wrap:anywhere}
+th:first-child,td:first-child{text-align:left;width:43%}thead{background:#e9f4f1}
+.warn{background:#fff0d5;color:#793600;border-radius:9px;padding:10px;margin:10px 0}
+#example{background:#122e36;color:#f3f8f9}#example p{color:#c7dfdb}
+#example small{display:block;text-align:center;color:#bddbd6}#example img{margin:12px 0 4px;max-width:46%;height:auto;max-height:200px}#images{display:flex;justify-content:center;gap:10px}
+#example button[aria-pressed=true]{background:#9be6c9;color:#103c3d}#result:empty,#error:empty{display:none}
+@media(max-width:480px){.card{padding:12px}main{padding:18px 9px}th,td{font-size:14px;padding:8px 2px}input{font-size:16px}}
+</style>
+<main>
+<header>FR255 PRO　/　离线 FIT 检查</header>
+<h1>原厂运动记录保留了什么？</h1>
+<p>选择原始 .fit 文件，核对计时、位置和分圈。可单独查看一份，也可比较同一路线的两次活动。</p>
+<section class="card"><div class="row">
+<label>① 原厂无字段<input type="file" id="stock" accept=".fit"></label>
+<label>② 使用地图字段<input type="file" id="field" accept=".fit"></label>
+</div>
+<p class="small">在 Garmin Connect 网页版的活动详情中导出原始文件，先解压 ZIP。文件只在本页内存中读取，不上传、不保存。请用浏览器打开本页。</p>
+<button id="clear">清空记录</button>
+</section>
+<section class="card" id="example" hidden>
+<h2>北京模拟器对照</h2>
+<p>同一段 96 秒合成轨迹。两轮都暂停再恢复，只有第一轮按下分圈键。纯计时字段也使用 Connect IQ。选择示例将清空上方文件。</p>
+<div class="row"><button id="lap">有手动分圈</button><button id="no-lap">无手动分圈</button></div>
+<div id="images"></div><small>第 90 秒模拟器截图 · © OpenStreetMap 贡献者，ODbL · Geofabrik · AWS Terrain Tiles Skadi</small></section>
+<div role="alert" class="warn" id="error"></div>
+<section class="card" id="result" aria-live="polite"></section>
+<details class="card"><summary>判断方法与限制</summary>
+<p>只支持单项活动、标准 FIT 时间戳和完整计时事件。检查文件 CRC。以开始至停止的整秒事件建立计时区间，扣除暂停，包含首尾至最近位置的间隔。间隔超过 5 秒会提示复核。智能记录、失锁、信号遮挡和路况均可能影响记录间隔。</p>
+<p>位置数只统计计时区间内有完整经纬度的 record。摘要与末条定位的距离不是到实际终点的误差。分圈重合只按 FIT 原始坐标精确判断，往返路线也可能出现重合。没有摘要坐标时保留未知。</p>
+<p>仅供初筛。文件结构有效不能证明每个采样都保留，也不能证明同步和真机验收通过。正式验证需结合现场标记、操作日志和两套解码器。不要把模拟记录上传为个人活动。</p>
+</details>
+</main>
+<script>
+"use strict";
+const examples = null; // 演示包在本地构建时填入两组模拟器样本
+function requireFit(test, message) {
+    if (!test) throw new Error(message);
+}
+function crc(bytes) {
+    let value = 0;
+    for (const b of bytes) {
+        value ^= b;
+        for (let i=0;i<8;i++) value = (value>>>1) ^ ((value&1) ? 0xa001 : 0);
+    }
+    return value;
+}
+// 只读取单活动复核需要的标准字段。定义表记录其余字段和开发者数据的字节数。
+function decode(bytes) {
+    const view=new DataView(bytes.buffer,bytes.byteOffset,bytes.byteLength);
+    let pos=bytes[0];
+    requireFit([12,14].includes(pos) && bytes.length>=pos+2 &&
+        String.fromCharCode(...bytes.slice(8,12))==='.FIT','请选择解压后的原始 FIT 文件');
+    const end=pos+view.getUint32(4,true);
+    requireFit(end+2===bytes.length,'文件长度不符或包含多个 FIT');
+    if (pos===14 && view.getUint16(12,true)) requireFit(!crc(bytes.subarray(0,14)),'文件头 CRC 不符');
+    requireFit(!crc(bytes),'文件 CRC 不符，可能损坏或未传完');
+    const output={0:[],18:[],19:[],20:[],21:[],34:[]};
+    const formats={
+        0:{0:0},18:{8:6,9:6,26:4,38:5,39:5},19:{5:5,6:5,24:0,253:6},
+        20:{0:5,1:5,3:2,4:2,253:6},21:{0:0,1:0,253:6},34:{1:4}
+    };
+    const widths={0:1,2:1,4:2,5:4,6:4};
+    const defs=[];
+    function need(n) {requireFit(pos+n<=end,'FIT 数据提前结束');}
+    let count=0;
+    while (pos<end) {
+        const head=bytes[pos++],id=head&15;
+        requireFit(!(head&128),'含压缩时间戳，请使用桌面工具复核');
+        if (head&64) {
+            need(5); pos++;
+            const arch=bytes[pos++];
+            requireFit(arch<2,'不支持此字节序');
+            const le=arch===0, num=view.getUint16(pos,le); pos+=2;
+            const fields=[], n=bytes[pos++];
+            let stride=0;
+            need(3*n);
+            for(let i=0;i<n;i++) {
+                const key=bytes[pos++],size=bytes[pos++],type=bytes[pos++]&31;
+                if (formats[num]?.[key]!==undefined) {
+                    requireFit(type===formats[num][key] && widths[type]===size &&
+                        !fields.some(f=>f.key===key),'字段定义不符合预期');
+                    fields.push({key,off:stride,type});
+                }
+                stride+=size;
+            }
+            if (head&32) {
+                need(1);
+                const custom=bytes[pos++]; need(custom*3);
+                for(let i=0;i<custom;i++,pos+=3) stride+=bytes[pos+1];
+            }
+            defs[id]={num,le,fields,stride};
+            continue;
+        }
+        requireFit(defs[id] && ++count<=500000,'缺少消息定义或消息过多');
+        const {num,le,fields,stride}=defs[id];
+        need(stride);
+        if (output[num]) {
+            const row={};
+            for (const {key,off,type} of fields) {
+                const p=pos+off;
+                const value=type===5?view.getInt32(p,le):type===6?view.getUint32(p,le):
+                    type===4?view.getUint16(p,le):bytes[p];
+                const invalid=type===5?2147483647:2**(8*widths[type])-1;
+                if (value!==invalid) row[key]=value;
+            }
+            output[num].push(row);
+        }
+        pos+=stride;
+    }
+    requireFit(output[0].length===1 && output[0][0][0]===4 && output[18].length===1 &&
+        output[34].length===1 && (output[34][0][1]??1)===1,'仅支持单项活动原始文件');
+    return output;
+}
+function point(row,key) {
+    if (!row || row[key]==null || row[key+1]==null) return null;
+    requireFit(Math.abs(row[key])<=2**30,'坐标超出范围');
+    return [row[key],row[key+1]];
+}
+function metres(a,b) {
+    if (!a || !b) return null;
+    const rad=Math.PI/2**31;
+    const h=Math.sin((a[0]-b[0])*rad/2)**2+
+        Math.cos(a[0]*rad)*Math.cos(b[0]*rad)*Math.sin((a[1]-b[1])*rad/2)**2;
+    return Math.round(12742000*Math.asin(Math.sqrt(Math.min(1,h)))*100)/100;
+}
+function same(a,b) { return !!a && !!b && a[0]===b[0] && a[1]===b[1]; }
+function analyze(bytes) {
+    const data=decode(bytes),session=data[18][0],laps=data[19];
+    const events=data[21].filter(e=>e[0]===0);
+    const spans=[];
+    requireFit(events.length>0 && events.length%2===0,'计时事件缺失或不成对');
+    let elapsed=0;
+    for(let i=0;i<events.length;i+=2) {
+        const start=events[i][253],end=events[i+1][253];
+        requireFit(events[i][1]===0 && [1,4].includes(events[i+1][1]) && start<end &&
+            (!i || start>=events[i-1][253]),'计时事件顺序异常');
+        spans.push({start,end,offset:elapsed});
+        elapsed+=end-start;
+    }
+    let j=0,last=0,prev=-1,fix=null,maxGap=0,over=0,points=0,hr=0,cadence=0;
+    function gapTo(t) {
+        const diff=t-last;
+        if (diff>5) over++;
+        maxGap=Math.max(maxGap,diff);
+        last=t;
+    }
+    for(const r of data[20]) {
+        const t=r[253];
+        requireFit(t>=prev,'记录时间缺失或倒序');
+        prev=t;
+        while (j<spans.length && t>spans[j].end) j++;
+        if (j===spans.length || t<spans[j].start) continue;
+        if (r[3]>0) hr++;
+        if (r[4]>0) cadence++;
+        const p=point(r,0);
+        if (!p) continue;
+        gapTo(spans[j].offset+t-spans[j].start);
+        fix=p; points++;
+    }
+    gapTo(elapsed);
+    const summary=point(session,38),end=point(laps.at(-1),5);
+    const earlier=summary && end && !same(end,summary) ? laps.slice(0,-1).findIndex(l=>same(point(l,5),summary)) : -1;
+    return {points,over:points?over:null,maxGap:points?maxGap:null,hr,cadence,
+        distance:session[9]==null?null:session[9]/100,timer:session[8]==null?null:session[8]/1000,
+        pauses:spans.length-1,laps:laps.length,declared:session[26]??null,
+        manual:laps.filter(l=>l[24]===0).length,auto:laps.filter(l=>l[24]===2).length,
+        recordSummary:metres(fix,summary),recordLap:metres(fix,end),lapSummary:metres(end,summary),
+        earlier:earlier<0?null:earlier+1};
+}
+const qs=id=>document.getElementById(id);
+const files=[qs('stock'),qs('field')];
+const fmt=(v,suffix='')=>v==null?'未知':v+suffix;
+function clock(v) {
+    if (v==null) return '未知';
+    const seconds=Math.round(v);
+    return [Math.floor(seconds/3600),Math.floor(seconds/60)%60,seconds%60]
+        .map(x=>String(x).padStart(2,'0')).join(':');
+}
+const rows=[
+    ['净计时','timer',clock],['距离','distance',v=>fmt(v,' m')],['暂停恢复次数','pauses'],
+    ['总圈数','laps'],['手动分圈','manual'],['按距离分圈','auto'],
+    ['计时内定位数','points'],['最长定位间隔','maxGap',v=>fmt(v,' 秒')],
+    ['超过 5 秒的间隔','over'],['有效心率记录数','hr'],['有效步频记录数','cadence'],
+    ['末条定位到末圈终点','recordLap',v=>fmt(v,' m')],
+    ['末条定位到摘要终点','recordSummary',v=>fmt(v,' m')],
+    ['末圈终点到摘要终点','lapSummary',v=>fmt(v,' m')]
+];
+function warnings(d) {
+    const list=[];
+    if (!d.points) list.push('计时期间没有可用定位');
+    if (d.over) list.push('有 '+d.over+' 个定位间隔超过 5 秒');
+    if (d.earlier) list.push('摘要终点与第 '+d.earlier+' 圈重合，和末圈不同');
+    if (d.lapSummary==null) list.push('缺少摘要或末圈终点坐标');
+    if (d.lapSummary>30) list.push('末圈与摘要终点相距超过 30 米');
+    if (!d.laps || d.declared!==d.laps) list.push('圈数缺失或不符');
+    if (!d.hr || !d.cadence) list.push('没有大于零的'+[!d.hr?'心率':'',!d.cadence?'步频':''].filter(Boolean).join('、')+'记录');
+    return list;
+}
+function show(buffers,mode) {
+    const names=mode?['纯计时','地图']:['原厂','地图'];
+    const groups=[];
+    for (let i=0;i<buffers.length;i++) {
+        if (!buffers[i]) continue;
+        try { groups.push([names[i],analyze(buffers[i])]); }
+        catch(e) { throw new Error(names[i]+'组 · '+e.message); }
+    }
+    if (!groups.length) return;
+    if (groups.length===2 && buffers[0].length===buffers[1].length &&
+        buffers[0].every((x,i)=>buffers[1][i]===x)) throw new Error('两份文件完全相同，请选择不同的活动。');
+    const caption=mode?'模拟器 · '+(mode==='lap'?'有手动分圈':'无手动分圈'):'本地文件';
+    const titles=groups.map(([name])=>'<th>'+name+'</th>').join('');
+    const cells=rows.map(([label,key,format=v=>fmt(v)])=>'<tr><td>'+label+'</td>'+
+        groups.map(([,data])=>'<td>'+format(data[key])+'</td>').join('')+'</tr>').join('');
+    const checks=groups.map(([name,data])=>{
+        const issues=warnings(data);
+        return issues.length?'<div class="warn"><b>'+name+'</b> · '+issues.join('。')+'。</div>':'';
+    });
+    qs('result').innerHTML='<h2>'+caption+'</h2><p class="small">文件 CRC 通过。记录稀疏不等于字段导致丢点。</p>'+
+        '<table><thead><tr><th>记录项目</th>'+titles+'</tr></thead><tbody>'+cells+'</tbody></table>'+checks.join('');
+}
+let revision=0;
+function reset(mode=null) {
+    revision++;
+    for (const id of ['result','images','error']) qs(id).replaceChildren();
+    for (const id of ['lap','no-lap']) qs(id).setAttribute('aria-pressed',String(id===mode));
+}
+function clearFiles() { for (const field of files) field.value=''; }
+qs('clear').onclick=()=>{clearFiles();reset();};
+async function readLocal() {
+    reset();
+    const current=revision;
+    try {
+        const selected=files.map(el=>el.files[0]);
+        for (const file of selected) if(file && file.size>16*1024*1024) throw new Error('单份文件上限为 16 MiB，请改用桌面复核工具。');
+        const buffers=await Promise.all(selected.map(async f=>f?new Uint8Array(await f.arrayBuffer()):null));
+        if (current===revision) show(buffers,null);
+    } catch(e) { if (current===revision) qs('error').textContent=e.message; }
+}
+files.forEach(el=>el.onchange=readLocal);
+if (examples) {
+    qs('example').hidden=false;
+    for (const mode of ['lap','no-lap']) {
+        qs(mode).onclick=()=>{
+            clearFiles();reset(mode);
+            try {
+                const sample=examples[mode];
+                show(sample.fits.map(b=>Uint8Array.from(atob(b),c=>c.charCodeAt(0))),mode);
+                const frame=document.createElement('img');
+                frame.src='data:image/png;base64,'+sample.image;
+                frame.alt='增强版回放第 90 秒';
+                qs('images').append(frame);
+            } catch(e) { qs('error').textContent=e.message; }
+        };
+    }
+    qs('lap').click();
+}
+</script>
+</html>

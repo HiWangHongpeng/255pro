@@ -9,7 +9,7 @@ import zlib
 import stop_display as ui
 
 
-def run(start, target, seconds, *, memory=False, frames=False, ahead=False, meter=False, laps=False, split=None):
+def run(start, target, seconds, *, memory=False, frames=False, ahead=False, meter=False, laps=False, omit_lap=False, split=None):
     ui.display = c.c_void_p(ui.x.XOpenDisplay(b':1'))
     if not ui.display or target not in ('field', 'app') or start < time.monotonic():
         raise ValueError('需要独立 Xvfb、程序类型和将来时刻')
@@ -39,6 +39,10 @@ def run(start, target, seconds, *, memory=False, frames=False, ahead=False, mete
             events += [(11,'zoom2',25,313),(23,'zoom4',25,313),
                        (37,'eastMode',373,220),(38,'east',25,313),
                        (46,'northMode',373,220),(47,'south',50,401),(53,'back',373,400)]
+    if omit_lap:
+        if target!="field" or not ahead or meter or laps or split:
+            raise ValueError("仅支持单次分圈与暂停的字段对照")
+        events = [event for event in events if event[1]!="lap"]
     events += [(i/4+.125, 'sample', 0, 0) for i in range(4*seconds)]
     for at, name, a, b in sorted(events):
         time.sleep(max(0, start+at-time.monotonic()))
@@ -69,5 +73,6 @@ if __name__ == '__main__':
     else:
         run(float(sys.argv[1]), sys.argv[2], int(sys.argv[3]), memory='--memory' in sys.argv[4:],
             ahead='--ahead' in sys.argv[4:], meter='--meter' in sys.argv[4:],
+            omit_lap='--omit-lap' in sys.argv[4:],
             laps='--laps' in sys.argv[4:], frames='--frames' in sys.argv[4:],
             split=sys.argv[sys.argv.index('--split')+1] if '--split' in sys.argv[4:] else None)

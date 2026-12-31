@@ -71,7 +71,7 @@ def score(observed,ref):
     return round(float(np.all(a==b,axis=2)[mask].mean()),4) if mask.sum()>=100 else None
 
 
-def seam_review(folder,data,ms,output):
+def seam_review(folder,data,ms,output,*,tag='bj-map',tiles=None):
     """从实际屏幕反查相对于瓦片公共角点的横向位移，不能用输入时刻代替画面位置。"""
     from tools.ahead_trial import screenshot
     from tools.beijing_hd import Detail,SIDE
@@ -82,14 +82,14 @@ def seam_review(folder,data,ms,output):
     for second in range(SECONDS+5):
         lon,lat = seam_point(second)
         delta = Detail().point(lon,lat)[0]-17*SIDE
-        images[delta] = expected_view(folder.parent,data,lon,lat)
+        images[delta] = expected_view(tiles or folder.parent,data,lon,lat)
     frames = []
     # 先用一条横截面选取候选位移，再核对整个抽样区域。
     strip = np.stack([np.asarray(im)[80:101:3,35:225] for im in images.values()])
     for i,t in enumerate(ms):
         if t<4000:
             continue
-        shot = screenshot(folder,'bj-map',i)
+        shot = screenshot(folder,tag,i)
         px = np.asarray(shot)
         errors = np.count_nonzero(strip!=px[80:101:3,35:225],axis=(1,2,3))
         dx = list(images)[int(errors.argmin())]

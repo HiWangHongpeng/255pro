@@ -42,6 +42,8 @@ IQ 文件是压缩的分块底图和程序。底图只使用八种颜色，大�
 
 本次 FIT 的计时区间只有 18 个定位点，12 个间隔超过 5 秒，最长 6 秒。最后定位距离末圈终点约 12 米，距离活动摘要终点约 241 米。摘要再次采用了首圈终点。原厂记录能保存，仍不满足逐秒记录验收，原因尚待有无字段的真机对照。详见[逐帧结果和 FIT 摘要](measurements/beijing/crossing/trial.json)。
 
+后续[分圈与纯计时字段对照](beijing-pair.md)附可供个人活动初筛的离线检查页。
+
 ## 数据来源
 
 全市范围按 [Geofabrik 北京提取区](https://download.geofabrik.de/asia/china/beijing.html)选块。© [OpenStreetMap 贡献者](https://www.openstreetmap.org/copyright)，ODbL。高程取自 [AWS Terrain Tiles](https://registry.opendata.aws/terrain-tiles/) 的 Skadi 九个 HGT 文件。输入校验值见各版 report.json。使用 WGS84 和以北纬 40.25° 为基准的近似平面投影，比例尺随纬度略有变化。拿国内手机底图对照前应核对坐标系。

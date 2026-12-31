@@ -1,0 +1,374 @@
+{
+  "gpx": "188e691953ca24ea5d98026a081e3553ac3d3755daa517c405dff2c82f0a018b",
+  "programs": {
+    "map": "87b342a85f89de7a7ad3e1d6734e70946cdb7518fc4a1c75fa2d27f8eba3a917",
+    "control": "1a8323fdedbd7c96b474f339fe93f9805c7b6b1115c3fd8a3424997ef7b22305"
+  },
+  "control": {
+    "decoded": {
+      "sha256": "c4a9972a1b7620045c340263f4ce6d3aea82a3191db41e1471556049b58b7dcf",
+      "records": 18,
+      "laps": 1,
+      "timer_events": 4,
+      "pauses": 1,
+      "timing_agrees": true,
+      "issues": [],
+      "actions": {
+        "pause": [
+          27.0
+        ],
+        "resume": [
+          35.0
+        ],
+        "manual": [],
+        "distance": [],
+        "stop": [
+          96.0
+        ]
+      },
+      "heart_rate": {
+        "present": 0,
+        "positive": 0
+      },
+      "cadence": {
+        "present": 0,
+        "positive": 0
+      }
+    },
+    "fixes": [
+      [
+        0.0,
+        0
+      ],
+      [
+        1.0,
+        1
+      ],
+      [
+        3.0,
+        3
+      ],
+      [
+        9.0,
+        9
+      ],
+      [
+        15.0,
+        15
+      ],
+      [
+        21.0,
+        21
+      ],
+      [
+        27.0,
+        27
+      ],
+      [
+        35.0,
+        35
+      ],
+      [
+        41.0,
+        41
+      ],
+      [
+        47.0,
+        47
+      ],
+      [
+        53.0,
+        53
+      ],
+      [
+        56.0,
+        56
+      ],
+      [
+        62.0,
+        62
+      ],
+      [
+        68.0,
+        68
+      ],
+      [
+        74.0,
+        74
+      ],
+      [
+        80.0,
+        80
+      ],
+      [
+        86.0,
+        86
+      ],
+      [
+        92.0,
+        92
+      ]
+    ],
+    "lap_inputs": [
+      95
+    ],
+    "summary_input": 95,
+    "crc": true,
+    "timer_s": 88.355,
+    "timer_gps": 18,
+    "distance_m": 341.96,
+    "max_gap_s": 6.0,
+    "over_5s": 13,
+    "finish": {
+      "lap_minus_stop_s": 0.0,
+      "session_minus_stop_s": 0.0,
+      "distance_after_fix_m": 11.78,
+      "record_to_lap_m": 9.03,
+      "record_to_session_m": 9.03,
+      "lap_to_session_m": 0.0,
+      "first_lap_to_session_m": null
+    },
+    "lap_check": {
+      "declared": 1,
+      "observed": 1,
+      "count_ok": true,
+      "ordered": true,
+      "timer_s_delta": 0.0,
+      "timer_s_ok": true,
+      "distance_m_delta": 0.0,
+      "distance_m_ok": true
+    },
+    "timer_window_s": 88.0,
+    "actions_ms": {
+      "start": -383,
+      "play": 0,
+      "pause": 26002,
+      "resume": 35188,
+      "stop": 95999,
+      "save": 96399
+    },
+    "memory": {
+      "samples": 384,
+      "unknown": 0,
+      "used_kB": {
+        "5.3": 384
+      },
+      "max_displayed_kB": 5.3
+    },
+    "max_sample_error_ms": 135
+  },
+  "map": {
+    "decoded": {
+      "sha256": "306340d82d2f434675721ad7b1734e641e29d942974513970394915ba8ead0d2",
+      "records": 19,
+      "laps": 1,
+      "timer_events": 4,
+      "pauses": 1,
+      "timing_agrees": true,
+      "issues": [],
+      "actions": {
+        "pause": [
+          27.0
+        ],
+        "resume": [
+          36.0
+        ],
+        "manual": [],
+        "distance": [],
+        "stop": [
+          96.0
+        ]
+      },
+      "heart_rate": {
+        "present": 0,
+        "positive": 0
+      },
+      "cadence": {
+        "present": 0,
+        "positive": 0
+      }
+    },
+    "fixes": [
+      [
+        0.0,
+        0
+      ],
+      [
+        1.0,
+        1
+      ],
+      [
+        3.0,
+        3
+      ],
+      [
+        9.0,
+        9
+      ],
+      [
+        15.0,
+        15
+      ],
+      [
+        21.0,
+        21
+      ],
+      [
+        27.0,
+        27
+      ],
+      [
+        36.0,
+        36
+      ],
+      [
+        42.0,
+        42
+      ],
+      [
+        48.0,
+        48
+      ],
+      [
+        54.0,
+        54
+      ],
+      [
+        57.0,
+        57
+      ],
+      [
+        63.0,
+        63
+      ],
+      [
+        69.0,
+        69
+      ],
+      [
+        75.0,
+        75
+      ],
+      [
+        81.0,
+        81
+      ],
+      [
+        87.0,
+        87
+      ],
+      [
+        93.0,
+        93
+      ],
+      [
+        96.0,
+        96
+      ]
+    ],
+    "lap_inputs": [
+      96
+    ],
+    "summary_input": 96,
+    "crc": true,
+    "timer_s": 87.388,
+    "timer_gps": 19,
+    "distance_m": 341.97,
+    "max_gap_s": 6.0,
+    "over_5s": 13,
+    "finish": {
+      "lap_minus_stop_s": 1.0,
+      "session_minus_stop_s": 1.0,
+      "distance_after_fix_m": 0.0,
+      "record_to_lap_m": 0.0,
+      "record_to_session_m": 0.0,
+      "lap_to_session_m": 0.0,
+      "first_lap_to_session_m": null
+    },
+    "lap_check": {
+      "declared": 1,
+      "observed": 1,
+      "count_ok": true,
+      "ordered": true,
+      "timer_s_delta": 0.0,
+      "timer_s_ok": true,
+      "distance_m_delta": 0.0,
+      "distance_m_ok": true
+    },
+    "timer_window_s": 87.0,
+    "actions_ms": {
+      "start": -387,
+      "play": 0,
+      "pause": 26003,
+      "resume": 35131,
+      "stop": 96006,
+      "save": 96400
+    },
+    "memory": {
+      "samples": 384,
+      "unknown": 0,
+      "used_kB": {
+        "118.3": 384
+      },
+      "max_displayed_kB": 118.3
+    },
+    "max_sample_error_ms": 111,
+    "screen": {
+      "columns": [
+        "frame",
+        "ms",
+        "x_px",
+        "match",
+        "cyan_pixels"
+      ],
+      "confirmed": 368,
+      "min_x": -34,
+      "max_x": 34,
+      "backwards": 0,
+      "crosses": true,
+      "end_trace": 309,
+      "checked": 368,
+      "unique_x": 68,
+      "missing_red": 0
+    }
+  },
+  "play_skew_ms": 1,
+  "input_seconds": {
+    "shared": [
+      0,
+      1,
+      3,
+      9,
+      15,
+      21,
+      27
+    ],
+    "only_map": [
+      36,
+      42,
+      48,
+      54,
+      57,
+      63,
+      69,
+      75,
+      81,
+      87,
+      93,
+      96
+    ],
+    "only_control": [
+      35,
+      41,
+      47,
+      53,
+      56,
+      62,
+      68,
+      74,
+      80,
+      86,
+      92
+    ]
+  }
+}
