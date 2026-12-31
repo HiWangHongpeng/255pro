@@ -27,8 +27,8 @@ function renderTest(logger) {
     chart.lastFix = Toybox.System.getTimer();
     chart.render(dc);
     chart.zoom = 4;
-    chart.panX = 24;
-    chart.panY = -24;
+    chart.focusX = chart.centerX+24;
+    chart.focusY = chart.centerY-24;
     chart.render(dc);
     chart.lastFix = Toybox.System.getTimer()-5001;
     chart.render(dc);
@@ -60,7 +60,7 @@ function replayTest(logger) {
         target.chart.nav = new Navigation();
         target.chart.zoom = 1;
         for (var i=0; i<size; i++) {
-            if (i%32==0) { samples = ReplayData.page(i); }
+            if (i%32==0) { samples = ReplayData.page(i) as Toybox.Lang.Array; }
             var p = samples[i%32] as Toybox.Lang.Array;
             if (i == size/2) {
                 target.step(null, -1);
@@ -260,8 +260,8 @@ function coverageTest(logger) {
     var dc = buffer.get().getDc();
     for (var z=1; z<=4; z*=2) {
         chart.zoom=z;
-        chart.panX=0;
-        chart.panY=0;
+        chart.focusX=null;
+        chart.focusY=null;
         chart.gaps=0;
         chart.render(dc);
         var area=(chart.right-chart.left+1)*(chart.bottom-chart.top+1);
@@ -270,16 +270,16 @@ function coverageTest(logger) {
         chart.render(dc);
         Test.assertEqual(before,chart.loads);
         // 列号增加 10000、行号减少 1 在未检查边界时会误命中原地图。
-        chart.panX=640000;
-        chart.panY=-64;
+        chart.focusX=chart.centerX+640000;
+        chart.focusY=chart.centerY-64;
         chart.gaps=0;
         chart.render(dc);
         area=(chart.right-chart.left+1)*(chart.bottom-chart.top+1);
         Test.assertEqual(0,chart.cache.size());
         Test.assertEqual(area,chart.gaps);
         Test.assertEqual(before,chart.loads);
-        chart.panX=0;
-        chart.panY=0;
+        chart.focusX=null;
+        chart.focusY=null;
         chart.render(dc);
         Test.assert(chart.cache.size()>0 && chart.loads>before);
     }

@@ -6,8 +6,32 @@ import Toybox.Position;
 class Explorer extends Application.AppBase {
     function initialize() { AppBase.initialize(); }
     function getInitialView() {
-        var chart = new TrailMap();
+        var chart = new ExplorerMap();
         return [new MapView(chart), new Controls(chart)];
+    }
+}
+
+class ExplorerMap extends TrailMap {
+    function initialize() { TrailMap.initialize(); }
+
+    // 合并倍率、按键模式与比例尺，避免在 260 像素圆屏上叠字。
+    function drawScale(dc,w,h,scale) {
+        var meters = (50*Offline.MPP/scale).toNumber();
+        var len = (meters*scale/Offline.MPP).toNumber();
+        var action = mode==0 ? "ZOOM" : (mode==1 ? "E/W" : "N/S");
+        var text = scale.toString()+"x "+action+(focusX==null ? "  " : " BACK  ")+meters+"m";
+        var font = Graphics.FONT_XTINY;
+        var width = dc.getTextWidthInPixels(text,font);
+        var y = h*7/8;
+        var height = Graphics.getFontHeight(font);
+        dc.setColor(Graphics.COLOR_BLACK,Graphics.COLOR_BLACK);
+        dc.fillRectangle((w-width)/2-3,y-height-6,width+6,height+9);
+        dc.setColor(focusX==null ? Graphics.COLOR_WHITE : Graphics.COLOR_YELLOW,Graphics.COLOR_BLACK);
+        dc.drawText(w/2,y-height-6,font,text,Graphics.TEXT_JUSTIFY_CENTER);
+        var start = (w-len)/2;
+        dc.drawLine(start,y,start+len,y);
+        dc.drawLine(start,y-4,start,y+1);
+        dc.drawLine(start+len,y-4,start+len,y+1);
     }
 }
 
@@ -77,10 +101,6 @@ class MapView extends WatchUi.View {
                         "MAP OFF",Graphics.TEXT_JUSTIFY_CENTER);
             return;
         }
-        dc.setColor(Graphics.COLOR_WHITE, Graphics.COLOR_BLACK);
-        dc.drawText(dc.getWidth()/2, dc.getHeight()*3/4, Graphics.FONT_XTINY,
-                    chart.mode==0 ? "ZOOM" : (chart.mode==1 ? "E/W" : "N/S"),
-                    Graphics.TEXT_JUSTIFY_CENTER);
     }
 }
 
@@ -98,13 +118,23 @@ class Controls extends WatchUi.BehaviorDelegate {
     function change(direction) {
         if (chart.mode==0) {
             chart.zoom = direction>0 ? (chart.zoom<4 ? chart.zoom*2 : 4) : (chart.zoom>1 ? chart.zoom/2 : 1);
-            chart.panX = 0;
-            chart.panY = 0;
-        } else if (chart.mode==1) {
-            chart.panX += direction*24/chart.zoom;
         } else {
-            chart.panY -= direction*24/chart.zoom;
+            if (chart.focusX==null) {
+                chart.focusX = chart.centerX;
+                chart.focusY = chart.centerY;
+            }
+            var step = direction*24/chart.zoom;
+            if (chart.mode==1) { chart.focusX += step; }
+            else { chart.focusY -= step; }
         }
+        WatchUi.requestUpdate();
+        return true;
+    }
+    function onBack() as Toybox.Lang.Boolean {
+        if (chart.focusX==null && chart.mode==0) { return false; }
+        chart.focusX = null;
+        chart.focusY = null;
+        chart.mode = 0;
         WatchUi.requestUpdate();
         return true;
     }

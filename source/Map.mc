@@ -20,8 +20,9 @@ class TrailMap {
     var fix as Toybox.Lang.Array or Null = null;
     var mode = 0;
     var zoom = 1;
-    var panX = 0;
-    var panY = 0;
+    // 两轴均为 null 时跟随定位。浏览时使用固定的地图坐标，与屏幕倍率无关。
+    var focusX = null;
+    var focusY = null;
 
     function initialize() {
         nav = new Navigation();
@@ -146,6 +147,19 @@ class TrailMap {
         }
     }
 
+    function drawScale(dc,w,h,scale) {
+        if (w>=200 && h>=200) {
+            var meters = (50 * Offline.MPP / zoom).toNumber();
+            var len = (meters*scale/Offline.MPP).toNumber();
+            var start = (w-len)/2;
+            var barY = (h*7)/8;
+            dc.setColor(Graphics.COLOR_WHITE, Graphics.COLOR_BLACK);
+            dc.drawLine(start, barY, start+len, barY);
+            dc.drawText(w/2, barY-Graphics.getFontHeight(Graphics.FONT_XTINY),
+                Graphics.FONT_XTINY, meters.toString()+"m", Graphics.TEXT_JUSTIFY_CENTER);
+        }
+    }
+
     function render(dc) {
         var w = dc.getWidth();
         var h = dc.getHeight();
@@ -162,10 +176,10 @@ class TrailMap {
             centerY = fix[1];
         }
         // 无定位或超出地图时保留最后一次已绘制的区域，隐藏当前位置。
-        var cx = centerX;
-        var cy = centerY;
-        var ox = w/2 - (cx+panX)*scale;
-        var oy = h/2 - (cy+panY)*scale;
+        var cx = focusX==null ? centerX : focusX;
+        var cy = focusY==null ? centerY : focusY;
+        var ox = w/2 - cx*scale;
+        var oy = h/2 - cy*scale;
         dc.setColor(Graphics.COLOR_WHITE, Graphics.COLOR_BLACK);
         dc.clear();
         var colors = [0xAA5500, 0xFFFFFF, 0x00FF00, 0x00FFFF];
@@ -203,17 +217,8 @@ class TrailMap {
             }
         }
         dc.setPenWidth(1);
-        if (w>=200 && h>=200) {
-            var meters = (50 * Offline.MPP / zoom).toNumber();
-            var len = (meters*scale/Offline.MPP).toNumber();
-            var start = (w-len)/2;
-            var barY = (h*7)/8;
-            dc.setColor(Graphics.COLOR_WHITE, Graphics.COLOR_BLACK);
-            dc.drawLine(start, barY, start+len, barY);
-            dc.drawText(w/2, barY-Graphics.getFontHeight(Graphics.FONT_XTINY),
-                Graphics.FONT_XTINY, meters.toString()+"m", Graphics.TEXT_JUSTIFY_CENTER);
-        }
-        if (!covered(cx+panX,cy+panY)) {
+        drawScale(dc,w,h,scale);
+        if (!covered(cx,cy)) {
             dc.setColor(Graphics.COLOR_WHITE, Graphics.COLOR_BLACK);
             dc.drawText(w/2,h/2,Graphics.FONT_XTINY,"NO MAP",Graphics.TEXT_JUSTIFY_CENTER);
         }
@@ -224,13 +229,18 @@ class TrailMap {
             dc.setColor(nav.off ? Graphics.COLOR_YELLOW : Graphics.COLOR_WHITE, Graphics.COLOR_BLACK);
             dc.drawText(w/2,h/9,Graphics.FONT_XTINY,nav.label(Toybox.System.getTimer()),Graphics.TEXT_JUSTIFY_CENTER);
         }
-        if (!paused && inside && w>=230 && h>=230 && !nav.off && !nav.uncertain && nav.progress!=null) {
+        if (focusX==null && !paused && inside && w>=230 && h>=230 && !nav.off && !nav.uncertain && nav.progress!=null) {
             plan.update(nav.progress);
             plan.draw(dc,(Toybox.System.getTimer()/4000)%4);
         }
         if (inside) {
-            dc.setColor(Graphics.COLOR_RED, Graphics.COLOR_BLACK);
-            dc.fillCircle((w/2-panX*scale).toNumber(), (h/2-panY*scale).toNumber(), 5);
+            // 限制远处定位的绘图坐标，圆屏边缘由系统裁剪。
+            var dx = (centerX-cx)*scale;
+            var dy = (centerY-cy)*scale;
+            if (dx.abs()<=w/2 && dy.abs()<=h/2) {
+                dc.setColor(Graphics.COLOR_RED, Graphics.COLOR_BLACK);
+                dc.fillCircle((w/2+dx).toNumber(), (h/2+dy).toNumber(), 5);
+            }
         } else {
             dc.setColor(Graphics.COLOR_WHITE, Graphics.COLOR_BLACK);
             dc.drawText(w/2, h/4, Graphics.FONT_XTINY, fix==null ? "NO GPS" : "OUT", Graphics.TEXT_JUSTIFY_CENTER);
