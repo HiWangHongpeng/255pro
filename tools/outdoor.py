@@ -48,7 +48,16 @@ def compare_actions(rows, actions, tolerance=2):
                 matched.append(dict(kind=kind,observed_s=t,fit_s=found[i]))
                 i += 1
         extra.extend(dict(kind=kind,fit_s=t) for t in found[i:])
-    return dict(tolerance_s=tolerance,matched=matched,missing=missing,extra=extra)
+    result = dict(tolerance_s=tolerance,matched=matched,missing=missing,extra=extra)
+    # 各种操作单独命中容差时，分圈与暂停仍可能前后倒置。
+    # 同一观察时刻按 FIT 时间排序，整秒相同不推断先后。
+    latest = None
+    for row in sorted(matched,key=lambda r:(r['observed_s'],r['fit_s'])):
+        if latest and row['fit_s']<latest['fit_s']:
+            result.setdefault('order_conflicts',[]).append([latest,row])
+        else:
+            latest = row
+    return result
 
 
 def compare_clocks(rows, fit):
@@ -101,6 +110,9 @@ def review(row, fit):
     comparison = fit.get('action_check')
     if comparison and (comparison['missing'] or comparison['extra']):
         issues.append('现场操作与 FIT 未逐一对应，请核对 action_check')
+    if comparison and comparison.get('order_conflicts'):
+        issues.append('已配对的操作顺序与 FIT 相反，请核对 order_conflicts')
+    issues.extend(fit.get('observer',{}).get('issues',[]))
     for key in fit.get('clock_check',{}).get('outside_tolerance',[]):
         label = {'elapsed_s':'经过时长','paused_s':'累计暂停','timer_s':'净计时'}[key]
         issues.append('活动摘要与现场操作表的'+label+'相差超过 2 秒，请核对 clock_check')
@@ -150,6 +162,49 @@ def review(row, fit):
     return issues
 
 
+def read_observations(path):
+    """操作表独立于 FIT。可选日志只能核对操作表，不能用来补齐缺失的记录。"""
+    csv_path = path.with_suffix('.events.csv')
+    backup = path.with_suffix('.observer.json')
+    pending = path.with_suffix('.review.csv').exists()
+    issues = ['存在待核查操作表，请保留原件并核对时钟和现场记录'] if pending else []
+    rows = None
+    if csv_path.exists():
+        with csv_path.open(encoding='utf-8-sig',newline='') as src:
+            rows = list(csv.DictReader(src))
+        compare_actions(rows,[])  # 在接触 FIT 事件前验证独立操作表
+    result = dict(issues=issues)
+    if backup.exists():
+        log = json.loads(backup.read_text(encoding='utf-8-sig'))
+        if (not isinstance(log,dict) or log.get('version')!=1 or log.get('run_id')!=path.stem or
+                not all(isinstance(log.get(k),list) for k in ('events','undo','warnings'))):
+            raise ValueError('观察日志格式或活动编号不符')
+        events = log['events']
+        if (not events or events[0]!=dict(kind='start',ms=0) or
+                any(not isinstance(e,dict) or type(e.get('ms')) is not int or e['ms']<0 or
+                    e.get('kind') not in ('start','pause','resume','manual','distance','stop','save')
+                    for e in events) or any(a['ms']>b['ms'] for a,b in zip(events,events[1:]))):
+            raise ValueError('观察日志操作或时间异常')
+        saved = events[-1]['kind']=='save'
+        body = events[1:-1] if saved else events[1:]
+        if (not body or body[-1]['kind']!='stop' or log.get('state')!=('saved' if saved else 'stopped')
+                or any(e['kind'] in ('start','save') for e in body)):
+            issues.append('观察日志未完整记录本次停止，请核对活动状态')
+        if rows is None:
+            issues.append('缺少独立操作表，不能仅凭观察日志验收')
+        elif [(r['kind'],float(r['at_s'])) for r in rows]!=[(e['kind'],e['ms']/1000) for e in body]:
+            issues.append('观察日志与操作表不一致，请核对是否选错文件或曾撤销')
+        if log['warnings']:
+            issues.append('观察日志有计时或记录提示，请复核原始日志')
+        if not saved:
+            issues.append('观察日志没有记录 FIT 保存时刻')
+        elif body and body[-1]['kind']=='stop':
+            result['stop_to_save_s'] = (events[-1]['ms']-body[-1]['ms'])/1000
+        result['undo_count'] = len(log['undo'])
+        result['warning_count'] = len(log['warnings'])
+    return rows,result
+
+
 def audit(rows,folder,observations=None):
     power = analyze(rows)
     losses = {row['run_id']:[] for row in rows}
@@ -188,10 +243,11 @@ def audit(rows,folder,observations=None):
         except TimerSequenceError as error:
             raise TimerSequenceError(f'{name} {error}。可用 python -m tools.fit_crosscheck '
                                      f'--timer-events 复核该活动的原始事件') from error
-        actions = folder/(name+'.events.csv')
-        if actions.exists():
-            with actions.open(encoding='utf-8-sig',newline='') as src:
-                fit['action_check'],fit['clock_check'] = compare_clocks(csv.DictReader(src),fit)
+        actions,observer = read_observations(path)
+        if actions is not None:
+            fit['action_check'],fit['clock_check'] = compare_clocks(actions,fit)
+        if observer['issues'] or 'undo_count' in observer:
+            fit['observer'] = observer
         runs.append(dict(run_id=name,mode=row['mode'],sha256=digest,fit=fit,review=review(row,fit)))
     result = dict(power=power,runs=runs)
     if compare_short:

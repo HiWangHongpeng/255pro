@@ -1,0 +1,54 @@
+{
+  "synthetic": true,
+  "matched": 52,
+  "clock_check": {
+    "observed": {
+      "elapsed_s": 36010.0,
+      "paused_s": 10.0,
+      "timer_s": 36000.0,
+      "pauses_s": [
+        10.0
+      ]
+    },
+    "events": {
+      "elapsed_s": 36010.0,
+      "paused_s": 10.0,
+      "timer_s": 36000.0,
+      "pauses_s": [
+        10.0
+      ]
+    },
+    "summary": {
+      "elapsed_s": 36010.0,
+      "timer_s": 36000.0,
+      "paused_s": 10.0
+    },
+    "summary_minus_observed": {
+      "elapsed_s": 0.0,
+      "paused_s": 0.0,
+      "timer_s": 0.0
+    },
+    "summary_minus_events": {
+      "elapsed_s": 0.0,
+      "paused_s": 0.0,
+      "timer_s": 0.0
+    },
+    "pause_deltas_s": [
+      0.0
+    ],
+    "outside_tolerance": []
+  },
+  "observer": {
+    "issues": [],
+    "stop_to_save_s": 6.125,
+    "undo_count": 0,
+    "warning_count": 0
+  },
+  "records": 36001,
+  "review": [
+    "缺少记录设备信息，无法核对手表来源",
+    "文件或记录设备未一致标明 Garmin 普通版 FR255",
+    "缺少有效设备序列号，无法确认同一块手表",
+    "记录设备软件版本缺失或存在冲突"
+  ]
+}

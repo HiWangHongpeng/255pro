@@ -1,0 +1,165 @@
+{
+  "burst-map": {
+    "fit": "4b3fdb43752b8caa112af11308e65e3457cf5e18ecd96f1e61f915b96e110a55",
+    "csv": "a4cb210aa389e7fc7753584ccabe194b5e6b22ea90cfb5efab2299f1089ff28f",
+    "commands": {
+      "start": 22,
+      "play": 251,
+      "pause1": 24031,
+      "resume1": 32009,
+      "pause2": 44027,
+      "resume2": 52011,
+      "stop": 61025,
+      "save": 61501
+    },
+    "observer": {
+      "issues": [],
+      "stop_to_save_s": 0.476,
+      "undo_count": 0,
+      "warning_count": 0
+    },
+    "matched": null,
+    "missing": null,
+    "extra": null,
+    "summary_minus_observed": null,
+    "issues": [
+      "计时事件缺失或不成对",
+      "第 4 和 5 条计时事件连续停止，中间没有启动",
+      "无法建立有效计时区间，未计算暂停和净计时差"
+    ]
+  },
+  "steady-map": {
+    "fit": "50cb5f8c027519db588ff84a23e3e076b9137d39ba75aeed8e591d5b88f1e199",
+    "csv": "7b45a961db0ddc35c28765ecc7a187ab8e6898903c07c13d2c409b6fb5f96b62",
+    "commands": {
+      "start": 319,
+      "play": 330,
+      "pause1": 24026,
+      "resume1": 32025,
+      "pause2": 44082,
+      "resume2": 52018,
+      "stop": 61023,
+      "save": 61502
+    },
+    "observer": {
+      "issues": [],
+      "stop_to_save_s": 0.479,
+      "undo_count": 0,
+      "warning_count": 0
+    },
+    "matched": 5,
+    "missing": [],
+    "extra": 0,
+    "summary_minus_observed": {
+      "elapsed_s": -0.101,
+      "paused_s": -1.96,
+      "timer_s": 1.859
+    },
+    "issues": []
+  },
+  "stress-map": {
+    "fit": "8955bf86ca728319fa4aa0c177802c9cdc3e7137eedd732c5c2515c6e5302df0",
+    "csv": "12870cfd98331feded12537733d790fe478777fb8bcb7f7f8b09df93c3264486",
+    "commands": {
+      "start": 19,
+      "play": 255,
+      "pause": 25014,
+      "resume": 36007,
+      "hold": 66043,
+      "release": 76015,
+      "lap": 104033,
+      "stop": 163186,
+      "save": 163507
+    },
+    "observer": {
+      "issues": [],
+      "stop_to_save_s": 0.321,
+      "undo_count": 0,
+      "warning_count": 0
+    },
+    "matched": 2,
+    "missing": [
+      {
+        "kind": "pause",
+        "observed_s": 24.995
+      },
+      {
+        "kind": "resume",
+        "observed_s": 35.988
+      }
+    ],
+    "extra": 27,
+    "summary_minus_observed": {
+      "elapsed_s": 0.095,
+      "paused_s": -10.993,
+      "timer_s": 11.088
+    },
+    "issues": [
+      "部分现场操作在容差内没有对应的 FIT 事件",
+      "部分 FIT 事件在容差内没有对应的现场操作",
+      "活动摘要与现场记录的时长差超过两秒"
+    ]
+  },
+  "two-control": {
+    "fit": "60e803f74a541ef77ad2f9b4e94ba5ff5c27083ec5aa8ce5b16d1db0b03733f8",
+    "csv": "09714e2ff14d9bd942d3f5239882a37244e16efb675c431af4a48c39896c6a89",
+    "commands": {
+      "start": 8,
+      "play": 252,
+      "pause1": 9007,
+      "resume1": 15016,
+      "lap": 25021,
+      "pause2": 31308,
+      "resume2": 37033,
+      "stop": 50015,
+      "save": 50351
+    },
+    "observer": {
+      "issues": [],
+      "stop_to_save_s": 0.336,
+      "undo_count": 0,
+      "warning_count": 0
+    },
+    "matched": 6,
+    "missing": [],
+    "extra": 0,
+    "summary_minus_observed": {
+      "elapsed_s": -0.001,
+      "paused_s": -2.72,
+      "timer_s": 2.719
+    },
+    "issues": [
+      "活动摘要与现场记录的时长差超过两秒"
+    ]
+  },
+  "two-map": {
+    "fit": "2f2e0b014268c27422e4c16954a985313df710355aa350f9e9bb0c2c872ca350",
+    "csv": "9f2283295fdb90e61ed23354eabfd32740249edcf9e1182a6061e164afded94a",
+    "commands": {
+      "start": 7,
+      "play": 254,
+      "pause1": 9009,
+      "resume1": 15016,
+      "lap": 25018,
+      "pause2": 31329,
+      "resume2": 37039,
+      "stop": 50012,
+      "save": 50352
+    },
+    "observer": {
+      "issues": [],
+      "stop_to_save_s": 0.34,
+      "undo_count": 0,
+      "warning_count": 0
+    },
+    "matched": 6,
+    "missing": [],
+    "extra": 0,
+    "summary_minus_observed": {
+      "elapsed_s": 0.001,
+      "paused_s": -1.728,
+      "timer_s": 1.729
+    },
+    "issues": []
+  }
+}

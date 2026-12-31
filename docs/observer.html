@@ -1,0 +1,280 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>FR255 Pro · 现场操作记录</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:#162f2e;background:#f1f4ed;font:16px/1.5 system-ui,"Noto Sans CJK SC",sans-serif}
+main{max-width:970px;margin:auto;padding:24px}header,.row,.brand,.actions,.stat{display:flex;align-items:center;gap:10px}
+header,.row,.stat{justify-content:space-between}header{padding-bottom:24px}.brand{font-size:18px;letter-spacing:.03em;font-weight:750}
+small,.sub,footer{font-size:14px;color:#526865}.brand svg{display:block}h1{font-size:26px;margin:0 0 5px}h2{font-size:18px;margin:0}
+p{margin:0 0 12px}.grid{display:grid;grid-template-columns:1.22fr 1fr;gap:20px;align-items:start;margin-top:20px}
+.panel{padding:20px;border:1px solid #d7e1d7;border-radius:20px;background:white;min-width:0}
+#dial{background:#113c38;position:relative;color:#fff;padding:21px 22px 16px;border-radius:15px;overflow:hidden;isolation:isolate}
+#dial svg{position:absolute;top:-55px;right:-90px;z-index:-1;opacity:.21}#dial .sub{color:#c3dfd6}
+#phase{font-weight:700;font-size:14px;background:#23534e;padding:5px 11px;border-radius:15px;color:#dbffae}
+#phase[data-mode="paused"]{color:#183634;background:#ffd287}#phase[data-mode="running"]{background:#cefa8c;color:#193733}
+#total,.mono{font-family:ui-monospace,"DejaVu Sans Mono",monospace;font-variant-numeric:tabular-nums}
+#total{font-weight:600;font-size:clamp(38px,5.8vw,59px);line-height:1.1;letter-spacing:-.052em;margin:12px 0 18px}
+#total span{font-size:.55em;color:#cefa8c}#dial .stat{border-top:1px solid #54807a;padding-top:14px}
+.stat .mono{font-size:19px}label{display:block;font-size:14px;font-weight:600}input,button{font:inherit;min-width:0}
+input{border:1px solid #a4bab2;border-radius:9px;padding:8px 12px;width:52%;background:white;color:#163735}
+input:disabled{background:#f4f7f4;color:#465d57;opacity:1}button{border:0;background:#e6efea;color:#143e38;border-radius:12px;min-height:52px;
+padding:10px 13px;font-weight:650;cursor:pointer;touch-action:manipulation}
+button:focus-visible,input:focus-visible{outline:3px solid #bb5b11;outline-offset:3px}
+button:not(:disabled):active{transform:scale(.975)}button:disabled{opacity:.47;cursor:default}
+#primary,.export{background:#086353;color:white;width:100%}#primary{font-size:19px;min-height:62px}
+#primary[data-mode="running"]{color:#4d320c;background:#ffe1ae}
+.actions{margin-top:11px}.actions>*{flex:1}#stop{color:#9e371c;background:#fce8dd}#stop:disabled{color:#855342}
+.record-id{margin-bottom:15px}.link{font-size:14px;padding:4px;min-height:36px;color:#086353;background:none}
+.status{margin:14px 0 0;font-size:14px;color:#516762}.notice{background:#fff1d9;color:#754012;border-radius:10px;padding:9px 12px;margin-top:12px;font-size:14px}
+#history{list-style:none;padding:0;margin:10px 0 16px;max-height:345px;overflow:auto;scrollbar-width:thin}
+#history li{display:flex;align-items:center;gap:12px;border-bottom:1px solid #e9eeeb;padding:13px 0}
+#history span:first-child{color:#59726d;font-size:13px}.stamp{margin-left:auto;font-size:14px}
+#blank{font-size:15px;line-height:1.8;text-align:center;color:#607470;padding:42px 0;border:1px dashed #c6d9d0;border-radius:12px}
+#filename{overflow-wrap:anywhere;display:block;margin:10px 0;text-align:center}
+#backup{width:100%;margin-top:9px}footer{margin:19px 0 5px;display:flex;align-items:center;justify-content:space-between;gap:10px}
+footer button{white-space:nowrap}details{margin-top:16px;padding-top:12px;border-top:1px solid #dce8e0;font-size:14px}
+summary{cursor:pointer;color:#315f56;font-weight:650}details p{margin:8px 0 0}
+[hidden]{display:none!important}
+@media(max-width:760px){main{max-width:520px;padding:16px}.grid{grid-template-columns:1fr;gap:13px;margin-top:14px}
+header{padding-bottom:15px}h1{font-size:23px}.panel{padding:15px}#dial{padding:15px 17px}#total{font-size:clamp(34px,11.6vw,54px)}
+.stat .mono{font-size:17px}.brand{font-size:16px}#blank{padding:20px 0}.status{margin-top:10px}}
+@media(max-width:360px){main{padding:10px}.panel{padding:12px}.brand{letter-spacing:0}.stamp{font-size:12px}#history li{gap:6px}}
+</style>
+</head>
+<body>
+<main>
+<header>
+ <div class="brand"><svg viewBox="0 0 40 40" width="36" height="36" aria-hidden="true"><rect width="40" height="40" rx="12" fill="#113c38"/><path d="M6 28L16 11 22 21 26 15 34 28H6" fill="none" stroke="#cefa8c" stroke-width="2.4" stroke-linejoin="round"/><circle cx="26" cy="9" r="2" fill="white"/></svg>FR255 PRO</div>
+ <small>离线工具 · 观察员用</small>
+</header>
+<h1>现场操作记录</h1>
+<p class="sub">看到手表操作时同步点按。页面独立计时，不控制手表。</p>
+<div class="grid">
+<section class="panel" aria-label="现场计时">
+ <div class="row record-id"><label for="run">活动编号</label><input id="run" value="field01" maxlength="48" pattern="[a-zA-Z0-9_-]+" autocomplete="off" spellcheck="false" autocapitalize="none"></div>
+ <div id="dial">
+  <svg width="300" height="300" viewBox="0 0 300 300" fill="none" stroke="#b9e7cb" aria-hidden="true">
+   <defs><path id="line" d="M7-108C70-130 122-73 95-12S132 81 68 112Q26 134-16 88C-47 55-90 71-109 31S-93-21-61-43Q-45-98 7-108Z"/></defs>
+   <g transform="translate(146 136) rotate(28)"><use href="#line" transform="scale(.36)"/><use href="#line" transform="scale(.5)"/><use href="#line" transform="scale(.64)"/><use href="#line" transform="scale(.78)"/><use href="#line" transform="scale(.92)"/><use href="#line" transform="scale(1.06)"/><use href="#line" transform="scale(1.20)"/><use href="#line" transform="scale(1.34)"/><use href="#line" transform="scale(1.48)"/></g>
+  </svg>
+  <div class="row"><span class="sub">经过时间</span><span id="phase" role="status">待开始</span></div>
+  <div id="total">00:00:00<span>.0</span></div>
+  <div class="stat"><div><div class="sub">净计时</div><div class="mono" id="net">00:00:00</div></div>
+   <div><div class="sub">累计暂停</div><div class="mono" id="paused">00:00:00</div></div></div>
+ </div>
+ <div class="actions"><button id="primary">开始计时</button><button id="stop" hidden>停止计时</button></div>
+ <div class="actions"><button id="distance" disabled>距离自动圈</button><button id="manual" disabled>手动分圈</button></div>
+ <p id="hint" class="status"></p>
+ <div id="warning" role="alert" class="notice" hidden></div>
+</section>
+<section class="panel" aria-label="操作表">
+ <div class="row"><h2>操作记录 <small id="count">0</small></h2><button class="link" id="undo" disabled>撤销上一条</button></div>
+ <ol id="history"></ol>
+ <p id="blank">开始后，最新操作会显示在这里。<br>暂停期间经过时间继续累加。</p>
+ <small id="filename"></small>
+ <button id="csv" class="export" disabled>导出操作表 CSV</button>
+ <button id="backup" disabled>导出完整日志 JSON</button>
+ <details><summary>如何复核</summary>
+ <p>编号和活动文件名保持一致，例如 field01.fit。记录所有分圈、暂停、恢复与停止。原厂自动暂停请关闭。</p>
+ <p>停止和保存分开记录。将导出的 events.csv 与同名 FIT 放在一起，使用项目的户外复核工具。完整日志另含保存时刻、撤销和计时提示。</p>
+ <p>页面仅保留最近一次活动。开始后请保持前台，避免休眠、刷新和多开。时钟异常或未恢复即停止时，只导出待核查副本。</p>
+ </details>
+</section>
+</div>
+<footer><span id="storage"></span><button id="clear" class="link" disabled>清空并新建</button></footer>
+<noscript>需要启用本地 JavaScript 才能计时。</noscript>
+</main>
+<script>
+"use strict";
+const el = id => document.getElementById(id);
+const key="fr255-observer-v1";
+const labels={start:"开始",manual:"手动分圈",distance:"距离自动圈",pause:"暂停",resume:"恢复",stop:"停止",save:"已保存 FIT"};
+const allowed={idle:["start"],running:["manual","distance","pause","stop"],paused:["resume","stop"],stopped:["save"],saved:[]};
+const next={start:"running",pause:"paused",resume:"running",stop:"stopped",save:"saved"};
+const phases={idle:"待开始",running:"计时中",paused:"已暂停",stopped:"已停止",saved:"已记录保存"};
+const hints={
+ idle:"先确认编号。手表开始记录时，同步开始计时。",
+ running:"看到自动分圈提示，点「距离自动圈」。按下分圈键，点「手动分圈」。",
+ paused:"恢复运动时点「恢复计时」。如实记录手表操作，不要补记。",
+ stopped:"等手表确认保存后，再记录保存时刻。停止时刻已锁定。",
+ saved:"保存时刻已记入完整日志。请先导出，再新建活动。"
+};
+const warnings={
+ drift:"设备时钟与连续计时相差超过 1 秒。",
+ restored:"计时中重载过页面，记录已恢复，需独立核实经过时间。",
+ hidden:"计时期间页面曾离开前台，请核对是否漏记操作。",
+ pausedStop:"暂停中直接停止，未记录恢复。",
+ conflict:"其他页面改动了本机副本，请核对是否多次记录。"
+};
+function blank(){return {id:"",rows:[],undo:[],flags:[],origin:0};}
+let data=blank(), state="idle", base=0, prior=0, frozen=null, held=0, since=null;
+let persistent=true, conflict=false, snapshot=null, restored=false;
+const validID=s=>typeof s==="string" && /^[A-Za-z0-9_-]{1,48}$/.test(s);
+function valid(d){
+ if(!d || !validID(d.id) || !Array.isArray(d.rows) || !d.rows.length ||
+    !Array.isArray(d.undo) || !Array.isArray(d.flags) || !Number.isSafeInteger(d.origin) ||
+    d.flags.some(f=>!Object.hasOwn(warnings,f))) return false;
+ let mode="idle",last=0;
+ for (const r of d.rows) {
+  if(!r || !allowed[mode].includes(r.kind) || !Number.isSafeInteger(r.ms) || r.ms<last ||
+     (mode==="idle" && r.ms!==0))return false;
+  last=r.ms; mode=next[r.kind] || mode;
+ }
+ return true;
+}
+function save(){
+ if(!persistent || conflict)return;
+ try {
+  if(localStorage.getItem(key)!==snapshot){clash();return;}
+  const value=data.rows.length?JSON.stringify(data):null;
+  if(value===null)localStorage.removeItem(key);else localStorage.setItem(key,value);
+  snapshot=value;
+ } catch {persistent=false;}
+}
+function clash(){
+ conflict=true;persistent=false;
+ if(data.rows.length && !data.flags.includes("conflict"))data.flags.push("conflict");
+ showWarnings();
+}
+window.addEventListener("storage",e=>{
+ if((e.key===key || e.key===null) && e.newValue!==snapshot)clash();
+});
+function flag(name){
+ if(!data.flags.includes(name)){
+  data.flags.push(name);save();showWarnings();
+ }
+}
+function alerts(){
+ const result=[...data.flags];
+ if(data.rows.some((r,i)=>r.kind==="stop" && data.rows[i-1]?.kind==="pause"))result.push("pausedStop");
+ return result;
+}
+function showWarnings(){
+ const list=alerts().map(k=>warnings[k]);
+ if(conflict)list.push("请先导出当前日志，再刷新页面。");
+ if(!persistent)list.push("本页未自动保存，请勿关闭。");
+ const box=el("warning");box.hidden=!list.length;box.textContent=list.join(" ");
+ el("storage").textContent=persistent?"仅保存在本机 · 不上传数据":"仅本页临时保留";
+ const review=alerts().length>0;
+ el("filename").textContent=frozen===null?"停止后可导出操作表":data.id+(review?".review.csv":".events.csv");
+ el("csv").textContent=review?"导出待核查 CSV":"导出操作表 CSV";
+}
+function elapsed(){
+ const t=Math.max(prior,Math.round(performance.now()-base));
+ if(Math.abs(t-(Date.now()-data.origin))>1000)flag("drift");
+ prior=t;return t;
+}
+function duration(ms){
+ const n=Math.floor(ms/1000);
+ return [Math.floor(n/3600),Math.floor(n/60)%60,n%60].map(v=>String(v).padStart(2,"0")).join(":");
+}
+function tick(){
+ const t=frozen ?? (state==="idle"?0:elapsed());
+ const paused=held+(since===null?0:t-since);
+ el("total").firstChild.nodeValue=duration(t);
+ el("total").lastElementChild.textContent="."+Math.floor(t/100)%10;
+ el("net").textContent=duration(t-paused);el("paused").textContent=duration(paused);
+}
+function render(){
+ state="idle";frozen=null;since=null;held=0;
+ const history=el("history");
+ history.replaceChildren();
+ data.rows.forEach((r,i)=>{
+  state=next[r.kind]||state;
+  if(r.kind==="pause")since=r.ms;
+  if(r.kind==="resume"){held+=r.ms-since;since=null;}
+  if(r.kind==="stop")frozen=r.ms;
+  const li=document.createElement("li");
+  for(const value of [String(i+1).padStart(2,"0"),labels[r.kind],duration(r.ms)+"."+String(r.ms%1000).padStart(3,"0")]){
+   const cell=document.createElement("span");cell.textContent=value;li.appendChild(cell);
+  }
+  li.lastChild.className="mono stamp";history.prepend(li);
+ });
+ history.scrollTop=0;
+ const idle=state==="idle", active=state==="running" || state==="paused";
+ el("run").disabled=!idle;
+ el("phase").textContent=phases[state];el("phase").dataset.mode=state;
+ el("hint").textContent=hints[state];
+ el("primary").textContent=({idle:"开始计时",running:"暂停计时",paused:"恢复计时",stopped:"记录 FIT 已保存",saved:"保存时刻已记录"})[state];
+ el("primary").dataset.mode=state;
+ el("primary").disabled=state==="saved";el("stop").hidden=!active;
+ el("manual").disabled=el("distance").disabled=state!=="running";
+ el("blank").hidden=!idle;el("count").textContent=data.rows.length;
+ el("undo").disabled=el("clear").disabled=el("backup").disabled=idle;el("csv").disabled=frozen===null;
+ showWarnings();tick();
+}
+function record(kind){
+ if(!allowed[state].includes(kind))return;
+ if(kind==="start"){
+  const input=el("run");input.value=input.value.trim();
+  input.setCustomValidity(validID(input.value)?"":"请输入 1 至 48 个英文字母、数字、短横线或下划线");
+  if(!input.reportValidity())return;
+  if(persistent) {
+   try {if(localStorage.getItem(key)!==snapshot)clash();}catch{persistent=false;}
+  }
+  if(conflict){alert("另一个页面已有记录，请返回原页面，或刷新核对。");return;}
+  restored=false;data=blank();data.id=input.value;data.origin=Date.now();base=performance.now();prior=0;
+ }
+ data.rows.push({kind,ms:kind==="start"?0:elapsed()});
+ save();render();
+}
+el("run").oninput=()=>el("run").setCustomValidity("");
+el("primary").onclick=()=>record(({idle:"start",running:"pause",paused:"resume",stopped:"save"})[state]);
+for(const kind of ["manual","distance","stop"])el(kind).onclick=()=>record(kind);
+el("undo").onclick=()=>{
+ const last=data.rows.at(-1);
+ if(!last || !confirm(last.kind==="start"?"撤销本次开始并清空记录？":
+    "撤销「"+labels[last.kind]+"」？此前的活动时间不会重置。"))return;
+ if(last.kind==="start") data=blank();
+ else {
+  data.undo.push({at_ms:elapsed(),removed:data.rows.pop()});
+  if(restored && last.kind==="stop")flag("restored");
+ }
+ save();render();
+};
+el("clear").onclick=()=>{
+ if(!confirm("确认已导出需要的文件？继续将清空本页活动。"))return;
+ data=blank();save();el("run").value="";render();el("run").focus();
+};
+function download(name,type,text){
+ const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([text],{type}));
+ a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),10000);
+}
+el("csv").onclick=()=>{
+ if(frozen===null)return;
+ const rows=data.rows.filter(r=>!["start","save"].includes(r.kind));
+ const csv=["kind,at_s",...rows.map(r=>r.kind+","+(r.ms/1000).toFixed(3))].join("\r\n")+"\r\n";
+ download(el("filename").textContent,"text/csv;charset=utf-8",csv);
+};
+el("backup").onclick=()=>{
+ if(state==="running" || state==="paused")elapsed();
+ const log={version:1,run_id:data.id,state,events:data.rows,undo:data.undo,warnings:alerts().map(k=>warnings[k])};
+ download(data.id+".observer.json","application/json",JSON.stringify(log,null,2)+"\n");
+};
+function hidden(){
+ if(state==="running" || state==="paused")flag("hidden");
+}
+document.addEventListener("visibilitychange",()=>{if(document.hidden)hidden();else tick();});
+window.addEventListener("pagehide",hidden);
+try{
+ snapshot=localStorage.getItem(key);
+ if(snapshot){
+  const candidate=JSON.parse(snapshot);
+  if(!valid(candidate))throw Error("invalid");
+  restored=true;data=candidate;el("run").value=data.id;
+  prior=Math.max(data.rows.at(-1).ms,Date.now()-data.origin);
+  base=performance.now()-prior;
+  if(!data.rows.some(r=>r.kind==="stop") && !data.flags.includes("restored")){
+   data.flags.push("restored");save();
+  }
+ }
+}catch{persistent=false;}
+render();
+setInterval(()=>{if(state==="running" || state==="paused")tick();},100);
+</script>
+</body>
+</html>
