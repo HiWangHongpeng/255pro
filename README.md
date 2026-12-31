@@ -6,6 +6,8 @@
 
 [技术研究](docs/research.md) · [路线图](ROADMAP.md) · [验证记录](PROGRESS.md)
 
+[原厂暂停与跳点对照](docs/pause-trials.md) · 对照普通地图字段与纯计时字段的 FIT 计时和距离分圈。
+
 [定位失锁与恢复测试](docs/gps-recovery.md) · 丢失定位时保留最后可用的地图区域，隐藏当前位置，显示 NO GPS。
 
 [四条山地路线爬升复测](docs/hill-trials.md) · 生成地图时会比较 GPX 自带高程与 DEM 的剩余爬升，提示分歧明显的位置。

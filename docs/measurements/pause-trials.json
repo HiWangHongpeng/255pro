@@ -1,0 +1,524 @@
+{
+  "before": {
+    "map": {
+      "sha256": "7e074425231b2e704ba66273add0774a5d258570c6a571b702eabc745ce32c79",
+      "timing_agrees": true,
+      "timer_events": 4,
+      "actions": {
+        "pause": [
+          25.0
+        ],
+        "resume": [
+          35.0
+        ],
+        "manual": [],
+        "distance": [
+          18.0
+        ],
+        "stop": [
+          41.0
+        ]
+      },
+      "issues": [],
+      "elapsed_s": 40.747,
+      "timer_s": 30.73,
+      "paused_s": 10.017,
+      "pause_pair_in_window": true,
+      "distance_m": 1920.96,
+      "replay": {
+        "compared": 10,
+        "outside": 0,
+        "p95_m": 0.01,
+        "max_m": 0.01,
+        "over_30m": 0
+      },
+      "positive_hr": 0,
+      "gps_samples": 10,
+      "max_gap_s": 7.0
+    },
+    "timer": {
+      "sha256": "dd935de26a9fcb612fa44e325980f0ddf03bcc9a491c117cc7c63054d075c23f",
+      "timing_agrees": true,
+      "timer_events": 4,
+      "actions": {
+        "pause": [
+          25.0
+        ],
+        "resume": [
+          35.0
+        ],
+        "manual": [],
+        "distance": [
+          18.0
+        ],
+        "stop": [
+          40.0
+        ]
+      },
+      "issues": [],
+      "elapsed_s": 40.738,
+      "timer_s": 30.738,
+      "paused_s": 10.0,
+      "pause_pair_in_window": true,
+      "distance_m": 1920.96,
+      "replay": {
+        "compared": 12,
+        "outside": 0,
+        "p95_m": 0.01,
+        "max_m": 0.01,
+        "over_30m": 0
+      },
+      "positive_hr": 0,
+      "gps_samples": 12,
+      "max_gap_s": 7.0
+    },
+    "input": {
+      "track": "mile",
+      "sha256": "0f406fd63ae6f788e4ab47c64af7a23ec63827a3e3c8e0850c75bf9b3a2b124e",
+      "step_18_m": 1696.8,
+      "pause_s": 24,
+      "resume_s": 35,
+      "stop_s": 40
+    }
+  },
+  "during": {
+    "map": {
+      "sha256": "a80bf52d4565bbb318998e40309b118de09a3791622f6d2ba9f7507112d46e16",
+      "timing_agrees": true,
+      "timer_events": 4,
+      "actions": {
+        "pause": [
+          14.0
+        ],
+        "resume": [
+          23.0
+        ],
+        "manual": [],
+        "distance": [],
+        "stop": [
+          40.0
+        ]
+      },
+      "issues": [],
+      "elapsed_s": 40.193,
+      "timer_s": 31.194,
+      "paused_s": 8.999,
+      "pause_pair_in_window": true,
+      "distance_m": 93.29,
+      "replay": {
+        "compared": 9,
+        "outside": 0,
+        "p95_m": 0.01,
+        "max_m": 0.01,
+        "over_30m": 0
+      },
+      "positive_hr": 0,
+      "gps_samples": 9,
+      "max_gap_s": 7.0
+    },
+    "timer": {
+      "sha256": "9c83ad4436b6692112ed748a7f244eefcc874729c34d5e9497b673f8ff998133",
+      "timing_agrees": true,
+      "timer_events": 4,
+      "actions": {
+        "pause": [
+          14.0
+        ],
+        "resume": [
+          23.0
+        ],
+        "manual": [],
+        "distance": [],
+        "stop": [
+          40.0
+        ]
+      },
+      "issues": [],
+      "elapsed_s": 40.202,
+      "timer_s": 31.202,
+      "paused_s": 9.0,
+      "pause_pair_in_window": true,
+      "distance_m": 93.29,
+      "replay": {
+        "compared": 9,
+        "outside": 0,
+        "p95_m": 0.01,
+        "max_m": 0.01,
+        "over_30m": 0
+      },
+      "positive_hr": 0,
+      "gps_samples": 9,
+      "max_gap_s": 7.0
+    },
+    "input": {
+      "track": "mile",
+      "sha256": "0f406fd63ae6f788e4ab47c64af7a23ec63827a3e3c8e0850c75bf9b3a2b124e",
+      "step_18_m": 1696.8,
+      "pause_s": 12,
+      "resume_s": 23,
+      "stop_s": 40
+    }
+  },
+  "short": {
+    "map": {
+      "sha256": "8ecfd020eb1d40545576bc07c81920c3d176c281a29980d1d16cdc0c0729d892",
+      "timing_agrees": true,
+      "timer_events": 4,
+      "actions": {
+        "pause": [
+          14.0
+        ],
+        "resume": [
+          24.0
+        ],
+        "manual": [],
+        "distance": [],
+        "stop": [
+          41.0
+        ]
+      },
+      "issues": [],
+      "elapsed_s": 40.973,
+      "timer_s": 31.194,
+      "paused_s": 9.779,
+      "pause_pair_in_window": true,
+      "distance_m": 92.3,
+      "replay": {
+        "compared": 10,
+        "outside": 0,
+        "p95_m": 0.01,
+        "max_m": 0.01,
+        "over_30m": 0
+      },
+      "positive_hr": 0,
+      "gps_samples": 10,
+      "max_gap_s": 7.0
+    },
+    "timer": {
+      "sha256": "7b2ffaf8365c7235d4e970cacbc65353145e675325e2323b0fa35513bb3cf2a2",
+      "timing_agrees": true,
+      "timer_events": 4,
+      "actions": {
+        "pause": [
+          15.0
+        ],
+        "resume": [
+          25.0
+        ],
+        "manual": [],
+        "distance": [],
+        "stop": [
+          42.0
+        ]
+      },
+      "issues": [],
+      "elapsed_s": 40.958,
+      "timer_s": 30.97,
+      "paused_s": 9.988,
+      "pause_pair_in_window": false,
+      "distance_m": 92.3,
+      "replay": {
+        "compared": 10,
+        "outside": 0,
+        "p95_m": 3.01,
+        "max_m": 3.01,
+        "over_30m": 0
+      },
+      "positive_hr": 0,
+      "gps_samples": 10,
+      "max_gap_s": 8.0
+    },
+    "input": {
+      "track": "short",
+      "sha256": "28f1e4d8e0518b92f1bd0b174732b6a3c7e81cacac73c8f74458d53bccab6caf",
+      "step_18_m": 1370.3,
+      "pause_s": 12,
+      "resume_s": 23,
+      "stop_s": 40
+    }
+  },
+  "smooth": {
+    "map": {
+      "sha256": "3c6b4837f7b0b717a32843da4c79e5946b2c85636bb95d7ca626bcf3583a6d89",
+      "timing_agrees": true,
+      "timer_events": 4,
+      "actions": {
+        "pause": [
+          13.0
+        ],
+        "resume": [
+          23.0
+        ],
+        "manual": [],
+        "distance": [],
+        "stop": [
+          40.0
+        ]
+      },
+      "issues": [],
+      "elapsed_s": 39.037,
+      "timer_s": 29.044,
+      "paused_s": 9.993,
+      "pause_pair_in_window": true,
+      "distance_m": 86.26,
+      "replay": {
+        "compared": 10,
+        "outside": 0,
+        "p95_m": 3.0,
+        "max_m": 3.0,
+        "over_30m": 0
+      },
+      "positive_hr": 0,
+      "gps_samples": 10,
+      "max_gap_s": 8.0
+    },
+    "timer": {
+      "sha256": "d3f18759f481696f2b081e768d4bdbba92afa285fca0b52be823df07343e314f",
+      "timing_agrees": true,
+      "timer_events": 4,
+      "actions": {
+        "pause": [
+          12.0
+        ],
+        "resume": [
+          22.0
+        ],
+        "manual": [],
+        "distance": [],
+        "stop": [
+          39.0
+        ]
+      },
+      "issues": [],
+      "elapsed_s": 39.022,
+      "timer_s": 29.024,
+      "paused_s": 9.998,
+      "pause_pair_in_window": true,
+      "distance_m": 86.3,
+      "replay": {
+        "compared": 10,
+        "outside": 0,
+        "p95_m": 3.0,
+        "max_m": 3.0,
+        "over_30m": 0
+      },
+      "positive_hr": 0,
+      "gps_samples": 10,
+      "max_gap_s": 7.0
+    },
+    "input": {
+      "track": "smooth",
+      "sha256": "eced1034afb1526e418b99c6e5200fb7de7c65e489cd6a6e77841300ec973f9c",
+      "step_18_m": 3.0,
+      "pause_s": 12,
+      "resume_s": 23,
+      "stop_s": 40
+    }
+  },
+  "stress": {
+    "map": {
+      "sha256": "de7fd23a6cacd7132fea737230bf28b699d2e7f5b162120a62d406ecb6f10dc1",
+      "timing_agrees": true,
+      "timer_events": 2,
+      "actions": {
+        "pause": [],
+        "resume": [],
+        "manual": [],
+        "distance": [
+          4.0,
+          5.0,
+          6.0,
+          8.0,
+          9.0,
+          10.0,
+          13.0,
+          16.0,
+          20.0,
+          21.0,
+          23.0,
+          25.0,
+          27.0,
+          28.0,
+          29.0,
+          30.0,
+          32.0,
+          34.0,
+          35.0,
+          37.0,
+          38.0,
+          40.0
+        ],
+        "stop": [
+          41.0
+        ]
+      },
+      "issues": [],
+      "elapsed_s": 40.396,
+      "timer_s": 40.396,
+      "paused_s": 0.0,
+      "pause_pair_in_window": false,
+      "distance_m": 35998.5,
+      "replay": {
+        "compared": 40,
+        "outside": 0,
+        "p95_m": 1167.33,
+        "max_m": 1542.64,
+        "over_30m": 28
+      },
+      "positive_hr": 0,
+      "gps_samples": 40,
+      "max_gap_s": 2.0,
+      "ordinal": {
+        "samples": 40,
+        "max_m": 0.012,
+        "offsets_s": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ]
+      }
+    },
+    "timer": {
+      "sha256": "3eae8d9e708773e81c8c085bb7aa464808bbc47bb5969608825feda3f4f7a5bf",
+      "timing_agrees": true,
+      "timer_events": 2,
+      "actions": {
+        "pause": [],
+        "resume": [],
+        "manual": [],
+        "distance": [
+          4.0,
+          5.0,
+          6.0,
+          8.0,
+          9.0,
+          10.0,
+          12.0,
+          15.0,
+          19.0,
+          20.0,
+          22.0,
+          24.0,
+          26.0,
+          27.0,
+          28.0,
+          29.0,
+          31.0,
+          33.0,
+          34.0,
+          37.0,
+          38.0
+        ],
+        "stop": [
+          40.0
+        ]
+      },
+      "issues": [],
+      "elapsed_s": 40.437,
+      "timer_s": 40.437,
+      "paused_s": 0.0,
+      "pause_pair_in_window": false,
+      "distance_m": 35998.5,
+      "replay": {
+        "compared": 40,
+        "outside": 0,
+        "p95_m": 783.05,
+        "max_m": 1058.2,
+        "over_30m": 4
+      },
+      "positive_hr": 0,
+      "gps_samples": 40,
+      "max_gap_s": 2.0,
+      "ordinal": {
+        "samples": 40,
+        "max_m": 0.012,
+        "offsets_s": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ]
+      }
+    },
+    "input": {
+      "track": "stress",
+      "sha256": "d1d0a814c31c345941def44592a93f4f8db0a3893802629b2978fc65c5b7280d",
+      "pause_s": 12,
+      "resume_s": 23,
+      "stop_s": 40
+    }
+  }
+}
