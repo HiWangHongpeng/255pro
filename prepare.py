@@ -119,13 +119,14 @@ def write_package(dest,gpx,corridor,build,route,bounds,files,osm,z,area):
     dem = dest/'dem.npz'
     np.savez(dem,z=z,bounds=area)
     params,tiles = compile_map(gpx,dem,osm,40,4,1,corridor)
-    export(params,tiles,route)
+    export(params,tiles,route,dem)
     report = dict(gpx=digest(gpx),bounds=bounds,corridor_m=corridor,scale_m=4,interval_m=40,
                   points=len(route),tiles=len(tiles),segments=sum(map(len,tiles.values())),
                   inputs={p.name:digest(p) for p in files+[osm]},programs={})
     sx,sy = params[2:]
     report['distance_m'] = round(sum(math.hypot((x-u)*sx,(y-v)*sy)*4
                                      for (x,y),(u,v) in zip(route,route[1:])),1)
+    report["elevation"] = json.loads(Path("build/climbs.json").read_text())
     report['max_segments_per_tile'] = max(map(len,tiles.values()))
     report['layers'] = {name:sum((line>>28)==kind for tile in tiles.values() for line in tile)
                         for kind,name in enumerate(('contour','road','trail','route'))}

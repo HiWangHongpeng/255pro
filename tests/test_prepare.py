@@ -57,6 +57,8 @@ class PreparationTests(unittest.TestCase):
                 self.assertAlmostEqual(report['distance_m'],1113.2,places=1)
                 self.assertGreater(report['layers']['route'],0)
                 self.assertFalse(report['programs'])
+                self.assertTrue(report["elevation"]["low_relief"])
+                self.assertEqual(report["elevation"]["climbs"],[])
                 with patch('prepare.subprocess.run',side_effect=subprocess.CalledProcessError(1,'make')):
                     with self.assertRaises(subprocess.CalledProcessError):
                         prepare(route,250,True,True)

@@ -143,3 +143,27 @@ function navigationTest(logger) {
     Test.assert(nav.uncertain);
     return true;
 }
+
+(:test)
+function climbTest(logger) {
+    var plan = new ClimbPlan();
+    var prior = Offline.ASCENT;
+    for (var i=0; i<=Offline.STEPS; i++) {
+        plan.update(i.toFloat()/Offline.STEPS*Offline.LENGTH);
+        Test.assert(plan.remaining<=prior && plan.remaining>=0);
+        if (i==0) { Test.assertEqual(Offline.ASCENT,plan.remaining); }
+        prior=plan.remaining;
+    }
+    Test.assertEqual(0,prior);
+    var buffer = Graphics.createBufferedBitmap({:width=>260,:height=>260});
+    var dc = buffer.get().getDc();
+    for (var j=0; j<plan.hills.size(); j+=5) {
+        plan.update(plan.hills[j]);
+        Test.assertEqual(j,plan.active);
+        for (var k=0; k<4; k++) { plan.draw(dc,k); }
+        plan.update(plan.hills[j+1]);
+        Test.assert(plan.active!=j);
+    }
+    Toybox.System.println("climbs="+(plan.hills.size()/5)+" ascent="+Offline.ASCENT);
+    return true;
+}

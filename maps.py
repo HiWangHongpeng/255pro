@@ -6,6 +6,7 @@ import xml.etree.ElementTree as ET
 from PIL import Image, ImageDraw
 from terrain import contours
 from navigation import export_navigation
+from climbs import export_climbs
 
 
 def point(node):
@@ -176,7 +177,7 @@ def raster(tiles, col, row):
     return image
 
 
-def export(params, tiles, replay=()):
+def export(params, tiles, replay, dem):
     target = Path('build')
     target.mkdir(exist_ok=True)
     lon, lat, sx, sy = params
@@ -190,7 +191,7 @@ def export(params, tiles, replay=()):
     folder = target/'tiles'
     folder.mkdir(exist_ok=True)
     nav,distances = export_navigation(folder,params,replay)
-    code += nav
+    code += nav + export_climbs(folder,dem,replay,distances)
     for i, ((x,y), lines) in enumerate(tiles.items()):
         resources.append(f'<jsonData id="tile{i}">{lines}</jsonData>')
         index.append(f'{y*10000+x} => Rez.JsonData.tile{i}')
@@ -248,4 +249,4 @@ if __name__ == '__main__':
     parser.add_argument("--tolerance", type=float, default=.65)
     parser.add_argument("--corridor", type=float, default=0)
     args = parser.parse_args()
-    export(*compile_map(**vars(args)), replay=next(tracks(args.gpx)))
+    export(*compile_map(**vars(args)), replay=next(tracks(args.gpx)),dem=args.dem)

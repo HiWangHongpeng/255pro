@@ -7,6 +7,7 @@ class TrailMap {
     var index as Lang.Dictionary;
     var cache as Lang.Dictionary = {};
     var nav;
+    var plan;
     var loads = 0;
     var rasterMode = true;
     var lastFix = 0;
@@ -22,6 +23,7 @@ class TrailMap {
 
     function initialize() {
         nav = new Navigation();
+        plan = new ClimbPlan();
         index = Offline.images();
     }
 
@@ -140,6 +142,10 @@ class TrailMap {
         if (fix!=null && w>=150 && h>=120) {
             dc.setColor(nav.off ? Graphics.COLOR_YELLOW : Graphics.COLOR_WHITE, Graphics.COLOR_BLACK);
             dc.drawText(w/2,h/9,Graphics.FONT_XTINY,nav.label(Toybox.System.getTimer()),Graphics.TEXT_JUSTIFY_CENTER);
+        }
+        if (inside && w>=230 && h>=230 && !nav.off && !nav.uncertain && nav.progress!=null) {
+            plan.update(nav.progress);
+            plan.draw(dc,(Toybox.System.getTimer()/4000)%4);
         }
         if (inside) {
             dc.setColor(Graphics.COLOR_RED, Graphics.COLOR_BLACK);
