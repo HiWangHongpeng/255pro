@@ -4,8 +4,10 @@ from pathlib import Path
 
 from bundle import digest
 
+WRITE_MODES = ('permission','register','session','record')
 
-def build_profiles(folder,source,spec,*,expected_pages=None,with_fault=False,with_counter=False):
+
+def build_profiles(folder,source,spec,*,expected_pages=None,with_fault=False,with_counter=False,write_modes=False):
     import os
     import shutil
     import subprocess
@@ -45,6 +47,17 @@ def build_profiles(folder,source,spec,*,expected_pages=None,with_fault=False,wit
         env = os.environ.copy()
         if env.get('CIQ_KEY'):
             env['CIQ_KEY'] = str(Path(env['CIQ_KEY']).resolve())
+        if write_modes:
+            if with_counter or with_fault:
+                raise ValueError('请为写入方式对照使用单独的输出目录')
+            from concurrent.futures import ThreadPoolExecutor
+            def compile_mode(name):
+                subprocess.run(['bash','profile-build.sh','--'+name],cwd=work,env=env,check=True)
+            with ThreadPoolExecutor(max_workers=2) as pool:
+                list(pool.map(compile_mode,WRITE_MODES))
+            for name in WRITE_MODES:
+                (work/f'build/{name}.prg').replace(folder/f'{name}.prg')
+            return
         subprocess.run(['bash','profile-build.sh'],cwd=work,env=env,check=True)
         if with_counter:
             for target in ('counter','constant'):

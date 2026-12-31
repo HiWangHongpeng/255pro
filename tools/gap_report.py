@@ -90,6 +90,25 @@ def course_section(records):
             +''.join(items)+'</details>')
 
 
+def developer_section(records):
+    if not any(r['fit'].get('source',{}).get('developer') for r in records.values()):
+        return ''
+    lines = []
+    for name,run in records.items():
+        source = run['fit'].get('source')
+        if source is None:
+            note = '缺少来源检查结果'
+        else:
+            counts = source.get('developer',{})
+            note = (f"逐条记录 {counts.get('record',0)} 条，其中有值 {counts.get('record_with_value',0)} 条，"
+                    f"圈 {counts.get('lap',0)} 条，"
+                    f"活动摘要 {counts.get('session',0)} 条，字段声明 {counts.get('descriptions',0)} 个")
+        lines.append(f'<li><strong>{escape(name)}</strong>　{note}</li>')
+    return ('<details open><summary>FIT 附加字段对照</summary>'
+            '<p>数字是带开发者字段的消息条数，缺值也计入。请核对各组的记录设置和已加载扩展。'
+            '零条无法证明没有加载 Connect IQ 字段。</p><ul>'+''.join(lines)+'</ul></details>')
+
+
 def ram_section(records):
     tables = []
     for name,run in records.items():
@@ -160,7 +179,7 @@ div{{padding:8px 0;border-top:1px solid #d8e2e4}}details p,div{{font-size:15px}}
 <h1>定位间隔对照</h1>
 <p>地图组 {len(data["field_runs"])} 趟，原厂基线 {len(data["control_runs"])} 趟。按地点比较超过 5 秒的计时内定位间隔。</p>
 <aside>优先核查表示所有可比基线在该路段都未见长间隔，仍需查明原因。基线附近有长间隔也不能排除地图组的问题。</aside>
-{repeat_section(records)}{course_section(records)}{ram_section(records)}
+{developer_section(records)}{repeat_section(records)}{course_section(records)}{ram_section(records)}
 {buttons}<section>{cards}</section>
 <p>点击条目查看各趟次的经过时间。时间从该趟启动计时算起，包含暂停。右侧秒数已扣除暂停。基线区间包含前后参照位置。</p>
 {lap_report.section((name,row['fit']) for name,row in records.items())}

@@ -3,12 +3,16 @@
 set -euo pipefail
 case "${1:-}" in
     "") variant=Probe; program=probe ;;
+    --permission) variant=WriteMode; program=permission; mode=0 ;;
+    --register) variant=WriteMode; program=register; mode=1 ;;
+    --session) variant=WriteMode; program=session; mode=2 ;;
+    --record) variant=WriteMode; program=record; mode=3 ;;
     --constant) variant=Counter; program=constant ;;
     --counter) variant=Counter; program=counter ;;
     --offsets) variant=Offsets; program=offsets ;;
     --fault) variant=Fault; program=fault ;;
     --sensors) variant=Sensors; program=sensors ;;
-    *) echo "只支持无参数、--constant、--counter、--offsets、--sensors 或 --fault" >&2; exit 2 ;;
+    *) echo "只支持无参数、--permission、--register、--session、--record、--constant、--counter、--offsets、--sensors 或 --fault" >&2; exit 2 ;;
 esac
 temp=$(mktemp -d)
 trap 'rm -rf "$temp"' EXIT
@@ -19,9 +23,12 @@ mkdir "$temp/build"
 cp -r build/generated build/tiles "$temp/build/"
 sed "s/entry=\"FieldApp\"/entry=\"${variant}App\"/" field.xml >"$temp/field.xml"
 # 坐标、故障和传感器夹具与普通字段用不同 ID，避免误覆盖正常安装包。
-if [[ "$variant" == Counter ]]; then
+if [[ "$variant" == Counter || "$variant" == WriteMode ]]; then
     cp profile/Probe.mc "$temp/profile/"
-    if [[ "$program" == constant ]]; then
+    if [[ "$variant" == WriteMode ]]; then
+        grep -qF 'var mode = 0;' "$temp/profile/WriteMode.mc"
+        sed -i "s/var mode = 0;/var mode = $mode;/" "$temp/profile/WriteMode.mc"
+    elif [[ "$program" == constant ]]; then
         # 对照组保持同一调用频率和活动摘要，仅将 record 上的值固定为零。
         grep -qF 'snapshot.setData(fixes);' "$temp/profile/Counter.mc"
         sed -i 's/snapshot\.setData(fixes);/snapshot.setData(0);/' "$temp/profile/Counter.mc"

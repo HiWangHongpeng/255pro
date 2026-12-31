@@ -2,18 +2,30 @@
 # 每轮使用二至四个独立断网模拟器。--meter 的第三个参数传入旧版地图字段。
 set -euo pipefail
 root=${1:?请提供新的输出目录}
-test -s "${2:?请提供普通地图字段}"
-test -s "${3:?请提供对照字段}"
-mkdir -- "$root"
-cp "$2" "$root/map.prg"
-cp "$3" "$root/control.prg"
-if cmp -s "$root/map.prg" "$root/control.prg"; then exit 2; fi
+if [[ "${2:-}" == --writes ]]; then
+  profiles=${3:?请提供四组 FIT 写入诊断程序目录}
+  slots=(permission register session record)
+  for slot in "${slots[@]}"; do test -s "$profiles/$slot.prg"; done
+  mkdir -- "$root"
+  for slot in "${slots[@]}"; do cp "$profiles/$slot.prg" "$root/"; done
+  scenario=--writes
+else
+  test -s "${2:?请提供普通地图字段}"
+  test -s "${3:?请提供对照字段}"
+  if cmp -s "$2" "$3"; then exit 2; fi
+  mkdir -- "$root"
+  cp "$2" "$root/map.prg"
+  cp "$3" "$root/control.prg"
+  scenario=${4:-}
+  slots=(still-map moving-map still-control moving-control)
+fi
 extra=()
 prepare=()
 ext=gpx
-case "${4:-}" in
+case "$scenario" in
   "") module=tools.dwell; seconds=84 ;;
   --speed) module=tools.speed_trial; seconds=160; extra=(--memory) ;;
+  --writes) module=tools.pulse_trial; seconds=163; extra=(--ahead --memory) ;;
   --pulse|--counter|--counter-check)
     module=tools.pulse_trial; seconds=163; extra=(--ahead --memory)
     cp "${5:?请提供对应的诊断字段}" "$root/probe.prg"
@@ -24,14 +36,13 @@ case "${4:-}" in
   --meter) module=tools.meter_trial; seconds=144; extra=(--meter --memory) ;;
   --tail) module=tools.tail_trial; seconds=84; extra=(--ahead --memory) ;;
   --repeat) module=tools.repeat_trial; seconds=84; ext=fit; prepare=(--fit) ;;
-  *) echo '第四个参数只支持 --counter-check、--counter、--pulse、--turn、--arrival、--speed、--repeat、--tail、--laps 或 --meter' >&2; exit 2 ;;
+  *) echo '写入试验请在第二个参数使用 --writes。其他试验的第四个参数只支持 --counter-check、--counter、--pulse、--turn、--arrival、--speed、--repeat、--tail、--laps 或 --meter' >&2; exit 2 ;;
 esac
 python -m "$module" "$root" --generate
 prefix=fr255-dwell-$(python -c 'import uuid;print(uuid.uuid4().hex)')-
-slots=(still-map moving-map still-control moving-control)
 if [[ "$module" == tools.meter_trial ]]; then slots=(new old); fi
 if [[ "$module" == tools.lap_clock_trial ]]; then slots=(map control); fi
-if [[ "$module" == tools.pulse_trial ]]; then slots=(map probe control); fi
+if [[ "$module" == tools.pulse_trial && "$scenario" != --writes ]]; then slots=(map probe control); fi
 if [[ "$module" == tools.arrival_trial ]]; then slots=(out end control); fi
 image=$(sed -n 's/^image=//p' tests/simulator.sh)
 cleanup() {
@@ -93,6 +104,11 @@ run_trials() {
     docker cp "$c:$file" "$root/$tag.fit"
   done
 }
+if [[ "$scenario" == --writes ]]; then
+  run_trials pulse-permission pulse-register pulse-session pulse-record
+  python -m tools.write_trial "$root" --screens "$root/screens" --html "$root/report.html" > "$root/report.json"
+  exit 0
+fi
 if [[ "$module" == tools.pulse_trial ]]; then
   run_trials pulse-map pulse-probe pulse-control
   if [[ "$4" == --counter* ]]; then module=tools.counter_trial; fi

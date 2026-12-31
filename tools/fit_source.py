@@ -29,6 +29,24 @@ def has_counter(messages):
                for m in messages)
 
 
+def developer_summary(messages):
+    """只报告附加字段的数量。消息带有开发者字段时，缺值也计入。"""
+    counts = dict(descriptions=0,record=0,record_with_value=0,lap=0,session=0,max_per_record=0)
+    for m in messages:
+        if m.name=='field_description':
+            counts['descriptions'] += 1
+        elif m.name in ('record','lap','session'):
+            n = m.developer_count if hasattr(m,'developer_count') else len(m.developer_fields)
+            if n:
+                counts[m.name] += 1
+                if m.name=='record':
+                    populated = (m.developer_value if hasattr(m,'developer_value')
+                                 else any(f.has_value() for f in m.developer_fields))
+                    counts['record_with_value'] += int(populated)
+                    counts['max_per_record'] = max(counts['max_per_record'],n)
+    return counts
+
+
 class SourceBatch:
     """按表格顺序处理同一块表的活动，返回可公开的非标识字段。"""
     def __init__(self):
@@ -78,8 +96,12 @@ class SourceBatch:
             issues.append('活动时间与前面记录重叠，请排查重复导出或设备时钟')
         self._periods.append((start,end))
         self._previous_start = start
-        return dict(product_ids=products,creator_messages=len(creators),software_versions=versions,
-                    has_serial=bool(serials),issues=issues)
+        result = dict(product_ids=products,creator_messages=len(creators),software_versions=versions,
+                      has_serial=bool(serials),issues=issues)
+        fields = developer_summary(messages)
+        if any(fields.values()):
+            result['developer'] = fields
+        return result
 
 
 if __name__=='__main__':

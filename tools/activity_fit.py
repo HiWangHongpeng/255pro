@@ -99,8 +99,8 @@ def replay_stats(fixes,start,route):
                 max_m=round(max(errors),2),over_30m=sum(e>30 for e in errors))
 
 
-_Sample = namedtuple('_Sample', 'timestamp position_lat position_long distance heart_rate cadence name',
-                     defaults=('record',))
+_Sample = namedtuple('_Sample', 'timestamp position_lat position_long distance heart_rate cadence name developer_count developer_value',
+                     defaults=('record',0,False))
 
 
 def _compact_messages(data):
@@ -114,7 +114,9 @@ def _compact_messages(data):
             continue
         m = row.message
         if m.name=='record':
-            yield _Sample(m.timestamp,m.position_lat,m.position_long,m.distance,m.heart_rate,m.cadence)
+            yield _Sample(m.timestamp,m.position_lat,m.position_long,m.distance,m.heart_rate,m.cadence,
+                          developer_count=len(m.developer_fields),
+                          developer_value=any(f.has_value() for f in m.developer_fields))
         else:
             yield m
     # 流式接口只解码首个 FIT 段。不得静默忽略附加的活动或尾部数据。

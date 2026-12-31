@@ -58,6 +58,12 @@ class Outdoor(unittest.TestCase):
             with self.subTest(key=key):
                 self.assertTrue(review(self.row,{**self.fit,key:value}))
 
+    def test_record_contributions_need_review(self):
+        for record in (0,127):
+            source = dict(self.fit['source'],developer=dict(record=record,session=1))
+            notes = review(self.row,dict(self.fit,source=source))
+            self.assertEqual(any('开发者字段' in note for note in notes),bool(record))
+
     def test_optional_memory_table(self):
         fit = dict(self.fit,timer_segments=[dict(start_s=0,end_s=60),dict(start_s=83,end_s=36023)])
         with tempfile.TemporaryDirectory() as folder, patch('tools.outdoor.inspect',return_value=fit):

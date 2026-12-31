@@ -106,6 +106,8 @@ def review(row, fit):
     else:
         source = fit['source']
         issues.extend(source['issues'])
+        if source.get('developer',{}).get('record'):
+            issues.append('逐条运动记录含开发者字段，请对照两组加载的扩展及记录设置，单独核查写入频率')
         issue = firmware_issue(row['firmware'],source['software_versions'])
         if issue:
             issues.append(issue)
