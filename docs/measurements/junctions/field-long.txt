@@ -1,0 +1,61 @@
+Connect IQ Compiler version: 9.3.0
+field
+BUILD SUCCESSFUL
+------------------------------------------------------------------------------
+Executing test fallbackTest...
+PASS
+------------------------------------------------------------------------------
+Executing test nullTileTest...
+PASS
+------------------------------------------------------------------------------
+Executing test pauseNavigationTest...
+PASS
+------------------------------------------------------------------------------
+Executing test locationTest...
+PASS
+------------------------------------------------------------------------------
+Executing test renderTest...
+PASS
+------------------------------------------------------------------------------
+Executing test replayTest...
+pass=0 used=103504 loads=165
+pass=1 used=103504 loads=317
+pass=2 used=103504 loads=469
+maxProgressError=0.677734 uncertain=3
+peakTiles=27 swapMaxMs=131 p95Ms=13
+frames=1998 moves=1995 maxUsed=110064 minFree=8274504 total=8384568
+PASS
+------------------------------------------------------------------------------
+Executing test navigationTest...
+PASS
+------------------------------------------------------------------------------
+Executing test climbTest...
+climbs=0 ascent=111
+PASS
+------------------------------------------------------------------------------
+Executing test staleFixTest...
+PASS
+------------------------------------------------------------------------------
+Executing test coverageTest...
+PASS
+------------------------------------------------------------------------------
+Executing test branchHistoryTest...
+PASS
+
+==============================================================================
+RESULTS
+Test:                               Status:
+fallbackTest                        PASS
+nullTileTest                        PASS
+pauseNavigationTest                 PASS
+locationTest                        PASS
+renderTest                          PASS
+replayTest                          PASS
+navigationTest                      PASS
+climbTest                           PASS
+staleFixTest                        PASS
+coverageTest                        PASS
+branchHistoryTest                   PASS
+Ran 11 tests
+
+PASSED (passed=11, failed=0, errors=0)

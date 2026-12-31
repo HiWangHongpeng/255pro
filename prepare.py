@@ -185,7 +185,7 @@ def write_package(dest,gpx,corridor,build,route,bounds,files,osm,z,area,target,f
     generated = work/'build'
     retained = export(params,tiles,route,dem,generated)
     navigation = verify_navigation(generated,params,route,len(retained))
-    coverage = check_route(generated,route,corridor,dem=dem)
+    coverage = check_route(generated,route,corridor,dem=dem,osm=osm)
     report = dict(device="fr255",coverage=coverage,dem_missing=0,navigation=navigation,
                   sources=dict(osm='https://overpass-api.de/api/interpreter',
                                dem='https://s3.amazonaws.com/elevation-tiles-prod/skadi/'),

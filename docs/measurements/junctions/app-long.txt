@@ -1,0 +1,57 @@
+Connect IQ Compiler version: 9.3.0
+app
+BUILD SUCCESSFUL
+------------------------------------------------------------------------------
+Executing test nullTileTest...
+PASS
+------------------------------------------------------------------------------
+Executing test browseTest...
+PASS
+------------------------------------------------------------------------------
+Executing test locationTest...
+PASS
+------------------------------------------------------------------------------
+Executing test renderTest...
+PASS
+------------------------------------------------------------------------------
+Executing test replayTest...
+pass=0 used=103720 loads=174
+pass=1 used=103720 loads=348
+pass=2 used=103720 loads=522
+maxProgressError=0.677734 uncertain=0
+peakTiles=27 swapMaxMs=107 p95Ms=26
+frames=1998 moves=1995 maxUsed=110280 minFree=8273648 total=8383928
+PASS
+------------------------------------------------------------------------------
+Executing test navigationTest...
+PASS
+------------------------------------------------------------------------------
+Executing test climbTest...
+climbs=0 ascent=111
+PASS
+------------------------------------------------------------------------------
+Executing test staleFixTest...
+PASS
+------------------------------------------------------------------------------
+Executing test coverageTest...
+PASS
+------------------------------------------------------------------------------
+Executing test branchHistoryTest...
+PASS
+
+==============================================================================
+RESULTS
+Test:                               Status:
+nullTileTest                        PASS
+browseTest                          PASS
+locationTest                        PASS
+renderTest                          PASS
+replayTest                          PASS
+navigationTest                      PASS
+climbTest                           PASS
+staleFixTest                        PASS
+coverageTest                        PASS
+branchHistoryTest                   PASS
+Ran 10 tests
+
+PASSED (passed=10, failed=0, errors=0)

@@ -25,19 +25,33 @@ def tracks(path):
 def roads(path):
     root = ET.parse(path)
     nodes = {n.get('id'): point(n) for n in root.findall('node')}
-    for way in root.findall('way'):
+    # 共享节点在各条道路中都必须是简化线段的端点。按 OSM 编号拆分，
+    # 不因桥下道路与桥面恰好重合而新建连接。同一条路内的自交也保留。
+    ways = root.findall("way/tag[@k='highway']/..")
+    seen, shared = set(), set()
+    for way in ways:
+        for ref in way.findall('nd'):
+            key = ref.get('ref')
+            if key in seen:
+                shared.add(key)
+            seen.add(key)
+    for way in ways:
         tag = way.find("tag[@k='highway']")
-        if tag is None:
-            continue
         kind = 2 if tag.get('v') in ('path', 'footway', 'steps', 'bridleway') else 1
         line = []
-        for ref in way.findall('nd'):
-            p = nodes.get(ref.get('ref'))
+        refs = [ref.get('ref') for ref in way.findall('nd')]
+        for i,key in enumerate(refs):
+            p = nodes.get(key)
             if p is None:
                 yield kind, line
                 line = []
             else:
                 line.append(p)
+                # 保留相邻的第一段，避免两条绕行支路被简化成相同直线。
+                if len(line)>1 and i+1<len(refs) and (
+                        key in shared or refs[i-1] in shared or refs[i+1] in shared):
+                    yield kind, line
+                    line = [p]
         yield kind, line
 
 

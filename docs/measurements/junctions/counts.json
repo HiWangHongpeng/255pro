@@ -1,0 +1,86 @@
+{
+  "hk": {
+    "osm": "708511a8b5a24e4187e99930d332a676e5bce4dd197c39fcd17d65d65f976f51",
+    "route": "a668f55a2fa09d29874fcf240446669654ebf19829b794fc550fa29d4c2158b1",
+    "old": {
+      "tiles": 612,
+      "segments": 12762,
+      "max_tile": 99,
+      "checks": {
+        "interior": 594,
+        "eligible": 491,
+        "joined": 200,
+        "first_segments": 1635,
+        "missing_segments": 1227
+      }
+    },
+    "new": {
+      "tiles": 612,
+      "segments": 13946,
+      "max_tile": 157,
+      "checks": {
+        "interior": 594,
+        "eligible": 491,
+        "joined": 491,
+        "first_segments": 1635,
+        "missing_segments": 0
+      }
+    }
+  },
+  "long": {
+    "osm": "446fe9963ba2105dd78c270ac2daec6d062cbeba661b29014782f3ee8e1edbdb",
+    "route": "65bb30fb2b122db59bcf8ebb218db71fed1cf7a6605a97c0871afcbfd218df68",
+    "old": {
+      "tiles": 80,
+      "segments": 5279,
+      "max_tile": 178,
+      "checks": {
+        "interior": 2746,
+        "eligible": 2339,
+        "joined": 688,
+        "first_segments": 6340,
+        "missing_segments": 5268
+      }
+    },
+    "new": {
+      "tiles": 80,
+      "segments": 9518,
+      "max_tile": 315,
+      "checks": {
+        "interior": 2746,
+        "eligible": 2339,
+        "joined": 2336,
+        "first_segments": 6340,
+        "missing_segments": 0
+      }
+    }
+  },
+  "auto": {
+    "osm": "87953afc142f3451d459b76fe53697d110b900068a05a6042be6d1a365d03ab5",
+    "route": "a668f55a2fa09d29874fcf240446669654ebf19829b794fc550fa29d4c2158b1",
+    "old": {
+      "tiles": 612,
+      "segments": 12754,
+      "max_tile": 99,
+      "checks": {
+        "interior": 594,
+        "eligible": 491,
+        "joined": 200,
+        "first_segments": 1635,
+        "missing_segments": 1227
+      }
+    },
+    "new": {
+      "tiles": 612,
+      "segments": 13938,
+      "max_tile": 157,
+      "checks": {
+        "interior": 594,
+        "eligible": 491,
+        "joined": 491,
+        "first_segments": 1635,
+        "missing_segments": 0
+      }
+    }
+  }
+}

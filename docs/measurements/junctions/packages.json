@@ -1,0 +1,83 @@
+{
+  "old": {
+    "archive": "149c4ea029557be818590e9c044289136e752c07b1bea5792920f3233123a2f8",
+    "inputs": {
+      "N22E114.hgt.gz": "18fb0d6bbe88c5032b36b197e9db9b3e933936b818fb666ec551b9be7e1c010e",
+      "8d3df3f4ac6d30d15259.osm": "87953afc142f3451d459b76fe53697d110b900068a05a6042be6d1a365d03ab5"
+    },
+    "coverage": {
+      "verified_tiles": 612,
+      "verified_segments": 12754,
+      "probes": 15488,
+      "route_vertices": 1324,
+      "route_pixels": 36159,
+      "label_dem_delta": {
+        "p95_m": 2.03,
+        "max_m": 4.21
+      }
+    },
+    "segments": 12754,
+    "programs": {
+      "field.prg": {
+        "bytes": 658684,
+        "sha256": "c09a3bbf4803cdef7dff49b7938f348b9761a6f99efbeac1b555bef19ac04e2d"
+      },
+      "app.prg": {
+        "bytes": 660524,
+        "sha256": "c055e23eeb04e7272c86675051c784c317a002514c351fb1751a3d1fd340399a"
+      }
+    },
+    "layers": {
+      "contour": 6124,
+      "road": 834,
+      "trail": 4471,
+      "route": 1325
+    },
+    "gpx": "a668f55a2fa09d29874fcf240446669654ebf19829b794fc550fa29d4c2158b1",
+    "tiles": 612
+  },
+  "new": {
+    "archive": "211fd74c5e5dc747cb7e0875cf18ad80fc7c2298ca532afe4d9e67f0658991ea",
+    "inputs": {
+      "N22E114.hgt.gz": "18fb0d6bbe88c5032b36b197e9db9b3e933936b818fb666ec551b9be7e1c010e",
+      "8d3df3f4ac6d30d15259.osm": "87953afc142f3451d459b76fe53697d110b900068a05a6042be6d1a365d03ab5"
+    },
+    "coverage": {
+      "verified_tiles": 612,
+      "verified_segments": 13938,
+      "probes": 15488,
+      "route_vertices": 1324,
+      "route_pixels": 36159,
+      "label_dem_delta": {
+        "p95_m": 2.03,
+        "max_m": 4.21
+      },
+      "junctions": {
+        "interior": 594,
+        "eligible": 491,
+        "joined": 491,
+        "first_segments": 1635,
+        "missing_segments": 0
+      }
+    },
+    "segments": 13938,
+    "programs": {
+      "field.prg": {
+        "bytes": 664684,
+        "sha256": "575c7201bc1664cf0cef246e621cae7d98203522f10936b5e6d7999ce03b1dad"
+      },
+      "app.prg": {
+        "bytes": 666524,
+        "sha256": "14800418419d065c294596f8e86c0d04ddbe28ce2168d6432614bc54aaed9110"
+      }
+    },
+    "layers": {
+      "contour": 6124,
+      "road": 1129,
+      "trail": 5360,
+      "route": 1325
+    },
+    "gpx": "a668f55a2fa09d29874fcf240446669654ebf19829b794fc550fa29d4c2158b1",
+    "tiles": 612
+  }
+}

@@ -140,6 +140,14 @@ class PreparationTests(unittest.TestCase):
                 original = folder/'FR255-Pro.zip'
                 checked = verify_archive(original,route)
                 self.assertEqual(checked['format_version'],2)
+                from bundle import verify_map
+                junctions = checked['coverage'].pop('junctions')
+                verify_map(checked)  # 旧版没有路口检查表的包仍可读
+                for field,value in [('joined',1),('missing_segments',1),('first_segments',-1)]:
+                    checked['coverage']['junctions'] = {**junctions,field:value}
+                    with self.assertRaisesRegex(ValueError,'岔路核查'):
+                        verify_map(checked)
+                checked['coverage']['junctions'] = junctions
                 self.assertEqual(checked['coverage']['verified_tiles'],checked['tiles'])
                 self.assertEqual(checked['coverage']['verified_segments'],checked['segments'])
                 route.write_text(route.read_text()+'\n')

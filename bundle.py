@@ -72,6 +72,12 @@ def summary(report):
              f"{report['distance_m']/1000:.2f} 公里  ·  两侧各 {report['corridor_m']} 米",
              f"{report['tiles']} 个分块  ·  {len(height['climbs'])} 段爬坡  ·  {up}",
              f"已检查 {report['coverage']['probes']:,} 个位置，等高距 40 米，未发现 DEM 缺测。"]
+    junctions = report['coverage'].get('junctions')
+    if junctions:
+        lines.append(f"已核对 {junctions['interior']:,} 个路口附近的 {junctions['first_segments']:,} 段道路和山径。")
+        merged = junctions['eligible']-junctions['joined']
+        if merged:
+            lines.append(f"有 {merged} 个路口在分块取整后不足三个相邻端点，请结合现场路标判断。")
     nav = report.get('navigation')
     if nav and nav['retained_points']<report['points']:
         lines.append(f"导航索引从 {report['points']:,} 点压缩至 {nav['retained_points']:,} 点，已按原始里程逐点核对。")
@@ -154,6 +160,13 @@ def verify_map(report):
             or report['points']<2 or not 0<report['distance_m']<float('inf')
             or any(coverage[k]<=0 for k in ('probes','route_vertices','route_pixels'))):
         raise ValueError('图层、覆盖范围或分块清单不一致')
+    if 'junctions' in coverage:
+        j = coverage['junctions']
+        if (not isinstance(j,dict) or any(type(j.get(k)) is not int for k in
+                ('interior','eligible','joined','first_segments','missing_segments'))
+                or not 0<=j['joined']<=j['eligible']<=j['interior']
+                or j['missing_segments']!=0 or not 0<=j['first_segments']<=layers['road']+layers['trail']):
+            raise ValueError('岔路核查报告不一致')
 
 
 def verify_copy(report,program):

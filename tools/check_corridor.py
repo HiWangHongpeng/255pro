@@ -12,7 +12,7 @@ def verify(build, sample='long'):
     minimum = {'long':10000, 'hk':50000}[sample]
     gpx = ET.parse(build/sample/'route.gpx')
     route = [(float(p.get('lon')),float(p.get('lat'))) for p in gpx.findall('.//{*}trkpt')]
-    return check_route(build,route,250,minimum,build/sample/'map.npz')
+    return check_route(build,route,250,minimum,build/sample/'map.npz',build/sample/'highways.osm')
 
 
 def label_stats(coords,labels,dem):
@@ -79,7 +79,7 @@ def verify_resources(build,rows):
     return tiles
 
 
-def check_route(build,route,corridor,minimum=0,dem=None):
+def check_route(build,route,corridor,minimum=0,dem=None,osm=None):
     # 像素宽度固定为 4 米。验证独立于生成器的检查点及图块索引。
     pad = corridor/4 + min(.5,corridor*.01/4)
     source = (build/'generated/Offline.mc').read_text()
@@ -169,9 +169,16 @@ def check_route(build,route,corridor,minimum=0,dem=None):
             or (minimum and set(layers)!={0,1,2,3}) or distance < minimum):
         raise ValueError('路线连通性、距离或图层不合格')
     delta = label_stats(coords,labels,dem) if dem else None
+    extra = {}
+    if osm is not None:
+        from tools.check_junctions import verify as verify_junctions
+        params = tuple(coords[key] for key in ('LON','LAT','SX','SY'))
+        extra['junctions'] = verify_junctions(osm,params,tiles)
     if not minimum:
         return dict(verified_tiles=len(tiles),verified_segments=sum(layers.values()),
-                    probes=checks,route_vertices=len(graph),route_pixels=len(pixels),label_dem_delta=delta)
+                    probes=checks,route_vertices=len(graph),route_pixels=len(pixels),label_dem_delta=delta,**extra)
+    if extra:
+        print('岔路核查',extra['junctions'])
     print('标注锚点与制图 DEM 的高差',delta)
     print(f'{distance:.1f} m，{checks} 个走廊断面，{len(graph)} 个连通顶点，{len(pixels)} 个连通像素，{len(tiles)} 块，{len(labels)} 处高程标注，分层线段 {layers}')
 
