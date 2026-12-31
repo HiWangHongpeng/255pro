@@ -574,6 +574,68 @@ def separation(a,b):
     return None
 
 
+def position_steps(active, windows, laps):
+    """筛查短时间内的大位移，不据此修正位置或认定失锁。时间仅相对启动。"""
+    from bisect import bisect_left
+
+    origin = windows[0][0]
+    stops = [end for _,end in windows]
+    def same_window(a,b):
+        i = bisect_left(stops,a)
+        return i<len(windows) and windows[i][0]<=a<=b<=stops[i]
+
+    # 以 6 米/秒作为越野参考速度，另留 15 米定位余量。分圈同秒也留一秒。
+    speed, margin = 6, 15
+    def limit(dt):
+        return margin+speed*max(1,dt)
+
+    # 同秒多条有效定位无法判定先后，不能越过冲突点连接前后位置。
+    fixes = [(i,m) for i,m in enumerate(active)
+             if m.position_lat is not None and m.position_long is not None]
+    counts = Counter(m.timestamp for _,m in fixes)
+    checked = 0
+    jumps = []
+    for (i,a),(j,b) in zip(fixes,fixes[1:]):
+        t,u = a.timestamp,b.timestamp
+        dt = (u-t)/1000
+        if not 0<dt<=5 or counts[t]!=1 or counts[u]!=1 or not same_window(t,u):
+            continue
+        checked += 1
+        d = distance_m((a.position_lat,a.position_long),(b.position_lat,b.position_long))
+        if d>limit(dt):
+            # 和长间隔使用相同的累计里程检查。同秒另有无位置记录时不选取里程。
+            left = i-1 if i and active[i-1].timestamp==t else i
+            right = j+2 if j+1<len(active) and active[j+1].timestamp==u else j+1
+            jumps.append(dict(start_s=(t-origin)/1000,end_s=(u-origin)/1000,
+                              limit_m=limit(dt),**gap_distances(active[left:right],t,u)))
+
+    splits = []
+    for n,(a,b) in enumerate(zip(laps,laps[1:]),1):
+        t,u = a.timestamp,b.start_time
+        end = end_point(a)
+        lat,lon = b.start_position_lat,b.start_position_long
+        start = None
+        if lat is not None and lon is not None:
+            if not (-90<=lat<=90 and -180<=lon<=180):
+                raise ValueError('FIT 分圈起点坐标越界')
+            start = (lat,lon)
+        row = dict(lap=n,trigger=a.lap_trigger,end_s=None if t is None else (t-origin)/1000,
+                   next_start_s=None if u is None else (u-origin)/1000,
+                   displacement_m=separation(end,start))
+        if t is None or u is None or not 0<=u-t<=1000:
+            row['status'] = 'time'
+        elif not same_window(t,u):
+            row['status'] = 'pause'
+        elif end is None or start is None:
+            row['status'] = 'missing'
+        else:
+            row['limit_m'] = limit((u-t)/1000)
+            row['status'] = 'jump' if distance_m(end,start)>row['limit_m'] else 'within'
+        splits.append(row)
+    return dict(reference_mps=speed,margin_m=margin,checked_pairs=checked,
+                duplicate_fix_seconds=sum(v>1 for v in counts.values()),jumps=jumps,splits=splits)
+
+
 def lap_positions(laps,session):
     """只比较 FIT 内部坐标。保留所有完全相同的圈次，不按最近距离猜测。"""
     target = end_point(session)
@@ -665,6 +727,7 @@ def inspect(path,markers=None,replay=None,prefix=None,after=None,*,source_batch=
         capture(active,windows)
     result['timer_segments'] = timer_segments(active,windows)
     result['position_gaps'] = position_gaps(active,windows)
+    result['position_steps'] = position_steps(active,windows,lap_records)
     result['repeated_positions'] = repeated_positions(active,windows)
     result['gap_context'] = gap_context(result['position_gaps'],windows,times,losses)
     result['distance_m'] = session.total_distance

@@ -10,7 +10,7 @@ from tools.outdoor import audit
 from tools.power import COLUMNS
 
 
-def generate(folder,*,gaps=False,repeats=False):
+def generate(folder,*,gaps=False,repeats=False,jumps=False):
     from garmin_fit_sdk import Encoder, Profile
 
     encoder = Encoder()
@@ -27,6 +27,7 @@ def generate(folder,*,gaps=False,repeats=False):
     send('FILE_ID',manufacturer='development',product=0,time_created=start,type='activity')
     event(0,0)
     end_lon = 50000/111320
+    lateral = round(35/111320*(2**31/180))
     last = 0
     for i in range(total+1):
         t = i+10*(i>pause)
@@ -37,6 +38,8 @@ def generate(folder,*,gaps=False,repeats=False):
             record = dict(timestamp=start+t,position_lat=0,
                           position_long=round(end_lon*pos/total*(2**31/180)),
                           distance=50000*i/total,heart_rate=110+i%40,cadence=80+i%7)
+            if jumps and i==18001:
+                record['position_lat'] = lateral
             if gaps and (i<7 or abs(i-pause)<4 or i>total-6):
                 del record['position_lat'],record['position_long']
             send('RECORD',**record)
@@ -51,7 +54,13 @@ def generate(folder,*,gaps=False,repeats=False):
             trigger = 7 if i==total else (0 if i==18000 else 2)
             if trigger!=7:
                 operations.append(('manual' if trigger==0 else 'distance',t))
-            send('LAP',timestamp=start+t,start_time=start+last,message_index=i//720-1,
+            coords = {}
+            if jumps:
+                # 第 25 圈手动分圈后，下一圈起点和首条定位向北偏移 35 米。
+                coords = dict(start_position_lat=lateral if i==18720 else 0,
+                              start_position_long=round(end_lon*(i-720)/total*(2**31/180)),
+                              end_position_lat=0,end_position_long=round(end_lon*i/total*(2**31/180)))
+            send('LAP',**coords,timestamp=start+t,start_time=start+last,message_index=i//720-1,
                  lap_trigger=trigger,total_elapsed_time=t-last,total_timer_time=720,
                  total_distance=1000,event=9,event_type=1)
             last = t
@@ -67,10 +76,10 @@ def generate(folder,*,gaps=False,repeats=False):
     return path
 
 
-def run(*,gaps=False,repeats=False):
+def run(*,gaps=False,repeats=False,jumps=False):
     with TemporaryDirectory() as tmp:
         folder = Path(tmp)
-        path = generate(folder,gaps=gaps,repeats=repeats)
+        path = generate(folder,gaps=gaps,repeats=repeats,jumps=jumps)
         decoded = check(path)
         # 耗电字段仅填占位值，不将电量结果列入报告。
         row = dict(zip(COLUMNS,map(str,['synthetic','fixture','fixture','test','line','long',
@@ -118,7 +127,7 @@ def run(*,gaps=False,repeats=False):
         # 该文件由开发编码器生成，不应作为真机来源通过。
         source = fit['source']
         if (not source['issues'] or source['has_serial'] or source['creator_messages'] or
-                (not gaps and not repeats and result['review']!=source['issues']) or len(fit['action_check']['matched'])!=52):
+                (not gaps and not repeats and not jumps and result['review']!=source['issues']) or len(fit['action_check']['matched'])!=52):
             raise ValueError(f'合成活动核查异常 {result["review"]}')
         report = dict(source='synthetic',source_check=source,decoded=decoded,
                       activity={k:fit[k] for k in counts},recording_seconds=seconds,
@@ -130,6 +139,16 @@ def run(*,gaps=False,repeats=False):
             raise ValueError('逐秒重复位置与预设不符')
         if repeats:
             report.update(repeated_positions=fit['repeated_positions'])
+        if jumps:
+            steps = fit['position_steps']
+            if ([(r['start_s'],r['end_s']) for r in steps['jumps'] if 34<r['displacement_m']<36]
+                    !=[(18010,18011),(18011,18012)] or
+                    [r['lap'] for r in steps['splits'] if r['status']=='jump']!=[25] or
+                    sum(r['status']=='within' for r in steps['splits'])!=48 or
+                    not all(any(word in msg for msg in result['review'])
+                            for word in ('相邻定位','下一圈起点'))):
+                raise ValueError('短间隔位移或分圈位置与注入条件不符')
+            report['position_steps'] = steps
         if gaps:
             verify_gaps(fit,result['review'])
             report.update(gap_context=fit['gap_context'],position_gaps=fit['position_gaps'])
@@ -155,5 +174,6 @@ if __name__=='__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--gaps',action='store_true',help='注入四段已知缺测并复核')
     parser.add_argument('--repeats',action='store_true',help='第九小时后重复同一坐标 18 秒并核对')
+    parser.add_argument('--jumps',action='store_true',help='手动分圈后短时横移 35 米，核对相邻记录和分圈坐标')
     args = parser.parse_args()
-    print(json.dumps(run(gaps=args.gaps,repeats=args.repeats),indent=2,ensure_ascii=False))
+    print(json.dumps(run(gaps=args.gaps,repeats=args.repeats,jumps=args.jumps),indent=2,ensure_ascii=False))

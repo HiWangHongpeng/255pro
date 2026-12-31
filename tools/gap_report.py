@@ -16,6 +16,7 @@ REASONS = {
     'near_static':'间隔两端过近', 'ambiguous_inside':'区间内位置重复',
     'missing_inside':'无法确认经过间隔两端', 'continuous':'未见超过 5 秒的间隔',
     'nearby_gap':'附近也有超过 5 秒的间隔',
+    'jump':'相邻定位或分圈衔接出现短时间大位移',
     'repeat':'逐秒坐标相同超过 5 秒且里程增加',
 }
 

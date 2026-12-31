@@ -148,6 +148,11 @@ def review(row, fit):
             issues.append('部分整秒有运动记录但没有位置，请核实卫星定位状态')
     if any((r['recorded_delta_m'] or 0)>0 for r in fit.get('repeated_positions',())):
         issues.append('连续超过 5 秒逐秒坐标相同且里程增加，请核对停留、定位及里程来源')
+    steps = fit.get('position_steps',{})
+    if steps.get('jumps'):
+        issues.append('短间隔内相邻定位位移较大，请核对实地速度和定位漂移')
+    if any(s['status']=='jump' for s in steps.get('splits',())):
+        issues.append('分圈终点与下一圈起点相距较远，请核对分圈附近的原始位置')
     if fit['over_5s']:
         issues.append('有超过 5 秒的位置间隙，请结合失锁记录和对照活动核查')
     if not fit['hr_samples']:
@@ -281,6 +286,7 @@ def audit(rows,folder,observations=None):
             raise TimerSequenceError(f'{name} {error}。可用 python -m tools.fit_crosscheck '
                                      f'--timer-events 复核该活动的原始事件') from error
         if name in tracks:
+            tracks[name].mark_steps(fit.get('position_steps',{}))
             tracks[name].repeats = [(r['start_s'], r['end_s'])
                                     for r in fit.get('repeated_positions',())
                                     if (r['recorded_delta_m'] or 0)>0]

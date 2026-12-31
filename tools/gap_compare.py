@@ -28,6 +28,7 @@ class Track:
     def __init__(self, losses=()):
         self.losses = tuple(losses)
         self.repeats = ()
+        self.jumps = ()
         self.points = []
         self.times = []
         self.windows = []
@@ -47,6 +48,12 @@ class Track:
             self.grid[cell(point)].append(i)
             self.times.append(t)
             self.points.append(point)
+
+    def mark_steps(self, steps):
+        # 任一侧的参照范围触及大位移就不把它用作位置连续的依据。
+        self.jumps = [(r['start_s'],r['end_s']) for r in steps.get('jumps',())]
+        self.jumps.extend((r['end_s'],r['next_start_s']) for r in steps.get('splits',())
+                          if r['status']=='jump')
 
     def visit(self, point):
         """同一地点必须只经过一次。回头、反复穿过半径边界或久停时不作推断。"""
@@ -77,6 +84,8 @@ class Track:
             return 'loss'
         if any(lo <= b and hi >= a for lo,hi in self.repeats):
             return 'repeat'
+        if any(lo <= b and hi >= a for lo,hi in self.jumps):
+            return 'jump'
         return None
 
     def bracket(self, left, right):

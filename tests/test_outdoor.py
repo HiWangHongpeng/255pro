@@ -185,6 +185,12 @@ class Outdoor(unittest.TestCase):
         del self.fit['source']
         self.assertTrue(review(self.row,self.fit))
 
+    def test_review_position_steps(self):
+        self.fit['position_steps'] = dict(jumps=[],splits=[dict(status='missing')])
+        self.assertFalse(review(self.row,self.fit))
+        self.fit['position_steps'] = dict(jumps=[{}],splits=[dict(status='jump')])
+        self.assertEqual(len(review(self.row,self.fit)),2)
+
     def test_review_recording_seconds(self):
         seconds = dict(missing_record_s=0,recorded_without_position_s=0)
         self.fit['recording_seconds'] = seconds

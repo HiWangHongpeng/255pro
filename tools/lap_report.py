@@ -84,6 +84,36 @@ def tail_detail(fit):
             f'<p>{message}里程差不代表缺失的轨迹长度。未标失锁的时段也可能没有信号。</p></details>')
 
 
+def step_detail(fit):
+    data = fit.get('position_steps')
+    if not data:
+        return ''
+    jumps,splits = data['jumps'],data['splits']
+    checked = sum(r['status'] in ('jump','within') for r in splits)
+    flagged = sum(r['status']=='jump' for r in splits)
+    items = []
+    for r in jumps:
+        delta = r.get('recorded_delta_m')
+        text = '累计里程差无法核对' if delta is None else f'累计里程增加 {delta:.2f} 米'
+        items.append(f'<li>第 {r["start_s"]:g}–{r["end_s"]:g} 秒 · 位移 {r["displacement_m"]:.2f} 米'
+                     f'，筛查线 {r["limit_m"]:g} 米，{text}</li>')
+    statuses = dict(time='时间不连续或缺失',pause='跨暂停或在计时段外',missing='坐标缺失',
+                    jump='位移较大',within='未超筛查线')
+    for r in splits:
+        kind = {0:'手动',2:'距离自动'}.get(r['trigger'],'其他')
+        at = '' if r['end_s'] is None else f' · 第 {r["end_s"]:g} 秒'
+        limit = '' if 'limit_m' not in r else f'，筛查线 {r["limit_m"]:g} 米'
+        items.append(f'<li>第 {r["lap"]} 圈 → 下一圈（{kind}）{at} · {meters(r["displacement_m"])}'
+                     f'{limit} · {statuses[r["status"]]}</li>')
+    count = len(jumps)+flagged
+    return (f'<details{" open" if count else ""}><summary>短时大位移 · 定位 {len(jumps)} 处'
+            f'，分圈 {flagged} 处</summary><p>检查相邻定位 {data["checked_pairs"]} 对，'
+            f'分圈衔接 {checked}/{len(splits)} 处。同秒多定位 {data["duplicate_fix_seconds"]} 秒。</p>'
+            f'<ol>{"".join(items)}</ol><small>同一计时段内，相邻定位间隔 1–5 秒，分圈衔接 0–1 秒。'
+            f'筛查线按每秒 {data["reference_mps"]} 米加 {data["margin_m"]} 米余量，同秒按一秒算。'
+            '仅供复核，不能据此判定漂移、补轨迹或认定记录完整。</small></details>')
+
+
 def detail(name, fit):
     data = fit['lap_positions']
     finish = fit['finish']
@@ -107,6 +137,7 @@ def detail(name, fit):
         parts.extend(f'<p class="alert">{escape(x)}</p>' for x in marker_issues(fit))
     if not fit['lap_check']['ordered'] or not fit['lap_check']['count_ok']:
         parts.append('<p class="alert">请核对分圈数量和顺序，以下序号只表示文件中的排列。</p>')
+    parts.append(step_detail(fit))
     parts.append('<details><summary>各圈终点到活动摘要终点</summary><ol>')
     matched = set(matches)
     for n,dist in enumerate(data['session_distances_m'],1):

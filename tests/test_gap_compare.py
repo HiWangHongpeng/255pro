@@ -72,6 +72,17 @@ class MatchGaps(TestCase):
         stopped = track([record(t,40) for t in range(141)])
         self.assertEqual(compare_span(stopped,self.anchors)['status'],'ambiguous')
 
+    def test_jump_in_bracket(self):
+        baseline = line()
+        baseline.mark_steps(dict(jumps=[dict(start_s=58,end_s=59)]))
+        self.assertEqual(compare_span(baseline,self.anchors),dict(status='jump'))
+        baseline.mark_steps(dict(splits=[dict(end_s=63,next_start_s=63,status='jump')]))
+        self.assertEqual(compare_span(baseline,self.anchors),dict(status='jump'))
+        baseline.mark_steps(dict(jumps=[dict(start_s=10,end_s=11)],splits=[dict(status='missing')]))
+        self.assertEqual(compare_span(baseline,self.anchors)['status'],'continuous')
+        self.target.jumps = [(59,60)]
+        self.assertEqual(anchors(self.target,GAP)[1],'jump')
+
     def test_repeated_positions_in_bracket(self):
         baseline = line()
         baseline.repeats = [(50,58)]

@@ -1,0 +1,594 @@
+{
+  "source": "synthetic",
+  "source_check": {
+    "product_ids": [
+      0
+    ],
+    "creator_messages": 0,
+    "software_versions": [],
+    "has_serial": false,
+    "issues": [
+      "缺少记录设备信息，无法核对手表来源",
+      "文件或记录设备未一致标明 Garmin 普通版 FR255",
+      "缺少有效设备序列号，无法确认同一块手表",
+      "记录设备软件版本缺失或存在冲突"
+    ]
+  },
+  "decoded": {
+    "sha256": "1d6c639e936f2fb1cc68696db9fec2005e3d1502c0afae38985fac34945b51dc",
+    "records": 36001,
+    "laps": 50,
+    "timer_events": 4,
+    "pauses": 1,
+    "timing_agrees": true,
+    "issues": [],
+    "actions": {
+      "pause": [
+        15000.0
+      ],
+      "resume": [
+        15010.0
+      ],
+      "manual": [
+        18010.0
+      ],
+      "distance": [
+        720.0,
+        1440.0,
+        2160.0,
+        2880.0,
+        3600.0,
+        4320.0,
+        5040.0,
+        5760.0,
+        6480.0,
+        7200.0,
+        7920.0,
+        8640.0,
+        9360.0,
+        10080.0,
+        10800.0,
+        11520.0,
+        12240.0,
+        12960.0,
+        13680.0,
+        14400.0,
+        15130.0,
+        15850.0,
+        16570.0,
+        17290.0,
+        18730.0,
+        19450.0,
+        20170.0,
+        20890.0,
+        21610.0,
+        22330.0,
+        23050.0,
+        23770.0,
+        24490.0,
+        25210.0,
+        25930.0,
+        26650.0,
+        27370.0,
+        28090.0,
+        28810.0,
+        29530.0,
+        30250.0,
+        30970.0,
+        31690.0,
+        32410.0,
+        33130.0,
+        33850.0,
+        34570.0,
+        35290.0
+      ],
+      "stop": [
+        36010.0
+      ]
+    },
+    "heart_rate": {
+      "present": 36001,
+      "positive": 36001
+    },
+    "cadence": {
+      "present": 36001,
+      "positive": 36001
+    }
+  },
+  "activity": {
+    "timer_gps": 36001,
+    "hr_samples": 36001,
+    "manual_laps": 1,
+    "distance_laps": 48,
+    "pauses": 1,
+    "elapsed_s": 36010.0,
+    "timer_s": 36000.0,
+    "distance_m": 50000.0,
+    "over_5s": 0,
+    "max_gap_s": 1.0
+  },
+  "recording_seconds": {
+    "interior_s": 35998,
+    "recorded_s": 35998,
+    "missing_record_s": 0,
+    "recorded_without_position_s": 0,
+    "recorded_without_hr_s": 0,
+    "duplicate_records": 0,
+    "boundary_records": 3,
+    "outside_records": 0
+  },
+  "matched_actions": 52,
+  "review": [
+    "缺少记录设备信息，无法核对手表来源",
+    "文件或记录设备未一致标明 Garmin 普通版 FR255",
+    "缺少有效设备序列号，无法确认同一块手表",
+    "记录设备软件版本缺失或存在冲突",
+    "短间隔内相邻定位位移较大，请核对实地速度和定位漂移",
+    "分圈终点与下一圈起点相距较远，请核对分圈附近的原始位置"
+  ],
+  "position_steps": {
+    "reference_mps": 6,
+    "margin_m": 15,
+    "checked_pairs": 35999,
+    "duplicate_fix_seconds": 0,
+    "jumps": [
+      {
+        "start_s": 18010.0,
+        "end_s": 18011.0,
+        "limit_m": 21,
+        "displacement_m": 34.99,
+        "recorded_delta_m": 1.39
+      },
+      {
+        "start_s": 18011.0,
+        "end_s": 18012.0,
+        "limit_m": 21,
+        "displacement_m": 34.99,
+        "recorded_delta_m": 1.39
+      }
+    ],
+    "splits": [
+      {
+        "lap": 1,
+        "trigger": 2,
+        "end_s": 720.0,
+        "next_start_s": 720.0,
+        "displacement_m": 0.0,
+        "limit_m": 21,
+        "status": "within"
+      },
+      {
+        "lap": 2,
+        "trigger": 2,
+        "end_s": 1440.0,
+        "next_start_s": 1440.0,
+        "displacement_m": 0.0,
+        "limit_m": 21,
+        "status": "within"
+      },
+      {
+        "lap": 3,
+        "trigger": 2,
+        "end_s": 2160.0,
+        "next_start_s": 2160.0,
+        "displacement_m": 0.0,
+        "limit_m": 21,
+        "status": "within"
+      },
+      {
+        "lap": 4,
+        "trigger": 2,
+        "end_s": 2880.0,
+        "next_start_s": 2880.0,
+        "displacement_m": 0.0,
+        "limit_m": 21,
+        "status": "within"
+      },
+      {
+        "lap": 5,
+        "trigger": 2,
+        "end_s": 3600.0,
+        "next_start_s": 3600.0,
+        "displacement_m": 0.0,
+        "limit_m": 21,
+        "status": "within"
+      },
+      {
+        "lap": 6,
+        "trigger": 2,
+        "end_s": 4320.0,
+        "next_start_s": 4320.0,
+        "displacement_m": 0.0,
+        "limit_m": 21,
+        "status": "within"
+      },
+      {
+        "lap": 7,
+        "trigger": 2,
+        "end_s": 5040.0,
+        "next_start_s": 5040.0,
+        "displacement_m": 0.0,
+        "limit_m": 21,
+        "status": "within"
+      },
+      {
+        "lap": 8,
+        "trigger": 2,
+        "end_s": 5760.0,
+        "next_start_s": 5760.0,
+        "displacement_m": 0.0,
+        "limit_m": 21,
+        "status": "within"
+      },
+      {
+        "lap": 9,
+        "trigger": 2,
+        "end_s": 6480.0,
+        "next_start_s": 6480.0,
+        "displacement_m": 0.0,
+        "limit_m": 21,
+        "status": "within"
+      },
+      {
+        "lap": 10,
+        "trigger": 2,
+        "end_s": 7200.0,
+        "next_start_s": 7200.0,
+        "displacement_m": 0.0,
+        "limit_m": 21,
+        "status": "within"
+      },
+      {
+        "lap": 11,
+        "trigger": 2,
+        "end_s": 7920.0,
+        "next_start_s": 7920.0,
+        "displacement_m": 0.0,
+        "limit_m": 21,
+        "status": "within"
+      },
+      {
+        "lap": 12,
+        "trigger": 2,
+        "end_s": 8640.0,
+        "next_start_s": 8640.0,
+        "displacement_m": 0.0,
+        "limit_m": 21,
+        "status": "within"
+      },
+      {
+        "lap": 13,
+        "trigger": 2,
+        "end_s": 9360.0,
+        "next_start_s": 9360.0,
+        "displacement_m": 0.0,
+        "limit_m": 21,
+        "status": "within"
+      },
+      {
+        "lap": 14,
+        "trigger": 2,
+        "end_s": 10080.0,
+        "next_start_s": 10080.0,
+        "displacement_m": 0.0,
+        "limit_m": 21,
+        "status": "within"
+      },
+      {
+        "lap": 15,
+        "trigger": 2,
+        "end_s": 10800.0,
+        "next_start_s": 10800.0,
+        "displacement_m": 0.0,
+        "limit_m": 21,
+        "status": "within"
+      },
+      {
+        "lap": 16,
+        "trigger": 2,
+        "end_s": 11520.0,
+        "next_start_s": 11520.0,
+        "displacement_m": 0.0,
+        "limit_m": 21,
+        "status": "within"
+      },
+      {
+        "lap": 17,
+        "trigger": 2,
+        "end_s": 12240.0,
+        "next_start_s": 12240.0,
+        "displacement_m": 0.0,
+        "limit_m": 21,
+        "status": "within"
+      },
+      {
+        "lap": 18,
+        "trigger": 2,
+        "end_s": 12960.0,
+        "next_start_s": 12960.0,
+        "displacement_m": 0.0,
+        "limit_m": 21,
+        "status": "within"
+      },
+      {
+        "lap": 19,
+        "trigger": 2,
+        "end_s": 13680.0,
+        "next_start_s": 13680.0,
+        "displacement_m": 0.0,
+        "limit_m": 21,
+        "status": "within"
+      },
+      {
+        "lap": 20,
+        "trigger": 2,
+        "end_s": 14400.0,
+        "next_start_s": 14400.0,
+        "displacement_m": 0.0,
+        "limit_m": 21,
+        "status": "within"
+      },
+      {
+        "lap": 21,
+        "trigger": 2,
+        "end_s": 15130.0,
+        "next_start_s": 15130.0,
+        "displacement_m": 0.0,
+        "limit_m": 21,
+        "status": "within"
+      },
+      {
+        "lap": 22,
+        "trigger": 2,
+        "end_s": 15850.0,
+        "next_start_s": 15850.0,
+        "displacement_m": 0.0,
+        "limit_m": 21,
+        "status": "within"
+      },
+      {
+        "lap": 23,
+        "trigger": 2,
+        "end_s": 16570.0,
+        "next_start_s": 16570.0,
+        "displacement_m": 0.0,
+        "limit_m": 21,
+        "status": "within"
+      },
+      {
+        "lap": 24,
+        "trigger": 2,
+        "end_s": 17290.0,
+        "next_start_s": 17290.0,
+        "displacement_m": 0.0,
+        "limit_m": 21,
+        "status": "within"
+      },
+      {
+        "lap": 25,
+        "trigger": 0,
+        "end_s": 18010.0,
+        "next_start_s": 18010.0,
+        "displacement_m": 34.96,
+        "limit_m": 21,
+        "status": "jump"
+      },
+      {
+        "lap": 26,
+        "trigger": 2,
+        "end_s": 18730.0,
+        "next_start_s": 18730.0,
+        "displacement_m": 0.0,
+        "limit_m": 21,
+        "status": "within"
+      },
+      {
+        "lap": 27,
+        "trigger": 2,
+        "end_s": 19450.0,
+        "next_start_s": 19450.0,
+        "displacement_m": 0.0,
+        "limit_m": 21,
+        "status": "within"
+      },
+      {
+        "lap": 28,
+        "trigger": 2,
+        "end_s": 20170.0,
+        "next_start_s": 20170.0,
+        "displacement_m": 0.0,
+        "limit_m": 21,
+        "status": "within"
+      },
+      {
+        "lap": 29,
+        "trigger": 2,
+        "end_s": 20890.0,
+        "next_start_s": 20890.0,
+        "displacement_m": 0.0,
+        "limit_m": 21,
+        "status": "within"
+      },
+      {
+        "lap": 30,
+        "trigger": 2,
+        "end_s": 21610.0,
+        "next_start_s": 21610.0,
+        "displacement_m": 0.0,
+        "limit_m": 21,
+        "status": "within"
+      },
+      {
+        "lap": 31,
+        "trigger": 2,
+        "end_s": 22330.0,
+        "next_start_s": 22330.0,
+        "displacement_m": 0.0,
+        "limit_m": 21,
+        "status": "within"
+      },
+      {
+        "lap": 32,
+        "trigger": 2,
+        "end_s": 23050.0,
+        "next_start_s": 23050.0,
+        "displacement_m": 0.0,
+        "limit_m": 21,
+        "status": "within"
+      },
+      {
+        "lap": 33,
+        "trigger": 2,
+        "end_s": 23770.0,
+        "next_start_s": 23770.0,
+        "displacement_m": 0.0,
+        "limit_m": 21,
+        "status": "within"
+      },
+      {
+        "lap": 34,
+        "trigger": 2,
+        "end_s": 24490.0,
+        "next_start_s": 24490.0,
+        "displacement_m": 0.0,
+        "limit_m": 21,
+        "status": "within"
+      },
+      {
+        "lap": 35,
+        "trigger": 2,
+        "end_s": 25210.0,
+        "next_start_s": 25210.0,
+        "displacement_m": 0.0,
+        "limit_m": 21,
+        "status": "within"
+      },
+      {
+        "lap": 36,
+        "trigger": 2,
+        "end_s": 25930.0,
+        "next_start_s": 25930.0,
+        "displacement_m": 0.0,
+        "limit_m": 21,
+        "status": "within"
+      },
+      {
+        "lap": 37,
+        "trigger": 2,
+        "end_s": 26650.0,
+        "next_start_s": 26650.0,
+        "displacement_m": 0.0,
+        "limit_m": 21,
+        "status": "within"
+      },
+      {
+        "lap": 38,
+        "trigger": 2,
+        "end_s": 27370.0,
+        "next_start_s": 27370.0,
+        "displacement_m": 0.0,
+        "limit_m": 21,
+        "status": "within"
+      },
+      {
+        "lap": 39,
+        "trigger": 2,
+        "end_s": 28090.0,
+        "next_start_s": 28090.0,
+        "displacement_m": 0.0,
+        "limit_m": 21,
+        "status": "within"
+      },
+      {
+        "lap": 40,
+        "trigger": 2,
+        "end_s": 28810.0,
+        "next_start_s": 28810.0,
+        "displacement_m": 0.0,
+        "limit_m": 21,
+        "status": "within"
+      },
+      {
+        "lap": 41,
+        "trigger": 2,
+        "end_s": 29530.0,
+        "next_start_s": 29530.0,
+        "displacement_m": 0.0,
+        "limit_m": 21,
+        "status": "within"
+      },
+      {
+        "lap": 42,
+        "trigger": 2,
+        "end_s": 30250.0,
+        "next_start_s": 30250.0,
+        "displacement_m": 0.0,
+        "limit_m": 21,
+        "status": "within"
+      },
+      {
+        "lap": 43,
+        "trigger": 2,
+        "end_s": 30970.0,
+        "next_start_s": 30970.0,
+        "displacement_m": 0.0,
+        "limit_m": 21,
+        "status": "within"
+      },
+      {
+        "lap": 44,
+        "trigger": 2,
+        "end_s": 31690.0,
+        "next_start_s": 31690.0,
+        "displacement_m": 0.0,
+        "limit_m": 21,
+        "status": "within"
+      },
+      {
+        "lap": 45,
+        "trigger": 2,
+        "end_s": 32410.0,
+        "next_start_s": 32410.0,
+        "displacement_m": 0.0,
+        "limit_m": 21,
+        "status": "within"
+      },
+      {
+        "lap": 46,
+        "trigger": 2,
+        "end_s": 33130.0,
+        "next_start_s": 33130.0,
+        "displacement_m": 0.0,
+        "limit_m": 21,
+        "status": "within"
+      },
+      {
+        "lap": 47,
+        "trigger": 2,
+        "end_s": 33850.0,
+        "next_start_s": 33850.0,
+        "displacement_m": 0.0,
+        "limit_m": 21,
+        "status": "within"
+      },
+      {
+        "lap": 48,
+        "trigger": 2,
+        "end_s": 34570.0,
+        "next_start_s": 34570.0,
+        "displacement_m": 0.0,
+        "limit_m": 21,
+        "status": "within"
+      },
+      {
+        "lap": 49,
+        "trigger": 2,
+        "end_s": 35290.0,
+        "next_start_s": 35290.0,
+        "displacement_m": 0.0,
+        "limit_m": 21,
+        "status": "within"
+      }
+    ]
+  }
+}

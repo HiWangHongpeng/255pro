@@ -103,6 +103,10 @@ python -m tools.resume_report build/outdoor/stock01.fit build/outdoor/field01.fi
 
 全程 `position_gaps` 会扣除暂停并连接计时段，分段统计则在每次暂停处断开。例如暂停前 4 秒和恢复后 4 秒都没有位置，且两个边界也没有位置时，全程可能报一个 8 秒间隔，两个单段却均未超过 5 秒。两种结果都保留。分段页不改变原有告警或通过条件，也无法从位置写入时间反推导航显示延迟。见[模拟器对照](resume.md)。
 
+### 短时间大位移
+
+查看 [position_steps 的复核方法](positions.md)。相邻定位和分圈交界处的短时间大位移均列入待核查项。与这些时段相交的定位间隔及两侧参照范围会标为 `jump`，不用于证明基线在该路段连续。计时完整和没有长间隔都不能排除位置偏移。
+
 ### 核对每次暂停、恢复和分圈
 
 单份 `python -m tools.activity_fit 活动.fit` 的 `event_samples` 与批量报告中每条 `runs[].fit.event_samples` 使用相同规则。按启动、暂停、恢复、手动圈、距离自动圈、停止逐条列出。每行有相对秒数 `at_s` 和从 1 开始的计时段编号 `window`。定位 `position`、正值心率 `heart_rate`、正值步频 `cadence` 分开统计。仅使用 FIT 的逐点记录。

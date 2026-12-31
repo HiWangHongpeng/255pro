@@ -1,0 +1,1534 @@
+{
+  "drift/drift-old": {
+    "group": "drift",
+    "label": "旧版",
+    "sha256": "b13f7708430c746428834f80aceeccf2d63074519a3fbe7566a9586b215484c1",
+    "timing_agrees": true,
+    "issues": [],
+    "crc": true,
+    "timer_gps": 37,
+    "over_5s": 3,
+    "max_gap_s": 10.0,
+    "lap_check": {
+      "declared": 2,
+      "observed": 2,
+      "count_ok": true,
+      "ordered": true,
+      "timer_s_delta": 0.0,
+      "timer_s_ok": true,
+      "distance_m_delta": 0.0,
+      "distance_m_ok": true
+    },
+    "lap_positions": {
+      "status": "earlier",
+      "matching_laps": [
+        1
+      ],
+      "missing_laps": [],
+      "session_distances_m": [
+        0.0,
+        55.6
+      ]
+    },
+    "finish": {
+      "lap_minus_stop_s": 0.0,
+      "session_minus_stop_s": 0.0,
+      "distance_after_fix_m": 8.56,
+      "record_to_lap_m": 7.97,
+      "record_to_session_m": 47.75,
+      "lap_to_session_m": 55.6,
+      "first_lap_to_session_m": 0.0
+    },
+    "position_steps": {
+      "reference_mps": 6,
+      "margin_m": 15,
+      "checked_pairs": 32,
+      "duplicate_fix_seconds": 0,
+      "jumps": [
+        {
+          "start_s": 91.0,
+          "end_s": 92.0,
+          "limit_m": 21,
+          "displacement_m": 29.47,
+          "recorded_delta_m": 30.08
+        }
+      ],
+      "splits": [
+        {
+          "lap": 1,
+          "trigger": 0,
+          "end_s": 14.0,
+          "next_start_s": 14.0,
+          "displacement_m": 33.99,
+          "limit_m": 21,
+          "status": "jump"
+        }
+      ]
+    }
+  },
+  "drift/drift-new": {
+    "group": "drift",
+    "label": "新版",
+    "sha256": "6ca3694239d10ac5b3af78bdf719c5ff27c28f0049d59eeb3c57f9b0520c64d2",
+    "timing_agrees": true,
+    "issues": [],
+    "crc": true,
+    "timer_gps": 39,
+    "over_5s": 3,
+    "max_gap_s": 10.0,
+    "lap_check": {
+      "declared": 2,
+      "observed": 2,
+      "count_ok": true,
+      "ordered": true,
+      "timer_s_delta": 0.0,
+      "timer_s_ok": true,
+      "distance_m_delta": 0.0,
+      "distance_m_ok": true
+    },
+    "lap_positions": {
+      "status": "earlier",
+      "matching_laps": [
+        1
+      ],
+      "missing_laps": [],
+      "session_distances_m": [
+        0.0,
+        55.6
+      ]
+    },
+    "finish": {
+      "lap_minus_stop_s": 1.0,
+      "session_minus_stop_s": 1.0,
+      "distance_after_fix_m": 0.0,
+      "record_to_lap_m": 0.0,
+      "record_to_session_m": 55.6,
+      "lap_to_session_m": 55.6,
+      "first_lap_to_session_m": 0.0
+    },
+    "position_steps": {
+      "reference_mps": 6,
+      "margin_m": 15,
+      "checked_pairs": 34,
+      "duplicate_fix_seconds": 0,
+      "jumps": [
+        {
+          "start_s": 91.0,
+          "end_s": 92.0,
+          "limit_m": 21,
+          "displacement_m": 29.47,
+          "recorded_delta_m": 30.08
+        }
+      ],
+      "splits": [
+        {
+          "lap": 1,
+          "trigger": 0,
+          "end_s": 13.0,
+          "next_start_s": 13.0,
+          "displacement_m": 33.99,
+          "limit_m": 21,
+          "status": "jump"
+        }
+      ]
+    }
+  },
+  "branch/old": {
+    "group": "branch",
+    "label": "旧版",
+    "sha256": "709f3e14b3d35179837fe8a170d01aeb178aa42985d4277d7d3490dec4266609",
+    "timing_agrees": true,
+    "issues": [],
+    "crc": true,
+    "timer_gps": 11,
+    "over_5s": 4,
+    "max_gap_s": 10.0,
+    "lap_check": {
+      "declared": 2,
+      "observed": 2,
+      "count_ok": true,
+      "ordered": true,
+      "timer_s_delta": 0.0,
+      "timer_s_ok": true,
+      "distance_m_delta": 0.0,
+      "distance_m_ok": true
+    },
+    "lap_positions": {
+      "status": "earlier",
+      "matching_laps": [
+        1
+      ],
+      "missing_laps": [],
+      "session_distances_m": [
+        0.0,
+        64.92
+      ]
+    },
+    "finish": {
+      "lap_minus_stop_s": 0.0,
+      "session_minus_stop_s": 0.0,
+      "distance_after_fix_m": 19.05,
+      "record_to_lap_m": 17.88,
+      "record_to_session_m": 47.62,
+      "lap_to_session_m": 64.92,
+      "first_lap_to_session_m": 0.0
+    },
+    "position_steps": {
+      "reference_mps": 6,
+      "margin_m": 15,
+      "checked_pairs": 6,
+      "duplicate_fix_seconds": 0,
+      "jumps": [],
+      "splits": [
+        {
+          "lap": 1,
+          "trigger": 0,
+          "end_s": 25.0,
+          "next_start_s": 25.0,
+          "displacement_m": 2.0,
+          "limit_m": 21,
+          "status": "within"
+        }
+      ]
+    }
+  },
+  "branch/new": {
+    "group": "branch",
+    "label": "新版",
+    "sha256": "218fe4355c2748bf50220f69e709f0664994e06c683ef3060ce2825cd96f580a",
+    "timing_agrees": true,
+    "issues": [],
+    "crc": true,
+    "timer_gps": 13,
+    "over_5s": 5,
+    "max_gap_s": 10.0,
+    "lap_check": {
+      "declared": 2,
+      "observed": 2,
+      "count_ok": true,
+      "ordered": true,
+      "timer_s_delta": -0.0,
+      "timer_s_ok": true,
+      "distance_m_delta": 0.0,
+      "distance_m_ok": true
+    },
+    "lap_positions": {
+      "status": "earlier",
+      "matching_laps": [
+        1
+      ],
+      "missing_laps": [],
+      "session_distances_m": [
+        0.0,
+        64.92
+      ]
+    },
+    "finish": {
+      "lap_minus_stop_s": 0.0,
+      "session_minus_stop_s": 0.0,
+      "distance_after_fix_m": 19.05,
+      "record_to_lap_m": 17.88,
+      "record_to_session_m": 47.62,
+      "lap_to_session_m": 64.92,
+      "first_lap_to_session_m": 0.0
+    },
+    "position_steps": {
+      "reference_mps": 6,
+      "margin_m": 15,
+      "checked_pairs": 7,
+      "duplicate_fix_seconds": 0,
+      "jumps": [],
+      "splits": [
+        {
+          "lap": 1,
+          "trigger": 0,
+          "end_s": 26.0,
+          "next_start_s": 26.0,
+          "displacement_m": 2.0,
+          "limit_m": 21,
+          "status": "within"
+        }
+      ]
+    }
+  },
+  "laps/a-map": {
+    "group": "laps",
+    "label": "A 轮 地图",
+    "sha256": "3da696c65f847bb104b4e8e136a1d53f51d545ec41b6faf29e0657752a28cfe7",
+    "timing_agrees": true,
+    "issues": [],
+    "crc": true,
+    "timer_gps": 30,
+    "over_5s": 0,
+    "max_gap_s": 4.0,
+    "lap_check": {
+      "declared": 4,
+      "observed": 4,
+      "count_ok": true,
+      "ordered": true,
+      "timer_s_delta": 0.0,
+      "timer_s_ok": true,
+      "distance_m_delta": 0.0,
+      "distance_m_ok": true
+    },
+    "lap_positions": {
+      "status": "earlier",
+      "matching_laps": [
+        1
+      ],
+      "missing_laps": [],
+      "session_distances_m": [
+        0.0,
+        104.31,
+        153.2,
+        205.87
+      ]
+    },
+    "finish": {
+      "lap_minus_stop_s": 0.0,
+      "session_minus_stop_s": 0.0,
+      "distance_after_fix_m": 9.99,
+      "record_to_lap_m": 9.98,
+      "record_to_session_m": 196.76,
+      "lap_to_session_m": 205.87,
+      "first_lap_to_session_m": 0.0
+    },
+    "position_steps": {
+      "reference_mps": 6,
+      "margin_m": 15,
+      "checked_pairs": 29,
+      "duplicate_fix_seconds": 0,
+      "jumps": [],
+      "splits": [
+        {
+          "lap": 1,
+          "trigger": 0,
+          "end_s": 8.0,
+          "next_start_s": 8.0,
+          "displacement_m": 5.0,
+          "limit_m": 21,
+          "status": "within"
+        },
+        {
+          "lap": 2,
+          "trigger": 0,
+          "end_s": 30.0,
+          "next_start_s": 30.0,
+          "displacement_m": 4.99,
+          "limit_m": 21,
+          "status": "within"
+        },
+        {
+          "lap": 3,
+          "trigger": 0,
+          "end_s": 42.0,
+          "next_start_s": 42.0,
+          "displacement_m": 4.99,
+          "limit_m": 21,
+          "status": "within"
+        }
+      ]
+    }
+  },
+  "laps/a-control": {
+    "group": "laps",
+    "label": "A 轮 纯计时",
+    "sha256": "707eabd4aa21891845a46357f89a68f9f844b4c8386d762900a4e98d362fd0d1",
+    "timing_agrees": true,
+    "issues": [],
+    "crc": true,
+    "timer_gps": 32,
+    "over_5s": 0,
+    "max_gap_s": 4.0,
+    "lap_check": {
+      "declared": 4,
+      "observed": 4,
+      "count_ok": true,
+      "ordered": true,
+      "timer_s_delta": 0.0,
+      "timer_s_ok": true,
+      "distance_m_delta": 0.0,
+      "distance_m_ok": true
+    },
+    "lap_positions": {
+      "status": "earlier",
+      "matching_laps": [
+        1
+      ],
+      "missing_laps": [],
+      "session_distances_m": [
+        0.0,
+        55.64,
+        105.08,
+        161.56
+      ]
+    },
+    "finish": {
+      "lap_minus_stop_s": 0.0,
+      "session_minus_stop_s": 0.0,
+      "distance_after_fix_m": 9.98,
+      "record_to_lap_m": 9.96,
+      "record_to_session_m": 152.69,
+      "lap_to_session_m": 161.56,
+      "first_lap_to_session_m": 0.0
+    },
+    "position_steps": {
+      "reference_mps": 6,
+      "margin_m": 15,
+      "checked_pairs": 31,
+      "duplicate_fix_seconds": 0,
+      "jumps": [],
+      "splits": [
+        {
+          "lap": 1,
+          "trigger": 0,
+          "end_s": 18.0,
+          "next_start_s": 18.0,
+          "displacement_m": 4.99,
+          "limit_m": 21,
+          "status": "within"
+        },
+        {
+          "lap": 2,
+          "trigger": 0,
+          "end_s": 30.0,
+          "next_start_s": 30.0,
+          "displacement_m": 4.99,
+          "limit_m": 21,
+          "status": "within"
+        },
+        {
+          "lap": 3,
+          "trigger": 0,
+          "end_s": 42.0,
+          "next_start_s": 42.0,
+          "displacement_m": 4.99,
+          "limit_m": 21,
+          "status": "within"
+        }
+      ]
+    }
+  },
+  "laps/b-map": {
+    "group": "laps",
+    "label": "B 轮 地图",
+    "sha256": "ef40fb50747f416cd29720dc6819444b8241b2a0ca1e546cbe3a54cc4f47f236",
+    "timing_agrees": true,
+    "issues": [],
+    "crc": true,
+    "timer_gps": 31,
+    "over_5s": 0,
+    "max_gap_s": 4.0,
+    "lap_check": {
+      "declared": 4,
+      "observed": 4,
+      "count_ok": true,
+      "ordered": true,
+      "timer_s_delta": -0.0,
+      "timer_s_ok": true,
+      "distance_m_delta": 0.0,
+      "distance_m_ok": true
+    },
+    "lap_positions": {
+      "status": "earlier",
+      "matching_laps": [
+        1
+      ],
+      "missing_laps": [],
+      "session_distances_m": [
+        0.0,
+        55.64,
+        105.08,
+        161.56
+      ]
+    },
+    "finish": {
+      "lap_minus_stop_s": 0.0,
+      "session_minus_stop_s": 0.0,
+      "distance_after_fix_m": 9.98,
+      "record_to_lap_m": 9.96,
+      "record_to_session_m": 152.69,
+      "lap_to_session_m": 161.56,
+      "first_lap_to_session_m": 0.0
+    },
+    "position_steps": {
+      "reference_mps": 6,
+      "margin_m": 15,
+      "checked_pairs": 30,
+      "duplicate_fix_seconds": 0,
+      "jumps": [],
+      "splits": [
+        {
+          "lap": 1,
+          "trigger": 0,
+          "end_s": 18.0,
+          "next_start_s": 18.0,
+          "displacement_m": 4.99,
+          "limit_m": 21,
+          "status": "within"
+        },
+        {
+          "lap": 2,
+          "trigger": 0,
+          "end_s": 30.0,
+          "next_start_s": 30.0,
+          "displacement_m": 4.99,
+          "limit_m": 21,
+          "status": "within"
+        },
+        {
+          "lap": 3,
+          "trigger": 0,
+          "end_s": 42.0,
+          "next_start_s": 42.0,
+          "displacement_m": 4.99,
+          "limit_m": 21,
+          "status": "within"
+        }
+      ]
+    }
+  },
+  "laps/b-control": {
+    "group": "laps",
+    "label": "B 轮 纯计时",
+    "sha256": "789b6883f9c64e4f66a2f51fe02eb58069baa0603a0b8b470dc3934385a513a6",
+    "timing_agrees": true,
+    "issues": [],
+    "crc": true,
+    "timer_gps": 31,
+    "over_5s": 0,
+    "max_gap_s": 4.0,
+    "lap_check": {
+      "declared": 4,
+      "observed": 4,
+      "count_ok": true,
+      "ordered": true,
+      "timer_s_delta": 0.0,
+      "timer_s_ok": true,
+      "distance_m_delta": 0.0,
+      "distance_m_ok": true
+    },
+    "lap_positions": {
+      "status": "earlier",
+      "matching_laps": [
+        1
+      ],
+      "missing_laps": [],
+      "session_distances_m": [
+        0.0,
+        104.31,
+        149.61,
+        205.87
+      ]
+    },
+    "finish": {
+      "lap_minus_stop_s": 0.0,
+      "session_minus_stop_s": 0.0,
+      "distance_after_fix_m": 5.0,
+      "record_to_lap_m": 5.0,
+      "record_to_session_m": 201.3,
+      "lap_to_session_m": 205.87,
+      "first_lap_to_session_m": 0.0
+    },
+    "position_steps": {
+      "reference_mps": 6,
+      "margin_m": 15,
+      "checked_pairs": 30,
+      "duplicate_fix_seconds": 0,
+      "jumps": [],
+      "splits": [
+        {
+          "lap": 1,
+          "trigger": 0,
+          "end_s": 8.0,
+          "next_start_s": 8.0,
+          "displacement_m": 5.0,
+          "limit_m": 21,
+          "status": "within"
+        },
+        {
+          "lap": 2,
+          "trigger": 0,
+          "end_s": 30.0,
+          "next_start_s": 30.0,
+          "displacement_m": 4.99,
+          "limit_m": 21,
+          "status": "within"
+        },
+        {
+          "lap": 3,
+          "trigger": 0,
+          "end_s": 42.0,
+          "next_start_s": 42.0,
+          "displacement_m": 8.72,
+          "limit_m": 21,
+          "status": "within"
+        }
+      ]
+    }
+  },
+  "lap-clock/laps-map": {
+    "group": "lap-clock",
+    "label": "地图",
+    "sha256": "cb3c99bf6bdff654e1f948c79acc2471de8f40b92e63d452bd557b192fa51ee4",
+    "timing_agrees": true,
+    "issues": [],
+    "crc": true,
+    "timer_gps": 36,
+    "over_5s": 0,
+    "max_gap_s": 5.0,
+    "lap_check": {
+      "declared": 10,
+      "observed": 10,
+      "count_ok": true,
+      "ordered": true,
+      "timer_s_delta": 0.0,
+      "timer_s_ok": true,
+      "distance_m_delta": 0.01,
+      "distance_m_ok": true
+    },
+    "lap_positions": {
+      "status": "earlier",
+      "matching_laps": [
+        1
+      ],
+      "missing_laps": [],
+      "session_distances_m": [
+        0.0,
+        54.24,
+        107.01,
+        149.16,
+        188.19,
+        231.56,
+        277.01,
+        326.38,
+        376.56,
+        426.67
+      ]
+    },
+    "finish": {
+      "lap_minus_stop_s": 0.0,
+      "session_minus_stop_s": 0.0,
+      "distance_after_fix_m": 12.35,
+      "record_to_lap_m": 11.89,
+      "record_to_session_m": 416.41,
+      "lap_to_session_m": 426.67,
+      "first_lap_to_session_m": 0.0
+    },
+    "position_steps": {
+      "reference_mps": 6,
+      "margin_m": 15,
+      "checked_pairs": 27,
+      "duplicate_fix_seconds": 0,
+      "jumps": [],
+      "splits": [
+        {
+          "lap": 1,
+          "trigger": 0,
+          "end_s": 15.0,
+          "next_start_s": 15.0,
+          "displacement_m": 4.0,
+          "limit_m": 21,
+          "status": "within"
+        },
+        {
+          "lap": 2,
+          "trigger": 0,
+          "end_s": 29.0,
+          "next_start_s": 29.0,
+          "displacement_m": 4.0,
+          "limit_m": 21,
+          "status": "within"
+        },
+        {
+          "lap": 3,
+          "trigger": 0,
+          "end_s": 43.0,
+          "next_start_s": 43.0,
+          "displacement_m": 4.0,
+          "limit_m": 21,
+          "status": "within"
+        },
+        {
+          "lap": 4,
+          "trigger": 0,
+          "end_s": 57.0,
+          "next_start_s": 57.0,
+          "displacement_m": 4.0,
+          "limit_m": 21,
+          "status": "within"
+        },
+        {
+          "lap": 5,
+          "trigger": 0,
+          "end_s": 71.0,
+          "next_start_s": 71.0,
+          "displacement_m": 3.99,
+          "limit_m": 21,
+          "status": "within"
+        },
+        {
+          "lap": 6,
+          "trigger": 0,
+          "end_s": 85.0,
+          "next_start_s": 85.0,
+          "displacement_m": 4.0,
+          "limit_m": 21,
+          "status": "within"
+        },
+        {
+          "lap": 7,
+          "trigger": 0,
+          "end_s": 99.0,
+          "next_start_s": 99.0,
+          "displacement_m": 4.0,
+          "limit_m": 21,
+          "status": "within"
+        },
+        {
+          "lap": 8,
+          "trigger": 0,
+          "end_s": 113.0,
+          "next_start_s": 113.0,
+          "displacement_m": 4.0,
+          "limit_m": 21,
+          "status": "within"
+        },
+        {
+          "lap": 9,
+          "trigger": 0,
+          "end_s": 127.0,
+          "next_start_s": 127.0,
+          "displacement_m": 3.99,
+          "limit_m": 21,
+          "status": "within"
+        }
+      ]
+    }
+  },
+  "lap-clock/laps-control": {
+    "group": "lap-clock",
+    "label": "纯计时",
+    "sha256": "b69e85d77dd8d57c9f433a1595f5d454358263e71efc85900e2c90d040938a16",
+    "timing_agrees": true,
+    "issues": [],
+    "crc": true,
+    "timer_gps": 47,
+    "over_5s": 1,
+    "max_gap_s": 6.0,
+    "lap_check": {
+      "declared": 10,
+      "observed": 10,
+      "count_ok": true,
+      "ordered": true,
+      "timer_s_delta": 0.0,
+      "timer_s_ok": true,
+      "distance_m_delta": 0.0,
+      "distance_m_ok": true
+    },
+    "lap_positions": {
+      "status": "earlier",
+      "matching_laps": [
+        1
+      ],
+      "missing_laps": [],
+      "session_distances_m": [
+        0.0,
+        54.58,
+        106.88,
+        150.73,
+        189.1,
+        232.37,
+        277.47,
+        326.23,
+        376.44,
+        429.99
+      ]
+    },
+    "finish": {
+      "lap_minus_stop_s": 1.0,
+      "session_minus_stop_s": 1.0,
+      "distance_after_fix_m": 0.0,
+      "record_to_lap_m": 0.0,
+      "record_to_session_m": 429.99,
+      "lap_to_session_m": 429.99,
+      "first_lap_to_session_m": 0.0
+    },
+    "position_steps": {
+      "reference_mps": 6,
+      "margin_m": 15,
+      "checked_pairs": 37,
+      "duplicate_fix_seconds": 0,
+      "jumps": [],
+      "splits": [
+        {
+          "lap": 1,
+          "trigger": 0,
+          "end_s": 14.0,
+          "next_start_s": 14.0,
+          "displacement_m": 3.99,
+          "limit_m": 21,
+          "status": "within"
+        },
+        {
+          "lap": 2,
+          "trigger": 0,
+          "end_s": 28.0,
+          "next_start_s": 28.0,
+          "displacement_m": 3.97,
+          "limit_m": 21,
+          "status": "within"
+        },
+        {
+          "lap": 3,
+          "trigger": 0,
+          "end_s": 42.0,
+          "next_start_s": 42.0,
+          "displacement_m": 3.9,
+          "limit_m": 21,
+          "status": "within"
+        },
+        {
+          "lap": 4,
+          "trigger": 0,
+          "end_s": 56.0,
+          "next_start_s": 56.0,
+          "displacement_m": 3.99,
+          "limit_m": 21,
+          "status": "within"
+        },
+        {
+          "lap": 5,
+          "trigger": 0,
+          "end_s": 70.0,
+          "next_start_s": 70.0,
+          "displacement_m": 4.0,
+          "limit_m": 21,
+          "status": "within"
+        },
+        {
+          "lap": 6,
+          "trigger": 0,
+          "end_s": 84.0,
+          "next_start_s": 84.0,
+          "displacement_m": 4.0,
+          "limit_m": 21,
+          "status": "within"
+        },
+        {
+          "lap": 7,
+          "trigger": 0,
+          "end_s": 98.0,
+          "next_start_s": 98.0,
+          "displacement_m": 4.0,
+          "limit_m": 21,
+          "status": "within"
+        },
+        {
+          "lap": 8,
+          "trigger": 0,
+          "end_s": 112.0,
+          "next_start_s": 112.0,
+          "displacement_m": 4.0,
+          "limit_m": 21,
+          "status": "within"
+        },
+        {
+          "lap": 9,
+          "trigger": 0,
+          "end_s": 126.0,
+          "next_start_s": 126.0,
+          "displacement_m": 4.0,
+          "limit_m": 21,
+          "status": "within"
+        }
+      ]
+    }
+  },
+  "write/pulse-permission": {
+    "group": "write",
+    "label": "仅权限",
+    "sha256": "4711c5ac694e50cf37d60e73a9b6478c630ffda455c31203cd65c3e486e7e38d",
+    "timing_agrees": true,
+    "issues": [],
+    "crc": true,
+    "timer_gps": 26,
+    "over_5s": 16,
+    "max_gap_s": 21.0,
+    "lap_check": {
+      "declared": 2,
+      "observed": 2,
+      "count_ok": true,
+      "ordered": true,
+      "timer_s_delta": 0.0,
+      "timer_s_ok": true,
+      "distance_m_delta": 0.0,
+      "distance_m_ok": true
+    },
+    "lap_positions": {
+      "status": "earlier",
+      "matching_laps": [
+        1
+      ],
+      "missing_laps": [],
+      "session_distances_m": [
+        0.0,
+        35.96
+      ]
+    },
+    "finish": {
+      "lap_minus_stop_s": 0.0,
+      "session_minus_stop_s": 0.0,
+      "distance_after_fix_m": 0.0,
+      "record_to_lap_m": 0.0,
+      "record_to_session_m": 35.96,
+      "lap_to_session_m": 35.96,
+      "first_lap_to_session_m": 0.0
+    },
+    "position_steps": {
+      "reference_mps": 6,
+      "margin_m": 15,
+      "checked_pairs": 9,
+      "duplicate_fix_seconds": 0,
+      "jumps": [],
+      "splits": [
+        {
+          "lap": 1,
+          "trigger": 0,
+          "end_s": 14.0,
+          "next_start_s": 14.0,
+          "displacement_m": 3.0,
+          "limit_m": 21,
+          "status": "within"
+        }
+      ]
+    }
+  },
+  "write/pulse-register": {
+    "group": "write",
+    "label": "仅注册",
+    "sha256": "6de1499c421648f61e4139bb6c1f6bc0fa039b9c413d420391b6dc9d4dc87d4e",
+    "timing_agrees": true,
+    "issues": [],
+    "crc": true,
+    "timer_gps": 28,
+    "over_5s": 16,
+    "max_gap_s": 21.0,
+    "lap_check": {
+      "declared": 2,
+      "observed": 2,
+      "count_ok": true,
+      "ordered": true,
+      "timer_s_delta": -0.0,
+      "timer_s_ok": true,
+      "distance_m_delta": 0.0,
+      "distance_m_ok": true
+    },
+    "lap_positions": {
+      "status": "earlier",
+      "matching_laps": [
+        1
+      ],
+      "missing_laps": [],
+      "session_distances_m": [
+        0.0,
+        35.96
+      ]
+    },
+    "finish": {
+      "lap_minus_stop_s": 1.0,
+      "session_minus_stop_s": 1.0,
+      "distance_after_fix_m": 0.0,
+      "record_to_lap_m": 0.0,
+      "record_to_session_m": 35.96,
+      "lap_to_session_m": 35.96,
+      "first_lap_to_session_m": 0.0
+    },
+    "position_steps": {
+      "reference_mps": 6,
+      "margin_m": 15,
+      "checked_pairs": 10,
+      "duplicate_fix_seconds": 0,
+      "jumps": [],
+      "splits": [
+        {
+          "lap": 1,
+          "trigger": 0,
+          "end_s": 13.0,
+          "next_start_s": 13.0,
+          "displacement_m": 3.0,
+          "limit_m": 21,
+          "status": "within"
+        }
+      ]
+    }
+  },
+  "write/pulse-session": {
+    "group": "write",
+    "label": "仅写摘要",
+    "sha256": "b16cd5099b4993f996ec3069e87417d23c6dba95da92fcd0dee3dc131023b298",
+    "timing_agrees": true,
+    "issues": [],
+    "crc": true,
+    "timer_gps": 28,
+    "over_5s": 15,
+    "max_gap_s": 21.0,
+    "lap_check": {
+      "declared": 2,
+      "observed": 2,
+      "count_ok": true,
+      "ordered": true,
+      "timer_s_delta": 0.0,
+      "timer_s_ok": true,
+      "distance_m_delta": 0.0,
+      "distance_m_ok": true
+    },
+    "lap_positions": {
+      "status": "earlier",
+      "matching_laps": [
+        1
+      ],
+      "missing_laps": [],
+      "session_distances_m": [
+        0.0,
+        35.96
+      ]
+    },
+    "finish": {
+      "lap_minus_stop_s": 0.0,
+      "session_minus_stop_s": 0.0,
+      "distance_after_fix_m": 0.0,
+      "record_to_lap_m": 0.0,
+      "record_to_session_m": 35.96,
+      "lap_to_session_m": 35.96,
+      "first_lap_to_session_m": 0.0
+    },
+    "position_steps": {
+      "reference_mps": 6,
+      "margin_m": 15,
+      "checked_pairs": 12,
+      "duplicate_fix_seconds": 0,
+      "jumps": [],
+      "splits": [
+        {
+          "lap": 1,
+          "trigger": 0,
+          "end_s": 13.0,
+          "next_start_s": 13.0,
+          "displacement_m": 3.0,
+          "limit_m": 21,
+          "status": "within"
+        }
+      ]
+    }
+  },
+  "write/pulse-record": {
+    "group": "write",
+    "label": "逐条写入",
+    "sha256": "4f12b4302cf0a3ce01899f8d569a9109304c5ec5b224f63cf5be384d2689f230",
+    "timing_agrees": true,
+    "issues": [],
+    "crc": true,
+    "timer_gps": 156,
+    "over_5s": 0,
+    "max_gap_s": 1.0,
+    "lap_check": {
+      "declared": 2,
+      "observed": 2,
+      "count_ok": true,
+      "ordered": true,
+      "timer_s_delta": 0.0,
+      "timer_s_ok": true,
+      "distance_m_delta": 0.0,
+      "distance_m_ok": true
+    },
+    "lap_positions": {
+      "status": "earlier",
+      "matching_laps": [
+        1
+      ],
+      "missing_laps": [],
+      "session_distances_m": [
+        0.0,
+        35.96
+      ]
+    },
+    "finish": {
+      "lap_minus_stop_s": 0.0,
+      "session_minus_stop_s": 0.0,
+      "distance_after_fix_m": 0.0,
+      "record_to_lap_m": 0.0,
+      "record_to_session_m": 35.96,
+      "lap_to_session_m": 35.96,
+      "first_lap_to_session_m": 0.0
+    },
+    "position_steps": {
+      "reference_mps": 6,
+      "margin_m": 15,
+      "checked_pairs": 154,
+      "duplicate_fix_seconds": 0,
+      "jumps": [],
+      "splits": [
+        {
+          "lap": 1,
+          "trigger": 0,
+          "end_s": 13.0,
+          "next_start_s": 13.0,
+          "displacement_m": 3.0,
+          "limit_m": 21,
+          "status": "within"
+        }
+      ]
+    }
+  },
+  "finish/interrupted-map": {
+    "group": "finish",
+    "label": "停播并暂停 地图",
+    "sha256": "0a2e65daa6ce0c8a9f3280c1f2acb6ac45dd63acb59151f29216acb1740fd52e",
+    "timing_agrees": true,
+    "issues": [],
+    "crc": true,
+    "timer_gps": 34,
+    "over_5s": 3,
+    "max_gap_s": 14.0,
+    "lap_check": {
+      "declared": 2,
+      "observed": 2,
+      "count_ok": true,
+      "ordered": true,
+      "timer_s_delta": 0.0,
+      "timer_s_ok": true,
+      "distance_m_delta": 0.01,
+      "distance_m_ok": true
+    },
+    "lap_positions": {
+      "status": "earlier",
+      "matching_laps": [
+        1
+      ],
+      "missing_laps": [],
+      "session_distances_m": [
+        0.0,
+        283.97
+      ]
+    },
+    "finish": {
+      "lap_minus_stop_s": 0.0,
+      "session_minus_stop_s": 0.0,
+      "distance_after_fix_m": 19.17,
+      "record_to_lap_m": 18.37,
+      "record_to_session_m": 269.61,
+      "lap_to_session_m": 283.97,
+      "first_lap_to_session_m": 0.0
+    },
+    "position_steps": {
+      "reference_mps": 6,
+      "margin_m": 15,
+      "checked_pairs": 30,
+      "duplicate_fix_seconds": 0,
+      "jumps": [],
+      "splits": [
+        {
+          "lap": 1,
+          "trigger": 0,
+          "end_s": 60.0,
+          "next_start_s": 60.0,
+          "displacement_m": 7.99,
+          "limit_m": 21,
+          "status": "within"
+        }
+      ]
+    }
+  },
+  "finish/interrupted-control": {
+    "group": "finish",
+    "label": "停播并暂停 纯计时",
+    "sha256": "e51affe09db6aa692c6b80965e61d6e9b92dfe0dd7bb005b79790085266fc98e",
+    "timing_agrees": true,
+    "issues": [],
+    "crc": true,
+    "timer_gps": 36,
+    "over_5s": 2,
+    "max_gap_s": 14.0,
+    "lap_check": {
+      "declared": 2,
+      "observed": 2,
+      "count_ok": true,
+      "ordered": true,
+      "timer_s_delta": 0.0,
+      "timer_s_ok": true,
+      "distance_m_delta": 0.0,
+      "distance_m_ok": true
+    },
+    "lap_positions": {
+      "status": "earlier",
+      "matching_laps": [
+        1
+      ],
+      "missing_laps": [],
+      "session_distances_m": [
+        0.0,
+        283.97
+      ]
+    },
+    "finish": {
+      "lap_minus_stop_s": 1.0,
+      "session_minus_stop_s": 1.0,
+      "distance_after_fix_m": 0.0,
+      "record_to_lap_m": 0.0,
+      "record_to_session_m": 283.97,
+      "lap_to_session_m": 283.97,
+      "first_lap_to_session_m": 0.0
+    },
+    "position_steps": {
+      "reference_mps": 6,
+      "margin_m": 15,
+      "checked_pairs": 32,
+      "duplicate_fix_seconds": 0,
+      "jumps": [],
+      "splits": [
+        {
+          "lap": 1,
+          "trigger": 0,
+          "end_s": 60.0,
+          "next_start_s": 60.0,
+          "displacement_m": 7.99,
+          "limit_m": 21,
+          "status": "within"
+        }
+      ]
+    }
+  },
+  "finish/pause-map": {
+    "group": "finish",
+    "label": "仅暂停 地图",
+    "sha256": "d8bfdb92733eef616ce479a5de90718fd0754a2a04d5632ef5e05022c4ff03af",
+    "timing_agrees": true,
+    "issues": [],
+    "crc": true,
+    "timer_gps": 37,
+    "over_5s": 3,
+    "max_gap_s": 6.0,
+    "lap_check": {
+      "declared": 2,
+      "observed": 2,
+      "count_ok": true,
+      "ordered": true,
+      "timer_s_delta": 0.0,
+      "timer_s_ok": true,
+      "distance_m_delta": 0.01,
+      "distance_m_ok": true
+    },
+    "lap_positions": {
+      "status": "earlier",
+      "matching_laps": [
+        1
+      ],
+      "missing_laps": [],
+      "session_distances_m": [
+        0.0,
+        317.05
+      ]
+    },
+    "finish": {
+      "lap_minus_stop_s": 1.0,
+      "session_minus_stop_s": 1.0,
+      "distance_after_fix_m": 0.0,
+      "record_to_lap_m": 0.0,
+      "record_to_session_m": 317.05,
+      "lap_to_session_m": 317.05,
+      "first_lap_to_session_m": 0.0
+    },
+    "position_steps": {
+      "reference_mps": 6,
+      "margin_m": 15,
+      "checked_pairs": 32,
+      "duplicate_fix_seconds": 0,
+      "jumps": [],
+      "splits": [
+        {
+          "lap": 1,
+          "trigger": 0,
+          "end_s": 60.0,
+          "next_start_s": 60.0,
+          "displacement_m": 7.99,
+          "limit_m": 21,
+          "status": "within"
+        }
+      ]
+    }
+  },
+  "finish/pause-control": {
+    "group": "finish",
+    "label": "仅暂停 纯计时",
+    "sha256": "098c68e903e75078663d2cc1f494976b4410cb8538737e990853d736f7a9e5f9",
+    "timing_agrees": true,
+    "issues": [],
+    "crc": true,
+    "timer_gps": 37,
+    "over_5s": 3,
+    "max_gap_s": 6.0,
+    "lap_check": {
+      "declared": 2,
+      "observed": 2,
+      "count_ok": true,
+      "ordered": true,
+      "timer_s_delta": 0.0,
+      "timer_s_ok": true,
+      "distance_m_delta": -0.0,
+      "distance_m_ok": true
+    },
+    "lap_positions": {
+      "status": "earlier",
+      "matching_laps": [
+        1
+      ],
+      "missing_laps": [],
+      "session_distances_m": [
+        0.0,
+        313.97
+      ]
+    },
+    "finish": {
+      "lap_minus_stop_s": 0.0,
+      "session_minus_stop_s": 0.0,
+      "distance_after_fix_m": 11.51,
+      "record_to_lap_m": 11.02,
+      "record_to_session_m": 304.82,
+      "lap_to_session_m": 313.97,
+      "first_lap_to_session_m": 0.0
+    },
+    "position_steps": {
+      "reference_mps": 6,
+      "margin_m": 15,
+      "checked_pairs": 32,
+      "duplicate_fix_seconds": 0,
+      "jumps": [],
+      "splits": [
+        {
+          "lap": 1,
+          "trigger": 0,
+          "end_s": 60.0,
+          "next_start_s": 60.0,
+          "displacement_m": 7.99,
+          "limit_m": 21,
+          "status": "within"
+        }
+      ]
+    }
+  },
+  "finish/continuous-map": {
+    "group": "finish",
+    "label": "持续计时 地图",
+    "sha256": "9126307652da9ac39813af856cf859c2108e36e1df1e5edd7ba21e18ace21cfd",
+    "timing_agrees": true,
+    "issues": [],
+    "crc": true,
+    "timer_gps": 39,
+    "over_5s": 3,
+    "max_gap_s": 6.0,
+    "lap_check": {
+      "declared": 1,
+      "observed": 1,
+      "count_ok": true,
+      "ordered": true,
+      "timer_s_delta": 0.0,
+      "timer_s_ok": true,
+      "distance_m_delta": 0.0,
+      "distance_m_ok": true
+    },
+    "lap_positions": {
+      "status": "last",
+      "matching_laps": [
+        1
+      ],
+      "missing_laps": [],
+      "session_distances_m": [
+        0.0
+      ]
+    },
+    "finish": {
+      "lap_minus_stop_s": 1.0,
+      "session_minus_stop_s": 1.0,
+      "distance_after_fix_m": 0.0,
+      "record_to_lap_m": 0.0,
+      "record_to_session_m": 0.0,
+      "lap_to_session_m": 0.0,
+      "first_lap_to_session_m": null
+    },
+    "position_steps": {
+      "reference_mps": 6,
+      "margin_m": 15,
+      "checked_pairs": 35,
+      "duplicate_fix_seconds": 0,
+      "jumps": [],
+      "splits": []
+    }
+  },
+  "finish/continuous-control": {
+    "group": "finish",
+    "label": "持续计时 纯计时",
+    "sha256": "5c2292964a32eb03812580e5684a96d269d3e4397501bc2d6c66421268c296a6",
+    "timing_agrees": true,
+    "issues": [],
+    "crc": true,
+    "timer_gps": 39,
+    "over_5s": 3,
+    "max_gap_s": 7.0,
+    "lap_check": {
+      "declared": 1,
+      "observed": 1,
+      "count_ok": true,
+      "ordered": true,
+      "timer_s_delta": 0.0,
+      "timer_s_ok": true,
+      "distance_m_delta": 0.0,
+      "distance_m_ok": true
+    },
+    "lap_positions": {
+      "status": "last",
+      "matching_laps": [
+        1
+      ],
+      "missing_laps": [],
+      "session_distances_m": [
+        0.0
+      ]
+    },
+    "finish": {
+      "lap_minus_stop_s": 1.0,
+      "session_minus_stop_s": 1.0,
+      "distance_after_fix_m": 0.0,
+      "record_to_lap_m": 0.0,
+      "record_to_session_m": 0.0,
+      "lap_to_session_m": 0.0,
+      "first_lap_to_session_m": null
+    },
+    "position_steps": {
+      "reference_mps": 6,
+      "margin_m": 15,
+      "checked_pairs": 35,
+      "duplicate_fix_seconds": 0,
+      "jumps": [],
+      "splits": []
+    }
+  },
+  "finish/repeat-map": {
+    "group": "finish",
+    "label": "重复停播并暂停 地图",
+    "sha256": "0c6f61c00bb8bfc4844c297affc9fca5fa24d89db1da81a057e0c56d4fefffd8",
+    "timing_agrees": true,
+    "issues": [],
+    "crc": true,
+    "timer_gps": 34,
+    "over_5s": 2,
+    "max_gap_s": 14.0,
+    "lap_check": {
+      "declared": 2,
+      "observed": 2,
+      "count_ok": true,
+      "ordered": true,
+      "timer_s_delta": -0.0,
+      "timer_s_ok": true,
+      "distance_m_delta": 0.0,
+      "distance_m_ok": true
+    },
+    "lap_positions": {
+      "status": "earlier",
+      "matching_laps": [
+        1
+      ],
+      "missing_laps": [],
+      "session_distances_m": [
+        0.0,
+        289.01
+      ]
+    },
+    "finish": {
+      "lap_minus_stop_s": 0.0,
+      "session_minus_stop_s": 0.0,
+      "distance_after_fix_m": 15.34,
+      "record_to_lap_m": 14.7,
+      "record_to_session_m": 277.57,
+      "lap_to_session_m": 289.01,
+      "first_lap_to_session_m": 0.0
+    },
+    "position_steps": {
+      "reference_mps": 6,
+      "margin_m": 15,
+      "checked_pairs": 30,
+      "duplicate_fix_seconds": 0,
+      "jumps": [],
+      "splits": [
+        {
+          "lap": 1,
+          "trigger": 0,
+          "end_s": 60.0,
+          "next_start_s": 60.0,
+          "displacement_m": 7.99,
+          "limit_m": 21,
+          "status": "within"
+        }
+      ]
+    }
+  },
+  "finish/repeat-control": {
+    "group": "finish",
+    "label": "重复停播并暂停 纯计时",
+    "sha256": "e706ab4d7205e908e51ceedaa4e3ef023b7fa650ad81c92b38814e8e1058e39b",
+    "timing_agrees": true,
+    "issues": [],
+    "crc": true,
+    "timer_gps": 35,
+    "over_5s": 2,
+    "max_gap_s": 14.0,
+    "lap_check": {
+      "declared": 2,
+      "observed": 2,
+      "count_ok": true,
+      "ordered": true,
+      "timer_s_delta": 0.0,
+      "timer_s_ok": true,
+      "distance_m_delta": 0.0,
+      "distance_m_ok": true
+    },
+    "lap_positions": {
+      "status": "earlier",
+      "matching_laps": [
+        1
+      ],
+      "missing_laps": [],
+      "session_distances_m": [
+        0.0,
+        281.06
+      ]
+    },
+    "finish": {
+      "lap_minus_stop_s": 1.0,
+      "session_minus_stop_s": 1.0,
+      "distance_after_fix_m": 0.0,
+      "record_to_lap_m": 0.0,
+      "record_to_session_m": 281.06,
+      "lap_to_session_m": 281.06,
+      "first_lap_to_session_m": 0.0
+    },
+    "position_steps": {
+      "reference_mps": 6,
+      "margin_m": 15,
+      "checked_pairs": 31,
+      "duplicate_fix_seconds": 0,
+      "jumps": [],
+      "splits": [
+        {
+          "lap": 1,
+          "trigger": 0,
+          "end_s": 60.0,
+          "next_start_s": 60.0,
+          "displacement_m": 7.99,
+          "limit_m": 21,
+          "status": "within"
+        }
+      ]
+    }
+  }
+}
