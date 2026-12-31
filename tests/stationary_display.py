@@ -9,7 +9,7 @@ import zlib
 import stop_display as ui
 
 
-def run(start, target, seconds, *, memory=False):
+def run(start, target, seconds, *, memory=False, ahead=False):
     ui.display = c.c_void_p(ui.x.XOpenDisplay(b':1'))
     if not ui.display or target not in ('field', 'app') or start < time.monotonic():
         raise ValueError('需要独立 Xvfb、程序类型和将来时刻')
@@ -21,6 +21,13 @@ def run(start, target, seconds, *, memory=False):
     if target == 'field':
         events += [(-.4, 'start', 660, 295), (seconds, 'stop', 660, 295),
                    (seconds+.4, 'save', 865, 297)]
+    if ahead:
+        if target == 'field':
+            events += [(13,'lap',753,341),(26,'pause',752,296),(35,'resume',752,296)]
+        else:
+            events += [(11,'zoom2',25,313),(23,'zoom4',25,313),
+                       (37,'eastMode',373,220),(38,'east',25,313),
+                       (46,'northMode',373,220),(47,'south',50,401),(53,'back',373,400)]
     events += [(i/4+.125, 'sample', 0, 0) for i in range(4*seconds)]
     for at, name, a, b in sorted(events):
         time.sleep(max(0, start+at-time.monotonic()))
@@ -47,4 +54,5 @@ if __name__ == '__main__':
             for line in program.stdout:
                 print(round(time.monotonic()*1000), line.strip(), flush=True)
     else:
-        run(float(sys.argv[1]), sys.argv[2], int(sys.argv[3]), memory='--memory' in sys.argv[4:])
+        run(float(sys.argv[1]), sys.argv[2], int(sys.argv[3]), memory='--memory' in sys.argv[4:],
+            ahead='--ahead' in sys.argv[4:])

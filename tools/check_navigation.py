@@ -23,6 +23,9 @@ def read_pages(build):
         segments = [values[i:i+6] for i in range(0,len(values),6)]
         if any((dx==dy==0) or start<0 or length<0 for _,_,dx,dy,start,length in segments):
             raise ValueError('导航页含退化线段或无效里程')
+        # 手表端按起始里程二分定位前方线段。允许页面跳过远处线段。
+        if any(a[4]+a[5]>b[4] for a,b in zip(segments,segments[1:])):
+            raise ValueError('导航页线段里程重叠或倒序')
         pages[keys[name]] = segments
     if len(pages)!=len(rows):
         raise ValueError('导航页资源缺失')

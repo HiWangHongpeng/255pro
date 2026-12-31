@@ -232,6 +232,44 @@ class Navigation {
         }
     }
 
+    // 单页按 GPX 里程排列。同一位置可能经过多次，按里程而非空间距离选段。
+    // 前方线段不在当前页时留空，避免额外加载以及在缺段处做直线外推。
+    function pointAt(meters) as Toybox.Lang.Array or Null {
+        var lo=0;
+        var hi=lines.size()/6;
+        while (lo<hi) {
+            var mid=(lo+hi)/2;
+            if (lines[mid*6+4]<=meters) { lo=mid+1; }
+            else { hi=mid; }
+        }
+        if (lo==0) { return null; }
+        var i=(lo-1)*6;
+        var span=lines[i+5];
+        var delta=meters-lines[i+4];
+        if (span<=0 || delta>span) { return null; }
+        var t=delta*1.0/span;
+        return [lines[i]+t*lines[i+2],lines[i+1]+t*lines[i+3]];
+    }
+
+    // 取前方 18 像素处的路线方向。只标记路线，不表示腕表朝向或直线可达。
+    function ahead(mpp) as Toybox.Lang.Array or Null {
+        if (uncertain || off || progress==null || previousX==null) { return null; }
+        var tip=pointAt(progress+18*mpp);
+        if (tip==null) { return null; }
+        var tail=pointAt(progress+12*mpp);
+        if (tail==null) { return null; }
+        var x=(tip[0]-previousX)/mpp;
+        var y=(tip[1]-previousY)/mpp;
+        var dx=(tip[0]-tail[0])/mpp;
+        var dy=(tip[1]-tail[1])/mpp;
+        var radius=x*x+y*y;
+        var span=dx*dx+dy*dy;
+        // 回头弯、定位漂离或过度压缩时不画。保护红点与下方海拔图。
+        if (radius<196 || radius>576 || span<16 || span>64 || dx*x+dy*y<=0) { return null; }
+        var scale=6.0/Math.sqrt(span);
+        return [x,y,dx*scale,dy*scale];
+    }
+
     function label(now) {
         if (off) {
             if (distance>=251 || distance<=25) { return "OFF ROUTE"; }

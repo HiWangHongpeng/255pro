@@ -151,6 +151,22 @@ class TrailMap {
         }
     }
 
+    function drawAhead(dc,w,h,arrow as Lang.Array or Null) {
+        if (arrow==null || arrow[1]+4>=h*72/100-h/2-26) { return; }
+        var x=w/2+arrow[0];
+        var y=h/2+arrow[1];
+        var dx=arrow[2];
+        var dy=arrow[3];
+        // 黑色描边隔开路线和浅色道路。两翼从箭头尖端向后、向两侧展开。
+        for (var pass=0; pass<2; pass++) {
+            dc.setColor(pass==0 ? Graphics.COLOR_BLACK : 0xFFFF00,Graphics.COLOR_BLACK);
+            dc.setPenWidth(pass==0 ? 5 : 3);
+            dc.drawLine(x.toNumber(),y.toNumber(),(x-dx+dy*0.7).toNumber(),(y-dy-dx*0.7).toNumber());
+            dc.drawLine(x.toNumber(),y.toNumber(),(x-dx-dy*0.7).toNumber(),(y-dy+dx*0.7).toNumber());
+        }
+        dc.setPenWidth(1);
+    }
+
     function drawScale(dc,w,h,scale) {
         if (w>=200 && h>=200) {
             var meters = (50 * Offline.MPP / zoom).toNumber();
@@ -234,6 +250,8 @@ class TrailMap {
             dc.drawText(w/2,h/9,Graphics.FONT_XTINY,nav.label(Toybox.System.getTimer()),Graphics.TEXT_JUSTIFY_CENTER);
         }
         if (focusX==null && !paused && inside && w>=230 && h>=230 && !nav.off && !nav.uncertain && nav.progress!=null) {
+            // 先完成导航查询，再进入绘图函数，避免两层局部变量同时压在字段栈上。
+            drawAhead(dc,w,h,nav.ahead((Offline.MPP/scale).toFloat()));
             plan.update(nav.progress);
             plan.draw(dc,(Toybox.System.getTimer()/4000)%4);
         }

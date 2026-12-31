@@ -46,8 +46,34 @@ function detoursTest(logger) {
     return true;
 }
 
+// 香港路线以恒定速度回放，50 秒实际前进约 71.82 米。将 1× 箭尖在地图中的
+// 米制坐标保存 50 步，再与此刻无噪声的 GPX 插值对比。只在测试版记录。
+(:test)
+class AheadReference {
+    var queue as Toybox.Lang.Array = new [50];
+    var compared = 0;
+    var over10 = 0;
+    var worst = 0.0;
+
+    function sample(nav as Navigation,t,x,y) {
+        var slot=t%50;
+        var prev=queue[slot] as Toybox.Lang.Array or Null;
+        if (prev!=null) {
+            var dx=prev[0]-x;
+            var dy=prev[1]-y;
+            var error=Math.sqrt(dx*dx+dy*dy);
+            if (error>worst) { worst=error; }
+            if (error>10) { over10++; }
+            compared++;
+        }
+        var arrow=nav.ahead(4.0);
+        queue[slot]=arrow==null ? null : [nav.previousX+arrow[0]*4,nav.previousY+arrow[1]*4];
+    }
+}
+
 (:test)
 function courseClockTest(logger) {
+    var reference=new AheadReference();
     var nav = new Navigation();
     var page = ReplayData.page(0) as Toybox.Lang.Array;
     var a = page[0] as Toybox.Lang.Array;
@@ -65,7 +91,7 @@ function courseClockTest(logger) {
         while (b[4]<at && idx+1<ReplayData.count()) {
             a=b;
             idx++;
-            if (idx%32==0) { page=ReplayData.page(idx); }
+            if (idx%32==0) { page=ReplayData.page(idx) as Toybox.Lang.Array; }
             b=page[idx%32] as Toybox.Lang.Array;
         }
         var fraction = b[4]>a[4] ? (at-a[4])/(b[4]-a[4]) : 0.0;
@@ -73,6 +99,7 @@ function courseClockTest(logger) {
         var y = ((Offline.LAT-a[1]+(a[1]-b[1])*fraction)*Offline.SY*Offline.MPP).toFloat();
         var before = nav.off;
         nav.update(x+6*Math.sin(t*.17),y+6*Math.cos(t*.23),t*1000);
+        reference.sample(nav,t,x,y);
         if (nav.key!=lastKey) { lastKey=nav.key; changes++; }
         if (!before && nav.off) { falseAlarms++; }
         if (nav.distance>maxDistance) { maxDistance=nav.distance; }
@@ -87,6 +114,8 @@ function courseClockTest(logger) {
             }
         }
     }
+    System.println("AHEAD compared="+reference.compared+" over10="+reference.over10+" worst="+reference.worst);
+    Test.assert(reference.compared>0 && reference.worst<52);
     System.println("CLOCK fixes=36001 pages="+changes+" alarms="+falseAlarms+" ambiguous="+uncertain+" jumps="+jumps+" maxError="+maxError+" maxDistance="+maxDistance);
     Test.assert(falseAlarms==0 && jumps==0 && maxError<50 && maxDistance<10 && uncertain<360);
     return true;

@@ -54,6 +54,7 @@ function replayTest(logger) {
     var maxSwap = 0;
     var maxError = 0;
     var unknown = 0;
+    var arrows = 0;
     var durations = new [size*3];
     for (var pass=0; pass<3; pass++) {
         target.chart.mode = 0;
@@ -88,6 +89,11 @@ function replayTest(logger) {
             var ms = Toybox.System.getTimer()-tick;
             durations[pass*size+i] = ms;
             if (target.chart.loads>before && ms>maxSwap) { maxSwap=ms; }
+            var arrow = nav.ahead(Offline.MPP.toFloat()) as Toybox.Lang.Array or Null;
+            if (arrow!=null) {
+                arrows++;
+                Test.assert(!nav.uncertain && !nav.off && arrow[0].abs()<=24 && arrow[1].abs()<=24);
+            }
             var count = target.chart.cache.size();
             if (count>peak) { peak=count; }
             Test.assert(target.chart.covered(fix[0],fix[1]) && count>0 && count<=36);
@@ -98,6 +104,7 @@ function replayTest(logger) {
         Toybox.System.println("pass="+pass+" used="+Toybox.System.getSystemStats().usedMemory+" loads="+target.chart.loads);
     }
     target.finish();
+    Toybox.System.println("aheadCandidates="+arrows);
     Toybox.System.println("maxProgressError="+maxError+" uncertain="+unknown);
     Test.assert(maxError<=25 && unknown<=size*3/100);
     durations.sort(null);
@@ -366,5 +373,48 @@ function branchHistoryTest(logger) {
         testNav.matchPoint(100.0+q*2,0.0,301000+q*1000);
         Test.assert(testNav.uncertain);
     }
+    return true;
+}
+
+(:test)
+function aheadTest(logger) {
+    var nav=new Navigation();
+    Test.assert(nav.ahead(4.0)==null);
+    nav.lines=[0,0,40,0,0,40, 40,0,160,0,40,160, 200,0,-200,0,1000,200];
+    nav.progress=10.0;
+    nav.previousX=10.0;
+    nav.previousY=0.0;
+    nav.uncertain=false;
+    // 同一地理位置的去程、返程，倍率改变后屏幕距离不变。
+    for (var zoom=1; zoom<=4; zoom*=2) {
+        var east=nav.ahead(4.0/zoom);
+        Test.assert(east!=null && (east[0]-18).abs()<0.01 && east[1]==0 && east[2]>5.9);
+    }
+    nav.progress=1190.0;
+    nav.previousX=10.0;
+    Test.assert(nav.ahead(4.0)==null); // 终点前不够 72 米
+    nav.progress=1100.0;
+    nav.previousX=100.0;
+    var west=nav.ahead(4.0);
+    Test.assert(west!=null && west[0]<-17.9 && west[2]<-5.9);
+    nav.off=true;
+    Test.assert(nav.ahead(4.0)==null);
+    nav.off=false;
+    nav.uncertain=true;
+    Test.assert(nav.ahead(4.0)==null);
+    nav.uncertain=false;
+    // 不跨页内空档外推，不除以零，也不把回头弯的标记压在定位点上。
+    Test.assert(nav.pointAt(220.0)==null && nav.pointAt(-1.0)==null);
+    nav.lines=[0,0,1,0,0,0];
+    Test.assert(nav.pointAt(0.0)==null);
+    nav.progress=0.0;
+    nav.previousX=0.0;
+    nav.lines=[0,0,38,0,0,38, 38,0,-38,0,38,38];
+    Test.assert(nav.ahead(4.0)==null);
+    nav.lines=[0,0,0,-72,0,72];
+    var north=nav.ahead(4.0);
+    Test.assert(north!=null && north[0]==0 && north[1]==-18 && north[3]<-5.9);
+    nav.missing();
+    Test.assert(nav.ahead(4.0)==null);
     return true;
 }
