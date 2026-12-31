@@ -25,6 +25,13 @@ class SourceTests(TestCase):
         for value in ['17293845','18910995','11111000','22222000']:
             self.assertNotIn(value,json.dumps(row))
 
+    def test_counter_does_not_qualify_as_normal_recording(self):
+        for label in ('fr255_fixes','fr255_total','other_sensor'):
+            desc = SimpleNamespace(name='field_description',field_name=label)
+            result = SourceBatch().add([*messages(),desc],[(0,20)])
+            self.assertEqual(bool(result['issues']),label!='other_sensor')
+            self.assertNotIn(label,json.dumps(result))
+
     def test_product(self):
         for product in [3990,3991,3993,4024,None]:
             for msg in (0,1):

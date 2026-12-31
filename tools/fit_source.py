@@ -23,6 +23,12 @@ def firmware_issue(label, versions):
         return 'FIT 记录设备软件版本与表格固件不一致，请核实'
 
 
+def has_counter(messages):
+    """仅查实验计数器的名称。模拟器的应用 ID 可能全零，不能用来证明设备身份。"""
+    return any(m.name=='field_description' and m.field_name in ('fr255_fixes','fr255_total')
+               for m in messages)
+
+
 class SourceBatch:
     """按表格顺序处理同一块表的活动，返回可公开的非标识字段。"""
     def __init__(self):
@@ -40,6 +46,8 @@ class SourceBatch:
         versions = sorted({m.software_version for m in creators if m.software_version})
         serials = {m.serial_number for m in sources if m.serial_number not in (0,None,0xffffffff)}
         issues = []
+        if has_counter(messages):
+            issues.append('发现定位回调实验计数器同名字段，可能影响 FIT 记录频率，请单独复核，勿用作普通版验收')
         if len(files)!=1 or files[0].type!=ACTIVITY:
             issues.append('缺少唯一的 FIT 活动文件标识')
         if not creators:

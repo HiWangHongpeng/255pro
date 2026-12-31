@@ -5,7 +5,7 @@ from pathlib import Path
 from bundle import digest
 
 
-def build_profiles(folder,source,spec,*,expected_pages=None,with_fault=False):
+def build_profiles(folder,source,spec,*,expected_pages=None,with_fault=False,with_counter=False):
     import os
     import shutil
     import subprocess
@@ -46,6 +46,10 @@ def build_profiles(folder,source,spec,*,expected_pages=None,with_fault=False):
         if env.get('CIQ_KEY'):
             env['CIQ_KEY'] = str(Path(env['CIQ_KEY']).resolve())
         subprocess.run(['bash','profile-build.sh'],cwd=work,env=env,check=True)
+        if with_counter:
+            for target in ('counter','constant'):
+                subprocess.run(['bash','profile-build.sh','--'+target],cwd=work,env=env,check=True)
+                (work/f'build/{target}.prg').replace(folder/f'{target}.prg')
         if with_fault:
             subprocess.run(['bash','profile-build.sh','--fault'],cwd=work,env=env,check=True)
             (work/'build/fault.prg').replace(folder/'fault.prg')

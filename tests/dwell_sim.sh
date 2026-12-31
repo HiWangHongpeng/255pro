@@ -14,9 +14,9 @@ ext=gpx
 case "${4:-}" in
   "") module=tools.dwell; seconds=84 ;;
   --speed) module=tools.speed_trial; seconds=160; extra=(--memory) ;;
-  --pulse)
+  --pulse|--counter|--counter-check)
     module=tools.pulse_trial; seconds=163; extra=(--ahead --memory)
-    cp "${5:?请提供偏航诊断字段}" "$root/probe.prg"
+    cp "${5:?请提供对应的诊断字段}" "$root/probe.prg"
     ;;
   --turn) module=tools.turn_trial; seconds=151; extra=(--ahead --memory) ;;
   --arrival) module=tools.arrival_trial; seconds=120; extra=(--ahead --memory) ;;
@@ -24,7 +24,7 @@ case "${4:-}" in
   --meter) module=tools.meter_trial; seconds=144; extra=(--meter --memory) ;;
   --tail) module=tools.tail_trial; seconds=84; extra=(--ahead --memory) ;;
   --repeat) module=tools.repeat_trial; seconds=84; ext=fit; prepare=(--fit) ;;
-  *) echo '第四个参数只支持 --pulse、--turn、--arrival、--speed、--repeat、--tail、--laps 或 --meter' >&2; exit 2 ;;
+  *) echo '第四个参数只支持 --counter-check、--counter、--pulse、--turn、--arrival、--speed、--repeat、--tail、--laps 或 --meter' >&2; exit 2 ;;
 esac
 python -m "$module" "$root" --generate
 prefix=fr255-dwell-$(python -c 'import uuid;print(uuid.uuid4().hex)')-
@@ -95,7 +95,9 @@ run_trials() {
 }
 if [[ "$module" == tools.pulse_trial ]]; then
   run_trials pulse-map pulse-probe pulse-control
-  python -m "$module" "$root" --screens "$root/screens" --html "$root/report.html" > "$root/report.json"
+  if [[ "$4" == --counter* ]]; then module=tools.counter_trial; fi
+  if [[ "$4" == --counter-check ]]; then extra=(--isolate); else extra=(); fi
+  python -m "$module" "$root" "${extra[@]}" --screens "$root/screens" --html "$root/report.html" > "$root/report.json"
   exit 0
 fi
 if [[ "$module" == tools.turn_trial ]]; then
