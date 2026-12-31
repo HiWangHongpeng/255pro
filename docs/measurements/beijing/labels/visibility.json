@@ -1,0 +1,49 @@
+{
+  "gpx": "858458d58d1a92cedca71b88cb382dc69b5f4f58ae8a191a1b270e5b550cbf16",
+  "length_m": 51283.7,
+  "samples": 5130,
+  "base": {
+    "with_label": 1685,
+    "counts": {
+      "0": 3445,
+      "1": 1289,
+      "2": 363,
+      "3": 33
+    },
+    "distinct": 23,
+    "longest_unlabelled_m": [
+      41680.0,
+      49760.0
+    ]
+  },
+  "route": {
+    "with_label": 3410,
+    "counts": {
+      "0": 1720,
+      "1": 2550,
+      "2": 828,
+      "3": 32
+    },
+    "distinct": 144,
+    "longest_unlabelled_m": [
+      24160.0,
+      25730.0
+    ]
+  },
+  "either": {
+    "with_label": 4161,
+    "counts": {
+      "0": 969,
+      "1": 2258,
+      "2": 1597,
+      "3": 263,
+      "4": 40,
+      "5": 3
+    },
+    "distinct": 167,
+    "longest_unlabelled_m": [
+      28580.0,
+      29790.0
+    ]
+  }
+}

@@ -18,12 +18,12 @@ START={'map':33200,'control':33200,'small':49600}
 PLAN=dict(start=-400,play=0,lap=100000,stop=200000,save=200400)
 
 
-def trajectory(gpx,origin):
+def trajectory(gpx,origin,seconds=SECONDS):
     if digest(gpx)!=json.loads(MANIFEST.read_text())['gpx']:
         raise ValueError('需要固定的西山 51 公里路线')
     line=np.asarray(next(tracks(gpx)))
     distance=np.r_[0,np.cumsum(np.linalg.norm(np.diff(geometry(line),axis=0),axis=1))]
-    along=origin+np.arange(SECONDS+6)*5
+    along=origin+np.arange(seconds+6)*5
     if along[-1]>distance[-1] or origin<0:
         raise ValueError('模拟里程越界')
     positions=np.stack([np.interp(along,distance,col) for col in line.T],axis=1)

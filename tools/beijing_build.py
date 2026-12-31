@@ -15,7 +15,7 @@ from tools.beijing_resources import check
 ROOT = Path(__file__).resolve().parents[1]
 BASE = Path('build/beijing')
 CACHE = Path('build/cache')
-OUTPUTS = {'relief':Path('build/bj-relief'),'full':Path('build/bj-full'),'standard':Path('build/bj'),'lite':Path('build/bj-small'),'hd':Path('build/bj-hd')}
+OUTPUTS = {'labels':Path('build/bj-labels'),'relief':Path('build/bj-relief'),'full':Path('build/bj-full'),'standard':Path('build/bj'),'lite':Path('build/bj-small'),'hd':Path('build/bj-hd')}
 
 
 def download_osm():
@@ -78,7 +78,7 @@ def package(folder,app_id,key):
     env=os.environ.copy()
     if not compiler and Path('/workspace/ciq/bin/monkeyc').is_file():
         compiler='/workspace/ciq/bin/monkeyc'
-        env['JAVA_TOOL_OPTIONS']=env.get('JAVA_TOOL_OPTIONS','')+' -Duser.home=/workspace/ciq-home '+('-Xmx14g' if folder in (OUTPUTS['full'],OUTPUTS['relief']) else '-Xmx6g')
+        env['JAVA_TOOL_OPTIONS']=env.get('JAVA_TOOL_OPTIONS','')+' -Duser.home=/workspace/ciq-home '+('-Xmx14g' if folder in (OUTPUTS['full'],OUTPUTS['relief'],OUTPUTS['labels']) else '-Xmx6g')
     if not compiler:
         raise ValueError('请安装 Connect IQ SDK 和 fr255 设备包')
     name = 'FR255-Pro-BJ-Beta.iq'
@@ -91,7 +91,12 @@ def build(mode):
     out = OUTPUTS[mode]
     if out.exists():
         raise ValueError(f'{out} 已存在，请移走旧目录或用 --reuse 复用资源')
-    if mode=='hd':
+    if mode=='labels':
+        from tools.beijing_labels import generate as annotate
+        if not OUTPUTS['relief'].exists():
+            build('relief')
+        annotate(OUTPUTS['relief'],CACHE,out)
+    elif mode=='hd':
         from tools.beijing_hd import generate as detailed
         standard=OUTPUTS['standard']
         if not standard.exists():

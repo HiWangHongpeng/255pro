@@ -1,17 +1,31 @@
 #!/usr/bin/env bash
 # 分别在全市版、纯计时、路线包中回放。常规字段，不使用测试堆。
 set -euo pipefail
-city=${1:?全市合并包目录}
-small=${2:?路线小包目录}
+city=${1:?全市合并包或标注版目录}
+small=${2:?路线小包或原底图目录}
 gpx=${3:?西山 51 公里 GPX}
 control=${4:?纯计时程序}
 out="$city/west"
+other=small
+seconds=200
+events=(--split middle)
+if [[ ${5:-} == --labels ]];then
+    # 两个全市版本与纯计时共用同一条 GPX，增加暂停与恢复。
+    out="$city/label-run"
+    other=plain
+    seconds=132
+    events=(--ahead)
+fi
 mkdir "$out"
 cp "$control" "$out/control.prg"
-python -m tools.west_trial "$city" "$small" "$gpx"
+if [[ $other == plain ]];then
+    python -m tools.label_trial "$city" "$small" "$gpx"
+else
+    python -m tools.west_trial "$city" "$small" "$gpx"
+fi
 image=$(sed -n 's/^image=//p' tests/simulator.sh)
 prefix=fr255-west-$(python -c 'import uuid;print(uuid.uuid4().hex)')-
-slots=(map control small)
+slots=(map control "$other")
 cleanup() {
     for name in "${slots[@]}"; do docker rm -f "$prefix$name" >/dev/null 2>&1 || true; done
 }
@@ -20,7 +34,8 @@ prepare() {
     local key=$1 c=$prefix$1 input="$out/map.gpx" prg="$city/field.prg"
     local opts=(--checked)
     if [[ $key == control ]];then prg="$out/control.prg"; opts+=(--control); fi
-    if [[ $key == small ]];then prg="$small/field.prg"; input="$out/small.gpx"; fi
+    if [[ $key == "$other" ]];then prg="$small/field.prg"; fi
+    if [[ $key == small ]];then input="$out/small.gpx"; fi
     docker run -d --rm --name "$c" --network none -e DISPLAY=:1 --entrypoint bash "$image" \
         -c 'Xvfb :1 -screen 0 1280x1024x24 & wait'
     docker cp tests/stop_display.py "$c:/tmp/stop_display.py"
@@ -38,7 +53,7 @@ prepare() {
 }
 collect() {
     local key=$1 c=$prefix$1 file
-    docker exec "$c" python3 /tmp/test.py "$start" field 200 --memory --frames --defer-frames --split middle > "$out/$key.ui"
+    docker exec "$c" python3 /tmp/test.py "$start" field "$seconds" --memory --frames --defer-frames "${events[@]}" > "$out/$key.ui"
     sleep 3
     docker cp "$c:/tmp/samples" "$out/$key"
     docker cp "$c:/tmp/program.log" "$out/$key.log"

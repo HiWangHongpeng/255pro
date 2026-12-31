@@ -21,6 +21,8 @@ footer{color:#b9cbd3;font-size:13px}a{color:#9ce9d7}small{font-size:13px;color:#
 #route{padding:12px;background:#192e38;border-radius:10px;margin-bottom:10px}
 #seek{flex-wrap:nowrap}#along{width:0;flex:1;accent-color:#78e6c0;padding:0;height:30px}
 #km{color:#80f1ec;font-variant-numeric:tabular-nums}#warning{color:#ffcc64}
+#levels{color:#ffbf80;line-height:1.6}#levels button{margin:3px 6px 3px 0;font-variant-numeric:tabular-nums}
+#levels small{display:block}
 </style>
 <header>FR255 PRO · 北京</header><h1>全市四米地图</h1>
 <p>拖动底图，查看附近道路和等高线。圆框表示手表能显示的范围。红点是预览中心。</p>
@@ -43,6 +45,10 @@ footer{color:#b9cbd3;font-size:13px}a{color:#9ce9d7}small{font-size:13px;color:#
 <div id="box"><canvas id="map" tabindex="0" aria-label="北京底图，方向键平移"></canvas><span id="bar">200 m</span></div>
 <nav><button id="minus" aria-label="缩小">−</button><button id="plus" aria-label="放大">＋</button>
 <button id="reset">原图比例</button><button id="watch" aria-pressed="true">表盘范围</button><span id="pos"></span></nav>
+<div id="levels" hidden>
+<span id="numbers"></span>
+<small>显示靠近红点的完整标注，最多四个。点选可框出数字。距离按地图网格估算，海拔指等高线所在位置。</small>
+</div>
 <div id="msg" role="status">正在读取本地地图…</div>
 <p>黄色为主干道，灰白为其他道路，绿色为小径等，<!--RELIEF-->，蓝色为水系。上北下南。坐标使用 WGS84。</p>
 <small>青线为 GPX，拖动里程条可沿线看图。文件只在本页读取，不会上传或更换手表路线。预览按轨迹点检查底图，打包时另查完整范围。可用滚轮或按钮缩放，方向键平移。手表端自动跟随定位。地图未标明通行权限，不能作为唯一导航依据。</small>
@@ -171,6 +177,47 @@ function tile(i,j){
  }
  return cache.get(id)
 }
+let selected=null,lastLabels=''
+function showLabels(l,t,z,keep){
+ if(!g.labels)return
+ const list=[]
+ for(const id of keep){
+   const key=Number(id.slice(1)),a=key%g.cols*g.side,b=Math.floor(key/g.cols)*g.side
+   for(const [u,v,height,left,top] of (g.labels[key]||[])){
+     const w=String(height).length*8-2
+     const dx=a+left-x,dy=b+top-y
+     if(Math.max(Math.abs(dx),Math.abs(dx+w))*z+4>c.width/2||
+        Math.max(Math.abs(dy),Math.abs(dy+10))*z+4>c.height/2)continue
+     if(ring&&Math.hypot(Math.abs(dx+w/2)+w/2,Math.abs(dy+5)+5)>130)continue
+     if(Math.hypot(dx+w/2,dy+5)*z<8)continue
+     list.push({id:key+'/'+u+'/'+v,height,d:Math.round(4*Math.hypot(a+u-x,b+v-y)),
+                left:(a+left-l)*z,top:(b+top-t)*z,width:w*z})
+   }
+ }
+ list.sort((a,b)=>a.d-b.d)
+ const first=list.slice(0,4)
+ const box=by('levels'),area=by('numbers')
+ box.hidden=false
+ const signature=JSON.stringify(first)
+ if(signature!==lastLabels){
+   selected=null;lastLabels=signature
+   area.textContent=first.length?'':'当前范围没有完整的百米线标注'
+   for(const item of first){
+     const btn=document.createElement('button')
+     btn.textContent=item.height+' m · 距中心约 '+item.d+' 米'
+     btn.onclick=()=>{selected=selected===item.id?null:item.id;queue()}
+     area.append(btn)
+   }
+ }
+ first.forEach((item,i)=>{
+   const active=selected===item.id
+   area.children[i].setAttribute('aria-pressed',String(active))
+   if(active){
+     ctx.save();ctx.strokeStyle='#78e6c0';ctx.lineWidth=2
+     ctx.strokeRect(item.left-3,item.top-3,item.width+6,10*z+6);ctx.restore()
+   }
+ })
+}
 function draw(){
  frame=0
  const w=c.width,h=c.height,z=sizes[k],s=g.side
@@ -197,6 +244,8 @@ function draw(){
  if(center&&center.naturalWidth===s){
    ctx.beginPath();ctx.arc(w/2,h/2,5,0,2*Math.PI);ctx.lineWidth=2;ctx.strokeStyle='white';ctx.stroke();ctx.fillStyle='#f22';ctx.fill();ctx.lineWidth=1
  }
+ if(!busy&&!bad&&center)showLabels(l,t,z,keep)
+ else if(g.labels)by('levels').hidden=true
  const lon=g.west+x/g.sx,lat=g.north-y/g.sy
  by('pos').textContent=lon.toFixed(5)+', '+lat.toFixed(5)+' · '+4/z+' 米/屏幕像素'
  by('msg').textContent=bad?'瓦片读取失败':busy?'正在绘制…':!center?'此处无底图，请选择其他坐标':missing?'当前视野含无图区域':''
@@ -236,5 +285,5 @@ c.onkeydown=e=>{
 function resize(){c.width=c.clientWidth;c.height=c.clientHeight;queue()}
 window.addEventListener('resize',resize);resize()
 if(g.course)startCourse(g.course)
-else{by('places').value='16';jump(...g.sites[16].slice(1))}
+else{const start=g.start??16;by('places').value=String(start);jump(...g.sites[start].slice(1))}
 </script></html>

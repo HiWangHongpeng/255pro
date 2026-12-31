@@ -6,10 +6,11 @@ from pathlib import Path
 import base64,io
 from PIL import Image
 import json
-from tools.beijing_trial import expected_view,SITES,score
+from tools.beijing_trial import expected_view,score
 parser=argparse.ArgumentParser(description=__doc__)
 parser.add_argument('html',type=Path)
 parser.add_argument('folder',type=Path)
+parser.add_argument('--compact',action='store_true')
 args=parser.parse_args()
 f,root=args.html,args.folder
 info=json.loads((root/'report.json').read_text())
@@ -32,6 +33,10 @@ with sync_playwright() as p:
             tab.wait_for_timeout(60)
         raise AssertionError((errors,tab.inner_text("#msg")))
     ready()
+    if 'labels' in info:
+        assert all(str(h)+' m' in tab.inner_text('#numbers') for h in (900,1100))
+    if args.compact:
+        assert '局部预览' in tab.title()
     def route_tests():
         field=tab.locator('#file')
         def load(body):
@@ -62,7 +67,11 @@ with sync_playwright() as p:
         tab.click('#clear')
         ready()
         assert not tab.is_visible('#route') and tab.evaluate('path.length===0')
-        load('<rte><rtept lon="116" lat="40"/><rtept lon="116.02" lat="40"/></rte>')
+        if args.compact:
+            load('<rte><rtept lon="116" lat="40"/><rtept lon="116.02" lat="40"/></rte>')
+            tab.wait_for_selector('#warning:not(:empty)')
+            assert '超出' in tab.inner_text('#warning') and not tab.is_visible('#route'),tab.inner_text('#warning')
+        load('<rte><rtept lon="116.19" lat="40"/><rtept lon="116.21" lat="40"/></rte>')
         tab.wait_for_selector('#route')
         assert '1.71' in tab.inner_text('#km')
         for invalid,reason in [
@@ -70,19 +79,20 @@ with sync_playwright() as p:
             ('<rte><trkpt/></rte>','混用'),
             ('<rte><rtept lat="40"/></rte>','经纬度'),
             ('<rte><rtept lon="0" lat="0"/><rtept lon="116" lat="40"/></rte>','超出'),
-            ('<rte><rtept lon="116" lat="40"/><rtept lon="116" lat="40"/></rte>','太短'),
+            ('<rte><rtept lon="116.19" lat="40"/><rtept lon="116.19" lat="40"/></rte>','太短'),
             ('<rte>','无法读取')]:
             load(invalid)
             tab.wait_for_selector('#warning:not(:empty)')
-            assert reason in tab.inner_text('#warning') and not tab.is_visible('#route')
+            assert reason in tab.inner_text('#warning') and not tab.is_visible('#route'),tab.inner_text('#warning')
     for w in [1024,390,320]:
         tab.set_viewport_size({'width':w,'height':880})
         tab.wait_for_timeout(250)
         ready()
         assert tab.evaluate('document.documentElement.scrollWidth<=innerWidth')
         if w==1024:
-            assert tab.locator('script[type="text/plain"]').count()==1947
-            for n,(name,lon,lat) in enumerate(SITES):
+            count=tab.locator('script[type="text/plain"]').count()
+            assert (0<count<100) if args.compact else count==1947
+            for n,(name,lon,lat) in enumerate(tab.evaluate('g.sites')):
                 tab.select_option('#places',value=str(n))
                 ready()
                 uri=tab.evaluate("""()=>{let v=document.createElement('canvas');v.width=v.height=260;v.getContext('2d').drawImage(c,130-Math.round(c.width/2),130-Math.round(c.height/2));return v.toDataURL()}""")
@@ -90,6 +100,25 @@ with sync_playwright() as p:
                 ratio=score(im,expected_view(root,info,lon,lat))
                 print(name,ratio,flush=True)
                 assert ratio>=.98
+        if 'labels' in info:
+            tab.fill('#coords','116.0256578,40.06533395')
+            tab.click('button[type=submit]')
+            ready()
+            items=tab.locator('#numbers button')
+            assert items.count()==2 and all(str(h)+' m' in tab.inner_text('#numbers') for h in (900,1100))
+            assert tab.evaluate('document.documentElement.scrollWidth<=innerWidth')
+            items.first.click()
+            ready()
+            assert items.first.get_attribute('aria-pressed')=='true'
+            items.last.click()
+            ready()
+            assert items.first.get_attribute('aria-pressed')=='false'
+            assert items.last.get_attribute('aria-pressed')=='true'
+            tab.select_option('#places',value='0')
+            ready()
+            assert not items.count() and '没有完整' in tab.inner_text('#numbers')
+        else:
+            assert tab.locator('#levels').is_hidden()
         tab.click('#minus')
         assert tab.evaluate("()=>k===1")
         tab.click('#plus')
@@ -117,7 +146,7 @@ with sync_playwright() as p:
         tab.fill('#coords','0,0')
         tab.click('button[type=submit]')
         assert '没有北京底图' in tab.inner_text('#msg')
-        tab.select_option('#places',value='16')
+        tab.select_option('#places',value='1' if args.compact else '16')
         ready()
         route_tests()
         print(w,'ok',flush=True)

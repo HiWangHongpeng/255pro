@@ -25,7 +25,22 @@ def examples(path):
     return records
 
 
-def build(folder,out,samples=None,*,course=None,keep=None):
+def preview_keys(grid,sites,routes):
+    # 每个样点与演示路线点都预留一圈邻块。预览不改变 IQ 的范围。
+    positions = [p[1:] for p in sites]
+    for _,track in routes:
+        positions.extend(track)
+    result = set()
+    for lon,lat in positions:
+        x,y = grid.point(lon,lat)
+        i,j = x//grid.side,y//grid.side
+        for r in range(max(0,j-1),min(grid.rows,j+2)):
+            for c in range(max(0,i-1),min(grid.cols,i+2)):
+                result.add(r*grid.cols+c)
+    return result
+
+
+def build(folder,out,samples=None,*,course=None,keep=None,compact=False):
     info=json.loads((folder/'report.json').read_text())
     if (info['mpp'],info['tile_size'])!=(4,768) or 'detail' in info:
         raise ValueError('只接受全市四米图')
@@ -38,6 +53,17 @@ def build(folder,out,samples=None,*,course=None,keep=None):
     config=dict(west=info['west'],north=info['north'],sx=g.sx,sy=g.sy,cols=g.cols,rows=g.rows,
                 side=g.side,sites=SITES,sha256=signature,examples=examples(samples))
     template=Path(__file__).with_suffix('.html').read_text()
+    if 'labels' in info and not course:
+        example=('西山 · 海拔标注',116.0256578,40.06533395)
+        config['sites']=[*SITES,example]
+        if compact:
+            config['sites']=[SITES[0],SITES[16],example]
+            keep=preview_keys(g,config['sites'],config['examples'])
+            template=template.replace('全市四米地图','北京局部预览').replace('拖动底图，',
+                '仅含东城、香山、西山标注样点及所选示例路线附近的图块。拖动底图，')
+        config['start']=len(config['sites'])-1
+    elif compact:
+        raise ValueError('轻量预览仅支持北京海拔标注自由看图版')
     if course:
         config['course']=course
         template=template.replace('全市四米地图','西山 51 公里 · 爬坡预览')
@@ -46,6 +72,16 @@ def build(folder,out,samples=None,*,course=None,keep=None):
     legend=f'棕色为 {interval} 米等高线'
     if interval==20:
         legend+='，每 100 米用浅橙色加亮'
+    if 'labels' in info:
+        from bundle import digest
+        path=folder/'labels.json'
+        if digest(path)!=info['labels']['index']:
+            raise ValueError('百米线标注索引与底图不符')
+        labels=config['labels']={}
+        for key,x,y,height,left,top,_ in json.loads(path.read_text())['rows']:
+            if keep is None or key in keep:
+                labels.setdefault(key,[]).append([x,y,height,left,top])
+        legend+='，浅橙色数字为对应等高线的海拔（米）'
     template=template.replace('<!--RELIEF-->',legend)
     start,end=template.replace('/*CONFIG*/',json.dumps(config,ensure_ascii=False)).split('<!--TILES-->')
     with out.open('w',encoding='utf-8') as f:
@@ -64,5 +100,6 @@ if __name__=='__main__':
     p.add_argument('folder',type=Path)
     p.add_argument('out',type=Path)
     p.add_argument('--samples',type=Path,help='仅内置已核对的环二环与西山 GPX，指定包含这两个样本的目录')
+    p.add_argument('--compact',action='store_true',help='仅嵌入标注样点、城区与示例 GPX 附近图块')
     args=p.parse_args()
-    build(args.folder,args.out,args.samples)
+    build(args.folder,args.out,args.samples,compact=args.compact)
