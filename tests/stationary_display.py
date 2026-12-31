@@ -22,9 +22,9 @@ def run(start, target, seconds, *, memory=False, frames=False, ahead=False, mete
         events += [(-.4, 'start', 660, 295), (seconds, 'stop', 660, 295),
                    (seconds+.4, 'save', 865, 297)]
     if split:
-        if split not in ('near','far') or target!='field' or laps or meter or ahead:
+        if split not in ('near','far','middle') or target!='field' or laps or meter or ahead:
             raise ValueError('单次分圈试验参数不符')
-        events.append((13 if split=='near' else 46,'lap',753,341))
+        events.append(({'near':13,'far':46,'middle':seconds/2}[split],'lap',753,341))
     if laps:
         from lap_clock import commands
         for at, key in commands():

@@ -73,7 +73,7 @@ function decode(bytes) {
     requireFit(!crc(bytes),'文件 CRC 不符，可能损坏或未传完');
     const output={0:[],18:[],19:[],20:[],21:[],34:[]};
     const formats={
-        0:{0:0},18:{8:6,9:6,26:4,38:5,39:5},19:{5:5,6:5,24:0,253:6},
+        0:{0:0},18:{8:6,9:6,26:4,38:5,39:5},19:{2:6,5:5,6:5,24:0,253:6},
         20:{0:5,1:5,3:2,4:2,253:6},21:{0:0,1:0,253:6},34:{1:4}
     };
     const widths={0:1,2:1,4:2,5:4,6:4};
@@ -154,12 +154,27 @@ function analyze(bytes) {
         spans.push({start,end,offset:elapsed});
         elapsed+=end-start;
     }
+    const summary=point(session,38),end=point(laps.at(-1),5);
+    const earlier=summary && end && !same(end,summary) ? laps.findLastIndex(l=>same(point(l,5),summary)) : -1;
+    const boundary=laps[earlier]?.[253];
+    const ordered=laps.every((l,i)=>point(l,5) && l[2]<=l[253] &&
+        (!i || (laps[i-1][2]<=l[2] && laps[i-1][253]<=l[253])));
+    const trace=ordered && laps.length===session[26] && boundary>=spans[0].start &&
+        boundary<=spans.at(-1).end ? {
+            positions:0,max_departure_m:null,elapsed_s:spans.at(-1).end-boundary,
+            timer_s:spans.reduce((s,w)=>s+Math.max(0,w.end-Math.max(w.start,boundary)),0)
+        } : null;
     let j=0,last=0,prev=-1,fix=null,maxGap=0,over=0,points=0,hr=0,cadence=0;
-    function gapTo(t) {
+    let longest=null,previousSpan=0;
+    function gapTo(t,p,span) {
         const diff=t-last;
         if (diff>5) over++;
-        maxGap=Math.max(maxGap,diff);
+        if (diff>maxGap) {
+            longest={start:last,end:t,pause:span!==previousSpan,metres:metres(fix,p)};
+            maxGap=diff;
+        }
         last=t;
+        previousSpan=span;
     }
     for(const r of data[20]) {
         const t=r[253];
@@ -171,13 +186,15 @@ function analyze(bytes) {
         if (r[4]>0) cadence++;
         const p=point(r,0);
         if (!p) continue;
-        gapTo(spans[j].offset+t-spans[j].start);
+        gapTo(spans[j].offset+t-spans[j].start,p,j);
+        if (trace && t>boundary) {
+            trace.positions++;
+            trace.max_departure_m=Math.max(trace.max_departure_m??0,metres(p,summary));
+        }
         fix=p; points++;
     }
-    gapTo(elapsed);
-    const summary=point(session,38),end=point(laps.at(-1),5);
-    const earlier=summary && end && !same(end,summary) ? laps.slice(0,-1).findIndex(l=>same(point(l,5),summary)) : -1;
-    return {points,over:points?over:null,maxGap:points?maxGap:null,hr,cadence,
+    gapTo(elapsed,null,spans.length-1);
+    return {points,trace,longest:points?longest:null,over:points?over:null,maxGap:points?maxGap:null,hr,cadence,
         distance:session[9]==null?null:session[9]/100,timer:session[8]==null?null:session[8]/1000,
         pauses:spans.length-1,laps:laps.length,declared:session[26]??null,
         manual:laps.filter(l=>l[24]===0).length,auto:laps.filter(l=>l[24]===2).length,
@@ -213,6 +230,16 @@ function warnings(d) {
     if (!d.hr || !d.cadence) list.push('没有大于零的'+[!d.hr?'心率':'',!d.cadence?'步频':''].filter(Boolean).join('、')+'记录');
     return list;
 }
+function detail([name,d]) {
+    const g=d.longest,t=d.trace;
+    const lines=[];
+    if (g) lines.push('最长间隔在净计时 '+clock(g.start)+' 至 '+clock(g.end)+
+        (g.pause?'，已扣除跨过的暂停':'')+
+        (g.metres==null?'，一端是计时边界。':'，两端直线距离 '+g.metres+' 米。'));
+    if (t) lines.push('第 '+d.earlier+' 圈结束后，还有 '+clock(t.timer_s)+' 的净计时和 '+
+        t.positions+' 条定位'+(t.positions?'，最远离摘要终点 '+t.max_departure_m+' 米。':'。'));
+    return lines.length?'<p><b>'+name+'</b> · '+lines.join(' ')+'</p>':'';
+}
 function show(buffers,mode) {
     const names=mode?['纯计时','地图']:['原厂','地图'];
     const groups=[];
@@ -233,7 +260,7 @@ function show(buffers,mode) {
         return issues.length?'<div class="warn"><b>'+name+'</b> · '+issues.join('。')+'。</div>':'';
     });
     qs('result').innerHTML='<h2>'+caption+'</h2><p class="small">文件 CRC 通过。记录稀疏不等于字段导致丢点。</p>'+
-        '<table><thead><tr><th>记录项目</th>'+titles+'</tr></thead><tbody>'+cells+'</tbody></table>'+checks.join('');
+        '<table><thead><tr><th>记录项目</th>'+titles+'</tr></thead><tbody>'+cells+'</tbody></table>'+groups.map(detail).join('')+checks.join('');
 }
 let revision=0;
 function reset(mode=null) {
@@ -255,6 +282,11 @@ async function readLocal() {
 }
 files.forEach(el=>el.onchange=readLocal);
 if (examples) {
+    if (examples.mile) {
+        document.querySelector('#example p').textContent='全市四米版 · 向东连续回放 4 分钟。手动组在第 120 秒按一次分圈键，两组均未暂停。纯计时字段也使用 Connect IQ。选择示例将清空上方文件。';
+        const note=document.querySelector('#example small');
+        note.textContent=note.textContent.replace('90','121');
+    }
     qs('example').hidden=false;
     for (const mode of ['lap','no-lap']) {
         qs(mode).onclick=()=>{
@@ -264,7 +296,7 @@ if (examples) {
                 show(sample.fits.map(b=>Uint8Array.from(atob(b),c=>c.charCodeAt(0))),mode);
                 const frame=document.createElement('img');
                 frame.src='data:image/png;base64,'+sample.image;
-                frame.alt='增强版回放第 90 秒';
+                frame.alt=examples.mile?'全市四米版回放第 121 秒':'增强版回放第 90 秒';
                 qs('images').append(frame);
             } catch(e) { qs('error').textContent=e.message; }
         };

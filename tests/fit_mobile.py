@@ -5,7 +5,13 @@ import shutil
 from playwright.sync_api import sync_playwright
 from tools.activity_fit import inspect
 
-def verify(html,folder,long_folder=None):
+def verify(html,folder,long_folder=None,mile=False):
+    def sample_path(mode,slot):
+        if mile:
+            prefix='manual' if mode=='lap' else 'auto'
+            return folder/f'{prefix}-{slot}.fit'
+        return folder/mode/(slot+'.fit')
+
     with sync_playwright() as p:
         browser=p.chromium.launch(executable_path=shutil.which('chromium'))
         page=browser.new_page(offline=True)
@@ -26,6 +32,15 @@ def verify(html,folder,long_folder=None):
                                ('distance','distance_m'),('pauses','pauses'),('manual','manual_laps'),
                                ('auto','distance_laps'),('timer','timer_s')]:
                 assert actual[left]==stats[right],(path,left,actual[left],stats[right])
+            if stats.get('end_trace'):
+                assert actual['trace']
+                for key,value in actual['trace'].items():
+                    assert stats['end_trace'][key]==value,(key,value,stats['end_trace'][key])
+            else:
+                assert actual['trace'] is None
+            gap=actual['longest']
+            assert gap['end']-gap['start']==stats['max_gap_s']
+            assert '最长间隔在净计时' in page.locator('#result').inner_text()
             assert actual['laps']==len(stats['laps'])
             assert actual['recordLap']==stats['finish']['record_to_lap_m']
             assert actual['recordSummary']==stats['finish']['record_to_session_m']
@@ -36,19 +51,19 @@ def verify(html,folder,long_folder=None):
                 page.locator('#'+mode).click()
                 assert page.locator('#result tbody tr').count()==14
                 assert not page.locator('#error').inner_text()
-                assert ('与第 1 圈重合' in page.locator('#result').inner_text())==(mode=='lap')
+                assert ('与第 1 圈重合' in page.locator('#result').inner_text())==(mile or mode=='lap')
                 assert page.evaluate('document.documentElement.scrollWidth<=innerWidth')
                 assert page.locator('#images img').evaluate('im=>im.naturalWidth')==260
                 for slot in ('control','map'):
-                    path=folder/mode/(slot+'.fit')
+                    path=sample_path(mode,slot)
                     read('field',path)
                     if width==390: compare(path)
                     assert page.evaluate('document.documentElement.scrollWidth<=innerWidth')
-                read('stock',folder/mode/'control.fit')
+                read('stock',sample_path(mode,'control'))
                 assert page.locator('thead th').count()==3
                 page.locator('#clear').click()
                 assert not page.locator('#result').inner_text()
-        sample=folder/'lap/map.fit'
+        sample=sample_path('lap','map')
         read('field',sample)
         page.locator('#stock').set_input_files(dict(name=sample.name,mimeType="application/octet-stream",buffer=sample.read_bytes()))
         page.locator('#error').get_by_text('两份文件完全相同',exact=False).wait_for(timeout=4000)
@@ -62,6 +77,7 @@ def verify(html,folder,long_folder=None):
         if long_folder:
             for name in ('first','last'):
                 read('field',long_folder/name/'synthetic.fit')
+                compare(long_folder/name/'synthetic.fit')
                 report=page.locator('#result').inner_text()
                 assert ('与第 1 圈重合' in report)==(name=='first')
                 for text in ('36001','50000 m','10:00:00','1 秒'):
@@ -76,5 +92,6 @@ if __name__=='__main__':
     parser.add_argument('html',type=Path)
     parser.add_argument('paired',type=Path)
     parser.add_argument('--long',type=Path)
+    parser.add_argument('--mile',action='store_true')
     args=parser.parse_args()
-    verify(args.html,args.paired,args.long)
+    verify(args.html,args.paired,args.long,args.mile)
