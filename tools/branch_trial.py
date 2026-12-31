@@ -21,7 +21,7 @@ KEYS = ('lap','pause','resume','stop')
 SCHEDULE = (('manual',26),('pause',34),('resume',43),('stop',59))
 
 
-def generate(path,target):
+def generate(path,target,*,extended=False):
     if digest(path)!=SAMPLE:
         raise ValueError('需要固定的香港 GPX')
     pts = ET.parse(path).findall('.//{*}trkpt')
@@ -30,7 +30,7 @@ def generate(path,target):
     distances = np.r_[0,np.cumsum(np.linalg.norm(np.diff(route,axis=0),axis=1))]
     start,other = JUMPS[0]
     # 第 12 秒位于 375 米处。第 13–18 秒的位置来自终点附近，之后回到 377 米处。
-    seconds = np.arange(65)
+    seconds = np.arange(85 if extended else 65)
     along = start+2*(seconds-12)-2*np.clip(seconds-12,0,6)
     along[13:19] = other+2*np.arange(6)
     points = np.stack([np.interp(along,distances,col) for col in coords.T],axis=1)
@@ -50,6 +50,22 @@ def generate(path,target):
 DRIFT = 'c88232f4ad8ca23f4476c3d090f074685c9cf321fe7e66daf86d3dadda0ba499'
 
 
+def analyze_run(fit_path,track,schedule):
+    raw = json.loads(fit_path.with_suffix('.json').read_text())
+    expected = commands(raw,names=KEYS,schedule=schedule)
+    decoded = check(fit_path)
+    fit = inspect(fit_path)
+    ops,clock = compare_clocks(expected,fit)
+    trace = report(fit_path,track,timeline=True,explain=True)
+    issues = two_lap_issues(fit,ops,clock,trace)
+    drift = [i for i in trace['source_points'] if 13<=i<=18]
+    return dict(commands_ms=raw,decoded=decoded,operations=ops,clock=clock,
+                matched=trace['matched'],unresolved=trace['unresolved'],
+                fixes=trace['fixes'],gaps=trace['gaps'],drift_indices=drift,issues=issues,
+                **{k:fit[k] for k in ('finish','timer_gps','distance_m','timer_segments',
+                                      'lap_check','recording_seconds')})
+
+
 def review(folder):
     path = folder/'drift.gpx'
     if digest(path)!=DRIFT:
@@ -60,19 +76,7 @@ def review(folder):
     trials = {}
     for key in ('old','new'):
         fit_path = folder/f'{key}.fit'
-        raw = json.loads((folder/f'{key}.json').read_text())
-        expected = commands(raw,names=KEYS,schedule=SCHEDULE)
-        decoded = check(fit_path)
-        fit = inspect(fit_path)
-        ops,clock = compare_clocks(expected,fit)
-        trace = report(fit_path,track,timeline=True,explain=True)
-        issues = two_lap_issues(fit,ops,clock,trace)
-        drift = [i for i in trace['source_points'] if 13<=i<=18]
-        trials[key] = dict(commands_ms=raw,decoded=decoded,operations=ops,clock=clock,
-                           matched=trace['matched'],unresolved=trace['unresolved'],
-                           fixes=trace['fixes'],gaps=trace['gaps'],drift_indices=drift,issues=issues,
-                           **{k:fit[k] for k in ('finish','timer_gps','distance_m','timer_segments',
-                                                'lap_check','recording_seconds')})
+        trials[key] = analyze_run(fit_path,track,SCHEDULE)
     return dict(input_sha256=DRIFT,route_sha256=SAMPLE,trials=trials)
 
 

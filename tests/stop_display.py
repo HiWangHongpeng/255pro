@@ -1,0 +1,107 @@
+"""仅在固定 SDK 镜像内的独立 Xvfb 桌面运行。启动回放并抓取状态栏，不修改字段。"""
+import ctypes as c
+import json
+from pathlib import Path
+import sys
+import time
+import zlib
+
+
+class XImage(c.Structure):
+    _fields_ = [('width', c.c_int), ('height', c.c_int), ('offset', c.c_int),
+                ('format', c.c_int), ('data', c.c_void_p), ('order', c.c_int),
+                ('unit', c.c_int), ('bit_order', c.c_int), ('pad', c.c_int),
+                ('depth', c.c_int), ('stride', c.c_int), ('bpp', c.c_int)]
+
+
+x = c.CDLL('libX11.so.6')
+xt = c.CDLL('libXtst.so.6')
+x.XOpenDisplay.restype = c.c_void_p
+x.XGetImage.restype = c.POINTER(XImage)
+
+
+def capture(left, top, width, height):
+    img = x.XGetImage(display, root, left, top, width, height, 0xffffff, 2)
+    if not img:
+        raise RuntimeError('无法读取模拟器窗口')
+    try:
+        if img.contents.bpp != 32 or img.contents.stride != 4*width or img.contents.order != 0:
+            raise RuntimeError('需要小端 Xvfb 32 位像素')
+        return c.string_at(img.contents.data, width*height*4)
+    finally:
+        x.XDestroyImage(img)
+
+
+def press(a, b):
+    xt.XTestFakeMotionEvent(display, 0, a, b, 0)
+    for value in (1, 0):
+        xt.XTestFakeButtonEvent(display, 1, value, 0)
+    x.XSync(display, False)
+
+
+def prepare():
+    press(146, 11)
+    time.sleep(.25)
+    press(179, 61)
+    time.sleep(2)
+    children = c.POINTER(c.c_ulong)()
+    count = c.c_uint()
+    x.XQueryTree(display, root, c.byref(c.c_ulong()), c.byref(c.c_ulong()),
+                 c.byref(children), c.byref(count))
+    found = False
+    for i in range(count.value):
+        # 在此镜像中弹窗没有 X11 标题，使用已验证的窗口尺寸。
+        geom = [c.c_int() for _ in range(7)]
+        x.XGetGeometry(display, children[i], *(c.byref(v) for v in geom))
+        if (geom[3].value, geom[4].value) == (489, 393):
+            x.XMoveWindow(display, children[i], 600, 113)
+            x.XSync(display, False)
+            found = True
+    if not found:
+        raise RuntimeError('找不到 Activity Data 窗口')
+    time.sleep(.5)
+    for a, b in [(1058, 141), (964, 87), (916, 193)]:
+        press(a, b)
+        time.sleep(.3)
+    for key in b'slash t m p slash a period g p x Return'.split():
+        code = x.XKeysymToKeycode(display, x.XStringToKeysym(key))
+        for value in (1, 0):
+            xt.XTestFakeKeyEvent(display, code, value, 0)
+        x.XFlush(display)
+        time.sleep(.25)
+    time.sleep(1)
+    Path('/tmp/ready.z').write_bytes(zlib.compress(capture(0, 0, 1100, 630), 1))
+
+
+if __name__ == '__main__':
+    display = c.c_void_p(x.XOpenDisplay(b':1'))
+    if not display:
+        sys.exit('请检查测试环境和停止时间')
+    root = x.XDefaultRootWindow(display)
+    if sys.argv[1] == 'prepare':
+        prepare()
+        sys.exit()
+    start, stop = float(sys.argv[1]), int(sys.argv[2])
+    if stop not in (55, 59, 75):
+        sys.exit('停止时间应为 55、59 或 75 秒')
+    out = Path('/tmp/samples')
+    out.mkdir()
+    steps = [(0, 'start', 660, 295), (.25, 'play', 632, 447), (26, 'lap', 753, 341),
+             (34, 'pause', 752, 296), (43, 'resume', 752, 296),
+             (stop, 'stop', 660, 295), (stop+.35, 'save', 865, 297)]
+    # 每秒四次，错开按键时间。整幅画面仅在关键时刻保存。
+    steps += [(i/4+.125, 'sample', 0, 0) for i in range(stop*4)]
+    stamps, commands, strips = [], {}, bytearray()
+    for at, name, a, b in sorted(steps):
+        time.sleep(max(0, start+at-time.monotonic()))
+        if name != 'sample':
+            press(a, b)
+            commands[name] = round((time.monotonic()-start)*1000)
+        else:
+            strips.extend(capture(190, 596, 190, 26))
+            stamps.append(round((time.monotonic()-start)*1000))
+            if at in (16.625, 38.625, 54.625, 58.625, 60.625, 67.625, 74.625):
+                (out/('%d.z' % at)).write_bytes(zlib.compress(capture(0, 0, 1100, 630), 1))
+    (out/'stamps.json').write_text(json.dumps(stamps))
+    (out/'memory.z').write_bytes(zlib.compress(strips))
+    print(json.dumps(commands))
