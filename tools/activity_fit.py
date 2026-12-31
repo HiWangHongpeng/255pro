@@ -315,6 +315,34 @@ def position_gaps(active, windows):
     return gaps
 
 
+def observed_parts(running,lost):
+    """按观察到的失锁边界切开计时段。两种区间须按相对秒数排序。"""
+    previous = 0
+    for a,b in lost:
+        if not (previous<=a<b<=running[-1][1]):
+            raise ValueError('失锁观察须在本次活动内、时长为正且互不重叠')
+        previous = b
+
+    # 先去掉暂停时间。跨暂停或失锁分割出的多个短段不能拼成一个连续间隙。
+    parts = []
+    i = 0
+    for lo,hi in running:
+        cursor = lo
+        while i<len(lost) and lost[i][0]<hi:
+            a,b = lost[i]
+            if cursor<a:
+                parts.append((cursor,a,False))
+            if b>cursor:
+                parts.append((max(cursor,a),min(hi,b),True))
+                cursor = min(hi,b)
+            if b>hi:
+                break
+            i += 1
+        if cursor<hi:
+            parts.append((cursor,hi,False))
+    return parts
+
+
 def gap_context(gaps,windows,fix_times,losses=()):
     """将现场观察到的失锁时段与活动间隙求交。只计算计时中的重叠，不推断原因。"""
     origin = windows[0][0]
@@ -339,30 +367,7 @@ def gap_context(gaps,windows,fix_times,losses=()):
     edges = dict(first_s=(first-origin)/1000,last_s=(last-origin)/1000,
                  head_timer_s=head,tail_timer_s=(elapsed-last_at)/1000)
     lost = sorted(losses)
-    previous = 0
-    for a,b in lost:
-        if not (previous<=a<b<=running[-1][1]):
-            raise ValueError('失锁观察须在本次活动内、时长为正且互不重叠')
-        previous = b
-
-    # 先去掉暂停时间。跨暂停或失锁分割出的多个短段不能拼成一个连续间隙。
-    parts = []
-    i = 0
-    for lo,hi in running:
-        cursor = lo
-        while i<len(lost) and lost[i][0]<hi:
-            a,b = lost[i]
-            if cursor<a:
-                parts.append((cursor,a,False))
-            if b>cursor:
-                parts.append((max(cursor,a),min(hi,b),True))
-                cursor = min(hi,b)
-            if b>hi:
-                break
-            i += 1
-        if cursor<hi:
-            parts.append((cursor,hi,False))
-
+    parts = observed_parts(running,lost)
     details = []
     i = 0
     for g in gaps:

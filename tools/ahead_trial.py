@@ -32,12 +32,12 @@ def reference(path):
     return route,xy,distance
 
 
-def trajectory(path):
+def trajectory(path, count=72):
     route,_,distance = reference(path)
     root = ET.Element('gpx',version='1.1',creator='FR255 Pro synthetic',
                       xmlns='http://www.topografix.com/GPX/1/1')
     segment = ET.SubElement(ET.SubElement(root,'trk'),'trkseg')
-    for i in range(72):
+    for i in range(count):
         lon,lat = (np.interp(START+4*i,distance,col) for col in route.T)
         pt = ET.SubElement(segment,'trkpt',lat=f'{lat:.10f}',lon=f'{lon:.10f}')
         ET.SubElement(pt,'ele').text = '200'
@@ -103,8 +103,8 @@ def frame_mode(target,n):
     return '1x' if n<11 else ('2x' if n<23 else '4x')
 
 
-def evaluate(folder,target,xy,distance):
-    events = [s.split() for s in (folder/f'{target}.ui').read_text().splitlines()]
+def read_schedule(path,target):
+    events = [s.split() for s in path.read_text().splitlines()]
     zero, = [int(r[1]) for r in events if r[0]=='play']
     stamps = [int(t)-zero for key,t,*_ in events if key=='sample']
     actions = {key:int(t)-zero for key,t,*_ in events if key!='sample'}
@@ -115,6 +115,11 @@ def evaluate(folder,target,xy,distance):
     if (len(stamps)!=SECONDS*4 or any(b<a for a,b in zip(stamps,stamps[1:]))
             or any(abs(t-250*i-125)>1000 for i,t in enumerate(stamps))):
         raise ValueError('采样时间异常或与计划相差超过 1 秒')
+    return zero, actions, stamps
+
+
+def evaluate(folder,target,xy,distance):
+    _, actions, stamps = read_schedule(folder/f'{target}.ui',target)
     frames = []
     for n,t in enumerate(stamps[::4]):
         frame = screenshot(folder,target,n)

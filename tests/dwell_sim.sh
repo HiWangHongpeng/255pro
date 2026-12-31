@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# 每轮四个独立断网模拟器。停留试验跑两轮，变速和重复位置试验各跑一轮。
+# 每轮四个独立断网模拟器。停留试验跑两轮，变速、重复位置和末段试验各跑一轮。
 set -euo pipefail
 root=${1:?请提供新的输出目录}
 test -s "${2:?请提供普通地图字段}"
@@ -14,8 +14,9 @@ ext=gpx
 case "${4:-}" in
   "") module=tools.dwell; seconds=84 ;;
   --speed) module=tools.speed_trial; seconds=160; extra=(--memory) ;;
+  --tail) module=tools.tail_trial; seconds=84; extra=(--ahead --memory) ;;
   --repeat) module=tools.repeat_trial; seconds=84; ext=fit; prepare=(--fit) ;;
-  *) echo '第四个参数只支持 --speed 或 --repeat' >&2; exit 2 ;;
+  *) echo '第四个参数只支持 --speed、--repeat 或 --tail' >&2; exit 2 ;;
 esac
 python -m "$module" "$root" --generate
 prefix=fr255-dwell-$(python -c 'import uuid;print(uuid.uuid4().hex)')-
@@ -77,6 +78,11 @@ run_trials() {
     docker cp "$c:$file" "$root/$tag.fit"
   done
 }
+if [[ "$module" == tools.tail_trial ]]; then
+  run_trials ended-map continuous-map ended-control continuous-control
+  python -m "$module" "$root" --screens "$root/screens" --html "$root/report.html" > "$root/report.json"
+  exit 0
+fi
 if [[ "$module" == tools.repeat_trial ]]; then
   run_trials fixed-map rising-map fixed-control rising-control
   python -m "$module" "$root" > "$root/report.json"

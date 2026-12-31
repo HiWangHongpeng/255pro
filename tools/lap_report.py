@@ -3,7 +3,7 @@ import argparse
 from html import escape
 from pathlib import Path
 
-from tools.activity_fit import inspect, marker_issues
+from tools.activity_fit import inspect, marker_issues, observed_parts
 
 LABELS = {
     'earlier': '只与较早一圈重合',
@@ -17,6 +17,71 @@ LABELS = {
 
 def meters(value):
     return '缺失' if value is None else f'{value:,.2f} m'
+
+
+def tail_parts(fit):
+    """末次有效位置起算，保留跨暂停或观察边界的所有分段。"""
+    context = fit['gap_context']
+    start = context['edges']['last_s']
+    running = [(r['start_s'], r['end_s']) for r in fit['timer_segments']]
+    parts = []
+    cursor = start
+    for a, b, observed in observed_parts(running, context['observed_losses_s']):
+        if b <= start:
+            continue
+        if cursor < a:
+            parts.append(('pause', cursor, a))
+        parts.append(('loss' if observed else 'other', max(a, start), b))
+        cursor = b
+    stop = running[-1][1]
+    if cursor < stop:
+        parts.append(('pause', cursor, stop))
+    active = sum(b-a for kind,a,b in parts if kind != 'pause')
+    if abs(active-context['edges']['tail_timer_s']) > 0.0001:
+        raise ValueError('末段计时与定位间隔不一致')
+    return parts
+
+
+def before_last(fit):
+    """末条定位可能恰在停止秒。独立提示其与上一条定位之间的长间隔。"""
+    context = fit.get('gap_context')
+    if not context:
+        return ''
+    last = context['edges']['last_s']
+    for gap in reversed(fit.get('position_gaps', ())):
+        if gap['end_s'] != last:
+            continue
+        if gap['start_s'] < context['edges']['first_s']:
+            return ''
+        return (f'<p class="alert">最后两次定位相隔 {gap["timer_s"]:g} 秒计时'
+                f'（第 {gap["start_s"]:g}–{last:g} 秒，扣除暂停 {gap["paused_s"]:g} 秒）。</p>')
+    return ''
+
+
+def tail_detail(fit):
+    if 'gap_context' not in fit or not fit.get('timer_segments'):
+        return ''
+    edges = fit['gap_context']['edges']
+    start, stop = edges['last_s'], fit['timer_segments'][-1]['end_s']
+    delta = fit['finish']['distance_after_fix_m']
+    timing = f'末条定位 {start:g} 秒 · 停止 {stop:g} 秒'
+    message = f'活动总里程减去末条定位的累计里程为 {delta:+.2f} 米。' if delta is not None else '缺少里程，无法核对差值。'
+    parts = tail_parts(fit)
+    if not parts:
+        return f'<p>{timing}</p><small>两者在同一秒。{message}</small>'
+    labels = {'pause': '暂停', 'loss': '已标失锁', 'other': '其余计时'}
+    bar, steps = [], []
+    for kind, a, b in parts:
+        desc = f'{a:g}–{b:g} 秒　{labels[kind]} {b-a:g} 秒'
+        bar.append(f'<i class="tail-{kind}" style="flex:{b-a:g}" title="{desc}"></i>')
+        steps.append(f'<li>{desc}</li>')
+    active = edges['tail_timer_s']
+    loss = sum(b-a for kind,a,b in parts if kind == 'loss')
+    flag = ' class="alert"' if active > 5 else ''
+    return (f'<p{flag}>{timing}</p><span class="tail-bar" aria-hidden="true">{"".join(bar)}</span>'
+            f'<small>计时 {active:g} 秒，其中已标失锁 {loss:g} 秒。另有暂停 {stop-start-active:g} 秒。</small>'
+            f'<details><summary>末段时间与里程</summary><ol>{"".join(steps)}</ol>'
+            f'<p>{message}里程差不代表缺失的轨迹长度。未标失锁的时段也可能没有信号。</p></details>')
 
 
 def detail(name, fit):
@@ -35,7 +100,7 @@ def detail(name, fit):
                   ('末圈到实测终点',finish['lap_to_marker_m']),
                   ('摘要到实测终点',finish['session_to_marker_m'])]
     flag = ' class="alert"' if data['status']=='earlier' else ''
-    parts = [f'<article><h3>{escape(name)}</h3><p{flag}>活动摘要{label}</p><dl>']
+    parts = [f'<article><h3>{escape(name)}</h3><p{flag}>活动摘要{label}</p>{tail_detail(fit)}{before_last(fit)}<dl>']
     parts.extend(f'<div><dt>{k}</dt><dd>{meters(v)}</dd></div>' for k,v in items)
     parts.append('</dl>')
     if 'ends_ok' in fit:
@@ -51,6 +116,12 @@ def detail(name, fit):
     return ''.join(parts)
 
 
+TAIL_STYLE = """
+.ends .tail-bar{display:flex;width:100%;height:10px;overflow:hidden;border-radius:4px;margin:8px 0}
+.tail-other{background:#16756b}.tail-loss{background:#d47923}.tail-pause{background:#93a3b8}
+.ends small{font-size:14px;display:block}.ends details p{font-size:14px}
+"""
+
 STYLE = """
 .ends{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:16px}
 .ends article{background:#fff;border:1px solid #d5dfde;border-radius:12px;padding:16px;min-width:0}
@@ -64,23 +135,33 @@ STYLE = """
 
 
 def section(rows):
-    cards = ''.join(detail(name,fit) for name,fit in rows if 'lap_positions' in fit)
+    rows = [(name,fit) for name,fit in rows if 'lap_positions' in fit]
+    cards = ''.join(detail(name,fit) for name,fit in rows)
+    legend = ''
+    if any('gap_context' in fit and fit.get('timer_segments') for _,fit in rows):
+        legend = ('<p>末段色条从最后一条定位画到停止，按各自时长等比例分段。'
+                  '橙色为计时中已标注的失锁，灰色为暂停，绿色为其余计时。'
+                  '时间从启动算起。展开末段可核对每段秒数。</p>')
     if not cards:
         return ''
     return ('<h2>终点核对</h2><p>末条定位取计时期间最后一个有效位置。重合要求经纬度完全一致。'
             '重复经过同一地点时可能匹配多圈。圈次从 1 开始，按文件顺序排列。</p>'
             '<p>三种位置分别核对，不能用摘要补齐缺失轨迹。只有独立实测的起终点标记能用于现场偏差检查。</p>'
-            f'<div class="ends">{cards}</div>')
+            f'{legend}<div class="ends">{cards}</div>')
 
 
 def render(rows, notice='本地 FIT 复核'):
+    rows = list(rows)
+    style = STYLE
+    if any('gap_context' in fit and fit.get('timer_segments') for _,fit in rows):
+        style += TAIL_STYLE
     return f'''<!doctype html><html lang="zh-CN"><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>FR255 Pro · 终点核对</title><style>
 *{{box-sizing:border-box}}body{{max-width:920px;margin:auto;padding:28px 16px 56px;
 font:16px/1.6 system-ui,sans-serif;background:#f2f6f5;color:#183344;overflow-wrap:anywhere}}
 header{{color:#176455;font-weight:700}}h2{{font-size:30px;margin:12px 0 0}}p{{margin:8px 0 16px}}
-{STYLE}</style><header>FR255 Pro　/　{escape(notice)}</header>{section(rows)}</html>'''
+{style}</style><header>FR255 Pro　/　{escape(notice)}</header>{section(rows)}</html>'''
 
 
 if __name__=='__main__':
