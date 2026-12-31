@@ -12,12 +12,13 @@ def check_timing(decoded, messages):
     def timestamp(value):
         return None if value is None else (value+631065600)*1000
 
-    for kind in ('record','event','lap'):
+    for kind in ('record','event','lap','session'):
         left = decoded.get(kind+'_mesgs',[])
         right = [m for m in messages if m.name==kind]
         if len(left)!=len(right):
             raise ValueError(f'两套解码器 {kind} 条数不一致')
-        fields = {'record':(), 'event':('event','event_type'),
+        fields = {'record':('position_lat','position_long','distance'),
+                  'event':('event','event_type'), 'session':('total_distance',),
                   'lap':('start_time','lap_trigger','message_index','total_elapsed_time',
                          'total_timer_time','total_distance')}[kind]
         for n,(raw,msg) in enumerate(zip(left,right),1):
@@ -25,6 +26,9 @@ def check_timing(decoded, messages):
                 value = raw.get(name)
                 if name in ('timestamp','start_time'):
                     value = timestamp(value)
+                if name in ('position_lat','position_long') and value is not None:
+                    # FIT 原始单位是 semicircle，fit-tool 返回度数。
+                    value = value*180/(2**31)
                 if value!=getattr(msg,name):
                     raise ValueError(f'两套解码器第 {n} 条 {kind} 的 {name} 不一致')
 

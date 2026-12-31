@@ -1,0 +1,1249 @@
+{
+  "gpx": {
+    "equator": "392fbe6d3b93a0bd07bcb3823742f6d051e4a9437a2a8532da37e89d3d208592",
+    "hk": "8e4203d8c6896b60b4a0edf45fd8f49c6067c9dcaee8f678a9907639e171dec7",
+    "north": "dd56767e74e14aa8cb4bd360fb51c472deb1e24235a4b855d9f604b123397b67"
+  },
+  "programs": {
+    "control": "c14392630fdf1d173cf003659ae3c731a1080715080a9700e0786543e0ab8684",
+    "field": "d9b155487f3ef38d3539cad9c8cfe184c9751296bf77bf176a3581ee9e8d63c4"
+  },
+  "runs": {
+    "equator": {
+      "first_index": 1,
+      "last_index": 107,
+      "observations": 22,
+      "fit_m": 318.35,
+      "max_abs_error_m": {
+        "sphere_m": 0.35,
+        "projected_m": 0.01,
+        "equal_angle_m": 0.01
+      },
+      "sphere_m": 318.0,
+      "projected_m": 318.358,
+      "equal_angle_m": 318.358,
+      "decoded": {
+        "sha256": "820a240febde826623c79a75a228ca9876a5bf3df4f82d7b60e4af9924e04ecb",
+        "records": 23,
+        "laps": 1,
+        "timer_events": 2,
+        "pauses": 0,
+        "timing_agrees": true,
+        "issues": [],
+        "actions": {
+          "pause": [],
+          "resume": [],
+          "manual": [],
+          "distance": [],
+          "stop": [
+            108.0
+          ]
+        },
+        "heart_rate": {
+          "present": 0,
+          "positive": 0
+        },
+        "cadence": {
+          "present": 0,
+          "positive": 0
+        }
+      },
+      "session_m": 321.35,
+      "points": [
+        [
+          1,
+          3.0
+        ],
+        [
+          3,
+          9.01
+        ],
+        [
+          10,
+          30.04
+        ],
+        [
+          17,
+          51.06
+        ],
+        [
+          24,
+          72.08
+        ],
+        [
+          31,
+          93.1
+        ],
+        [
+          33,
+          99.1
+        ],
+        [
+          34,
+          102.11
+        ],
+        [
+          41,
+          123.13
+        ],
+        [
+          48,
+          144.16
+        ],
+        [
+          55,
+          165.18
+        ],
+        [
+          57,
+          171.19
+        ],
+        [
+          58,
+          174.19
+        ],
+        [
+          65,
+          195.22
+        ],
+        [
+          72,
+          216.24
+        ],
+        [
+          79,
+          237.26
+        ],
+        [
+          81,
+          243.27
+        ],
+        [
+          82,
+          246.27
+        ],
+        [
+          89,
+          267.3
+        ],
+        [
+          96,
+          288.32
+        ],
+        [
+          103,
+          309.35
+        ],
+        [
+          107,
+          321.35
+        ]
+      ],
+      "directions": {
+        "east": {
+          "first_index": 10,
+          "last_index": 31,
+          "observations": 4,
+          "fit_m": 63.06,
+          "max_abs_error_m": {
+            "sphere_m": 0.06,
+            "projected_m": 0.011,
+            "equal_angle_m": 0.011
+          },
+          "sphere_m": 63.0,
+          "projected_m": 63.071,
+          "equal_angle_m": 63.071,
+          "fit_to_sphere": 1.001
+        },
+        "north": {
+          "first_index": 33,
+          "last_index": 55,
+          "observations": 5,
+          "fit_m": 66.08,
+          "max_abs_error_m": {
+            "sphere_m": 0.08,
+            "projected_m": 0.009,
+            "equal_angle_m": 0.009
+          },
+          "sphere_m": 66.0,
+          "projected_m": 66.074,
+          "equal_angle_m": 66.074,
+          "fit_to_sphere": 1.0012
+        },
+        "west": {
+          "first_index": 57,
+          "last_index": 79,
+          "observations": 5,
+          "fit_m": 66.07,
+          "max_abs_error_m": {
+            "sphere_m": 0.07,
+            "projected_m": 0.004,
+            "equal_angle_m": 0.004
+          },
+          "sphere_m": 66.0,
+          "projected_m": 66.074,
+          "equal_angle_m": 66.074,
+          "fit_to_sphere": 1.0011
+        },
+        "south": {
+          "first_index": 81,
+          "last_index": 103,
+          "observations": 5,
+          "fit_m": 66.08,
+          "max_abs_error_m": {
+            "sphere_m": 0.08,
+            "projected_m": 0.006,
+            "equal_angle_m": 0.006
+          },
+          "sphere_m": 66.0,
+          "projected_m": 66.074,
+          "equal_angle_m": 66.074,
+          "fit_to_sphere": 1.0012
+        }
+      }
+    },
+    "hk": {
+      "first_index": 0,
+      "last_index": 107,
+      "observations": 23,
+      "fit_m": 335.07,
+      "max_abs_error_m": {
+        "sphere_m": 14.07,
+        "projected_m": 13.712,
+        "equal_angle_m": 0.016
+      },
+      "sphere_m": 321.0,
+      "projected_m": 321.361,
+      "equal_angle_m": 335.081,
+      "decoded": {
+        "sha256": "6a9c7d4a554a83f71fa5baa648584da973cf33adc68f5d464fa2af35edd3098e",
+        "records": 23,
+        "laps": 1,
+        "timer_events": 2,
+        "pauses": 0,
+        "timing_agrees": true,
+        "issues": [],
+        "actions": {
+          "pause": [],
+          "resume": [],
+          "manual": [],
+          "distance": [],
+          "stop": [
+            107.0
+          ]
+        },
+        "heart_rate": {
+          "present": 0,
+          "positive": 0
+        },
+        "cadence": {
+          "present": 0,
+          "positive": 0
+        }
+      },
+      "session_m": 335.07,
+      "points": [
+        [
+          0,
+          0.0
+        ],
+        [
+          1,
+          3.25
+        ],
+        [
+          3,
+          9.74
+        ],
+        [
+          10,
+          32.48
+        ],
+        [
+          17,
+          55.22
+        ],
+        [
+          24,
+          77.96
+        ],
+        [
+          31,
+          100.7
+        ],
+        [
+          33,
+          106.95
+        ],
+        [
+          34,
+          109.95
+        ],
+        [
+          41,
+          130.97
+        ],
+        [
+          48,
+          152.0
+        ],
+        [
+          55,
+          173.03
+        ],
+        [
+          57,
+          179.27
+        ],
+        [
+          58,
+          182.52
+        ],
+        [
+          65,
+          205.26
+        ],
+        [
+          72,
+          228.0
+        ],
+        [
+          79,
+          250.73
+        ],
+        [
+          81,
+          256.98
+        ],
+        [
+          82,
+          259.98
+        ],
+        [
+          89,
+          281.01
+        ],
+        [
+          96,
+          302.03
+        ],
+        [
+          103,
+          323.06
+        ],
+        [
+          107,
+          335.07
+        ]
+      ],
+      "directions": {
+        "east": {
+          "first_index": 10,
+          "last_index": 31,
+          "observations": 4,
+          "fit_m": 68.22,
+          "max_abs_error_m": {
+            "sphere_m": 5.22,
+            "projected_m": 5.149,
+            "equal_angle_m": 0.004
+          },
+          "sphere_m": 63.0,
+          "projected_m": 63.071,
+          "equal_angle_m": 68.216,
+          "fit_to_sphere": 1.0829
+        },
+        "north": {
+          "first_index": 33,
+          "last_index": 55,
+          "observations": 5,
+          "fit_m": 66.08,
+          "max_abs_error_m": {
+            "sphere_m": 0.08,
+            "projected_m": 0.007,
+            "equal_angle_m": 0.007
+          },
+          "sphere_m": 66.0,
+          "projected_m": 66.074,
+          "equal_angle_m": 66.074,
+          "fit_to_sphere": 1.0012
+        },
+        "west": {
+          "first_index": 57,
+          "last_index": 79,
+          "observations": 5,
+          "fit_m": 71.46,
+          "max_abs_error_m": {
+            "sphere_m": 5.46,
+            "projected_m": 5.386,
+            "equal_angle_m": 0.004
+          },
+          "sphere_m": 66.0,
+          "projected_m": 66.074,
+          "equal_angle_m": 71.464,
+          "fit_to_sphere": 1.0827
+        },
+        "south": {
+          "first_index": 81,
+          "last_index": 103,
+          "observations": 5,
+          "fit_m": 66.08,
+          "max_abs_error_m": {
+            "sphere_m": 0.08,
+            "projected_m": 0.006,
+            "equal_angle_m": 0.006
+          },
+          "sphere_m": 66.0,
+          "projected_m": 66.074,
+          "equal_angle_m": 66.074,
+          "fit_to_sphere": 1.0012
+        }
+      }
+    },
+    "north": {
+      "first_index": 1,
+      "last_index": 107,
+      "observations": 27,
+      "fit_m": 483.53,
+      "max_abs_error_m": {
+        "sphere_m": 165.53,
+        "projected_m": 165.18,
+        "equal_angle_m": 0.022
+      },
+      "sphere_m": 318.0,
+      "projected_m": 318.358,
+      "equal_angle_m": 483.546,
+      "decoded": {
+        "sha256": "5d45a73321a7d1792d4039c732ce5641268cdc95718e5c864547ba3f61725193",
+        "records": 28,
+        "laps": 1,
+        "timer_events": 2,
+        "pauses": 0,
+        "timing_agrees": true,
+        "issues": [],
+        "actions": {
+          "pause": [],
+          "resume": [],
+          "manual": [],
+          "distance": [],
+          "stop": [
+            108.0
+          ]
+        },
+        "heart_rate": {
+          "present": 0,
+          "positive": 0
+        },
+        "cadence": {
+          "present": 0,
+          "positive": 0
+        }
+      },
+      "session_m": 489.54,
+      "points": [
+        [
+          1,
+          6.01
+        ],
+        [
+          3,
+          18.02
+        ],
+        [
+          7,
+          42.04
+        ],
+        [
+          11,
+          66.07
+        ],
+        [
+          15,
+          90.1
+        ],
+        [
+          19,
+          114.12
+        ],
+        [
+          23,
+          138.15
+        ],
+        [
+          27,
+          162.18
+        ],
+        [
+          31,
+          186.2
+        ],
+        [
+          33,
+          195.22
+        ],
+        [
+          34,
+          198.22
+        ],
+        [
+          41,
+          219.24
+        ],
+        [
+          48,
+          240.27
+        ],
+        [
+          55,
+          261.29
+        ],
+        [
+          57,
+          270.3
+        ],
+        [
+          58,
+          276.3
+        ],
+        [
+          62,
+          300.33
+        ],
+        [
+          66,
+          324.35
+        ],
+        [
+          70,
+          348.39
+        ],
+        [
+          74,
+          372.42
+        ],
+        [
+          78,
+          396.44
+        ],
+        [
+          81,
+          411.46
+        ],
+        [
+          82,
+          414.45
+        ],
+        [
+          89,
+          435.48
+        ],
+        [
+          96,
+          456.5
+        ],
+        [
+          103,
+          477.53
+        ],
+        [
+          107,
+          489.54
+        ]
+      ],
+      "directions": {
+        "east": {
+          "first_index": 11,
+          "last_index": 31,
+          "observations": 6,
+          "fit_m": 120.13,
+          "max_abs_error_m": {
+            "sphere_m": 60.13,
+            "projected_m": 60.063,
+            "equal_angle_m": 0.005
+          },
+          "sphere_m": 60.0,
+          "projected_m": 60.067,
+          "equal_angle_m": 120.135,
+          "fit_to_sphere": 2.0022
+        },
+        "north": {
+          "first_index": 33,
+          "last_index": 55,
+          "observations": 5,
+          "fit_m": 66.07,
+          "max_abs_error_m": {
+            "sphere_m": 0.07,
+            "projected_m": 0.007,
+            "equal_angle_m": 0.007
+          },
+          "sphere_m": 66.0,
+          "projected_m": 66.074,
+          "equal_angle_m": 66.074,
+          "fit_to_sphere": 1.0011
+        },
+        "west": {
+          "first_index": 57,
+          "last_index": 78,
+          "observations": 7,
+          "fit_m": 126.14,
+          "max_abs_error_m": {
+            "sphere_m": 63.14,
+            "projected_m": 63.068,
+            "equal_angle_m": 0.012
+          },
+          "sphere_m": 63.0,
+          "projected_m": 63.072,
+          "equal_angle_m": 126.144,
+          "fit_to_sphere": 2.0022
+        },
+        "south": {
+          "first_index": 81,
+          "last_index": 103,
+          "observations": 5,
+          "fit_m": 66.07,
+          "max_abs_error_m": {
+            "sphere_m": 0.07,
+            "projected_m": 0.013,
+            "equal_angle_m": 0.013
+          },
+          "sphere_m": 66.0,
+          "projected_m": 66.074,
+          "equal_angle_m": 66.074,
+          "fit_to_sphere": 1.0011
+        }
+      }
+    },
+    "field": {
+      "first_index": 1,
+      "last_index": 107,
+      "observations": 22,
+      "fit_m": 331.82,
+      "max_abs_error_m": {
+        "sphere_m": 13.82,
+        "projected_m": 13.466,
+        "equal_angle_m": 0.018
+      },
+      "sphere_m": 318.0,
+      "projected_m": 318.358,
+      "equal_angle_m": 331.832,
+      "decoded": {
+        "sha256": "0060d0eaff4b177ad71b9137e113b275a535ddc6402f5a8aa41e6ae41b58172b",
+        "records": 23,
+        "laps": 1,
+        "timer_events": 2,
+        "pauses": 0,
+        "timing_agrees": true,
+        "issues": [],
+        "actions": {
+          "pause": [],
+          "resume": [],
+          "manual": [],
+          "distance": [],
+          "stop": [
+            108.0
+          ]
+        },
+        "heart_rate": {
+          "present": 0,
+          "positive": 0
+        },
+        "cadence": {
+          "present": 0,
+          "positive": 0
+        }
+      },
+      "session_m": 335.07,
+      "points": [
+        [
+          1,
+          3.25
+        ],
+        [
+          3,
+          9.74
+        ],
+        [
+          10,
+          32.48
+        ],
+        [
+          17,
+          55.22
+        ],
+        [
+          24,
+          77.96
+        ],
+        [
+          31,
+          100.7
+        ],
+        [
+          33,
+          106.95
+        ],
+        [
+          34,
+          109.95
+        ],
+        [
+          41,
+          130.97
+        ],
+        [
+          48,
+          152.0
+        ],
+        [
+          55,
+          173.03
+        ],
+        [
+          57,
+          179.27
+        ],
+        [
+          58,
+          182.52
+        ],
+        [
+          65,
+          205.26
+        ],
+        [
+          72,
+          228.0
+        ],
+        [
+          79,
+          250.73
+        ],
+        [
+          81,
+          256.98
+        ],
+        [
+          82,
+          259.98
+        ],
+        [
+          89,
+          281.01
+        ],
+        [
+          96,
+          302.03
+        ],
+        [
+          103,
+          323.06
+        ],
+        [
+          107,
+          335.07
+        ]
+      ],
+      "directions": {
+        "east": {
+          "first_index": 10,
+          "last_index": 31,
+          "observations": 4,
+          "fit_m": 68.22,
+          "max_abs_error_m": {
+            "sphere_m": 5.22,
+            "projected_m": 5.149,
+            "equal_angle_m": 0.004
+          },
+          "sphere_m": 63.0,
+          "projected_m": 63.071,
+          "equal_angle_m": 68.216,
+          "fit_to_sphere": 1.0829
+        },
+        "north": {
+          "first_index": 33,
+          "last_index": 55,
+          "observations": 5,
+          "fit_m": 66.08,
+          "max_abs_error_m": {
+            "sphere_m": 0.08,
+            "projected_m": 0.007,
+            "equal_angle_m": 0.007
+          },
+          "sphere_m": 66.0,
+          "projected_m": 66.074,
+          "equal_angle_m": 66.074,
+          "fit_to_sphere": 1.0012
+        },
+        "west": {
+          "first_index": 57,
+          "last_index": 79,
+          "observations": 5,
+          "fit_m": 71.46,
+          "max_abs_error_m": {
+            "sphere_m": 5.46,
+            "projected_m": 5.386,
+            "equal_angle_m": 0.004
+          },
+          "sphere_m": 66.0,
+          "projected_m": 66.074,
+          "equal_angle_m": 71.464,
+          "fit_to_sphere": 1.0827
+        },
+        "south": {
+          "first_index": 81,
+          "last_index": 103,
+          "observations": 5,
+          "fit_m": 66.08,
+          "max_abs_error_m": {
+            "sphere_m": 0.08,
+            "projected_m": 0.006,
+            "equal_angle_m": 0.006
+          },
+          "sphere_m": 66.0,
+          "projected_m": 66.074,
+          "equal_angle_m": 66.074,
+          "fit_to_sphere": 1.0012
+        }
+      }
+    }
+  },
+  "hk_pair": {
+    "common_points": 22,
+    "field_only": [],
+    "control_only": [
+      0
+    ],
+    "max_distance_delta_m": 0.0
+  },
+  "previous": {
+    "probe": {
+      "first_index": 1,
+      "last_index": 140,
+      "observations": 43,
+      "fit_m": 295.8,
+      "max_abs_error_m": {
+        "sphere_m": 17.8,
+        "projected_m": 17.487,
+        "equal_angle_m": 0.104
+      },
+      "sphere_m": 278.0,
+      "projected_m": 278.313,
+      "equal_angle_m": 295.891,
+      "decoded": {
+        "sha256": "720b3aa987bb9fe265b4d99d46535494f9e588d822746ad017494a932d3ff9f8",
+        "records": 44,
+        "laps": 1,
+        "timer_events": 2,
+        "pauses": 0,
+        "timing_agrees": true,
+        "issues": [],
+        "actions": {
+          "pause": [],
+          "resume": [],
+          "manual": [],
+          "distance": [],
+          "stop": [
+            142.0
+          ]
+        },
+        "heart_rate": {
+          "present": 0,
+          "positive": 0
+        },
+        "cadence": {
+          "present": 0,
+          "positive": 0
+        }
+      },
+      "session_m": 297.96,
+      "points": [
+        [
+          1,
+          2.16
+        ],
+        [
+          4,
+          8.66
+        ],
+        [
+          14,
+          30.32
+        ],
+        [
+          24,
+          51.97
+        ],
+        [
+          34,
+          73.63
+        ],
+        [
+          41,
+          88.7
+        ],
+        [
+          44,
+          94.96
+        ],
+        [
+          45,
+          97.04
+        ],
+        [
+          47,
+          101.2
+        ],
+        [
+          49,
+          105.37
+        ],
+        [
+          51,
+          109.54
+        ],
+        [
+          53,
+          113.71
+        ],
+        [
+          55,
+          117.88
+        ],
+        [
+          57,
+          122.05
+        ],
+        [
+          59,
+          126.22
+        ],
+        [
+          61,
+          130.37
+        ],
+        [
+          63,
+          134.55
+        ],
+        [
+          65,
+          138.72
+        ],
+        [
+          67,
+          142.89
+        ],
+        [
+          69,
+          147.05
+        ],
+        [
+          71,
+          151.22
+        ],
+        [
+          73,
+          155.47
+        ],
+        [
+          76,
+          161.97
+        ],
+        [
+          86,
+          183.62
+        ],
+        [
+          96,
+          205.28
+        ],
+        [
+          105,
+          224.69
+        ],
+        [
+          108,
+          230.94
+        ],
+        [
+          109,
+          233.02
+        ],
+        [
+          111,
+          237.19
+        ],
+        [
+          113,
+          241.36
+        ],
+        [
+          115,
+          245.53
+        ],
+        [
+          117,
+          249.69
+        ],
+        [
+          119,
+          253.86
+        ],
+        [
+          121,
+          258.03
+        ],
+        [
+          123,
+          262.2
+        ],
+        [
+          125,
+          266.36
+        ],
+        [
+          127,
+          270.53
+        ],
+        [
+          129,
+          274.7
+        ],
+        [
+          131,
+          278.88
+        ],
+        [
+          133,
+          283.03
+        ],
+        [
+          135,
+          287.2
+        ],
+        [
+          137,
+          291.45
+        ],
+        [
+          140,
+          297.96
+        ]
+      ]
+    },
+    "control": {
+      "first_index": 1,
+      "last_index": 140,
+      "observations": 43,
+      "fit_m": 295.8,
+      "max_abs_error_m": {
+        "sphere_m": 17.8,
+        "projected_m": 17.487,
+        "equal_angle_m": 0.104
+      },
+      "sphere_m": 278.0,
+      "projected_m": 278.313,
+      "equal_angle_m": 295.891,
+      "decoded": {
+        "sha256": "6337e6324a0937174722e83fdf8f0b353f1b06719921ff57219450b2978dea3e",
+        "records": 44,
+        "laps": 1,
+        "timer_events": 2,
+        "pauses": 0,
+        "timing_agrees": true,
+        "issues": [],
+        "actions": {
+          "pause": [],
+          "resume": [],
+          "manual": [],
+          "distance": [],
+          "stop": [
+            142.0
+          ]
+        },
+        "heart_rate": {
+          "present": 0,
+          "positive": 0
+        },
+        "cadence": {
+          "present": 0,
+          "positive": 0
+        }
+      },
+      "session_m": 297.96,
+      "points": [
+        [
+          1,
+          2.16
+        ],
+        [
+          4,
+          8.66
+        ],
+        [
+          14,
+          30.32
+        ],
+        [
+          24,
+          51.97
+        ],
+        [
+          34,
+          73.63
+        ],
+        [
+          41,
+          88.7
+        ],
+        [
+          44,
+          94.96
+        ],
+        [
+          45,
+          97.04
+        ],
+        [
+          47,
+          101.2
+        ],
+        [
+          49,
+          105.37
+        ],
+        [
+          51,
+          109.54
+        ],
+        [
+          53,
+          113.71
+        ],
+        [
+          55,
+          117.88
+        ],
+        [
+          57,
+          122.05
+        ],
+        [
+          59,
+          126.22
+        ],
+        [
+          61,
+          130.37
+        ],
+        [
+          63,
+          134.55
+        ],
+        [
+          65,
+          138.72
+        ],
+        [
+          67,
+          142.89
+        ],
+        [
+          69,
+          147.05
+        ],
+        [
+          71,
+          151.22
+        ],
+        [
+          73,
+          155.47
+        ],
+        [
+          76,
+          161.97
+        ],
+        [
+          86,
+          183.62
+        ],
+        [
+          96,
+          205.28
+        ],
+        [
+          105,
+          224.69
+        ],
+        [
+          108,
+          230.94
+        ],
+        [
+          109,
+          233.02
+        ],
+        [
+          111,
+          237.19
+        ],
+        [
+          113,
+          241.36
+        ],
+        [
+          115,
+          245.53
+        ],
+        [
+          117,
+          249.69
+        ],
+        [
+          119,
+          253.86
+        ],
+        [
+          121,
+          258.03
+        ],
+        [
+          123,
+          262.2
+        ],
+        [
+          125,
+          266.36
+        ],
+        [
+          127,
+          270.53
+        ],
+        [
+          129,
+          274.7
+        ],
+        [
+          131,
+          278.88
+        ],
+        [
+          133,
+          283.03
+        ],
+        [
+          135,
+          287.2
+        ],
+        [
+          137,
+          291.45
+        ],
+        [
+          140,
+          297.96
+        ]
+      ]
+    }
+  }
+}

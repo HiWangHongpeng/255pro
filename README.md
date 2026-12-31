@@ -6,6 +6,8 @@
 
 [技术研究](docs/research.md) · [路线图](ROADMAP.md) · [验证记录](PROGRESS.md)
 
+[回放里程偏差对照](docs/distance-trial.md) · 在三种纬度检查东西与南北方向的 FIT 距离，说明模拟器里程的适用范围。
+
 [等速回放与 FIT 逐秒复核](docs/recording-trial.md) · 检查直线与转弯路段的记录密度，区分缺记录、缺位置和缺心率。
 
 [原厂暂停与跳点对照](docs/pause-trials.md) · 对照普通地图字段与纯计时字段的 FIT 计时和距离分圈。
