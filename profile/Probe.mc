@@ -24,6 +24,11 @@ class ProbeField extends TrailField {
             arrived = start;
             computes = System.getTimer()-start;
             seq++;
+            // 只记录导航页密度与匹配结果，避免输出绝对经纬度。
+            var nav = chart.nav;
+            System.println("NAV25,"+seq+","+nav.key+","+(nav.lines.size()/6)+","+
+                (nav.progress==null ? -1 : Toybox.Math.round(nav.progress).toNumber())+","+
+                (nav.uncertain ? 1 : 0)+","+(nav.off ? 1 : 0));
             pending = true;
         } else {
             pending = false;
