@@ -1,0 +1,71 @@
+"""复核 SDK 模拟器状态栏采样。仅接受与已读样本逐像素一致的图案。"""
+from collections import Counter
+import json
+from pathlib import Path
+
+from PIL import Image
+
+from bundle import digest
+from tools.stop_trial import capture_summary
+
+# 每张 PNG 的每行 190×26 像素，数值来自对照图逐行人工复核，分母均为 252.4 kB。
+SHEETS = (
+    ('stop/55.png', '64641dab648d5785f25dc9e01fce42af76c4813f46306e9f97f5df42b7008caa',
+     (113.1, 115.2, 115.8, 5.3)),
+    ('speed/status.png', 'e4c4e07a0a8d6bb30bad20f11695d93c17d41933cd861f62652682f1d5071082',
+     (113.1, 116.5, 116.8, 115.1, 115.8, 116.1, 114.9, 113.3, 113.2, 5.3)),
+)
+
+
+def templates():
+    known = {}
+    for name, expected, values in SHEETS:
+        path = Path('docs/measurements')/name
+        if digest(path) != expected:
+            raise ValueError('内存读数对照图已改变，需重新人工核对')
+        sheet = Image.open(path).convert('RGB')
+        if sheet.size != (190, 26*len(values)):
+            raise ValueError('内存对照图尺寸异常')
+        for i, value in enumerate(values):
+            pixels = sheet.crop((0, 26*i, 190, 26*(i+1))).tobytes()
+            if known.setdefault(pixels, value) != value:
+                raise ValueError('同一图案有两种读数')
+    return known
+
+
+def summarize(readings):
+    if not readings:
+        raise ValueError('缺少状态栏采样')
+    counts = Counter(readings)
+    return dict(samples=len(readings), unknown=counts[None],
+                used_kB={str(k): counts[k] for k in sorted(v for v in counts if v is not None)},
+                max_displayed_kB=None if None in counts else max(readings))
+
+
+def measure(folder, names, seconds, output=None):
+    known = templates()
+    codes, tiles, series, results = {}, [], {}, {}
+    for name in names:
+        commands = [line.split() for line in (folder/f'{name}.ui').read_text().splitlines()]
+        zero, = [int(row[1]) for row in commands if row[0] == 'play']
+        stamps = [int(row[1])-zero for row in commands if row[0] == 'sample']
+        times, strips = capture_summary(folder, name, seconds, times=stamps)
+        rows, readings = [], []
+        for t, strip in zip(times, strips, strict=True):
+            pixels = strip.tobytes()
+            code = codes.setdefault(pixels, len(codes))
+            if code == len(tiles):
+                tiles.append(strip)
+            rows.append([t, code])
+            readings.append(known.get(pixels))
+        results[name] = summarize(readings)
+        series[name] = rows
+    if output is not None:
+        output.mkdir(exist_ok=True, parents=True)
+        sheet = Image.new('RGB', (190, 26*len(tiles)))
+        for i, tile in enumerate(tiles):
+            sheet.paste(tile, (0, 26*i))
+        sheet.save(output/'status.png')
+        data = dict(used_kB=[known.get(im.tobytes()) for im in tiles], series=series)
+        (output/'samples.json').write_text(json.dumps(data)+'\n')
+    return results

@@ -43,7 +43,7 @@ def generate(source, folder):
         ET.ElementTree(root).write(folder/f'{name}.gpx', encoding='utf-8', xml_declaration=True)
 
 
-def screen(lines, field, *, control=False):
+def screen(lines, field, *, control=False, seconds=84):
     commands, samples = {}, []
     for line in lines:
         key, stamp, *values = line.split()
@@ -58,9 +58,9 @@ def screen(lines, field, *, control=False):
     zero = commands['play']
     if field and not (commands['start'] < zero < commands['stop'] < commands['save']):
         raise ValueError('原厂计时操作顺序异常')
-    if (len(samples) != 336 or samples[0][0] < zero or samples[-1][0]-zero < 83000
+    if (len(samples) != 4*seconds or samples[0][0] < zero or samples[-1][0]-zero < (seconds-1)*1000
             or any(b[0] < a[0] for a, b in zip(samples, samples[1:]))):
-        raise ValueError('需要完整的 84 秒屏幕采样')
+        raise ValueError(f'需要完整的 {seconds} 秒屏幕采样')
     if control:
         if not field or any(red for _, red in samples):
             raise ValueError('纯计时组意外出现定位红点或未开启计时')

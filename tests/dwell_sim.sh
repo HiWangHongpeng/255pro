@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# 两轮均在相互隔离的无网络模拟器内运行，每轮四个实例。第二轮对调字段与桌面。
+# 每轮四个独立断网模拟器。停留试验跑两轮，速度试验跑一轮。
 set -euo pipefail
 root=${1:?请提供新的输出目录}
 test -s "${2:?请提供普通地图字段}"
@@ -8,7 +8,13 @@ mkdir -- "$root"
 cp "$2" "$root/map.prg"
 cp "$3" "$root/control.prg"
 if cmp -s "$root/map.prg" "$root/control.prg"; then exit 2; fi
-python -m tools.dwell "$root" --generate
+extra=()
+case "${4:-}" in
+  "") module=tools.dwell; seconds=84 ;;
+  --speed) module=tools.speed_trial; seconds=160; extra=(--memory) ;;
+  *) echo '第四个参数只支持 --speed' >&2; exit 2 ;;
+esac
+python -m "$module" "$root" --generate
 prefix=fr255-dwell-$(python -c 'import uuid;print(uuid.uuid4().hex)')-
 slots=(still-map moving-map still-control moving-control)
 image=$(sed -n 's/^image=//p' tests/simulator.sh)
@@ -54,7 +60,7 @@ run_trials() {
   start=$(python -c 'import time;print(time.monotonic()+6)')
   echo "开始 ${tags[*]} $(date -u)"
   for i in "${!slots[@]}"; do
-    docker exec "$prefix${slots[i]}" python3 /tmp/test.py "$start" field 84 >"$root/${tags[i]}.ui" &
+    docker exec "$prefix${slots[i]}" python3 /tmp/test.py "$start" field "$seconds" "${extra[@]}" >"$root/${tags[i]}.ui" &
     workers+=($!)
   done
   for pid in "${workers[@]}"; do wait "$pid"; done
@@ -68,6 +74,11 @@ run_trials() {
     docker cp "$c:$file" "$root/$tag.fit"
   done
 }
+if [[ "$module" == tools.speed_trial ]]; then
+  run_trials accelerate-map decelerate-map accelerate-control decelerate-control
+  python -m "$module" "$root" > "$root/report.json"
+  exit 0
+fi
 run_trials "${slots[@]}"
 for slot in "${slots[@]}"; do
   docker exec "$prefix$slot" bash -ec 'kill -TERM "$(pgrep -x simulator)"

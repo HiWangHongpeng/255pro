@@ -42,3 +42,7 @@ cp build/dense-probe/probe.prg build/dense-probe/control.prg build/turns/
 ```sh
 python -m tools.recording_trial build/turns --review
 ```
+
+## 后续对照
+
+[固定方向、切换速度的四次回放](speed.md)补充了直线移动时的时间差与距离差。对照原厂记录时应保留所有长间隔，连同方向、速度和停留情况一起复核。

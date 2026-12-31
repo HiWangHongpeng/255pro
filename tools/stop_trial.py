@@ -106,10 +106,11 @@ def review(folder):
                 span_48_58={k:reference_span(r) for k,r in trials.items()}, trials=trials)
 
 
-def capture_summary(folder, name, stop):
+def capture_summary(folder, name, stop, *, times=None):
     """逐帧保留读数，同一像素图只需人工读一次。新图案不自动填值。"""
     raw = zlib.decompress((folder/name/'memory.z').read_bytes())
-    times = json.loads((folder/name/'stamps.json').read_text())
+    if times is None:
+        times = json.loads((folder/name/'stamps.json').read_text())
     if (len(raw) != stop*4*190*26*4 or len(times) != stop*4 or
             any(type(t) is not int for t in times) or any(t < s for s,t in zip(times,times[1:]))):
         raise ValueError('状态栏图像数量或采样时间不符')

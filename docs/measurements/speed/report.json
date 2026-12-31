@@ -1,0 +1,1458 @@
+{
+  "programs": {
+    "map": "3888ee70e6921585d700a709cf33da9cab7a06fd77a16800a1b6ea3829c2868a",
+    "control": "1a8323fdedbd7c96b474f339fe93f9805c7b6b1115c3fd8a3424997ef7b22305"
+  },
+  "inputs": {
+    "accelerate": "80055fd114561243114dabc7b8606a90afc444d02cca28b6efd9713fb014070e",
+    "decelerate": "ad88b416637a1d4396d18625cc65d4d5e9b352cd7008a211e617733ac8165180"
+  },
+  "pairs": {
+    "accelerate": {
+      "play_skew_ms": 5,
+      "matched_indices": [4, 18, 32, 46, 60, 74, 77, 82, 87, 92, 97, 102, 107, 112, 117, 122, 127, 132, 134, 139, 144, 149]
+    },
+    "decelerate": {
+      "play_skew_ms": 2,
+      "matched_indices": [0, 2, 7, 12, 17, 22, 27, 32, 37, 42, 47, 52, 56, 61, 66, 71, 77, 91, 105, 119, 133, 147]
+    }
+  },
+  "runs": {
+    "accelerate": {
+      "map": {
+        "ui": {
+          "actions_ms": {
+            "start": -379,
+            "play": 0,
+            "stop": 160001,
+            "save": 160400
+          },
+          "red_ms": [
+            [129, 0],
+            [638, 1],
+            [150629, 0]
+          ],
+          "max_sample_gap_ms": 440
+        },
+        "fit": {
+          "crosscheck": {
+            "sha256": "9cadf99409a7e28f6a7b3ad96d775777e31e092ec4caa9c200869bd73ab0a43a",
+            "records": 23,
+            "laps": 1,
+            "timer_events": 2,
+            "pauses": 0,
+            "timing_agrees": true,
+            "issues": [],
+            "actions": {
+              "pause": [],
+              "resume": [],
+              "manual": [],
+              "distance": [],
+              "stop": [161.0]
+            },
+            "heart_rate": {
+              "present": 0,
+              "positive": 0
+            },
+            "cadence": {
+              "present": 0,
+              "positive": 0
+            }
+          },
+          "position_gaps": [
+            {
+              "start_s": 5.0,
+              "end_s": 19.0,
+              "timer_s": 14.0,
+              "paused_s": 0.0,
+              "records_inside": 0,
+              "heart_inside": 0,
+              "cadence_inside": 0,
+              "displacement_m": 21.0,
+              "recorded_delta_m": 21.02
+            },
+            {
+              "start_s": 19.0,
+              "end_s": 33.0,
+              "timer_s": 14.0,
+              "paused_s": 0.0,
+              "records_inside": 0,
+              "heart_inside": 0,
+              "cadence_inside": 0,
+              "displacement_m": 21.0,
+              "recorded_delta_m": 21.02
+            },
+            {
+              "start_s": 33.0,
+              "end_s": 47.0,
+              "timer_s": 14.0,
+              "paused_s": 0.0,
+              "records_inside": 0,
+              "heart_inside": 0,
+              "cadence_inside": 0,
+              "displacement_m": 21.0,
+              "recorded_delta_m": 21.03
+            },
+            {
+              "start_s": 47.0,
+              "end_s": 61.0,
+              "timer_s": 14.0,
+              "paused_s": 0.0,
+              "records_inside": 0,
+              "heart_inside": 0,
+              "cadence_inside": 0,
+              "displacement_m": 21.01,
+              "recorded_delta_m": 21.03
+            },
+            {
+              "start_s": 61.0,
+              "end_s": 75.0,
+              "timer_s": 14.0,
+              "paused_s": 0.0,
+              "records_inside": 0,
+              "heart_inside": 0,
+              "cadence_inside": 0,
+              "displacement_m": 21.0,
+              "recorded_delta_m": 21.02
+            },
+            {
+              "start_s": 150.0,
+              "end_s": 161.0,
+              "timer_s": 11.0,
+              "paused_s": 0.0,
+              "records_inside": 0,
+              "heart_inside": 0,
+              "cadence_inside": 0
+            }
+          ],
+          "crc": true,
+          "timer_s": 160.364,
+          "timer_gps": 22,
+          "max_gap_s": 14.0,
+          "over_5s": 6,
+          "distance_m": 450.5
+        },
+        "boundary_s": [5.0, 11.0],
+        "fixes": [
+          [5.0, 4],
+          [19.0, 18],
+          [33.0, 32],
+          [47.0, 46],
+          [61.0, 60],
+          [75.0, 74],
+          [78.0, 77],
+          [83.0, 82],
+          [88.0, 87],
+          [93.0, 92],
+          [98.0, 97],
+          [103.0, 102],
+          [108.0, 107],
+          [113.0, 112],
+          [118.0, 117],
+          [123.0, 122],
+          [128.0, 127],
+          [133.0, 132],
+          [135.0, 134],
+          [140.0, 139],
+          [145.0, 144],
+          [150.0, 149]
+        ],
+        "spans": [
+          {
+            "at_s": [5.0, 19.0],
+            "indices": [4, 18],
+            "gap_s": 14.0,
+            "input_s": 14,
+            "span_m": 21.0,
+            "exclude": "edge_or_switch"
+          },
+          {
+            "at_s": [19.0, 33.0],
+            "indices": [18, 32],
+            "gap_s": 14.0,
+            "input_s": 14,
+            "span_m": 21.0,
+            "speed_mps": 1.5
+          },
+          {
+            "at_s": [33.0, 47.0],
+            "indices": [32, 46],
+            "gap_s": 14.0,
+            "input_s": 14,
+            "span_m": 21.0,
+            "speed_mps": 1.5
+          },
+          {
+            "at_s": [47.0, 61.0],
+            "indices": [46, 60],
+            "gap_s": 14.0,
+            "input_s": 14,
+            "span_m": 21.0,
+            "speed_mps": 1.5
+          },
+          {
+            "at_s": [61.0, 75.0],
+            "indices": [60, 74],
+            "gap_s": 14.0,
+            "input_s": 14,
+            "span_m": 21.0,
+            "exclude": "edge_or_switch"
+          },
+          {
+            "at_s": [75.0, 78.0],
+            "indices": [74, 77],
+            "gap_s": 3.0,
+            "input_s": 3,
+            "span_m": 10.5,
+            "exclude": "edge_or_switch"
+          },
+          {
+            "at_s": [78.0, 83.0],
+            "indices": [77, 82],
+            "gap_s": 5.0,
+            "input_s": 5,
+            "span_m": 22.5,
+            "exclude": "edge_or_switch"
+          },
+          {
+            "at_s": [83.0, 88.0],
+            "indices": [82, 87],
+            "gap_s": 5.0,
+            "input_s": 5,
+            "span_m": 22.5,
+            "speed_mps": 4.5
+          },
+          {
+            "at_s": [88.0, 93.0],
+            "indices": [87, 92],
+            "gap_s": 5.0,
+            "input_s": 5,
+            "span_m": 22.5,
+            "speed_mps": 4.5
+          },
+          {
+            "at_s": [93.0, 98.0],
+            "indices": [92, 97],
+            "gap_s": 5.0,
+            "input_s": 5,
+            "span_m": 22.5,
+            "speed_mps": 4.5
+          },
+          {
+            "at_s": [98.0, 103.0],
+            "indices": [97, 102],
+            "gap_s": 5.0,
+            "input_s": 5,
+            "span_m": 22.5,
+            "speed_mps": 4.5
+          },
+          {
+            "at_s": [103.0, 108.0],
+            "indices": [102, 107],
+            "gap_s": 5.0,
+            "input_s": 5,
+            "span_m": 22.5,
+            "speed_mps": 4.5
+          },
+          {
+            "at_s": [108.0, 113.0],
+            "indices": [107, 112],
+            "gap_s": 5.0,
+            "input_s": 5,
+            "span_m": 22.5,
+            "speed_mps": 4.5
+          },
+          {
+            "at_s": [113.0, 118.0],
+            "indices": [112, 117],
+            "gap_s": 5.0,
+            "input_s": 5,
+            "span_m": 22.5,
+            "speed_mps": 4.5
+          },
+          {
+            "at_s": [118.0, 123.0],
+            "indices": [117, 122],
+            "gap_s": 5.0,
+            "input_s": 5,
+            "span_m": 22.5,
+            "speed_mps": 4.5
+          },
+          {
+            "at_s": [123.0, 128.0],
+            "indices": [122, 127],
+            "gap_s": 5.0,
+            "input_s": 5,
+            "span_m": 22.5,
+            "speed_mps": 4.5
+          },
+          {
+            "at_s": [128.0, 133.0],
+            "indices": [127, 132],
+            "gap_s": 5.0,
+            "input_s": 5,
+            "span_m": 22.5,
+            "speed_mps": 4.5
+          },
+          {
+            "at_s": [133.0, 135.0],
+            "indices": [132, 134],
+            "gap_s": 2.0,
+            "input_s": 2,
+            "span_m": 9.0,
+            "speed_mps": 4.5
+          },
+          {
+            "at_s": [135.0, 140.0],
+            "indices": [134, 139],
+            "gap_s": 5.0,
+            "input_s": 5,
+            "span_m": 22.5,
+            "speed_mps": 4.5
+          },
+          {
+            "at_s": [140.0, 145.0],
+            "indices": [139, 144],
+            "gap_s": 5.0,
+            "input_s": 5,
+            "span_m": 22.5,
+            "speed_mps": 4.5
+          },
+          {
+            "at_s": [145.0, 150.0],
+            "indices": [144, 149],
+            "gap_s": 5.0,
+            "input_s": 5,
+            "span_m": 22.5,
+            "exclude": "edge_or_switch"
+          }
+        ],
+        "by_speed": [
+          {
+            "speed_mps": 1.5,
+            "count": 3,
+            "median_s": 14.0,
+            "median_input_s": 14,
+            "median_m": 21.0,
+            "min_s": 14.0,
+            "max_s": 14.0,
+            "over_5s": 3
+          },
+          {
+            "speed_mps": 4.5,
+            "count": 13,
+            "median_s": 5.0,
+            "median_input_s": 5,
+            "median_m": 22.5,
+            "min_s": 2.0,
+            "max_s": 5.0,
+            "over_5s": 0
+          }
+        ]
+      },
+      "control": {
+        "ui": {
+          "actions_ms": {
+            "start": -388,
+            "play": 0,
+            "stop": 159999,
+            "save": 160395
+          },
+          "red_ms": [
+            [122, 0]
+          ],
+          "max_sample_gap_ms": 450
+        },
+        "fit": {
+          "crosscheck": {
+            "sha256": "daf8e5b87d051c42783e72455d00360c9a1efa1f8240f33e366e06eb563d3ed1",
+            "records": 24,
+            "laps": 1,
+            "timer_events": 2,
+            "pauses": 0,
+            "timing_agrees": true,
+            "issues": [],
+            "actions": {
+              "pause": [],
+              "resume": [],
+              "manual": [],
+              "distance": [],
+              "stop": [160.0]
+            },
+            "heart_rate": {
+              "present": 0,
+              "positive": 0
+            },
+            "cadence": {
+              "present": 0,
+              "positive": 0
+            }
+          },
+          "position_gaps": [
+            {
+              "start_s": 4.0,
+              "end_s": 18.0,
+              "timer_s": 14.0,
+              "paused_s": 0.0,
+              "records_inside": 0,
+              "heart_inside": 0,
+              "cadence_inside": 0,
+              "displacement_m": 21.0,
+              "recorded_delta_m": 21.02
+            },
+            {
+              "start_s": 18.0,
+              "end_s": 32.0,
+              "timer_s": 14.0,
+              "paused_s": 0.0,
+              "records_inside": 0,
+              "heart_inside": 0,
+              "cadence_inside": 0,
+              "displacement_m": 21.0,
+              "recorded_delta_m": 21.02
+            },
+            {
+              "start_s": 32.0,
+              "end_s": 46.0,
+              "timer_s": 14.0,
+              "paused_s": 0.0,
+              "records_inside": 0,
+              "heart_inside": 0,
+              "cadence_inside": 0,
+              "displacement_m": 21.0,
+              "recorded_delta_m": 21.03
+            },
+            {
+              "start_s": 46.0,
+              "end_s": 60.0,
+              "timer_s": 14.0,
+              "paused_s": 0.0,
+              "records_inside": 0,
+              "heart_inside": 0,
+              "cadence_inside": 0,
+              "displacement_m": 21.01,
+              "recorded_delta_m": 21.03
+            },
+            {
+              "start_s": 60.0,
+              "end_s": 74.0,
+              "timer_s": 14.0,
+              "paused_s": 0.0,
+              "records_inside": 0,
+              "heart_inside": 0,
+              "cadence_inside": 0,
+              "displacement_m": 21.0,
+              "recorded_delta_m": 21.02
+            },
+            {
+              "start_s": 149.0,
+              "end_s": 160.0,
+              "timer_s": 11.0,
+              "paused_s": 0.0,
+              "records_inside": 0,
+              "heart_inside": 0,
+              "cadence_inside": 0,
+              "displacement_m": 4.5,
+              "recorded_delta_m": 4.5
+            }
+          ],
+          "crc": true,
+          "timer_s": 160.371,
+          "timer_gps": 24,
+          "max_gap_s": 14.0,
+          "over_5s": 6,
+          "distance_m": 450.5
+        },
+        "boundary_s": [0.0, 0.0],
+        "fixes": [
+          [0.0, 0],
+          [4.0, 4],
+          [18.0, 18],
+          [32.0, 32],
+          [46.0, 46],
+          [60.0, 60],
+          [74.0, 74],
+          [77.0, 77],
+          [82.0, 82],
+          [87.0, 87],
+          [92.0, 92],
+          [97.0, 97],
+          [102.0, 102],
+          [107.0, 107],
+          [112.0, 112],
+          [117.0, 117],
+          [122.0, 122],
+          [127.0, 127],
+          [132.0, 132],
+          [134.0, 134],
+          [139.0, 139],
+          [144.0, 144],
+          [149.0, 149],
+          [160.0, 150]
+        ],
+        "spans": [
+          {
+            "at_s": [0.0, 4.0],
+            "indices": [0, 4],
+            "gap_s": 4.0,
+            "input_s": 4,
+            "span_m": 6.0,
+            "exclude": "edge_or_switch"
+          },
+          {
+            "at_s": [4.0, 18.0],
+            "indices": [4, 18],
+            "gap_s": 14.0,
+            "input_s": 14,
+            "span_m": 21.0,
+            "exclude": "edge_or_switch"
+          },
+          {
+            "at_s": [18.0, 32.0],
+            "indices": [18, 32],
+            "gap_s": 14.0,
+            "input_s": 14,
+            "span_m": 21.0,
+            "speed_mps": 1.5
+          },
+          {
+            "at_s": [32.0, 46.0],
+            "indices": [32, 46],
+            "gap_s": 14.0,
+            "input_s": 14,
+            "span_m": 21.0,
+            "speed_mps": 1.5
+          },
+          {
+            "at_s": [46.0, 60.0],
+            "indices": [46, 60],
+            "gap_s": 14.0,
+            "input_s": 14,
+            "span_m": 21.0,
+            "speed_mps": 1.5
+          },
+          {
+            "at_s": [60.0, 74.0],
+            "indices": [60, 74],
+            "gap_s": 14.0,
+            "input_s": 14,
+            "span_m": 21.0,
+            "exclude": "edge_or_switch"
+          },
+          {
+            "at_s": [74.0, 77.0],
+            "indices": [74, 77],
+            "gap_s": 3.0,
+            "input_s": 3,
+            "span_m": 10.5,
+            "exclude": "edge_or_switch"
+          },
+          {
+            "at_s": [77.0, 82.0],
+            "indices": [77, 82],
+            "gap_s": 5.0,
+            "input_s": 5,
+            "span_m": 22.5,
+            "exclude": "edge_or_switch"
+          },
+          {
+            "at_s": [82.0, 87.0],
+            "indices": [82, 87],
+            "gap_s": 5.0,
+            "input_s": 5,
+            "span_m": 22.5,
+            "speed_mps": 4.5
+          },
+          {
+            "at_s": [87.0, 92.0],
+            "indices": [87, 92],
+            "gap_s": 5.0,
+            "input_s": 5,
+            "span_m": 22.5,
+            "speed_mps": 4.5
+          },
+          {
+            "at_s": [92.0, 97.0],
+            "indices": [92, 97],
+            "gap_s": 5.0,
+            "input_s": 5,
+            "span_m": 22.5,
+            "speed_mps": 4.5
+          },
+          {
+            "at_s": [97.0, 102.0],
+            "indices": [97, 102],
+            "gap_s": 5.0,
+            "input_s": 5,
+            "span_m": 22.5,
+            "speed_mps": 4.5
+          },
+          {
+            "at_s": [102.0, 107.0],
+            "indices": [102, 107],
+            "gap_s": 5.0,
+            "input_s": 5,
+            "span_m": 22.5,
+            "speed_mps": 4.5
+          },
+          {
+            "at_s": [107.0, 112.0],
+            "indices": [107, 112],
+            "gap_s": 5.0,
+            "input_s": 5,
+            "span_m": 22.5,
+            "speed_mps": 4.5
+          },
+          {
+            "at_s": [112.0, 117.0],
+            "indices": [112, 117],
+            "gap_s": 5.0,
+            "input_s": 5,
+            "span_m": 22.5,
+            "speed_mps": 4.5
+          },
+          {
+            "at_s": [117.0, 122.0],
+            "indices": [117, 122],
+            "gap_s": 5.0,
+            "input_s": 5,
+            "span_m": 22.5,
+            "speed_mps": 4.5
+          },
+          {
+            "at_s": [122.0, 127.0],
+            "indices": [122, 127],
+            "gap_s": 5.0,
+            "input_s": 5,
+            "span_m": 22.5,
+            "speed_mps": 4.5
+          },
+          {
+            "at_s": [127.0, 132.0],
+            "indices": [127, 132],
+            "gap_s": 5.0,
+            "input_s": 5,
+            "span_m": 22.5,
+            "speed_mps": 4.5
+          },
+          {
+            "at_s": [132.0, 134.0],
+            "indices": [132, 134],
+            "gap_s": 2.0,
+            "input_s": 2,
+            "span_m": 9.0,
+            "speed_mps": 4.5
+          },
+          {
+            "at_s": [134.0, 139.0],
+            "indices": [134, 139],
+            "gap_s": 5.0,
+            "input_s": 5,
+            "span_m": 22.5,
+            "speed_mps": 4.5
+          },
+          {
+            "at_s": [139.0, 144.0],
+            "indices": [139, 144],
+            "gap_s": 5.0,
+            "input_s": 5,
+            "span_m": 22.5,
+            "speed_mps": 4.5
+          },
+          {
+            "at_s": [144.0, 149.0],
+            "indices": [144, 149],
+            "gap_s": 5.0,
+            "input_s": 5,
+            "span_m": 22.5,
+            "exclude": "edge_or_switch"
+          },
+          {
+            "at_s": [149.0, 160.0],
+            "indices": [149, 150],
+            "gap_s": 11.0,
+            "input_s": 1,
+            "span_m": 4.5,
+            "exclude": "edge_or_switch"
+          }
+        ],
+        "by_speed": [
+          {
+            "speed_mps": 1.5,
+            "count": 3,
+            "median_s": 14.0,
+            "median_input_s": 14,
+            "median_m": 21.0,
+            "min_s": 14.0,
+            "max_s": 14.0,
+            "over_5s": 3
+          },
+          {
+            "speed_mps": 4.5,
+            "count": 13,
+            "median_s": 5.0,
+            "median_input_s": 5,
+            "median_m": 22.5,
+            "min_s": 2.0,
+            "max_s": 5.0,
+            "over_5s": 0
+          }
+        ]
+      }
+    },
+    "decelerate": {
+      "map": {
+        "ui": {
+          "actions_ms": {
+            "start": -392,
+            "play": 0,
+            "stop": 159994,
+            "save": 160393
+          },
+          "red_ms": [
+            [118, 0],
+            [377, 1],
+            [151365, 0]
+          ],
+          "max_sample_gap_ms": 528
+        },
+        "fit": {
+          "crosscheck": {
+            "sha256": "7f55c3a834822cd501b9c4cef1d99bf10f1046a3e6703f48c62095a8ee485c26",
+            "records": 24,
+            "laps": 1,
+            "timer_events": 2,
+            "pauses": 0,
+            "timing_agrees": true,
+            "issues": [],
+            "actions": {
+              "pause": [],
+              "resume": [],
+              "manual": [],
+              "distance": [],
+              "stop": [160.0]
+            },
+            "heart_rate": {
+              "present": 0,
+              "positive": 0
+            },
+            "cadence": {
+              "present": 0,
+              "positive": 0
+            }
+          },
+          "position_gaps": [
+            {
+              "start_s": 71.0,
+              "end_s": 77.0,
+              "timer_s": 6.0,
+              "paused_s": 0.0,
+              "records_inside": 0,
+              "heart_inside": 0,
+              "cadence_inside": 0,
+              "displacement_m": 21.01,
+              "recorded_delta_m": 21.03
+            },
+            {
+              "start_s": 77.0,
+              "end_s": 91.0,
+              "timer_s": 14.0,
+              "paused_s": 0.0,
+              "records_inside": 0,
+              "heart_inside": 0,
+              "cadence_inside": 0,
+              "displacement_m": 21.0,
+              "recorded_delta_m": 21.02
+            },
+            {
+              "start_s": 91.0,
+              "end_s": 106.0,
+              "timer_s": 15.0,
+              "paused_s": 0.0,
+              "records_inside": 0,
+              "heart_inside": 0,
+              "cadence_inside": 0,
+              "displacement_m": 21.0,
+              "recorded_delta_m": 21.02
+            },
+            {
+              "start_s": 106.0,
+              "end_s": 120.0,
+              "timer_s": 14.0,
+              "paused_s": 0.0,
+              "records_inside": 0,
+              "heart_inside": 0,
+              "cadence_inside": 0,
+              "displacement_m": 21.0,
+              "recorded_delta_m": 21.02
+            },
+            {
+              "start_s": 120.0,
+              "end_s": 134.0,
+              "timer_s": 14.0,
+              "paused_s": 0.0,
+              "records_inside": 0,
+              "heart_inside": 0,
+              "cadence_inside": 0,
+              "displacement_m": 21.0,
+              "recorded_delta_m": 21.02
+            },
+            {
+              "start_s": 134.0,
+              "end_s": 148.0,
+              "timer_s": 14.0,
+              "paused_s": 0.0,
+              "records_inside": 0,
+              "heart_inside": 0,
+              "cadence_inside": 0,
+              "displacement_m": 21.0,
+              "recorded_delta_m": 21.03
+            },
+            {
+              "start_s": 148.0,
+              "end_s": 160.0,
+              "timer_s": 12.0,
+              "paused_s": 0.0,
+              "records_inside": 0,
+              "heart_inside": 0,
+              "cadence_inside": 0,
+              "displacement_m": 4.5,
+              "recorded_delta_m": 4.5
+            }
+          ],
+          "crc": true,
+          "timer_s": 160.369,
+          "timer_gps": 24,
+          "max_gap_s": 15.0,
+          "over_5s": 7,
+          "distance_m": 450.5
+        },
+        "boundary_s": [0.0, 0.0],
+        "fixes": [
+          [0.0, 0],
+          [2.0, 2],
+          [7.0, 7],
+          [12.0, 12],
+          [17.0, 17],
+          [22.0, 22],
+          [27.0, 27],
+          [32.0, 32],
+          [37.0, 37],
+          [42.0, 42],
+          [47.0, 47],
+          [52.0, 52],
+          [56.0, 56],
+          [61.0, 61],
+          [65.0, 65],
+          [66.0, 66],
+          [71.0, 71],
+          [77.0, 77],
+          [91.0, 91],
+          [106.0, 105],
+          [120.0, 119],
+          [134.0, 133],
+          [148.0, 147],
+          [160.0, 150]
+        ],
+        "spans": [
+          {
+            "at_s": [0.0, 2.0],
+            "indices": [0, 2],
+            "gap_s": 2.0,
+            "input_s": 2,
+            "span_m": 9.0,
+            "exclude": "edge_or_switch"
+          },
+          {
+            "at_s": [2.0, 7.0],
+            "indices": [2, 7],
+            "gap_s": 5.0,
+            "input_s": 5,
+            "span_m": 22.5,
+            "exclude": "edge_or_switch"
+          },
+          {
+            "at_s": [7.0, 12.0],
+            "indices": [7, 12],
+            "gap_s": 5.0,
+            "input_s": 5,
+            "span_m": 22.5,
+            "speed_mps": 4.5
+          },
+          {
+            "at_s": [12.0, 17.0],
+            "indices": [12, 17],
+            "gap_s": 5.0,
+            "input_s": 5,
+            "span_m": 22.5,
+            "speed_mps": 4.5
+          },
+          {
+            "at_s": [17.0, 22.0],
+            "indices": [17, 22],
+            "gap_s": 5.0,
+            "input_s": 5,
+            "span_m": 22.5,
+            "speed_mps": 4.5
+          },
+          {
+            "at_s": [22.0, 27.0],
+            "indices": [22, 27],
+            "gap_s": 5.0,
+            "input_s": 5,
+            "span_m": 22.5,
+            "speed_mps": 4.5
+          },
+          {
+            "at_s": [27.0, 32.0],
+            "indices": [27, 32],
+            "gap_s": 5.0,
+            "input_s": 5,
+            "span_m": 22.5,
+            "speed_mps": 4.5
+          },
+          {
+            "at_s": [32.0, 37.0],
+            "indices": [32, 37],
+            "gap_s": 5.0,
+            "input_s": 5,
+            "span_m": 22.5,
+            "speed_mps": 4.5
+          },
+          {
+            "at_s": [37.0, 42.0],
+            "indices": [37, 42],
+            "gap_s": 5.0,
+            "input_s": 5,
+            "span_m": 22.5,
+            "speed_mps": 4.5
+          },
+          {
+            "at_s": [42.0, 47.0],
+            "indices": [42, 47],
+            "gap_s": 5.0,
+            "input_s": 5,
+            "span_m": 22.5,
+            "speed_mps": 4.5
+          },
+          {
+            "at_s": [47.0, 52.0],
+            "indices": [47, 52],
+            "gap_s": 5.0,
+            "input_s": 5,
+            "span_m": 22.5,
+            "speed_mps": 4.5
+          },
+          {
+            "at_s": [52.0, 56.0],
+            "indices": [52, 56],
+            "gap_s": 4.0,
+            "input_s": 4,
+            "span_m": 18.0,
+            "speed_mps": 4.5
+          },
+          {
+            "at_s": [56.0, 61.0],
+            "indices": [56, 61],
+            "gap_s": 5.0,
+            "input_s": 5,
+            "span_m": 22.5,
+            "speed_mps": 4.5
+          },
+          {
+            "at_s": [61.0, 65.0],
+            "indices": [61, 65],
+            "gap_s": 4.0,
+            "input_s": 4,
+            "span_m": 18.0,
+            "speed_mps": 4.5
+          },
+          {
+            "at_s": [65.0, 66.0],
+            "indices": [65, 66],
+            "gap_s": 1.0,
+            "input_s": 1,
+            "span_m": 4.5,
+            "speed_mps": 4.5
+          },
+          {
+            "at_s": [66.0, 71.0],
+            "indices": [66, 71],
+            "gap_s": 5.0,
+            "input_s": 5,
+            "span_m": 22.5,
+            "exclude": "edge_or_switch"
+          },
+          {
+            "at_s": [71.0, 77.0],
+            "indices": [71, 77],
+            "gap_s": 6.0,
+            "input_s": 6,
+            "span_m": 21.0,
+            "exclude": "edge_or_switch"
+          },
+          {
+            "at_s": [77.0, 91.0],
+            "indices": [77, 91],
+            "gap_s": 14.0,
+            "input_s": 14,
+            "span_m": 21.0,
+            "exclude": "edge_or_switch"
+          },
+          {
+            "at_s": [91.0, 106.0],
+            "indices": [91, 105],
+            "gap_s": 15.0,
+            "input_s": 14,
+            "span_m": 21.0,
+            "speed_mps": 1.5
+          },
+          {
+            "at_s": [106.0, 120.0],
+            "indices": [105, 119],
+            "gap_s": 14.0,
+            "input_s": 14,
+            "span_m": 21.0,
+            "speed_mps": 1.5
+          },
+          {
+            "at_s": [120.0, 134.0],
+            "indices": [119, 133],
+            "gap_s": 14.0,
+            "input_s": 14,
+            "span_m": 21.0,
+            "speed_mps": 1.5
+          },
+          {
+            "at_s": [134.0, 148.0],
+            "indices": [133, 147],
+            "gap_s": 14.0,
+            "input_s": 14,
+            "span_m": 21.0,
+            "exclude": "edge_or_switch"
+          },
+          {
+            "at_s": [148.0, 160.0],
+            "indices": [147, 150],
+            "gap_s": 12.0,
+            "input_s": 3,
+            "span_m": 4.5,
+            "exclude": "edge_or_switch"
+          }
+        ],
+        "by_speed": [
+          {
+            "speed_mps": 1.5,
+            "count": 3,
+            "median_s": 14.0,
+            "median_input_s": 14,
+            "median_m": 21.0,
+            "min_s": 14.0,
+            "max_s": 15.0,
+            "over_5s": 3
+          },
+          {
+            "speed_mps": 4.5,
+            "count": 13,
+            "median_s": 5.0,
+            "median_input_s": 5,
+            "median_m": 22.5,
+            "min_s": 1.0,
+            "max_s": 5.0,
+            "over_5s": 0
+          }
+        ]
+      },
+      "control": {
+        "ui": {
+          "actions_ms": {
+            "start": -391,
+            "play": 0,
+            "stop": 159994,
+            "save": 160392
+          },
+          "red_ms": [
+            [135, 0]
+          ],
+          "max_sample_gap_ms": 408
+        },
+        "fit": {
+          "crosscheck": {
+            "sha256": "0c2973d51446d6668ca528d514dcdd87b2f44428d59ef50be16cc8585f124146",
+            "records": 22,
+            "laps": 1,
+            "timer_events": 2,
+            "pauses": 0,
+            "timing_agrees": true,
+            "issues": [],
+            "actions": {
+              "pause": [],
+              "resume": [],
+              "manual": [],
+              "distance": [],
+              "stop": [160.0]
+            },
+            "heart_rate": {
+              "present": 0,
+              "positive": 0
+            },
+            "cadence": {
+              "present": 0,
+              "positive": 0
+            }
+          },
+          "position_gaps": [
+            {
+              "start_s": 71.0,
+              "end_s": 77.0,
+              "timer_s": 6.0,
+              "paused_s": 0.0,
+              "records_inside": 0,
+              "heart_inside": 0,
+              "cadence_inside": 0,
+              "displacement_m": 21.01,
+              "recorded_delta_m": 21.03
+            },
+            {
+              "start_s": 77.0,
+              "end_s": 91.0,
+              "timer_s": 14.0,
+              "paused_s": 0.0,
+              "records_inside": 0,
+              "heart_inside": 0,
+              "cadence_inside": 0,
+              "displacement_m": 21.0,
+              "recorded_delta_m": 21.02
+            },
+            {
+              "start_s": 91.0,
+              "end_s": 105.0,
+              "timer_s": 14.0,
+              "paused_s": 0.0,
+              "records_inside": 0,
+              "heart_inside": 0,
+              "cadence_inside": 0,
+              "displacement_m": 21.0,
+              "recorded_delta_m": 21.02
+            },
+            {
+              "start_s": 105.0,
+              "end_s": 119.0,
+              "timer_s": 14.0,
+              "paused_s": 0.0,
+              "records_inside": 0,
+              "heart_inside": 0,
+              "cadence_inside": 0,
+              "displacement_m": 21.0,
+              "recorded_delta_m": 21.02
+            },
+            {
+              "start_s": 119.0,
+              "end_s": 133.0,
+              "timer_s": 14.0,
+              "paused_s": 0.0,
+              "records_inside": 0,
+              "heart_inside": 0,
+              "cadence_inside": 0,
+              "displacement_m": 21.0,
+              "recorded_delta_m": 21.02
+            },
+            {
+              "start_s": 133.0,
+              "end_s": 147.0,
+              "timer_s": 14.0,
+              "paused_s": 0.0,
+              "records_inside": 0,
+              "heart_inside": 0,
+              "cadence_inside": 0,
+              "displacement_m": 21.0,
+              "recorded_delta_m": 21.03
+            },
+            {
+              "start_s": 147.0,
+              "end_s": 160.0,
+              "timer_s": 13.0,
+              "paused_s": 0.0,
+              "records_inside": 0,
+              "heart_inside": 0,
+              "cadence_inside": 0
+            }
+          ],
+          "crc": true,
+          "timer_s": 160.366,
+          "timer_gps": 22,
+          "max_gap_s": 14.0,
+          "over_5s": 7,
+          "distance_m": 450.5
+        },
+        "boundary_s": [0.0, 13.0],
+        "fixes": [
+          [0.0, 0],
+          [2.0, 2],
+          [7.0, 7],
+          [12.0, 12],
+          [17.0, 17],
+          [22.0, 22],
+          [27.0, 27],
+          [32.0, 32],
+          [37.0, 37],
+          [42.0, 42],
+          [47.0, 47],
+          [52.0, 52],
+          [56.0, 56],
+          [61.0, 61],
+          [66.0, 66],
+          [71.0, 71],
+          [77.0, 77],
+          [91.0, 91],
+          [105.0, 105],
+          [119.0, 119],
+          [133.0, 133],
+          [147.0, 147]
+        ],
+        "spans": [
+          {
+            "at_s": [0.0, 2.0],
+            "indices": [0, 2],
+            "gap_s": 2.0,
+            "input_s": 2,
+            "span_m": 9.0,
+            "exclude": "edge_or_switch"
+          },
+          {
+            "at_s": [2.0, 7.0],
+            "indices": [2, 7],
+            "gap_s": 5.0,
+            "input_s": 5,
+            "span_m": 22.5,
+            "exclude": "edge_or_switch"
+          },
+          {
+            "at_s": [7.0, 12.0],
+            "indices": [7, 12],
+            "gap_s": 5.0,
+            "input_s": 5,
+            "span_m": 22.5,
+            "speed_mps": 4.5
+          },
+          {
+            "at_s": [12.0, 17.0],
+            "indices": [12, 17],
+            "gap_s": 5.0,
+            "input_s": 5,
+            "span_m": 22.5,
+            "speed_mps": 4.5
+          },
+          {
+            "at_s": [17.0, 22.0],
+            "indices": [17, 22],
+            "gap_s": 5.0,
+            "input_s": 5,
+            "span_m": 22.5,
+            "speed_mps": 4.5
+          },
+          {
+            "at_s": [22.0, 27.0],
+            "indices": [22, 27],
+            "gap_s": 5.0,
+            "input_s": 5,
+            "span_m": 22.5,
+            "speed_mps": 4.5
+          },
+          {
+            "at_s": [27.0, 32.0],
+            "indices": [27, 32],
+            "gap_s": 5.0,
+            "input_s": 5,
+            "span_m": 22.5,
+            "speed_mps": 4.5
+          },
+          {
+            "at_s": [32.0, 37.0],
+            "indices": [32, 37],
+            "gap_s": 5.0,
+            "input_s": 5,
+            "span_m": 22.5,
+            "speed_mps": 4.5
+          },
+          {
+            "at_s": [37.0, 42.0],
+            "indices": [37, 42],
+            "gap_s": 5.0,
+            "input_s": 5,
+            "span_m": 22.5,
+            "speed_mps": 4.5
+          },
+          {
+            "at_s": [42.0, 47.0],
+            "indices": [42, 47],
+            "gap_s": 5.0,
+            "input_s": 5,
+            "span_m": 22.5,
+            "speed_mps": 4.5
+          },
+          {
+            "at_s": [47.0, 52.0],
+            "indices": [47, 52],
+            "gap_s": 5.0,
+            "input_s": 5,
+            "span_m": 22.5,
+            "speed_mps": 4.5
+          },
+          {
+            "at_s": [52.0, 56.0],
+            "indices": [52, 56],
+            "gap_s": 4.0,
+            "input_s": 4,
+            "span_m": 18.0,
+            "speed_mps": 4.5
+          },
+          {
+            "at_s": [56.0, 61.0],
+            "indices": [56, 61],
+            "gap_s": 5.0,
+            "input_s": 5,
+            "span_m": 22.5,
+            "speed_mps": 4.5
+          },
+          {
+            "at_s": [61.0, 66.0],
+            "indices": [61, 66],
+            "gap_s": 5.0,
+            "input_s": 5,
+            "span_m": 22.5,
+            "speed_mps": 4.5
+          },
+          {
+            "at_s": [66.0, 71.0],
+            "indices": [66, 71],
+            "gap_s": 5.0,
+            "input_s": 5,
+            "span_m": 22.5,
+            "exclude": "edge_or_switch"
+          },
+          {
+            "at_s": [71.0, 77.0],
+            "indices": [71, 77],
+            "gap_s": 6.0,
+            "input_s": 6,
+            "span_m": 21.0,
+            "exclude": "edge_or_switch"
+          },
+          {
+            "at_s": [77.0, 91.0],
+            "indices": [77, 91],
+            "gap_s": 14.0,
+            "input_s": 14,
+            "span_m": 21.0,
+            "exclude": "edge_or_switch"
+          },
+          {
+            "at_s": [91.0, 105.0],
+            "indices": [91, 105],
+            "gap_s": 14.0,
+            "input_s": 14,
+            "span_m": 21.0,
+            "speed_mps": 1.5
+          },
+          {
+            "at_s": [105.0, 119.0],
+            "indices": [105, 119],
+            "gap_s": 14.0,
+            "input_s": 14,
+            "span_m": 21.0,
+            "speed_mps": 1.5
+          },
+          {
+            "at_s": [119.0, 133.0],
+            "indices": [119, 133],
+            "gap_s": 14.0,
+            "input_s": 14,
+            "span_m": 21.0,
+            "speed_mps": 1.5
+          },
+          {
+            "at_s": [133.0, 147.0],
+            "indices": [133, 147],
+            "gap_s": 14.0,
+            "input_s": 14,
+            "span_m": 21.0,
+            "exclude": "edge_or_switch"
+          }
+        ],
+        "by_speed": [
+          {
+            "speed_mps": 1.5,
+            "count": 3,
+            "median_s": 14.0,
+            "median_input_s": 14,
+            "median_m": 21.0,
+            "min_s": 14.0,
+            "max_s": 14.0,
+            "over_5s": 3
+          },
+          {
+            "speed_mps": 4.5,
+            "count": 12,
+            "median_s": 5.0,
+            "median_input_s": 5.0,
+            "median_m": 22.5,
+            "min_s": 4.0,
+            "max_s": 5.0,
+            "over_5s": 0
+          }
+        ]
+      }
+    }
+  },
+  "memory": {
+    "accelerate-map": {
+      "samples": 640,
+      "unknown": 0,
+      "used_kB": {
+        "113.1": 3,
+        "113.2": 37,
+        "113.3": 40,
+        "114.9": 8,
+        "115.1": 12,
+        "115.8": 200,
+        "116.1": 8,
+        "116.5": 316,
+        "116.8": 16
+      },
+      "max_displayed_kB": 116.8
+    },
+    "accelerate-control": {
+      "samples": 640,
+      "unknown": 0,
+      "used_kB": {
+        "5.3": 640
+      },
+      "max_displayed_kB": 5.3
+    },
+    "decelerate-map": {
+      "samples": 640,
+      "unknown": 0,
+      "used_kB": {
+        "113.1": 4,
+        "113.2": 33,
+        "113.3": 121,
+        "114.9": 28,
+        "115.1": 12,
+        "115.8": 290,
+        "116.1": 20,
+        "116.5": 116,
+        "116.8": 16
+      },
+      "max_displayed_kB": 116.8
+    },
+    "decelerate-control": {
+      "samples": 640,
+      "unknown": 0,
+      "used_kB": {
+        "5.3": 640
+      },
+      "max_displayed_kB": 5.3
+    }
+  }
+}

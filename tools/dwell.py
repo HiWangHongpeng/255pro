@@ -2,16 +2,12 @@
 import argparse
 from collections import Counter
 import json
-import re
 from pathlib import Path
 import xml.etree.ElementTree as ET
 
-from bundle import digest
-from tools.replay_gaps import playback
-from tools.stationary import recording, screen
+from tools.paired_fields import paired_replay
 
 SCENARIOS = {'still': (15, 15), 'moving': (0, 0), 'short': (5, 25), 'long': (25, 5)}
-FIELDS = ('map', 'control')
 SOURCE = Path('docs/measurements/stationary/moving.gpx')
 
 
@@ -88,61 +84,14 @@ def compare(left, right):
     return rows
 
 
-def observations(path, field):
-    lines = path.read_text().splitlines()
-    zero, changes, gap = screen(lines, True, control=field == 'control')
-    actions = {k: int(t)-zero for k, t, *_ in map(str.split, lines) if k != 'sample'}
-    if (abs(actions['start']+400) > 250 or abs(actions['stop']-84000) > 250 or
-            abs(actions['save']-actions['stop']-400) > 250):
-        raise ValueError('计时操作偏离计划超过 250 毫秒')
-    return zero, dict(actions_ms=actions, red_ms=changes, max_sample_gap_ms=gap)
-
-
 def review(folder, scenarios=SCENARIOS):
-    runs, pairs, seen, programs, inputs = {}, {}, set(), {}, {}
-    for name in scenarios:
-        durations = SCENARIOS[name]
-        gpx = folder/f'{name}.gpx'
-        if gpx.read_bytes() != trajectory(durations):
-            raise ValueError('回放轨迹与实验计划不符')
-        inputs[name] = digest(gpx)
-        route = playback(gpx)
-        runs[name] = {}
-        clocks = []
-        for field in FIELDS:
-            base = folder/f'{name}-{field}'
-            hashes = base.with_suffix('.sha256').read_text().splitlines()
-            if (len(hashes) != 2 or hashes[1] != inputs[name]+'  /tmp/a.gpx' or
-                    not re.fullmatch(r'[0-9a-f]{64}  /tmp/f\.prg', hashes[0])):
-                raise ValueError(f'{base.name} 模拟器输入校验不符')
-            prg = hashes[0][:64]
-            if programs.setdefault(field, prg) != prg or len(set(programs.values())) != len(programs):
-                raise ValueError('两组必须使用不同程序，同组各轮保持不变')
-            zero, ui = observations(base.with_suffix('.ui'), field)
-            clocks.append(zero)
-            fit = recording(base.with_suffix('.fit'), route, include_gaps=True)
-            cross = fit['crosscheck']
-            if (cross['issues'] or cross['pauses'] or cross['timer_events'] != 2 or
-                    cross['laps'] != 1 or not 83.4 <= fit['timer_s'] <= 85.4):
-                raise ValueError('计时、分圈或保存时长与试验不符')
-            if cross['sha256'] in seen:
-                raise ValueError('不同组出现相同 FIT，需核查来源')
-            seen.add(cross['sha256'])
-            spatial = passages(fit.pop('matches'), durations)
-            first, last = spatial['fixes'][0], spatial['fixes'][-1]
-            stop, = cross['actions']['stop']
-            boundary = [first[0], stop-last[0]]
-            all_gaps = [*boundary, *(row['gap_s'] for row in spatial['long'])]
-            if (sum(g > 5 for g in all_gaps) != fit['over_5s'] or
-                    sorted(g for g in all_gaps if g > 5) !=
-                    sorted(row['timer_s'] for row in fit['position_gaps'])):
-                raise ValueError('逐条统计与 FIT 时间窗统计不一致')
-            runs[name][field] = dict(ui=ui, fit=fit, boundary_s=boundary, **spatial)
-        if abs(clocks[0]-clocks[1]) > 250:
-            raise ValueError('两组开始回放相差超过 250 毫秒')
-        pairs[name] = dict(play_skew_ms=abs(clocks[0]-clocks[1]),
-                           comparisons=compare(runs[name]['map'], runs[name]['control']))
-    return dict(programs=programs, inputs=inputs, pairs=pairs, runs=runs)
+    inputs = {name: trajectory(SCENARIOS[name]) for name in scenarios}
+    report = paired_replay(folder, inputs, 84)
+    for name, runs in report['runs'].items():
+        for row in runs.values():
+            row.update(passages(row.pop('matches'), SCENARIOS[name]))
+        report['pairs'][name]['comparisons'] = compare(runs['map'], runs['control'])
+    return report
 
 
 if __name__ == '__main__':

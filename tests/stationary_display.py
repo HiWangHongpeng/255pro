@@ -1,4 +1,4 @@
-"""仅用于独立 SDK 镜像。配合 stop_display.py 的 prepare 步骤和 72 秒定位对照。"""
+"""仅用于独立 SDK 镜像。配合 stop_display.py 的 prepare 步骤和定位对照。"""
 import ctypes as c
 from pathlib import Path
 import subprocess
@@ -9,13 +9,14 @@ import zlib
 import stop_display as ui
 
 
-def run(start, target, seconds):
+def run(start, target, seconds, *, memory=False):
     ui.display = c.c_void_p(ui.x.XOpenDisplay(b':1'))
     if not ui.display or target not in ('field', 'app') or start < time.monotonic():
         raise ValueError('需要独立 Xvfb、程序类型和将来时刻')
     ui.root = ui.x.XDefaultRootWindow(ui.display)
     folder = Path('/tmp/samples')
     folder.mkdir()
+    strips = bytearray()
     events = [(0, 'play', 632, 447)]
     if target == 'field':
         events += [(-.4, 'start', 660, 295), (seconds, 'stop', 660, 295),
@@ -29,10 +30,14 @@ def run(start, target, seconds):
         else:
             raw = ui.capture(80, 184, 260, 260)
             now = round(time.monotonic()*1000)
+            if memory:
+                strips.extend(ui.capture(190, 596, 190, 26))
             offset = 4*(130*260+130)
             print(name, now, int(raw[offset:offset+3]==bytes((0, 0, 255))), flush=True)
             if at % 1 == .125:
                 (folder/f'{int(at)}.z').write_bytes(zlib.compress(raw, 1))
+    if strips:
+        (folder/'memory.z').write_bytes(zlib.compress(strips))
 
 
 if __name__ == '__main__':
@@ -42,4 +47,4 @@ if __name__ == '__main__':
             for line in program.stdout:
                 print(round(time.monotonic()*1000), line.strip(), flush=True)
     else:
-        run(float(sys.argv[1]), sys.argv[2], int(sys.argv[3]))
+        run(float(sys.argv[1]), sys.argv[2], int(sys.argv[3]), memory='--memory' in sys.argv[4:])
