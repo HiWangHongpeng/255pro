@@ -1,18 +1,29 @@
 #!/usr/bin/env bash
-# 相同输入的北京增强版与纯计时字段。第二轮去掉手动分圈，保留相同暂停和恢复。
+# 相同输入的北京增强版与对照字段。--fault 使用独立故障字段，其余沿用两轮计时对照。
 set -euo pipefail
 folder=${1:?请提供北京增强版构建目录}
-control=${2:?请提供纯计时字段}
-out="$folder/paired"
+if [[ ${2:-} == --fault ]]; then
+    other=fault
+    program2="$folder/fault.prg"
+    out="$folder/protection"
+    scenario=sites
+    modes=(sites)
+else
+    other=control
+    program2=${2:?请提供纯计时字段}
+    out="$folder/paired"
+    scenario=seam
+    modes=(lap no-lap)
+fi
 test -s "$folder/field.prg"
-test -s "$control"
-if cmp -s "$control" "$folder/field.prg"; then exit 2; fi
+test -s "$program2"
+if cmp -s "$program2" "$folder/field.prg"; then exit 2; fi
 mkdir "$out"
-cp "$control" "$out/control.prg"
-python -m tools.beijing_trial "$out/bj.gpx" --scenario seam
+cp "$program2" "$out/$other.prg"
+python -m tools.beijing_trial "$out/bj.gpx" --scenario "$scenario"
 image=$(sed -n 's/^image=//p' tests/simulator.sh)
 prefix=fr255-bj-pair-$(python -c 'import uuid;print(uuid.uuid4().hex)')-
-slots=(map control)
+slots=(map "$other")
 cleanup() {
     for slot in "${slots[@]}"; do docker rm -f "$prefix$slot" >/dev/null 2>&1 || true; done
 }
@@ -32,13 +43,13 @@ wait_all
 for slot in "${slots[@]}"; do
     c=$prefix$slot
     program=$folder/field.prg
-    if [[ $slot == control ]]; then program=$out/control.prg; fi
+    if [[ $slot == "$other" ]]; then program=$out/$other.prg; fi
     docker cp tests/stop_display.py "$c:/tmp/stop_display.py"
     docker cp tests/stationary_display.py "$c:/tmp/test.py"
     docker cp "$program" "$c:/tmp/f.prg"
     docker cp "$out/bj.gpx" "$c:/tmp/a.gpx"
 done
-for mode in lap no-lap; do
+for mode in "${modes[@]}"; do
     d="$out/$mode"
     mkdir "$d"
     extra=()

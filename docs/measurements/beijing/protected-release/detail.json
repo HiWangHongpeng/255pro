@@ -1,0 +1,19 @@
+{
+  "pbf": "06f2f9686233ac04adb7c92a7e284bceb063b33fefe581e7f8fe9b14733923be",
+  "counts": {
+    "trails": {
+      "pairs": 274987,
+      "standard": 58771,
+      "hd": 12704,
+      "lite": 114429,
+      "recovered": 48707
+    },
+    "roads": {
+      "pairs": 444156,
+      "standard": 47711,
+      "hd": 8337,
+      "lite": 104516,
+      "recovered": 41121
+    }
+  }
+}

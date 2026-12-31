@@ -10,6 +10,7 @@ import xml.etree.ElementTree as ET
 
 from prepare import fetch,tile_id
 from tools.beijing import DATA,generate
+from tools.beijing_resources import check
 
 ROOT = Path(__file__).resolve().parents[1]
 BASE = Path('build/beijing')
@@ -56,6 +57,7 @@ def package(folder,app_id,key):
         raise ValueError('请在仓库外保管开发签名文件')
     # 仅在生成目录写入 Beta 标识，保持常规路线的产品清单不变。
     app_id=identity(app_id)
+    print('资源复核通过',check(folder),flush=True)
     manifest = ET.parse(ROOT/'field.xml')
     ET.register_namespace('iq','http://www.garmin.com/xml/connectiq')
     manifest.find('{*}application').set('id',app_id)

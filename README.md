@@ -6,6 +6,8 @@
 
 **[北京全市离线地图](docs/beijing.md)** · 北京试跑请选增强版数据字段 FR255 Pro BJ。无需导入路线，中心城区约 4 米/像素，外围约 12 米/像素。[18 个位置的模拟器截图](docs/measurements/beijing/hd)可供对照。下方 GPX 路线功能使用单独的构建入口。
 
+[北京地图故障保护](docs/beijing-protection.md) · 城区详图缺块时退回全市底图。底图无法加载时仍显示原厂计时。附[无线安装步骤](docs/wireless-install.md)和[新版模拟器实测](docs/measurements/beijing/protected-release)。
+
 [北京增强版与纯计时字段对照](docs/beijing-pair.md) · 下载[离线 FIT 检查页](tools/fit_mobile.html)，用浏览器打开即可复核一份或两份单项活动的定位间隔、心率、分圈及摘要终点。个人 FIT 不离开设备。
 
 [没有数据线时安装测试版](docs/wireless-install.md) · 个人 Beta 需要使用绑定手表的同一 Garmin 账号提交 `.iq`，然后通过手机同步。普通下载包中的 `.prg` 需要数据线。

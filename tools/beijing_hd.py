@@ -4,8 +4,8 @@ import math
 from pathlib import Path
 from PIL import Image,ImageDraw
 from PIL.ImageColor import getrgb
-from tools.beijing import Grid, SIZE, COLORS, WEST, NORTH, read_features, relief
-from resource_index import lookup
+from tools.beijing import Grid, SIZE, COLORS, read_features, relief
+from tools.beijing_resources import module,check
 from bundle import digest
 
 SIDE = 384
@@ -35,6 +35,9 @@ def blank(size):
 
 def generate(base,low,out):
     info = json.loads((low/'report.json').read_text())
+    if 'resource_sha256' in info:
+        check(low,info)
+        del info['resource_sha256']
     pbf = base/'beijing.osm.pbf'
     polygon = base/'beijing.poly'
     if (info['mpp']!=12 or info['dem']['interval_m']!=40 or info['pbf']!=digest(pbf)
@@ -61,7 +64,7 @@ def generate(base,low,out):
     def store(key,tile):
         name=f'b{key}'
         tile.save(dest/(name+'.png'),bits=4)
-        entries.append((key,'Rez.Drawables.'+name))
+        entries.append(key)
         resource.append(f'<bitmap id="{name}" filename="{name}.png" compress="true" automaticPalette="true" dithering="none"/>')
     for y in range(rows):
         for x in range(cols):
@@ -93,30 +96,14 @@ def generate(base,low,out):
             store(OFFSET+y*cols+x,canvas.crop(box))
     resource.append('</drawables>')
     (dest/'bitmaps.xml').write_text('\n'.join(resource))
-    code=f'''module Beijing {{
- const WEST={WEST}d;
- const NORTH={NORTH}d;
- const SX={g.sx}d;
- const SY={g.sy}d;
- const COLS={cols};
- const ROWS={rows};
- const SIZE={SIDE};
- const MPP=12;
- const LEFT={LEFT}d;
- const TOP={TOP}d;
- const DETAIL_X={city.sx}d;
- const DETAIL_Y={city.sy}d;
- const WIDTH={NX*SIDE};
- const HEIGHT={NY*SIDE};
- const OFFSET={OFFSET};
-'''
     src=out/'generated'
     src.mkdir(exist_ok=True)
-    (src/'Beijing.mc').write_text(code+lookup('tile',entries)+'}\n')
+    (src/'Beijing.mc').write_text(module(g,cols,rows,SIDE,entries,detail=city))
     info.pop('pixels')
     info.update(cols=cols,rows=rows,tiles=len(entries),tile_size=SIDE,interior_tiles=len(entries)-NX*NY,
                 detail=dict(west=LEFT,north=TOP,east=LEFT+NX*SIDE/city.sx,south=TOP-NY*SIDE/city.sy,
                             cols=NX,rows=NY,mpp=4,tiles=NX*NY,offset=OFFSET))
+    info['resource_sha256']=check(out,info)
     (out/'report.json').write_text(json.dumps(info,indent=2)+'\n')
     print('总计',len(entries))
 

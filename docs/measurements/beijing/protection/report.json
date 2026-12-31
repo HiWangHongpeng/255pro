@@ -1,0 +1,491 @@
+{
+  "gpx": "b2292372a410cba2138869e1c78f14293d03f2c5bc651470b7101d856a62af8d",
+  "programs": {
+    "map": "98b8a5728793c231d60780bb2893d373c226ebde082ce59aa27a520816d83152",
+    "fault": "1ddfcbc76498e3b1af76ac88466054088c385407abe0b392e15ef2a400f45874"
+  },
+  "resources": "3557062372105fcfb8921d3bb65b261f45586f6c13c925dcbb6b4b12d6f855c2",
+  "iq": "46bba251215279fac29545cd375e69c0222c5a02a285ca030348aef79d5efe4f",
+  "map": {
+    "decoded": {
+      "sha256": "10e49590739487b1356f027a33690fee1c451145617b1f90e8d5112b58aa592d",
+      "records": 38,
+      "laps": 17,
+      "timer_events": 4,
+      "pauses": 1,
+      "timing_agrees": true,
+      "issues": [],
+      "actions": {
+        "pause": [
+          28.0
+        ],
+        "resume": [
+          36.0
+        ],
+        "manual": [
+          14.0
+        ],
+        "distance": [
+          6.0,
+          11.0,
+          16.0,
+          21.0,
+          26.0,
+          41.0,
+          46.0,
+          51.0,
+          56.0,
+          61.0,
+          66.0,
+          71.0,
+          76.0,
+          81.0,
+          86.0
+        ],
+        "stop": [
+          97.0
+        ]
+      },
+      "heart_rate": {
+        "present": 0,
+        "positive": 0
+      },
+      "cadence": {
+        "present": 0,
+        "positive": 0
+      }
+    },
+    "memory": {
+      "samples": 384,
+      "unknown": 0,
+      "used_kB": {
+        "118.0": 20,
+        "118.3": 121,
+        "119.0": 243
+      },
+      "max_displayed_kB": 119.0
+    },
+    "actions_ms": {
+      "start": -389,
+      "play": 0,
+      "lap": 13000,
+      "pause": 25998,
+      "resume": 34999,
+      "stop": 95997,
+      "save": 96400
+    },
+    "max_sample_error_ms": 557,
+    "log": [],
+    "fit": {
+      "crc": true,
+      "timer_s": 88.331,
+      "timer_gps": 37,
+      "max_gap_s": 10.0,
+      "over_5s": 2,
+      "finish": {
+        "lap_minus_stop_s": 0.0,
+        "session_minus_stop_s": 0.0,
+        "distance_after_fix_m": 0.0,
+        "record_to_lap_m": 0.0,
+        "record_to_session_m": 2742.61,
+        "lap_to_session_m": 2742.61,
+        "first_lap_to_session_m": 0.0
+      },
+      "lap_check": {
+        "declared": 17,
+        "observed": 17,
+        "count_ok": true,
+        "ordered": true,
+        "timer_s_delta": 0.0,
+        "timer_s_ok": true,
+        "distance_m_delta": 0.0,
+        "distance_m_ok": true
+      },
+      "timer_window_s": 89.0
+    }
+  },
+  "fault": {
+    "decoded": {
+      "sha256": "657783cb879e5a14af4efc250654a7d7dbc9fffa05a7eb62f0a5d04f7b10e2cd",
+      "records": 40,
+      "laps": 17,
+      "timer_events": 4,
+      "pauses": 1,
+      "timing_agrees": true,
+      "issues": [],
+      "actions": {
+        "pause": [
+          27.0
+        ],
+        "resume": [
+          35.0
+        ],
+        "manual": [
+          13.0
+        ],
+        "distance": [
+          5.0,
+          10.0,
+          15.0,
+          20.0,
+          25.0,
+          41.0,
+          46.0,
+          51.0,
+          56.0,
+          61.0,
+          66.0,
+          71.0,
+          76.0,
+          81.0,
+          86.0
+        ],
+        "stop": [
+          96.0
+        ]
+      },
+      "heart_rate": {
+        "present": 0,
+        "positive": 0
+      },
+      "cadence": {
+        "present": 0,
+        "positive": 0
+      }
+    },
+    "memory": {
+      "samples": 384,
+      "unknown": 0,
+      "used_kB": {
+        "117.9": 277,
+        "118.2": 20,
+        "118.5": 20,
+        "118.8": 20,
+        "118.9": 24,
+        "119.2": 23
+      },
+      "max_displayed_kB": 119.2
+    },
+    "actions_ms": {
+      "start": -342,
+      "play": 0,
+      "lap": 12999,
+      "pause": 25997,
+      "resume": 34999,
+      "stop": 95995,
+      "save": 96396
+    },
+    "max_sample_error_ms": 354,
+    "log": [
+      "SIM_FAULT 10711",
+      "SIM_FAULT 1209",
+      "SIM_FAULT 1083",
+      "SIM_FAULT 1163"
+    ],
+    "fit": {
+      "crc": true,
+      "timer_s": 88.27,
+      "timer_gps": 40,
+      "max_gap_s": 9.0,
+      "over_5s": 1,
+      "finish": {
+        "lap_minus_stop_s": 1.0,
+        "session_minus_stop_s": 1.0,
+        "distance_after_fix_m": 0.0,
+        "record_to_lap_m": 0.0,
+        "record_to_session_m": 2742.61,
+        "lap_to_session_m": 2742.61,
+        "first_lap_to_session_m": 0.0
+      },
+      "lap_check": {
+        "declared": 17,
+        "observed": 17,
+        "count_ok": true,
+        "ordered": true,
+        "timer_s_delta": 0.0,
+        "timer_s_ok": true,
+        "distance_m_delta": 0.0,
+        "distance_m_ok": true
+      },
+      "timer_window_s": 88.0
+    }
+  },
+  "skew_ms": 2,
+  "sites": [
+    {
+      "name": "东城",
+      "frame": 16,
+      "map": {
+        "ms": 4126,
+        "red": true,
+        "match": 1.0
+      },
+      "fault": {
+        "ms": 4123,
+        "red": true,
+        "match": 1.0
+      }
+    },
+    {
+      "name": "西城",
+      "frame": 36,
+      "map": {
+        "ms": 9131,
+        "red": true,
+        "match": 1.0
+      },
+      "fault": {
+        "ms": 9130,
+        "red": true,
+        "match": 1.0,
+        "label": "BASE MAP"
+      }
+    },
+    {
+      "name": "朝阳",
+      "frame": 56,
+      "map": {
+        "ms": 14124,
+        "red": true,
+        "match": 1.0
+      },
+      "fault": {
+        "ms": 14122,
+        "red": true,
+        "match": 1.0,
+        "label": "MAP EDGE"
+      }
+    },
+    {
+      "name": "海淀",
+      "frame": 76,
+      "map": {
+        "ms": 19135,
+        "red": true,
+        "match": 1.0
+      },
+      "fault": {
+        "ms": 19120,
+        "red": false,
+        "match": null,
+        "label": "NO MAP"
+      }
+    },
+    {
+      "name": "丰台",
+      "frame": 96,
+      "map": {
+        "ms": 24124,
+        "red": true,
+        "match": 1.0
+      },
+      "fault": {
+        "ms": 24122,
+        "red": true,
+        "match": 1.0,
+        "label": "BASE MAP"
+      }
+    },
+    {
+      "name": "石景山",
+      "frame": 116,
+      "map": {
+        "ms": 29150,
+        "red": true,
+        "match": 1.0
+      },
+      "fault": {
+        "ms": 29144,
+        "red": false,
+        "match": null,
+        "label": "MAP OFF"
+      }
+    },
+    {
+      "name": "门头沟",
+      "frame": 136,
+      "map": {
+        "ms": 34123,
+        "red": true,
+        "match": 1.0
+      },
+      "fault": {
+        "ms": 34120,
+        "red": false,
+        "match": null,
+        "label": "MAP OFF"
+      }
+    },
+    {
+      "name": "房山",
+      "frame": 156,
+      "map": {
+        "ms": 39138,
+        "red": true,
+        "match": 1.0
+      },
+      "fault": {
+        "ms": 39133,
+        "red": false,
+        "match": null,
+        "label": "MAP OFF"
+      }
+    },
+    {
+      "name": "通州",
+      "frame": 176,
+      "map": {
+        "ms": 44135,
+        "red": true,
+        "match": 1.0
+      },
+      "fault": {
+        "ms": 44150,
+        "red": false,
+        "match": null,
+        "label": "MAP OFF"
+      }
+    },
+    {
+      "name": "顺义",
+      "frame": 196,
+      "map": {
+        "ms": 49123,
+        "red": true,
+        "match": 1.0
+      },
+      "fault": {
+        "ms": 49120,
+        "red": false,
+        "match": null,
+        "label": "MAP OFF"
+      }
+    },
+    {
+      "name": "昌平",
+      "frame": 216,
+      "map": {
+        "ms": 54124,
+        "red": true,
+        "match": 1.0
+      },
+      "fault": {
+        "ms": 54127,
+        "red": false,
+        "match": null,
+        "label": "MAP OFF"
+      }
+    },
+    {
+      "name": "大兴",
+      "frame": 236,
+      "map": {
+        "ms": 59124,
+        "red": true,
+        "match": 1.0
+      },
+      "fault": {
+        "ms": 59132,
+        "red": false,
+        "match": null,
+        "label": "MAP OFF"
+      }
+    },
+    {
+      "name": "怀柔",
+      "frame": 256,
+      "map": {
+        "ms": 64123,
+        "red": true,
+        "match": 1.0
+      },
+      "fault": {
+        "ms": 64120,
+        "red": false,
+        "match": null,
+        "label": "MAP OFF"
+      }
+    },
+    {
+      "name": "平谷",
+      "frame": 276,
+      "map": {
+        "ms": 69123,
+        "red": true,
+        "match": 1.0
+      },
+      "fault": {
+        "ms": 69124,
+        "red": false,
+        "match": null,
+        "label": "MAP OFF"
+      }
+    },
+    {
+      "name": "密云",
+      "frame": 296,
+      "map": {
+        "ms": 74126,
+        "red": true,
+        "match": 1.0
+      },
+      "fault": {
+        "ms": 74124,
+        "red": false,
+        "match": null,
+        "label": "MAP OFF"
+      }
+    },
+    {
+      "name": "延庆",
+      "frame": 316,
+      "map": {
+        "ms": 79122,
+        "red": true,
+        "match": 1.0
+      },
+      "fault": {
+        "ms": 79121,
+        "red": false,
+        "match": null,
+        "label": "MAP OFF"
+      }
+    },
+    {
+      "name": "香山",
+      "frame": 336,
+      "map": {
+        "ms": 84124,
+        "red": true,
+        "match": 1.0
+      },
+      "fault": {
+        "ms": 84121,
+        "red": false,
+        "match": null,
+        "label": "MAP OFF"
+      }
+    },
+    {
+      "name": "中轴",
+      "frame": 356,
+      "map": {
+        "ms": 89682,
+        "red": true,
+        "match": 1.0
+      },
+      "fault": {
+        "ms": 89164,
+        "red": false,
+        "match": null,
+        "label": "MAP OFF"
+      }
+    }
+  ],
+  "fallback": {
+    "off_ms": 26125,
+    "changed_title_or_red": [],
+    "paused_clocks": 1,
+    "resumed_clocks": 50
+  }
+}

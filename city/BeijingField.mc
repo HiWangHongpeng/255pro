@@ -19,12 +19,16 @@ class CityField extends WatchUi.DataField {
     var waiting = true;
     var cx = 0;
     var cy = 0;
-    var seconds = 0;
+    var seconds = null;
     var high = 0;
-    var samples = 0;
     var last = 0;
     var trail as Toybox.Lang.Array = new [120];
     var detail = false;
+    var baseOnly = false;
+    var partial = false;
+    // 同一定位的两套像素坐标，增强图缺块时当帧即可切换。
+    var baseX = 0;
+    var baseY = 0;
     var head = 0;
     var count = 0;
     var cache as Toybox.Lang.Dictionary = {};
@@ -35,7 +39,7 @@ class CityField extends WatchUi.DataField {
 
     function initialize() {
         DataField.initialize();
-        preview();
+        resetView();
     }
 
     function preview() {
@@ -48,7 +52,9 @@ class CityField extends WatchUi.DataField {
         var x=Math.floor(((lon-Beijing.LEFT)*Beijing.DETAIL_X+0.5).toFloat()).toNumber();
         var y=Math.floor(((Beijing.TOP-lat)*Beijing.DETAIL_Y+0.5).toFloat()).toNumber();
         var edge=detail ? 131 : 155;
-        var useDetail=x>=edge && y>=edge && x<Beijing.WIDTH-edge && y<Beijing.HEIGHT-edge;
+        baseX=Math.floor(((lon-Beijing.WEST)*Beijing.SX+0.5).toFloat()).toNumber();
+        baseY=Math.floor(((Beijing.NORTH-lat)*Beijing.SY+0.5).toFloat()).toNumber();
+        var useDetail=!baseOnly && x>=edge && y>=edge && x<Beijing.WIDTH-edge && y<Beijing.HEIGHT-edge;
         if (useDetail!=detail) {
             clearCache();
             head=0;
@@ -59,8 +65,8 @@ class CityField extends WatchUi.DataField {
             cx=x;
             cy=y;
         } else {
-            cx=Math.floor(((lon-Beijing.WEST)*Beijing.SX+0.5).toFloat()).toNumber();
-            cy=Math.floor(((Beijing.NORTH-lat)*Beijing.SY+0.5).toFloat()).toNumber();
+            cx=baseX;
+            cy=baseY;
         }
     }
 
@@ -68,19 +74,29 @@ class CityField extends WatchUi.DataField {
     function onTimerResume() as Void { waiting=false; paused=false; }
     function onTimerPause() as Void { paused=true; }
     function onTimerStop() as Void { paused=true; }
-    function onTimerReset() as Void {
+    function onTimerReset() as Void { resetView(); }
+
+    function resetView() {
         failed=false; paused=false; waiting=true; valid=false;
-        head=0; count=0; last=0; high=0; samples=0; seconds=0;
+        head=0; count=0; last=0; high=0; seconds=null;
+        detail=false; baseOnly=false;
         clearCache();
-        preview();
+        try { preview(); } catch (e) { disableMap(); }
+    }
+
+    function disableMap() {
+        failed=true; valid=false; head=0; count=0;
+        clearCache();
     }
 
     function clearCache() {
+        partial=false;
         cache={}; left=null; top=null; right=null; bottom=null;
     }
 
     function compute(info) {
-        if (info.timerTime!=null) { seconds=(info.timerTime/1000).toNumber(); }
+        var timer=info.timerTime;
+        seconds=timer==null ? null : (timer/1000).toNumber();
         if (failed) { return; }
         valid=false;
         try {
@@ -106,7 +122,7 @@ class CityField extends WatchUi.DataField {
                 head=(head+1)%120;
                 if (count<120) { count++; }
             }
-        } catch (e) { failed=true; clearCache(); }
+        } catch (e) { disableMap(); }
     }
 
     function cell(v) { return Math.floor(v.toFloat()/Beijing.SIZE).toNumber(); }
@@ -120,33 +136,49 @@ class CityField extends WatchUi.DataField {
             var row=(k/Beijing.COLS).toNumber();
             if (col<l || col>r || row<t || row>b) { cache.remove(k); }
         }
+        partial=false;
         for (var y=t; y<=b; y++) {
             for (var x=l; x<=r; x++) {
-                if (x<0 || y<0 || x>=Beijing.COLS || y>=Beijing.ROWS) { continue; }
+                if (x<0 || y<0 || x>=Beijing.COLS || y>=Beijing.ROWS) { partial=true; continue; }
                 var key=y*Beijing.COLS+x;
                 if (cache.hasKey(key)) { continue; }
                 var res=Beijing.tile(detail ? key+Beijing.OFFSET : key);
-                if (res!=null) {
-                    var bitmap=WatchUi.loadResource(res);
-                    cache[key]=bitmap;
-                }
+                if (res==null) { partial=true; continue; }
+                // 查找失败可返回空值，SDK 的资源加载失败则抛异常。
+                cache[key]=WatchUi.loadResource(res);
             }
         }
         left=l; top=t; right=r; bottom=b;
     }
 
-    function background(dc,w,h) {
+    function loadView(w,h) {
         var sx=cx-w/2;
         var sy=cy-h/2;
         refresh(cell(sx),cell(sy),cell(sx+w-1),cell(sy+h-1));
+    }
+
+    function background(dc,w,h) {
+        // 先完成整屏资源加载，再绘制。任一增强块缺失时不混用两种比例尺。
+        if (detail) {
+            try { loadView(w,h); } catch (e) { partial=true; }
+            if (partial) {
+                clearCache();
+                detail=false; baseOnly=true; head=0; count=0;
+                cx=baseX; cy=baseY;
+            }
+        }
+        if (!detail) { loadView(w,h); }
+        if (cx<0 || cy<0 || cx>=Beijing.SIZE*Beijing.COLS || cy>=Beijing.SIZE*Beijing.ROWS ||
+                !cache.hasKey(cell(cy)*Beijing.COLS+cell(cx))) { return false; }
+        var sx=cx-w/2;
+        var sy=cy-h/2;
         var keys=cache.keys();
         for (var i=0; i<keys.size(); i++) {
             var key=keys[i];
             dc.drawBitmap((key%Beijing.COLS)*Beijing.SIZE-sx,
                           (key/Beijing.COLS).toNumber()*Beijing.SIZE-sy,cache[key]);
         }
-        return cx>=0 && cy>=0 && cx<Beijing.SIZE*Beijing.COLS && cy<Beijing.SIZE*Beijing.ROWS &&
-               cache.hasKey(cell(cy)*Beijing.COLS+cell(cx));
+        return true;
     }
 
     function text(dc,x,y,s,color) {
@@ -159,6 +191,7 @@ class CityField extends WatchUi.DataField {
     }
 
     function clockText() {
+        if (seconds==null) { return "--:--:--"; }
         return (seconds/3600).format("%02d")+":"+((seconds/60)%60).format("%02d")+":"+(seconds%60).format("%02d");
     }
 
@@ -167,24 +200,36 @@ class CityField extends WatchUi.DataField {
         var x=w/2;
         var y=h/2;
         if (valid && System.getTimer()-last>=5000) { valid=false; }
-        if (covered && !waiting) {
+        if (!covered) {
+            // 即便旁边还有地图，中心无底图时也不叠加定位、轨迹或比例尺。
+            head=0; count=0;
+            var outside=cx<0 || cy<0 || cx>=Beijing.SIZE*Beijing.COLS || cy>=Beijing.SIZE*Beijing.ROWS;
+            text(dc,x,y-28,outside ? "OUTSIDE BJ" : "NO MAP",Graphics.COLOR_YELLOW);
+            text(dc,x,y,clockText(),Graphics.COLOR_WHITE);
+            return;
+        }
+        if (!waiting) {
             dc.setColor(0x00FFFF,Graphics.COLOR_BLACK);
             for (var i=0; i<count; i++) {
                 var p=trail[i];
                 dc.fillCircle(x+(p%32768)-cx,y+(p/32768).toNumber()-cy,2);
             }
         }
-        if (covered && valid) {
+        if (valid) {
             dc.setColor(Graphics.COLOR_WHITE,Graphics.COLOR_BLACK);
             dc.fillCircle(x,y,7);
             dc.setColor(Graphics.COLOR_RED,Graphics.COLOR_BLACK);
             dc.fillCircle(x,y,5);
         }
-        var state=!covered ? "OUTSIDE BJ" : (waiting ? "READY" : (!valid ? "NO GPS" : (paused ? "PAUSED" : clockText())));
-        text(dc,x,h/10,state,(waiting || paused || !valid || !covered) ? Graphics.COLOR_YELLOW : Graphics.COLOR_WHITE);
-        if (w<230 || h<230) { return; }
+        var state=waiting ? "READY" : (!valid ? "NO GPS" : (paused ? "PAUSED" : clockText()));
+        var note=partial ? "MAP EDGE" : (baseOnly ? "BASE MAP" : null);
+        var small=w<230 || h<230;
+        if (small && note!=null && valid) { state=note; }
+        text(dc,x,h/10,state,(waiting || paused || !valid || (small && note!=null)) ? Graphics.COLOR_YELLOW : Graphics.COLOR_WHITE);
+        if (small) { return; }
         if (!valid && waiting) { text(dc,x,52,"BJ PREVIEW",Graphics.COLOR_WHITE); }
-        if (!valid && !waiting && paused) { text(dc,x,52,"PAUSED",Graphics.COLOR_YELLOW); }
+        else if (note!=null) { text(dc,x,52,note,Graphics.COLOR_YELLOW); }
+        else if (!valid && paused) { text(dc,x,52,"PAUSED",Graphics.COLOR_YELLOW); }
         if (paused) { text(dc,x,y+30,"RAM "+high+" B",Graphics.COLOR_WHITE); }
         var bar=detail ? 50 : (500.0/Beijing.MPP+0.5).toNumber();
         text(dc,x,h-58,detail ? "N    200m" : "N    500m",Graphics.COLOR_WHITE);
@@ -206,9 +251,8 @@ class CityField extends WatchUi.DataField {
                 display(dc,w,h);
                 var used=System.getSystemStats().usedMemory;
                 if (used!=null && used>high) { high=used; }
-                samples++;
                 return;
-            } catch (e) { failed=true; clearCache(); }
+            } catch (e) { disableMap(); }
         }
         dc.setColor(Graphics.COLOR_WHITE,Graphics.COLOR_BLACK);
         dc.clear();

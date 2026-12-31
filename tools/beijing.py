@@ -9,7 +9,7 @@ from PIL import Image,ImageDraw
 import numpy as np
 
 from bundle import digest
-from resource_index import lookup
+from tools.beijing_resources import module,check
 
 # 使用经纬度等距近似，约定经度在前。裁剪框比北京提取边界多留一圈。
 WEST,NORTH = 115.38,41.10
@@ -148,32 +148,16 @@ def generate(base,cache,mpp,interval,out):
             key = y*grid.cols+x
             name = f'b{key}'
             tile.save(resources/(name+'.png'),bits=4)
-            index.append((key,'Rez.Drawables.'+name))
+            index.append(key)
             bitmaps.append(f'<bitmap id="{name}" filename="{name}.png" compress="true" automaticPalette="true" dithering="none"/>')
     bitmaps.append('</drawables>')
     (resources/'bitmaps.xml').write_text('\n'.join(bitmaps))
     src = out/'generated'
     src.mkdir(exist_ok=True)
-    code = f'''module Beijing {{
- const WEST={WEST}d;
- const NORTH={NORTH}d;
- const SX={grid.sx}d;
- const SY={grid.sy}d;
- const COLS={grid.cols};
- const ROWS={grid.rows};
- const SIZE={SIZE};
- const MPP={mpp};
- const LEFT=0.0d;
- const TOP=0.0d;
- const DETAIL_X=0.0d;
- const DETAIL_Y=0.0d;
- const WIDTH=0;
- const HEIGHT=0;
- const OFFSET=0;
-'''
-    (src/'Beijing.mc').write_text(code+lookup('tile',index)+'}\n')
+    (src/'Beijing.mc').write_text(module(grid,grid.cols,grid.rows,SIZE,index))
     info.update(tiles=len(index),interior_tiles=len(inside),pixels=dict(pixel_counts),
                 pbf=digest(pbf),polygon=digest(poly),source=DATA+'-latest.osm.pbf')
+    info['resource_sha256']=check(out,info)
     (out/'report.json').write_text(json.dumps(info,indent=2)+'\n')
     print('瓦片数',len(index),pixel_counts)
 

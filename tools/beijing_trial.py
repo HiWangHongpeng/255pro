@@ -41,7 +41,7 @@ def playback(scenario='sites'):
     return ET.tostring(root,encoding='utf-8',xml_declaration=True)
 
 
-def expected_view(folder,data,lon,lat):
+def expected_view(folder,data,lon,lat,*,missing=()):
     from PIL import Image
     from tools.beijing import Grid
     from tools.beijing_hd import Detail
@@ -55,6 +55,8 @@ def expected_view(folder,data,lon,lat):
     result = Image.new('RGB',(260,260))
     for y in range((py-130)//size,(py+129)//size+1):
         for x in range((px-130)//size,(px+129)//size+1):
+            if offset+y*data["cols"]+x in missing:
+                continue
             tile = folder/'tiles'/f'b{offset+y*data["cols"]+x}.png'
             if tile.is_file():
                 with Image.open(tile) as bitmap:
