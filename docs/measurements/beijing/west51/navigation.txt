@@ -1,0 +1,216 @@
+GPX 线段 69 起测里程 1481 米
+GPX 线段 595 起测里程 9788 米
+GPX 线段 754 起测里程 14607 米
+GPX 线段 886 起测里程 19411 米
+GPX 线段 1083 起测里程 23170 米
+GPX 线段 1293 起测里程 27409 米
+GPX 线段 1599 起测里程 33877 米
+GPX 线段 1941 起测里程 40290 米
+GPX 线段 2073 起测里程 42089 米
+GPX 线段 2396 起测里程 47958 米
+Connect IQ Compiler version: 9.3.0
+field
+BUILD SUCCESSFUL
+------------------------------------------------------------------------------
+Executing test fallbackTest...
+PASS
+------------------------------------------------------------------------------
+Executing test nullTileTest...
+PASS
+------------------------------------------------------------------------------
+Executing test pauseNavigationTest...
+PASS
+------------------------------------------------------------------------------
+Executing test sampleMemoryTest...
+PASS
+------------------------------------------------------------------------------
+Executing test pausedMemoryTest...
+PASS
+------------------------------------------------------------------------------
+Executing test offRoutePulseTest...
+PULSE checks=5 requests=3 map=ok
+PASS
+------------------------------------------------------------------------------
+Executing test pulseApiTest...
+VIBRATE supported=true on=true dnd=false allowed=true
+VIBRATE call returned
+PASS
+------------------------------------------------------------------------------
+Executing test detoursTest...
+DETOUR segment=69 out=15 back=10 loss=ok
+DETOUR segment=595 out=15 back=10 loss=ok
+DETOUR segment=754 out=15 back=10 loss=ok
+DETOUR segment=886 out=15 back=10 loss=ok
+DETOUR segment=1083 out=15 back=10 loss=ok
+DETOUR segment=1293 out=15 back=10 loss=ok
+DETOUR segment=1599 out=15 back=10 loss=ok
+DETOUR segment=1941 out=15 back=10 loss=ok
+DETOUR segment=2073 out=15 back=10 loss=ok
+DETOUR segment=2396 out=15 back=10 loss=ok
+PASS
+------------------------------------------------------------------------------
+Executing test courseClockTest...
+FINISH first=35990 count=11 label=NEAR END
+AHEAD compared=31461 over10=136 worst=22.899878
+CLOCK fixes=36001 pages=306 alarms=0 ambiguous=0 jumps=0 maxError=27.373047 maxDistance=9.104414
+PASS
+------------------------------------------------------------------------------
+Executing test returnRangeTest...
+RETURN shown=85 beyond=15 empty=10 closer=50 maxError=0.635544
+PASS
+------------------------------------------------------------------------------
+Executing test locationTest...
+PASS
+------------------------------------------------------------------------------
+Executing test renderTest...
+PASS
+------------------------------------------------------------------------------
+Executing test replayTest...
+pass=0 used=349568 loads=788
+pass=1 used=349568 loads=1576
+pass=2 used=349568 loads=2364
+aheadCandidates=6642
+maxProgressError=0.667969 uncertain=0
+peakTiles=32 swapMaxMs=26 p95Ms=5
+frames=7767 moves=7764 maxUsed=356560 minFree=8028008 total=8384568
+PASS
+------------------------------------------------------------------------------
+Executing test navigationTest...
+PASS
+------------------------------------------------------------------------------
+Executing test climbTest...
+climbs=23 ascent=3972
+PASS
+------------------------------------------------------------------------------
+Executing test staleFixTest...
+PASS
+------------------------------------------------------------------------------
+Executing test coverageTest...
+PASS
+------------------------------------------------------------------------------
+Executing test branchHistoryTest...
+PASS
+------------------------------------------------------------------------------
+Executing test aheadTest...
+PASS
+------------------------------------------------------------------------------
+Executing test finishTest...
+PASS
+
+==============================================================================
+RESULTS
+Test:                               Status:
+fallbackTest                        PASS
+nullTileTest                        PASS
+pauseNavigationTest                 PASS
+sampleMemoryTest                    PASS
+pausedMemoryTest                    PASS
+offRoutePulseTest                   PASS
+pulseApiTest                        PASS
+detoursTest                         PASS
+courseClockTest                     PASS
+returnRangeTest                     PASS
+locationTest                        PASS
+renderTest                          PASS
+replayTest                          PASS
+navigationTest                      PASS
+climbTest                           PASS
+staleFixTest                        PASS
+coverageTest                        PASS
+branchHistoryTest                   PASS
+aheadTest                           PASS
+finishTest                          PASS
+Ran 20 tests
+
+PASSED (passed=20, failed=0, errors=0)
+app
+BUILD SUCCESSFUL
+------------------------------------------------------------------------------
+Executing test nullTileTest...
+PASS
+------------------------------------------------------------------------------
+Executing test browseTest...
+PASS
+------------------------------------------------------------------------------
+Executing test detoursTest...
+DETOUR segment=69 out=15 back=10 loss=ok
+DETOUR segment=595 out=15 back=10 loss=ok
+DETOUR segment=754 out=15 back=10 loss=ok
+DETOUR segment=886 out=15 back=10 loss=ok
+DETOUR segment=1083 out=15 back=10 loss=ok
+DETOUR segment=1293 out=15 back=10 loss=ok
+DETOUR segment=1599 out=15 back=10 loss=ok
+DETOUR segment=1941 out=15 back=10 loss=ok
+DETOUR segment=2073 out=15 back=10 loss=ok
+DETOUR segment=2396 out=15 back=10 loss=ok
+PASS
+------------------------------------------------------------------------------
+Executing test courseClockTest...
+FINISH first=35990 count=11 label=NEAR END
+AHEAD compared=31461 over10=136 worst=22.899878
+CLOCK fixes=36001 pages=306 alarms=0 ambiguous=0 jumps=0 maxError=27.373047 maxDistance=9.104414
+PASS
+------------------------------------------------------------------------------
+Executing test returnRangeTest...
+RETURN shown=85 beyond=15 empty=10 closer=50 maxError=0.635544
+PASS
+------------------------------------------------------------------------------
+Executing test locationTest...
+PASS
+------------------------------------------------------------------------------
+Executing test renderTest...
+PASS
+------------------------------------------------------------------------------
+Executing test replayTest...
+pass=0 used=344288 loads=796
+pass=1 used=344288 loads=1592
+pass=2 used=344288 loads=2388
+aheadCandidates=6642
+maxProgressError=0.667969 uncertain=0
+peakTiles=32 swapMaxMs=21 p95Ms=6
+frames=7767 moves=7764 maxUsed=351280 minFree=8032648 total=8383928
+PASS
+------------------------------------------------------------------------------
+Executing test navigationTest...
+PASS
+------------------------------------------------------------------------------
+Executing test climbTest...
+climbs=23 ascent=3972
+PASS
+------------------------------------------------------------------------------
+Executing test staleFixTest...
+PASS
+------------------------------------------------------------------------------
+Executing test coverageTest...
+PASS
+------------------------------------------------------------------------------
+Executing test branchHistoryTest...
+PASS
+------------------------------------------------------------------------------
+Executing test aheadTest...
+PASS
+------------------------------------------------------------------------------
+Executing test finishTest...
+PASS
+
+==============================================================================
+RESULTS
+Test:                               Status:
+nullTileTest                        PASS
+browseTest                          PASS
+detoursTest                         PASS
+courseClockTest                     PASS
+returnRangeTest                     PASS
+locationTest                        PASS
+renderTest                          PASS
+replayTest                          PASS
+navigationTest                      PASS
+climbTest                           PASS
+staleFixTest                        PASS
+coverageTest                        PASS
+branchHistoryTest                   PASS
+aheadTest                           PASS
+finishTest                          PASS
+Ran 15 tests
+
+PASSED (passed=15, failed=0, errors=0)

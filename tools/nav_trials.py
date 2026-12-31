@@ -1,4 +1,4 @@
-"""在香港路线十个不同里程区间挑选偏航往返点，按整条原始轨迹独立核对距离。"""
+"""在固定路线十个不同里程区间挑选偏航往返点，按整条原始轨迹独立核对距离。"""
 import hashlib
 from pathlib import Path
 
@@ -79,23 +79,34 @@ def shortcut(route):
     return np.column_stack((along,points)).tolist()
 
 
-def export(path,target):
-    if hashlib.sha256(path.read_bytes()).hexdigest()!='a668f55a2fa09d29874fcf240446669654ebf19829b794fc550fa29d4c2158b1':
+def export(path,target,*,west=False):
+    if west:
+        import json
+        manifest=json.loads(Path(__file__).with_name('west51.json').read_text())
+        if hashlib.sha256(path.read_bytes()).hexdigest()!=manifest['gpx']:
+            raise ValueError('仅支持已核对的西山 51 公里路线')
+    elif hashlib.sha256(path.read_bytes()).hexdigest()!='a668f55a2fa09d29874fcf240446669654ebf19829b794fc550fa29d4c2158b1':
         raise ValueError('请先运行 make hk 获取固定路线')
     route = geometry(next(tracks(path)))
     sites = choose(route)
     def rows(values):
         return ',\n'.join('['+','.join(map(str,row))+']' for row in values)
     expected = return_distances(route,sites)
-    target.write_text('(:test)\nclass TrialSites {\n static function points() { return [\n'+
-                      rows(sites)+'\n ]; }\n static function shortcut() { return [\n'+rows(shortcut(route))+
-                      '\n ]; }\n static function jumps() { return [\n'+rows(jumps(route))+
-                      '\n ]; }\n static function offsets() { return '+str(list(OFFSETS))+
-                      '; }\n static function distances() { return [\n'+rows(expected)+'\n ]; }\n}\n')
+    def method(name,data):
+        return ' static function '+name+'() { return [\n'+rows(data)+'\n ]; }\n'
+    code='(:test)\nclass TrialSites {\n'+method('points',sites)
+    if not west:
+        code+=method('shortcut',shortcut(route))+method('jumps',jumps(route))
+    code+=' static function offsets() { return '+str(list(OFFSETS))+'; }\n'
+    target.write_text(code+method('distances',expected)+'}\n')
     for row in sites:
         print('GPX 线段',row[0],'起测里程',row[1],'米')
 
 
 if __name__=='__main__':
-    import sys
-    export(Path('build/hk/route.gpx'),Path(sys.argv[1]))
+    import argparse
+    parser=argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('output',type=Path)
+    parser.add_argument('--west',action='store_true')
+    args=parser.parse_args()
+    export(Path('build/west.gpx' if args.west else 'build/hk/route.gpx'),args.output,west=args.west)

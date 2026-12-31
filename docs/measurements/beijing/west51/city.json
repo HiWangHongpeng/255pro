@@ -1,0 +1,279 @@
+{
+  "device": "fr255",
+  "coverage": {
+    "verified_tiles": 598,
+    "verified_segments": 30777,
+    "probes": 16681,
+    "route_vertices": 1556,
+    "route_pixels": 36226,
+    "label_dem_delta": {
+      "p95_m": 3.13,
+      "max_m": 5.75
+    },
+    "junctions": {
+      "interior": 552,
+      "eligible": 522,
+      "joined": 522,
+      "first_segments": 1645,
+      "missing_segments": 0
+    }
+  },
+  "dem_missing": 0,
+  "navigation": {
+    "pages": 351,
+    "max_page_segments": 79,
+    "retained_points": 2589,
+    "checked_points": 2589,
+    "max_error_m": 0.6931
+  },
+  "sources": {
+    "osm": "https://download.geofabrik.de/asia/china/beijing-latest.osm.pbf",
+    "dem": "https://s3.amazonaws.com/elevation-tiles-prod/skadi/"
+  },
+  "gpx": "858458d58d1a92cedca71b88cb382dc69b5f4f58ae8a191a1b270e5b550cbf16",
+  "bounds": [
+    115.924,
+    39.974,
+    116.076,
+    40.105
+  ],
+  "corridor_m": 250,
+  "scale_m": 4,
+  "interval_m": 20,
+  "points": 2589,
+  "tiles": 598,
+  "contour_labels": 211,
+  "segments": 30777,
+  "inputs": {
+    "N40E115.hgt.gz": "835f3af7ffd4918442e80e0936d460967a86ec808c3a5eedacf2b723cfe059ce",
+    "N40E116.hgt.gz": "8845fa2156d785f7fecfc743770b22c2b345ee2af0890bc35234c725774ee349",
+    "N39E115.hgt.gz": "4d01c39206ab6aa7e9ced0f45bdf6b9e224ad972886c612b7468aeb2a29b330c",
+    "N39E116.hgt.gz": "1795e26860f965d414ff8924cf47af100e950370335d9989dc81ad78c49d57bf",
+    "beijing-route.osm": "ac3ca241f8129b8de2808189dd500e02c7eda4ba815ca5368a2478042ed0d273",
+    "beijing.osm.pbf": "06f2f9686233ac04adb7c92a7e284bceb063b33fefe581e7f8fe9b14733923be",
+    "beijing.poly": "11d8225f08bda6eeaee9b21337e96d718c66e772a5ce6920d7ebaada72b5422d"
+  },
+  "programs": {
+    "field.prg": {
+      "bytes": 84466572,
+      "sha256": "9a915b08d4effdb8533b4cfd8c9e5430c2dfd7835a88228ed6226181126e79e2"
+    }
+  },
+  "distance_m": 51283.7,
+  "elevation": {
+    "low_relief": false,
+    "filter_mode": "triangle5",
+    "filter_points": 5,
+    "raw_ascent_m": 4475,
+    "baseline_ascent_m": 3972,
+    "quarter_remaining_m": [
+      3972,
+      2629,
+      1852,
+      540
+    ],
+    "ascent_m": 3972,
+    "sample_count": 2053,
+    "min_m": 159,
+    "max_m": 1283,
+    "climbs": [
+      {
+        "start_m": 0,
+        "end_m": 200,
+        "route_gain_after_m": 3893,
+        "avg_pct": 40,
+        "level": 4
+      },
+      {
+        "start_m": 1774,
+        "end_m": 3199,
+        "route_gain_after_m": 3528,
+        "avg_pct": 25,
+        "level": 5
+      },
+      {
+        "start_m": 3949,
+        "end_m": 4424,
+        "route_gain_after_m": 3358,
+        "avg_pct": 34,
+        "level": 5
+      },
+      {
+        "start_m": 4574,
+        "end_m": 5323,
+        "route_gain_after_m": 3295,
+        "avg_pct": 7,
+        "level": 1
+      },
+      {
+        "start_m": 6073,
+        "end_m": 7798,
+        "route_gain_after_m": 3109,
+        "avg_pct": 8,
+        "level": 3
+      },
+      {
+        "start_m": 9072,
+        "end_m": 12371,
+        "route_gain_after_m": 2645,
+        "avg_pct": 13,
+        "level": 5
+      },
+      {
+        "start_m": 12671,
+        "end_m": 13621,
+        "route_gain_after_m": 2447,
+        "avg_pct": 21,
+        "level": 4
+      },
+      {
+        "start_m": 15220,
+        "end_m": 15795,
+        "route_gain_after_m": 2310,
+        "avg_pct": 18,
+        "level": 3
+      },
+      {
+        "start_m": 15895,
+        "end_m": 16370,
+        "route_gain_after_m": 2185,
+        "avg_pct": 26,
+        "level": 4
+      },
+      {
+        "start_m": 18369,
+        "end_m": 19169,
+        "route_gain_after_m": 2067,
+        "avg_pct": 8,
+        "level": 1
+      },
+      {
+        "start_m": 23068,
+        "end_m": 23343,
+        "route_gain_after_m": 1985,
+        "avg_pct": 18,
+        "level": 2
+      },
+      {
+        "start_m": 23842,
+        "end_m": 24117,
+        "route_gain_after_m": 1955,
+        "avg_pct": 11,
+        "level": 1
+      },
+      {
+        "start_m": 24617,
+        "end_m": 26417,
+        "route_gain_after_m": 1687,
+        "avg_pct": 15,
+        "level": 4
+      },
+      {
+        "start_m": 28166,
+        "end_m": 28591,
+        "route_gain_after_m": 1610,
+        "avg_pct": 18,
+        "level": 3
+      },
+      {
+        "start_m": 29141,
+        "end_m": 31590,
+        "route_gain_after_m": 1133,
+        "avg_pct": 20,
+        "level": 5
+      },
+      {
+        "start_m": 32365,
+        "end_m": 32690,
+        "route_gain_after_m": 1076,
+        "avg_pct": 14,
+        "level": 2
+      },
+      {
+        "start_m": 33264,
+        "end_m": 33989,
+        "route_gain_after_m": 960,
+        "avg_pct": 16,
+        "level": 3
+      },
+      {
+        "start_m": 34214,
+        "end_m": 35764,
+        "route_gain_after_m": 601,
+        "avg_pct": 23,
+        "level": 5
+      },
+      {
+        "start_m": 38088,
+        "end_m": 39562,
+        "route_gain_after_m": 377,
+        "avg_pct": 15,
+        "level": 4
+      },
+      {
+        "start_m": 41312,
+        "end_m": 41687,
+        "route_gain_after_m": 296,
+        "avg_pct": 18,
+        "level": 2
+      },
+      {
+        "start_m": 43511,
+        "end_m": 43836,
+        "route_gain_after_m": 247,
+        "avg_pct": 12,
+        "level": 1
+      },
+      {
+        "start_m": 44286,
+        "end_m": 44586,
+        "route_gain_after_m": 193,
+        "avg_pct": 18,
+        "level": 2
+      },
+      {
+        "start_m": 49284,
+        "end_m": 49959,
+        "route_gain_after_m": 12,
+        "avg_pct": 26,
+        "level": 4
+      }
+    ]
+  },
+  "gpx_profile": {
+    "status": "incomplete"
+  },
+  "max_segments_per_tile": 104,
+  "layers": {
+    "contour": 21703,
+    "road": 1663,
+    "trail": 5856,
+    "route": 1555
+  },
+  "basemap": {
+    "resource_sha256": "58d8578c71c30038450ec631245f87e4e5658d49eacc29651b1a7f34ffe9308a",
+    "tiles": 1947,
+    "mpp": 4,
+    "interval_m": 20,
+    "overlay_segments": 1555
+  },
+  "beta": {
+    "filename": "FR255-Pro-Route-Beta.iq",
+    "part": "006-B3992-00",
+    "min_firmware": "2502",
+    "signer_sha256": "c0ae655550bcf29ceafcc0e354c6822cfc91489b2a1dbc64a960f76bd3fe150b",
+    "bytes": 82933668,
+    "sha256": "4ed8d34d2fe685b62909d0476f9d42c8ed0815d29a8d8225e34843ccdb966c19"
+  },
+  "signature": "developer",
+  "capacity": {
+    "required_bytes": 84466572,
+    "free_kib": null,
+    "checked": false
+  },
+  "format_version": 2,
+  "attachments": {
+    "说明.txt": "75009bb771a8ef6cde20b96ed14f938a50424326dfa498faa95188a87dad4bd4",
+    "preview.png": "a0f8c42f3a77a985cc6c5f1ad99faac0ba9949c59f2b6b629484de5664465bbf"
+  }
+}

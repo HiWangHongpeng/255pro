@@ -25,7 +25,7 @@ def examples(path):
     return records
 
 
-def build(folder,out,samples=None):
+def build(folder,out,samples=None,*,course=None,keep=None):
     info=json.loads((folder/'report.json').read_text())
     if (info['mpp'],info['tile_size'])!=(4,768) or 'detail' in info:
         raise ValueError('只接受全市四米图')
@@ -38,6 +38,10 @@ def build(folder,out,samples=None):
     config=dict(west=info['west'],north=info['north'],sx=g.sx,sy=g.sy,cols=g.cols,rows=g.rows,
                 side=g.side,sites=SITES,sha256=signature,examples=examples(samples))
     template=Path(__file__).with_suffix('.html').read_text()
+    if course:
+        config['course']=course
+        template=template.replace('全市四米地图','西山 51 公里 · 爬坡预览')
+        template=template.replace('<!--COURSE-->',Path(__file__).with_name('west_panel.html').read_text())
     interval=info['dem']['interval_m']
     legend=f'棕色为 {interval} 米等高线'
     if interval==20:
@@ -47,6 +51,8 @@ def build(folder,out,samples=None):
     with out.open('w',encoding='utf-8') as f:
         f.write(start)
         for item in sources:
+            if keep is not None and int(item.attrib['id'][1:]) not in keep:
+                continue
             text=b64encode((tiles/item.attrib['filename']).read_bytes()).decode('ascii')
             f.write(f'<script type="text/plain" id="{item.attrib["id"]}">{text}</script>\n')
         f.write(end)

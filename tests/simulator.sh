@@ -8,14 +8,20 @@ snapshot="$temp/project.tar"
 tar cf "$snapshot" field.jungle app.jungle field.xml app.xml field app source resources build/generated/Offline.mc build/tiles
 case "${1:-}" in
     "") trials=0 ;;
-    --hk-navigation)
-        trials=1
+    --hk-navigation|--west-navigation)
         mkdir "$temp/source"
-        "${PYTHON:-python}" -m tools.nav_trials "$temp/source/TrialSites.mc"
-        cp tests/NavTrials.mc "$temp/source/"
-        tar rf "$snapshot" -C "$temp" source/TrialSites.mc source/NavTrials.mc
+        if [[ "$1" == --hk-navigation ]]; then
+            trials=8
+            "${PYTHON:-python}" -m tools.nav_trials "$temp/source/TrialSites.mc"
+            cp tests/NavTrials.mc "$temp/source/"
+        else
+            trials=3
+            "${PYTHON:-python}" -m tools.nav_trials "$temp/source/TrialSites.mc" --west
+        fi
+        cp tests/CourseTrials.mc "$temp/source/"
+        tar rf "$snapshot" -C "$temp" source
         ;;
-    *) echo "只支持无参数或 --hk-navigation" >&2; exit 2 ;;
+    *) echo "只支持无参数、--hk-navigation 或 --west-navigation" >&2; exit 2 ;;
 esac
 docker run --rm -i --network none -e TRIALS="$trials" --entrypoint bash "$image" -ec '
     mkdir /tmp/project
@@ -37,8 +43,7 @@ docker run --rm -i --network none -e TRIALS="$trials" --entrypoint bash "$image"
         cat /tmp/result
         expected=12
         if [[ "$target" == field ]]; then expected=17; fi
-        # 香港路线的八项导航测试在两个目标中都运行。
-        if [[ "$TRIALS" == 1 ]]; then expected=$((expected+8)); fi
+        expected=$((expected+TRIALS))
         if ((status>1)) || ! grep -Eq "^PASSED \(passed=$expected, failed=0, errors=0\)" /tmp/result; then
             tail -20 /tmp/sim.log
             exit 1

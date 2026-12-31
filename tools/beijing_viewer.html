@@ -39,6 +39,7 @@ footer{color:#b9cbd3;font-size:13px}a{color:#9ce9d7}small{font-size:13px;color:#
  <div id="distance"><strong id="name"></strong><output id="km" for="along"></output></div>
  <div id="seek"><button id="first">起点</button><input aria-label="路线里程" id="along" type="range" min="0" step="1"><button id="last">终点</button></div>
 </div>
+<!--COURSE-->
 <div id="box"><canvas id="map" tabindex="0" aria-label="北京底图，方向键平移"></canvas><span id="bar">200 m</span></div>
 <nav><button id="minus" aria-label="缩小">−</button><button id="plus" aria-label="放大">＋</button>
 <button id="reset">原图比例</button><button id="watch" aria-pressed="true">表盘范围</button><span id="pos"></span></nav>
@@ -77,6 +78,7 @@ function seek(m){
  const f=(m-a)/(b-a)
  by('places').value=''
  move(ax+(bx-ax)*f,ay+(endY-ay)*f)
+ if(g.course)showClimb(m)
  by('km').textContent=(m/1000).toFixed(2)+' / '+(total/1000).toFixed(2)+' 公里'
 }
 function locateRoute(points,name){
@@ -233,5 +235,6 @@ c.onkeydown=e=>{
 }
 function resize(){c.width=c.clientWidth;c.height=c.clientHeight;queue()}
 window.addEventListener('resize',resize);resize()
-by('places').value='16';jump(...g.sites[16].slice(1))
+if(g.course)startCourse(g.course)
+else{by('places').value='16';jump(...g.sites[16].slice(1))}
 </script></html>

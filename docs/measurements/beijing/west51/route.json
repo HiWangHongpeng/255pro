@@ -1,0 +1,15 @@
+{
+  "pbf": "06f2f9686233ac04adb7c92a7e284bceb063b33fefe581e7f8fe9b14733923be",
+  "gpx": "858458d58d1a92cedca71b88cb382dc69b5f4f58ae8a191a1b270e5b550cbf16",
+  "legs": 64,
+  "ways": {
+    "path": 39,
+    "steps": 8,
+    "footway": 6,
+    "track": 7
+  },
+  "barriers": {},
+  "points": 2589,
+  "sphere_m": 51224.74,
+  "longest_m": 127.91
+}

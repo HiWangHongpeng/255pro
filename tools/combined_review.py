@@ -70,12 +70,24 @@ def references(base,data,route):
     return list(points.values()),np.stack(list(images.values()))
 
 
-def identify(image,reference):
+def identify(image,reference,*,exclude_text=False):
     # 剔除青色规划线和浅蓝轨迹。先比较抽行图案，再核对胜出候选的完整区域。
     # 重复位置保留全部输入秒，不按墙钟猜测是哪一次。
     seconds,images=reference
     observed=region(image)
     usable=(observed!=0x00ffff)&(observed!=0x55aaff)
+    if exclude_text:
+        # SDK 9.3.0 的橙色高程数字与百米线同色。字缘的两种抗锯齿色均不在
+        # 北京底图调色板内。只剔除这些字缘及其邻近字符和黑底，不按候选位置挑像素。
+        full=np.asarray(image)
+        roi=full[62:170,20:240].astype(np.uint32)
+        rgb=(roi[:,:,0]<<16)|(roi[:,:,1]<<8)|roi[:,:,2]
+        edge=(rgb==0x555500)|(rgb==0xaa5555)
+        if edge.any():
+            # 每处字缘周围各 6 像素即可覆盖字号和标签边距。
+            pad=np.pad(edge.astype(np.int32),((1,0),(1,0))).cumsum(0).cumsum(1)
+            occupied=pad[13:,13:]+pad[:-13,:-13]-pad[13:,:-13]-pad[:-13,13:]
+            usable &= occupied[8:-8,8:-8]==0
     strip=observed[::4,::2]
     delta=np.count_nonzero((images[:,::4,::2]!=strip)&usable[::4,::2],axis=(1,2))
     winner=int(delta.argmin())
@@ -105,7 +117,7 @@ def delay(rows,seconds):
                 min_ms=min(samples,default=None),max_ms=max(samples,default=None))
 
 
-def screen(run,stamps,base,data,route,out):
+def screen(run,stamps,base,data,route,out,*,exclude_text=False):
     reference=references(base,data,route)
     masks=templates()
     rows=[]
@@ -125,7 +137,7 @@ def screen(run,stamps,base,data,route,out):
         raw=frame.tobytes()
         if raw!=last:
             last=raw
-            candidates,score=identify(frame,reference)
+            candidates,score=identify(frame,reference,exclude_text=exclude_text)
             cyan=int(np.all(np.asarray(frame)==[0,255,255],axis=2).sum())
             trail=int(np.all(np.asarray(frame)==[85,170,255],axis=2).sum())
         rows.append([i,t,candidates,score,flag,red,cyan,trail])
