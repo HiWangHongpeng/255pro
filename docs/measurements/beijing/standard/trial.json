@@ -1,0 +1,216 @@
+{
+  "prg": "b32cf41b601471b6f239cd304baa3cdf42b173321ddc813ff54f451cc60a0413",
+  "iq": "aabce46a408860fddc2ab918648f2d2c1d91c9c15a64faac2e41a684246d904c",
+  "sites": [
+    {
+      "name": "东城",
+      "frame": 16,
+      "ms": 4125,
+      "match": 1.0,
+      "red": true
+    },
+    {
+      "name": "西城",
+      "frame": 36,
+      "ms": 9129,
+      "match": 1.0,
+      "red": true
+    },
+    {
+      "name": "朝阳",
+      "frame": 56,
+      "ms": 14125,
+      "match": 1.0,
+      "red": true
+    },
+    {
+      "name": "海淀",
+      "frame": 76,
+      "ms": 19128,
+      "match": 1.0,
+      "red": true
+    },
+    {
+      "name": "丰台",
+      "frame": 96,
+      "ms": 24126,
+      "match": 1.0,
+      "red": true
+    },
+    {
+      "name": "石景山",
+      "frame": 116,
+      "ms": 29175,
+      "match": 1.0,
+      "red": true
+    },
+    {
+      "name": "门头沟",
+      "frame": 136,
+      "ms": 34174,
+      "match": 1.0,
+      "red": true
+    },
+    {
+      "name": "房山",
+      "frame": 156,
+      "ms": 39126,
+      "match": 1.0,
+      "red": true
+    },
+    {
+      "name": "通州",
+      "frame": 176,
+      "ms": 44172,
+      "match": 1.0,
+      "red": true
+    },
+    {
+      "name": "顺义",
+      "frame": 196,
+      "ms": 49125,
+      "match": 1.0,
+      "red": true
+    },
+    {
+      "name": "昌平",
+      "frame": 216,
+      "ms": 54167,
+      "match": 1.0,
+      "red": true
+    },
+    {
+      "name": "大兴",
+      "frame": 236,
+      "ms": 59127,
+      "match": 1.0,
+      "red": true
+    },
+    {
+      "name": "怀柔",
+      "frame": 256,
+      "ms": 64125,
+      "match": 1.0,
+      "red": true
+    },
+    {
+      "name": "平谷",
+      "frame": 276,
+      "ms": 69129,
+      "match": 1.0,
+      "red": true
+    },
+    {
+      "name": "密云",
+      "frame": 296,
+      "ms": 74130,
+      "match": 1.0,
+      "red": true
+    },
+    {
+      "name": "延庆",
+      "frame": 316,
+      "ms": 79240,
+      "match": 1.0,
+      "red": true
+    },
+    {
+      "name": "香山",
+      "frame": 336,
+      "ms": 84126,
+      "match": 1.0,
+      "red": true
+    },
+    {
+      "name": "中轴",
+      "frame": 356,
+      "ms": 89227,
+      "match": 1.0,
+      "red": true
+    }
+  ],
+  "missing_red": [],
+  "actions": {
+    "start": -384,
+    "play": 0,
+    "lap": 13000,
+    "pause": 26002,
+    "resume": 35000,
+    "stop": 96001,
+    "save": 96400
+  },
+  "frames": 384,
+  "memory": {
+    "samples": 384,
+    "unknown": 0,
+    "used_kB": {
+      "114.0": 364,
+      "114.8": 20
+    },
+    "max_displayed_kB": 114.8
+  },
+  "max_deviation_ms": 409,
+  "fit": {
+    "crc": true,
+    "timer_gps": 34,
+    "max_gap_s": 10.0,
+    "over_5s": 2,
+    "finish": {
+      "lap_minus_stop_s": 0.0,
+      "session_minus_stop_s": 0.0,
+      "distance_after_fix_m": 0.0,
+      "record_to_lap_m": 0.0,
+      "record_to_session_m": 2742.61,
+      "lap_to_session_m": 2742.61,
+      "first_lap_to_session_m": 0.0
+    }
+  },
+  "decoded": {
+    "sha256": "0d8c8cb065eb836d912266ce3c1ab03deb630f6442f01a83a851af8ba802dc9a",
+    "records": 35,
+    "laps": 17,
+    "timer_events": 4,
+    "pauses": 1,
+    "timing_agrees": true,
+    "issues": [],
+    "actions": {
+      "pause": [
+        28.0
+      ],
+      "resume": [
+        36.0
+      ],
+      "manual": [
+        14.0
+      ],
+      "distance": [
+        6.0,
+        11.0,
+        16.0,
+        21.0,
+        26.0,
+        41.0,
+        46.0,
+        51.0,
+        56.0,
+        61.0,
+        66.0,
+        71.0,
+        76.0,
+        81.0,
+        86.0
+      ],
+      "stop": [
+        97.0
+      ]
+    },
+    "heart_rate": {
+      "present": 0,
+      "positive": 0
+    },
+    "cadence": {
+      "present": 0,
+      "positive": 0
+    }
+  }
+}
