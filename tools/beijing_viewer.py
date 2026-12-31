@@ -1,0 +1,40 @@
+"""将全市四米版真实图块封入单个离线 HTML，浏览器只解码当前视野。"""
+from base64 import b64encode
+import json
+from pathlib import Path
+import xml.etree.ElementTree as ET
+
+from tools.beijing import Grid
+from tools.beijing_resources import check
+from tools.beijing_trial import SITES
+
+
+def build(folder,out):
+    info=json.loads((folder/'report.json').read_text())
+    if (info['mpp'],info['tile_size'])!=(4,768) or 'detail' in info:
+        raise ValueError('只接受全市四米图')
+    signature=check(folder,info)
+    if info.get('resource_sha256')!=signature:
+        raise ValueError('缺少匹配的地图校验值')
+    tiles=folder/'tiles'
+    sources=ET.parse(tiles/'bitmaps.xml').getroot()
+    g=Grid(4)
+    config=dict(west=info['west'],north=info['north'],sx=g.sx,sy=g.sy,cols=g.cols,rows=g.rows,
+                side=g.side,sites=SITES,sha256=signature)
+    template=Path(__file__).with_suffix('.html').read_text()
+    start,end=template.replace('/*CONFIG*/',json.dumps(config,ensure_ascii=False)).split('<!--TILES-->')
+    with out.open('w',encoding='utf-8') as f:
+        f.write(start)
+        for item in sources:
+            text=b64encode((tiles/item.attrib['filename']).read_bytes()).decode('ascii')
+            f.write(f'<script type="text/plain" id="{item.attrib["id"]}">{text}</script>\n')
+        f.write(end)
+
+
+if __name__=='__main__':
+    import argparse
+    p=argparse.ArgumentParser(description=__doc__)
+    p.add_argument('folder',type=Path)
+    p.add_argument('out',type=Path)
+    args=p.parse_args()
+    build(args.folder,args.out)

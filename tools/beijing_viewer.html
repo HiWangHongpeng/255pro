@@ -1,0 +1,117 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data:; script-src 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>北京 · FR255 全市四米地图</title>
+<style>
+*{box-sizing:border-box}body{background:#101b22;color:#eff5f5;max-width:1200px;margin:auto;padding:16px;font:15px/1.55 system-ui,sans-serif}
+h1{font-size:clamp(21px,4vw,32px);margin:4px 0}header{color:#8be2c5;letter-spacing:.12em;font-weight:bold}
+p{color:#bed2d8;margin:6px 0 12px}form,nav,footer{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:10px 0}
+select,input,button{color:#f8fffe;background:#213641;border:1px solid #53717b;border-radius:7px;font:inherit;font-size:16px;padding:8px;max-width:100%;min-width:0}
+input{width:225px;flex:1 1 146px}button,select{cursor:pointer}button:disabled{opacity:.55}button[aria-pressed=true],button[type=submit]{background:#78e6c0;color:#08221e}
+button:focus-visible,canvas:focus-visible{outline:2px solid #8afeea}
+#box{position:relative;border:1px solid #42606b;border-radius:12px;overflow:hidden;background:black}
+canvas{display:block;width:100%;height:clamp(300px,60vh,720px);touch-action:none;cursor:grab;image-rendering:pixelated}
+canvas:active{cursor:grabbing}#msg{font-size:14px;color:#ffcc64}#pos{color:#adebd4;font-variant-numeric:tabular-nums}
+footer{color:#b9cbd3;font-size:13px}a{color:#9ce9d7}small{font-size:13px;color:#b9cbd3}
+#bar{position:absolute;bottom:10px;left:10px;background:black;color:white;font-size:12px;text-align:center;border:solid white;border-width:0 1px 2px;pointer-events:none}
+@media(max-width:370px){select{width:100%}}
+</style>
+<header>FR255 PRO · 北京</header><h1>全市四米地图</h1>
+<p>拖动底图，查看附近道路和等高线。圆框表示手表能显示的范围。红点是预览中心。</p>
+<form id="go">
+<select id="places" aria-label="测试点"></select>
+<input id="coords" aria-label="经度和纬度" placeholder="WGS84 经度, 纬度" required>
+<button type="submit">前往</button></form>
+<div id="box"><canvas id="map" tabindex="0" aria-label="北京底图，方向键平移"></canvas><span id="bar">200 m</span></div>
+<nav><button id="minus" aria-label="缩小">−</button><button id="plus" aria-label="放大">＋</button>
+<button id="reset">原图比例</button><button id="watch" aria-pressed="true">表盘范围</button><span id="pos"></span></nav>
+<div id="msg" role="status">正在读取本地地图…</div>
+<p>黄色为主干道，灰白为其他道路，绿色为小径等，棕色为 40 米等高线，蓝色为水系。上北下南。坐标使用 WGS84。</p>
+<small>本页用安装包的源瓦片预览。可用滚轮或按钮缩放，方向键平移。手表端自动跟随定位。地图未标明通行权限，不能作为唯一导航依据。</small>
+<footer>© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap 贡献者</a> · ODbL · Geofabrik 提取 · 高程 AWS Terrain Tiles Skadi</footer>
+<!--TILES-->
+<script>
+'use strict'
+const g=/*CONFIG*/
+const by=id=>document.getElementById(id)
+const c=by('map'),ctx=c.getContext('2d'),cache=new Map(),sizes=[.25,.5,1,2,4]
+let x=0,y=0,k=2,ring=true,drag=null,frame=0
+const queue=()=>{if(!frame)frame=requestAnimationFrame(draw)}
+function tile(i,j){
+ if(i<0||j<0||i>=g.cols||j>=g.rows)return null
+ const id='b'+(i+j*g.cols),source=by(id)
+ if(!source)return null
+ if(!cache.has(id)){
+   const img=new Image()
+   img.onload=queue
+   img.onerror=queue
+   cache.set(id,img)
+   img.src='data:image/png;base64,'+source.textContent
+ }
+ return cache.get(id)
+}
+function draw(){
+ frame=0
+ const w=c.width,h=c.height,z=sizes[k],s=g.side
+ ctx.fillStyle='#000';ctx.fillRect(0,0,w,h);ctx.imageSmoothingEnabled=false
+ const l=x-w/(2*z),t=y-h/(2*z),keep=new Set()
+ let missing=false,bad=false,busy=false
+ for(let j=Math.floor(t/s);j<=Math.floor((t+h/z)/s);j++){
+  for(let i=Math.floor(l/s);i<=Math.floor((l+w/z)/s);i++){
+   const img=tile(i,j)
+   if(!img){missing=true;continue}
+   keep.add('b'+(i+j*g.cols))
+   if(!img.complete){busy=true;continue}
+   if(img.naturalWidth!==s){bad=true;continue}
+   ctx.drawImage(img,Math.round((i*s-l)*z),Math.round((j*s-t)*z),s*z,s*z)
+  }
+ }
+ for(const id of cache.keys())if(!keep.has(id))cache.delete(id)
+ const center=tile(Math.floor(x/s),Math.floor(y/s))
+ if(ring){
+   ctx.fillStyle='rgba(9,23,32,.63)';ctx.beginPath();ctx.rect(0,0,w,h);ctx.arc(w/2,h/2,130*z,0,Math.PI*2);ctx.fill('evenodd')
+   ctx.beginPath();ctx.arc(w/2,h/2,130*z,0,Math.PI*2);ctx.strokeStyle='#91dfd0';ctx.stroke()
+ }
+ if(center&&center.naturalWidth===s){
+   ctx.beginPath();ctx.arc(w/2,h/2,5,0,2*Math.PI);ctx.lineWidth=2;ctx.strokeStyle='white';ctx.stroke();ctx.fillStyle='#f22';ctx.fill();ctx.lineWidth=1
+ }
+ const lon=g.west+x/g.sx,lat=g.north-y/g.sy
+ by('pos').textContent=lon.toFixed(5)+', '+lat.toFixed(5)+' · '+4/z+' 米/屏幕像素'
+ by('msg').textContent=bad?'瓦片读取失败':busy?'正在绘制…':!center?'此处无底图，请选择其他坐标':missing?'当前视野含无图区域':''
+ by('bar').style.width=(z<1?250:50)*z+'px';by('bar').textContent=z<1?'1 km':'200 m'
+ by('plus').disabled=k===sizes.length-1;by('minus').disabled=k===0
+}
+function move(a,b){
+ x=Math.max(0,Math.min(g.cols*g.side-1,a));y=Math.max(0,Math.min(g.rows*g.side-1,b));queue()
+}
+function jump(lon,lat){
+ const i=(lon-g.west)*g.sx,j=(g.north-lat)*g.sy
+ if(!tile(Math.floor(i/g.side),Math.floor(j/g.side))){by('msg').textContent='该位置没有北京底图，请检查 WGS84 经纬度';return}
+ by('coords').value=lon.toFixed(6)+', '+lat.toFixed(6)
+ move(Math.round(i),Math.round(j))
+}
+by('places').add(new Option('选择测试点',''))
+g.sites.forEach(([name],i)=>by('places').add(new Option(name,i)))
+by('places').onchange=e=>{if(e.target.value!=='')jump(...g.sites[Number(e.target.value)].slice(1))}
+by('go').onsubmit=e=>{
+ e.preventDefault()
+ const v=by('coords').value.trim().split(/[，,\s]+/).map(Number)
+ if(v.length!==2||!v.every(Number.isFinite)){by('msg').textContent='请输入经度和纬度';return}
+ by('places').value='';jump(...v)
+}
+function zoom(d){k=Math.max(0,Math.min(sizes.length-1,k+d));queue()}
+by('minus').onclick=()=>zoom(-1);by('plus').onclick=()=>zoom(1)
+by('reset').onclick=()=>{k=2;queue()}
+by('watch').onclick=()=>{ring=!ring;by('watch').setAttribute('aria-pressed',String(ring));queue()}
+c.onwheel=e=>{e.preventDefault();zoom(Math.sign(-e.deltaY))}
+c.onpointerdown=e=>{if(!e.isPrimary)return;c.setPointerCapture(e.pointerId);drag=[x,y,e.clientX,e.clientY];by('places').value=''}
+c.onpointermove=e=>{if(drag&&e.isPrimary)move(drag[0]-(e.clientX-drag[2])/sizes[k],drag[1]-(e.clientY-drag[3])/sizes[k])}
+c.onlostpointercapture=()=>{drag=null}
+c.onkeydown=e=>{
+ const v=({ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowDown:[0,1],ArrowUp:[0,-1]})[e.key]
+ if(v){e.preventDefault();by('places').value='';move(x+v[0]*60/sizes[k],y+v[1]*60/sizes[k])}
+}
+function resize(){c.width=c.clientWidth;c.height=c.clientHeight;queue()}
+window.addEventListener('resize',resize);resize()
+by('places').value='16';jump(...g.sites[16].slice(1))
+</script></html>

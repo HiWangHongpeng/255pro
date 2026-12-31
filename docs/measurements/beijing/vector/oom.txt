@@ -1,0 +1,14 @@
+
+Error: Out Of Memory Error
+Details: Failed invoking <symbol>
+Stack:
+  - 0x1000003e
+  - 0x10026be9
+  - 0x10019856
+  - 0x1002eb73
+  - 0x1002e476
+  - 0x1002e525
+  - 0x1002e671
+  - 0x1002df60
+  - 0x1002e923
+Encountered an app crash.

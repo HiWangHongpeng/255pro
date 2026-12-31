@@ -27,6 +27,24 @@ def seam_point(i):
     return round(LEFT+x/grid.sx,8),round(TOP-17*SIDE/grid.sy,8)
 
 
+def full_point(i):
+    # 两处城区、山地、北京中轴附近的四块交界，最后在平谷检查东部轨迹。
+    from tools.beijing import Grid,WEST,NORTH
+    g=Grid(4)
+    if i<7:
+        return 116.3224098,40.0050485
+    if i<14:
+        return 116.3944411,39.9134208
+    if i<21:
+        return 116.1423315,40.2524434
+    if i<76:
+        x,y=28*g.side+(i-48)*.75,43*g.side
+    else:
+        x,y=g.point(117.1150,40.1420)
+        x+=i-84
+    return round(WEST+x/g.sx,8),round(NORTH-y/g.sy,8)
+
+
 def playback(scenario='sites'):
     root = ET.Element('gpx',version='1.1',creator='FR255 Pro Beijing simulator',
                       xmlns='http://www.topografix.com/GPX/1/1')
@@ -35,10 +53,24 @@ def playback(scenario='sites'):
         _,lon,lat = SITES[min(i//HOLD,len(SITES)-1)]
         if scenario=='seam':
             lon,lat = seam_point(i)
+        elif scenario=="full":
+            lon,lat = full_point(i)
         p = ET.SubElement(seg,'trkpt',lat=str(lat),lon=str(lon))
         ET.SubElement(p,'ele').text = '50'
         ET.SubElement(p,'time').text = (datetime(2025,1,1)+timedelta(seconds=i)).isoformat()+'Z'
     return ET.tostring(root,encoding='utf-8',xml_declaration=True)
+
+
+def simulated_pixel(grid,lon,lat):
+    # 本次 FR255 模拟 GPX 先截断为 FIT semicircle，见保存记录。
+    # CityField.position 在加 0.5 后先 toFloat 再 floor。制图端仍用原始坐标。
+    from tools.beijing import WEST,NORTH
+    from math import floor
+    from struct import pack,unpack
+    def pixel(degrees,origin,scale):
+        recorded=int(degrees*2**31/180)*180/2**31
+        return floor(unpack('f',pack('f',(recorded-origin)*scale+.5))[0])
+    return pixel(lon,WEST,grid.sx),pixel(lat,NORTH,-grid.sy)
 
 
 def expected_view(folder,data,lon,lat,*,missing=()):
@@ -51,7 +83,7 @@ def expected_view(folder,data,lon,lat,*,missing=()):
     size = data['tile_size']
     offset = data['detail']['offset'] if use_detail else 0
     # 按屏幕像素回查原始瓦片，包括落在四块交界处的视野。
-    px,py = grid.point(lon,lat)
+    px,py = simulated_pixel(grid,lon,lat) if data['mpp']==4 else grid.point(lon,lat)
     result = Image.new('RGB',(260,260))
     for y in range((py-130)//size,(py+129)//size+1):
         for x in range((px-130)//size,(px+129)//size+1):
@@ -73,23 +105,28 @@ def score(observed,ref):
     return round(float(np.all(a==b,axis=2)[mask].mean()),4) if mask.sum()>=100 else None
 
 
-def seam_review(folder,data,ms,output,*,tag='bj-map',tiles=None):
+def seam_review(folder,data,ms,output,*,tag='bj-map',tiles=None,full=False):
     """从实际屏幕反查相对于瓦片公共角点的横向位移，不能用输入时刻代替画面位置。"""
     from tools.ahead_trial import screenshot
     from tools.beijing_hd import Detail,SIDE
     import numpy as np
-    if 'detail' not in data:
+    if full:
+        from tools.beijing import Grid
+        grid=Grid(4)
+        if (data.get('mpp'),data.get('tile_size'))!=(4,grid.side):
+            raise ValueError('需要全市四米版')
+    elif 'detail' not in data:
         raise ValueError('四块交界试验需要增强版')
     images = {}
-    for second in range(SECONDS+5):
-        lon,lat = seam_point(second)
-        delta = Detail().point(lon,lat)[0]-17*SIDE
+    for second in (range(21,76) if full else range(SECONDS+5)):
+        lon,lat = full_point(second) if full else seam_point(second)
+        delta = simulated_pixel(grid,lon,lat)[0]-28*grid.side if full else Detail().point(lon,lat)[0]-17*SIDE
         images[delta] = expected_view(tiles or folder.parent,data,lon,lat)
     frames = []
     # 先用一条横截面选取候选位移，再核对整个抽样区域。
     strip = np.stack([np.asarray(im)[80:101:3,35:225] for im in images.values()])
     for i,t in enumerate(ms):
-        if t<4000:
+        if t<4000 or (full and not 25000<=t<75000):
             continue
         shot = screenshot(folder,tag,i)
         px = np.asarray(shot)
@@ -98,7 +135,7 @@ def seam_review(folder,data,ms,output,*,tag='bj-map',tiles=None):
         ratio = score(shot,images[dx])
         trace = int(np.all(px[127:134,35:125]==[0,255,255],axis=2).sum())
         frames.append([i,t,dx,ratio,trace])
-        if i in (40,196,360):
+        if i in ((132,196,268) if full else (40,196,360)):
             shot.save(output/f'cross-{i}.png')
     confirmed = [x for x in frames if x[3] is not None and x[3]>=.90]
     if not confirmed:
@@ -130,8 +167,10 @@ def review(folder,output,scenario='sites'):
     plan = dict(PLAN,stop=1000*SECONDS,save=1000*SECONDS+400)
     _,actions,ms = read_schedule(folder/'bj-map.ui','field',plan=plan,seconds=SECONDS)
     points = []
-    for i,(name,lon,lat) in enumerate(SITES if scenario=="sites" else []):
-        frame = (i*HOLD+4)*4
+    cases=[(name,lon,lat,(i*HOLD+4)*4) for i,(name,lon,lat) in enumerate(SITES)] if scenario=='sites' else []
+    if scenario=='full':
+        cases=[(name,*full_point(t),t*4) for name,t in (('城区北部',5),('中轴附近',12),('山地',19))]
+    for i,(name,lon,lat,frame) in enumerate(cases):
         ref = expected_view(folder.parent,data,lon,lat)
         shot = screenshot(folder,tag,frame)
         match = score(shot,ref)
@@ -148,8 +187,15 @@ def review(folder,output,scenario='sites'):
              max_deviation_ms=max(abs(t-125-250*i) for i,t in enumerate(ms)),
              fit={k:fit[k] for k in ('crc','timer_gps','max_gap_s','over_5s','finish')},
              decoded=decoded)
-    if scenario=='seam':
-        r['seam'] = seam_review(folder,data,ms,output)
+    if scenario in ('seam','full'):
+        r['seam'] = seam_review(folder,data,ms,output,full=scenario=='full')
+    if scenario=='full':
+        import numpy as np
+        east=screenshot(folder,tag,368)
+        east.save(output/'pinggu.png')
+        r['east_trace']=int(np.all(np.asarray(east)[127:134,95:122]==[0,255,255],axis=2).sum())
+        r['east_match']=max(score(east,expected_view(folder.parent,data,*full_point(t))) or 0
+                            for t in range(88,95))
     (output/'trial.json').write_text(json.dumps(r,ensure_ascii=False,indent=2)+'\n')
     return r
 
@@ -159,13 +205,15 @@ if __name__=='__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('target',type=Path)
     parser.add_argument('--review',type=Path)
-    parser.add_argument('--scenario',choices=('sites','seam'),default='sites')
+    parser.add_argument('--scenario',choices=('sites','seam','full'),default='sites')
     args = parser.parse_args()
     if args.review:
         result = review(args.target,args.review,args.scenario)
         print([(p['name'],p['match'],p['red']) for p in result['sites']])
         print('缺少红点',len(result['missing_red']),'内存',result['memory'])
-        if args.scenario=='seam':
+        if args.scenario=='full' and (result['east_trace']<5 or result['east_match']<.90):
+            parser.exit(1,'需要复核平谷轨迹')
+        if args.scenario in ('seam','full'):
             s = result['seam']
             print({k:v for k,v in s.items() if k!='samples'})
             if not (s['min_x']<0<s['max_x'] and not s['backwards'] and s['end_trace']

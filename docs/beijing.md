@@ -1,6 +1,6 @@
 # 北京全市离线底图
 
-北京城区跑步建议先试 **FR255 Pro BJ 增强版**。在原厂活动中添加单字段页面，定位后地图跟着人移动。无须选择 GPX。详见[没有数据线时的安装步骤](wireless-install.md)。三种导出包共用同一个个人 Beta 标识，只装一版。
+新增[全市四米版](beijing-full.md)，约 57.03 MB，郊区和城区都使用四米网格。下表保留早期三版的对照。城区也可以选较小的 **FR255 Pro BJ 增强版**。在原厂活动中添加单字段页面，定位后地图跟着人移动。无须选择 GPX。详见[没有数据线时的安装步骤](wireless-install.md)。四种导出包共用同一个个人 Beta 标识，只装一版。
 
 |普通版 FR255 数据字段|城区增强版|全市标准版|精简版|
 |---|---:|---:|---:|
@@ -13,7 +13,7 @@
 |东城模拟定位|![增强版东城](measurements/beijing/hd/bj-00.png)|![标准版东城](measurements/beijing/standard/bj-00.png)|![精简版东城](measurements/beijing/lite/bj-00.png)|
 |香山模拟定位|![增强版香山](measurements/beijing/hd/bj-16.png)|![标准版香山](measurements/beijing/standard/bj-16.png)|![精简版香山](measurements/beijing/lite/bj-16.png)|
 
-上表为首次导出的三个版本。[增强版故障保护与复测](beijing-protection.md)沿用同一套地图，最新安装文件名为 FR255-BJ-hd-Protected-Beta.iq。表中的旧版截图用于比较图层和细节。
+上表为首次导出的三个版本。[增强版故障保护与复测](beijing-protection.md)沿用同一套地图，该增强版安装文件名为 FR255-BJ-hd-Protected-Beta.iq。表中的旧版截图用于比较图层和细节。
 
 ## 为什么 13 MB 在城区显得粗
 

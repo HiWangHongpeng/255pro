@@ -40,11 +40,12 @@ def layer(tags):
 
 class Grid:
     def __init__(self,mpp):
+        self.side=768 if mpp==4 else SIZE
         self.mpp = mpp
         self.sy = 111320/mpp
         self.sx = self.sy*math.cos(math.radians(40.25))
-        self.cols = math.ceil((EAST-WEST)*self.sx/SIZE)
-        self.rows = math.ceil((NORTH-SOUTH)*self.sy/SIZE)
+        self.cols = math.ceil((EAST-WEST)*self.sx/self.side)
+        self.rows = math.ceil((NORTH-SOUTH)*self.sy/self.side)
 
     def point(self,lon,lat):
         return (round((lon-WEST)*self.sx),round((NORTH-lat)*self.sy))
@@ -96,18 +97,19 @@ def relief(grid,draw,cache,interval):
 
 def generate(base,cache,mpp,interval,out):
     grid = Grid(mpp)
+    side = grid.side
     poly = base/'beijing.poly'
     xy = [tuple(map(float,s.split())) for s in poly.read_text().splitlines() if len(s.split())==2]
     if not xy or any(not(WEST<x<EAST and SOUTH<y<NORTH) for x,y in xy):
         raise ValueError('提取边界超出地图')
-    dim = (grid.cols*SIZE,grid.rows*SIZE)
+    dim = (grid.cols*side,grid.rows*side)
     # 在全图上绘制后再切割，分块边缘共享同一地理基准。
     canvas = Image.new('P',dim)
     from PIL.ImageColor import getrgb
     canvas.putpalette([v for color in COLORS for v in getrgb(color)])
     draw = ImageDraw.Draw(canvas)
     info = dict(mpp=mpp,cols=grid.cols,rows=grid.rows,west=WEST,north=NORTH,
-                south=SOUTH,east=EAST,tile_size=SIZE,palette=COLORS)
+                south=SOUTH,east=EAST,tile_size=side,palette=COLORS)
     print('计算北京等高线',dim,flush=True)
     info['dem'] = relief(grid,draw,cache,interval)
     print('读取北京 OSM',flush=True)
@@ -133,7 +135,7 @@ def generate(base,cache,mpp,interval,out):
     inside = set()
     for y in range(grid.rows):
         for x in range(grid.cols):
-            box = (x*SIZE,y*SIZE,(x+1)*SIZE,(y+1)*SIZE)
+            box = (x*side,y*side,(x+1)*side,(y+1)*side)
             if mask.crop(box).getbbox():
                 inside.add((x,y))
     if len(inside)>2046:
@@ -142,7 +144,7 @@ def generate(base,cache,mpp,interval,out):
         for x in range(grid.cols):
             if (x,y) not in inside:
                 continue
-            tile = canvas.crop((x*SIZE,y*SIZE,(x+1)*SIZE,(y+1)*SIZE))
+            tile = canvas.crop((x*side,y*side,(x+1)*side,(y+1)*side))
             for count,color in tile.getcolors():
                 pixel_counts[color] += count
             key = y*grid.cols+x
@@ -154,7 +156,7 @@ def generate(base,cache,mpp,interval,out):
     (resources/'bitmaps.xml').write_text('\n'.join(bitmaps))
     src = out/'generated'
     src.mkdir(exist_ok=True)
-    (src/'Beijing.mc').write_text(module(grid,grid.cols,grid.rows,SIZE,index))
+    (src/'Beijing.mc').write_text(module(grid,grid.cols,grid.rows,side,index))
     info.update(tiles=len(index),interior_tiles=len(inside),pixels=dict(pixel_counts),
                 pbf=digest(pbf),polygon=digest(poly),source=DATA+'-latest.osm.pbf')
     info['resource_sha256']=check(out,info)
@@ -164,7 +166,7 @@ def generate(base,cache,mpp,interval,out):
 
 if __name__=='__main__':
     p = argparse.ArgumentParser(description=__doc__)
-    p.add_argument('--mpp',type=int,choices=(10,12,16,20,24),default=12)
+    p.add_argument('--mpp',type=int,choices=(4,10,12,16,20,24),default=12)
     p.add_argument('--interval',type=int,choices=(40,80,120,160),default=40)
     p.add_argument('--base',type=Path,default=Path('build/beijing'))
     p.add_argument('--output',type=Path,default=Path('build/bj'))

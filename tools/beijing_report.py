@@ -6,7 +6,7 @@ import json
 from tools.beijing_trial import SITES,HOLD
 from tools.beijing_hd import Detail
 
-NAMES = {'hd':'城区增强版','standard':'全市标准版','lite':'精简版'}
+NAMES = {'full':'全市四米版','hd':'城区增强版','standard':'全市标准版','lite':'精简版'}
 
 
 def render(inputs):
@@ -18,8 +18,9 @@ def render(inputs):
         if len(summary['sites'])!=len(SITES):
             raise ValueError('地区抽样数量不一致')
         reports.append((name,folder,summary,data))
+    default='密云' if any(name=='full' for name,*_ in reports) else '东城'
     for i,(site,lon,lat) in enumerate(SITES):
-        selected = ' checked' if i==0 else ''
+        selected = ' checked' if site==default else ''
         buttons.append(f'<input name="site" type="radio" id="s{i}"{selected}><label for="s{i}">{site}</label>')
         css.append(f'#s{i}:checked ~ #p{i}'+'{display:flex}')
         figures = []
@@ -66,9 +67,16 @@ border-radius:8px;gap:6px 17px;color:white;padding:12px 16px}
 
 
 if __name__=='__main__':
-    import sys
+    import argparse
+    parser=argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('output',type=Path)
+    parser.add_argument('--compare-full',action='store_true')
+    args=parser.parse_args()
     root = Path('docs/measurements/beijing')
-    files = [(name,root/name) for name in NAMES if (root/name/'trial.json').exists()]
+    names=('full','hd','standard') if args.compare_full else ('hd','standard','lite')
+    files = [(name,root/name) for name in names if (root/name/'trial.json').exists()]
+    if args.compare_full and len(files)!=3:
+        raise ValueError('需要完整的全市四米版、城区增强版和标准版画面')
     if not files:
         raise ValueError('缺少北京包的模拟器记录')
-    Path(sys.argv[1]).write_text(render(files),encoding='utf-8')
+    args.output.write_text(render(files),encoding='utf-8')

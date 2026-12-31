@@ -116,7 +116,8 @@ class CityField extends WatchUi.DataField {
             valid=true;
             if (waiting || paused || cx<0 || cy<0 || cx>=Beijing.COLS*Beijing.SIZE || cy>=Beijing.ROWS*Beijing.SIZE) { return; }
             // 仅存最近 120 个不同像素，以点显示，跳点和暂停之间不连线。
-            var code=cy*32768+cx;
+            // 北京四米网格的横纵坐标均可能超过 32767，各保留 16 位。
+            var code=(cy<<16)|cx;
             if (count==0 || trail[(head+119)%120]!=code) {
                 trail[head]=code;
                 head=(head+1)%120;
@@ -142,14 +143,25 @@ class CityField extends WatchUi.DataField {
                 if (x<0 || y<0 || x>=Beijing.COLS || y>=Beijing.ROWS) { partial=true; continue; }
                 var key=y*Beijing.COLS+x;
                 if (cache.hasKey(key)) { continue; }
-                var res=Beijing.tile(detail ? key+Beijing.OFFSET : key);
+                var res=readTile(detail ? key+Beijing.OFFSET : key);
                 if (res==null) { partial=true; continue; }
-                // 查找失败可返回空值，SDK 的资源加载失败则抛异常。
-                cache[key]=WatchUi.loadResource(res);
+                cache[key]=res;
             }
         }
         left=l; top=t; right=r; bottom=b;
     }
+
+    // 两种制图方案共用定位、缓存、异常和计时逻辑。
+    function readTile(key) {
+        var resource=Beijing.tile(key);
+        return resource==null ? null : WatchUi.loadResource(resource);
+    }
+
+    function paintTile(dc,tile,x,y) {
+        dc.drawBitmap(x,y,tile);
+    }
+
+    function fineScale() { return detail || Beijing.MPP==4; }
 
     function loadView(w,h) {
         var sx=cx-w/2;
@@ -175,8 +187,8 @@ class CityField extends WatchUi.DataField {
         var keys=cache.keys();
         for (var i=0; i<keys.size(); i++) {
             var key=keys[i];
-            dc.drawBitmap((key%Beijing.COLS)*Beijing.SIZE-sx,
-                          (key/Beijing.COLS).toNumber()*Beijing.SIZE-sy,cache[key]);
+            paintTile(dc,cache[key],(key%Beijing.COLS)*Beijing.SIZE-sx,
+                      (key/Beijing.COLS).toNumber()*Beijing.SIZE-sy);
         }
         return true;
     }
@@ -212,7 +224,7 @@ class CityField extends WatchUi.DataField {
             dc.setColor(0x00FFFF,Graphics.COLOR_BLACK);
             for (var i=0; i<count; i++) {
                 var p=trail[i];
-                dc.fillCircle(x+(p%32768)-cx,y+(p/32768).toNumber()-cy,2);
+                dc.fillCircle(x+(p&0xffff)-cx,y+((p>>16)&0xffff)-cy,2);
             }
         }
         if (valid) {
@@ -231,8 +243,9 @@ class CityField extends WatchUi.DataField {
         else if (note!=null) { text(dc,x,52,note,Graphics.COLOR_YELLOW); }
         else if (!valid && paused) { text(dc,x,52,"PAUSED",Graphics.COLOR_YELLOW); }
         if (paused) { text(dc,x,y+30,"RAM "+high+" B",Graphics.COLOR_WHITE); }
-        var bar=detail ? 50 : (500.0/Beijing.MPP+0.5).toNumber();
-        text(dc,x,h-58,detail ? "N    200m" : "N    500m",Graphics.COLOR_WHITE);
+        var fine=fineScale();
+        var bar=fine ? 50 : (500.0/Beijing.MPP+0.5).toNumber();
+        text(dc,x,h-58,fine ? "N    200m" : "N    500m",Graphics.COLOR_WHITE);
         dc.setColor(Graphics.COLOR_BLACK,Graphics.COLOR_BLACK);
         dc.fillRectangle(x-bar/2-4,h-38,bar+8,11);
         dc.setColor(Graphics.COLOR_WHITE,Graphics.COLOR_BLACK);

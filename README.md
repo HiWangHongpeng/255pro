@@ -4,7 +4,7 @@
 
 面向普通版 Garmin Forerunner 255 的离线地形图实验。只使用 Connect IQ 应用接口，不修改固件、引导程序和升级流程。**两个入口均已针对 fr255 编译。内置演示使用虚构地形，下方香港回放使用真实 GPX、DEM 和 OSM 数据。尚未通过真机验证，不可依赖本原型导航。**
 
-**[北京全市离线地图](docs/beijing.md)** · 北京试跑请选增强版数据字段 FR255 Pro BJ。无需导入路线，中心城区约 4 米/像素，外围约 12 米/像素。[18 个位置的模拟器截图](docs/measurements/beijing/hd)可供对照。下方 GPX 路线功能使用单独的构建入口。
+**[北京全市四米版](docs/beijing-full.md)** · FR255 Pro BJ 数据字段，城区及郊区统一约 4 米/像素，等高距 40 米。无需导入路线。可查看[18 个位置的模拟器截图](docs/measurements/beijing/full)和[无线安装说明](docs/wireless-install.md)。57.03 MB 安装包的商店接受情况和真机安装仍待确认。也可选[城区增强版及更小的包](docs/beijing.md)。下方 GPX 路线功能使用单独的构建入口。
 
 [北京地图故障保护](docs/beijing-protection.md) · 城区详图缺块时退回全市底图。底图无法加载时仍显示原厂计时。附[无线安装步骤](docs/wireless-install.md)和[新版模拟器实测](docs/measurements/beijing/protected-release)。
 

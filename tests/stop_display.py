@@ -103,6 +103,11 @@ def prepare(fit=False,checked=False,control=False):
     time.sleep(.5)
     if checked:
         for _ in range(4):
+            # 大地图首次启动可能再次移动窗口，重试前恢复固定位置。
+            if not move_activity_window():
+                time.sleep(.5)
+                continue
+            time.sleep(.2)
             if selected():
                 break
             press(1058,141)

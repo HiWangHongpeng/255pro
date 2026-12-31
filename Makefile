@@ -26,7 +26,7 @@ field app: map
 .PHONY: syntax
 syntax: map
 	npm install --cache build/npm-cache --prefix build/parser --ignore-scripts --no-audit --no-fund --no-save prettier@3.6.2 @markw65/prettier-plugin-monkeyc@1.0.71
-	node tests/parse.cjs tests/HillTrials.mc tests/NavTrials.mc source/*.mc app/*.mc field/*.mc city/*.mc build/generated/Offline.mc
+	node tests/parse.cjs tests/HillTrials.mc tests/NavTrials.mc source/*.mc app/*.mc field/*.mc city/*.mc tests/VectorField.mc build/generated/Offline.mc
 
 .PHONY: sim
 sim: map

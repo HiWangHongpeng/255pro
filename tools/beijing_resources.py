@@ -54,16 +54,16 @@ def check_file(path,side,palette):
 
 
 def check(folder,info=None):
-    from tools.beijing import COLORS,Grid,SIZE
+    from tools.beijing import COLORS,Grid
     from tools.beijing_hd import Detail,OFFSET,SIDE
     if info is None:
         info=json.loads((folder/'report.json').read_text())
     dest=folder/'tiles'
     grid=Grid(info['mpp'])
     city=Detail() if 'detail' in info else None
-    side=SIDE if city else SIZE
-    cols=(grid.cols*SIZE+side-1)//side
-    rows=(grid.rows*SIZE+side-1)//side
+    side=SIDE if city else grid.side
+    cols=(grid.cols*grid.side+side-1)//side
+    rows=(grid.rows*grid.side+side-1)//side
     if (info['cols'],info['rows'],info['tile_size'])!=(cols,rows,side) or info['palette']!=COLORS:
         raise ValueError('报告与地图网格或颜色表不一致')
     root=ET.parse(dest/'bitmaps.xml').getroot()
