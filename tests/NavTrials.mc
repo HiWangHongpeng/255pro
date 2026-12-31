@@ -279,3 +279,44 @@ function sustainedDriftTest(logger) {
     Test.assert(cases.size()==4 && wrong==0 && guarded==1204 && recovered==4);
     return true;
 }
+
+// 已偏航后，落在附近另一段 GPX 上不应把被拒绝的里程跳变当作返回。
+(:test)
+function wrongReturnTest(logger) {
+    var sites=TrialSites.jumps() as Toybox.Lang.Array;
+    var falseReturns=0;
+    var validReturns=0;
+    var stale=0;
+    for (var i=0; i<sites.size(); i++) {
+        var p=sites[i] as Toybox.Lang.Array;
+        var nav=new Navigation();
+        nav.update(p[2],p[3],0);
+        Test.assert(!nav.uncertain && (nav.progress-p[0]).abs()<=2);
+        // 先离开路线，隔离警报逻辑与折返分支的判断。
+        for (var s=1; s<=16; s++) {
+            nav.update(p[2]+40000,p[3],s*1000);
+        }
+        Test.assert(nav.off);
+        var first=null;
+        for (var t=17; t<=76; t++) {
+            nav.update(p[4],p[5],t*1000);
+            Test.assert(nav.uncertain && nav.distance<2 && nav.matched==0);
+            if (!nav.off && first==null) { first=t; falseReturns++; }
+        }
+        var early=false;
+        for (var j=77; j<=87; j++) {
+            nav.update(p[6],p[7],j*1000);
+            if (j<87 && !nav.off) { early=true; }
+        }
+        if (!early && !nav.off && !nav.uncertain && nav.label(87000).equals("ON ROUTE")) {
+            validReturns++;
+        }
+        // 刚刚确认返回时，再次落到错误支路，不能继续显示旧的成功提示。
+        nav.update(p[4],p[5],88000);
+        if (nav.label(88000).equals("ON ROUTE")) { stale++; }
+        System.println("RETURN start="+p[0]+" falseAt="+first+" end="+nav.label(88000));
+    }
+    System.println("RETURN false="+falseReturns+" confirmed="+validReturns+" stale="+stale);
+    Test.assert(sites.size()==4 && falseReturns==0 && validReturns==4 && stale==0);
+    return true;
+}

@@ -1,0 +1,27 @@
+Connect IQ Compiler version: 9.3.0
+BUILD SUCCESSFUL
+------------------------------------------------------------------------------
+Executing test wrongReturnTest...
+RETURN start=375 falseAt=27 end=ROUTE ?
+RETURN start=14815 falseAt=27 end=ROUTE ?
+RETURN start=17340 falseAt=27 end=ROUTE ?
+RETURN start=51315 falseAt=27 end=ROUTE ?
+RETURN false=4 confirmed=0 stale=0
+
+Error: Unhandled Exception
+Exception: ASSERTION FAILED
+Stack:
+  - API code 0x30000203
+  - API code 0x30000174
+  - wrongReturnTest() at /tmp/project/source/NavTrials.mc:41 0x10000334
+  - evaluate_test_entries_0_to_1() at /tmp/project/gen/006-B3992-00/source/UnitTests.mcgen:51 0x10013103
+  - runTest() at /tmp/project/gen/006-B3992-00/source/UnitTests.mcgen:66 0x100131b5
+ERROR
+
+==============================================================================
+RESULTS
+Test:                               Status:
+wrongReturnTest                     ERROR
+Ran 1 test
+
+FAILED (passed=0, failed=0, errors=1)

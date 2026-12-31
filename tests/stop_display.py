@@ -61,7 +61,15 @@ def move_activity_window():
 
 def selected():
     # 固定镜像中 FIT/GPX Playable File 字样比默认数据源长。禁用的下拉框文字为浅灰。
-    return sum(g<128 for g in capture(905,132,145,21)[1::4])>260
+    # 仅看下限会把整个窗口消失后的黑屏当成文字。
+    return 260 < sum(g<128 for g in capture(905,132,145,21)[1::4]) < 145*21//2
+
+
+def ready():
+    # 固定香港地图普通字段在计时前显示黄色 READY，避免只加载了活动面板。
+    title = capture(180,212,57,21)
+    return (selected() and 50 < sum(g<128 for g in capture(867,480,96,20)[1::4]) < 96*20//2
+            and sum(title[i:i+3]==bytes((0,170,255)) for i in range(0,len(title),4))>=150)
 
 
 def prepare(fit=False,checked=False):
@@ -114,11 +122,11 @@ def prepare(fit=False,checked=False):
     if checked:
         # 加载后进度条下方应有「当前 / 总时长」，排除选择框未退出或仍只有当前时刻。
         for _ in range(32):
-            if selected() and sum(g<128 for g in capture(867,480,96,20)[1::4])>50:
+            if ready():
                 break
             time.sleep(.25)
         else:
-            raise RuntimeError('未显示文件播放时长，停止采集')
+            raise RuntimeError('未同时显示 READY 和文件播放时长，停止采集')
     Path('/tmp/ready.z').write_bytes(zlib.compress(capture(0, 0, 1100, 630), 1))
 
 

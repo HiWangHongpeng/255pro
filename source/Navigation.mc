@@ -204,7 +204,6 @@ class Navigation {
             }
         }
         distance=nearest;
-        alert(nearest,now);
         if (ambiguous && nearest<=10 && !prior && matched!=null && now-matched<=300000) {
             var confirmed=rejoin(x,y,now,nearest);
             if (confirmed!=null) {
@@ -220,10 +219,17 @@ class Navigation {
         if (matched!=null && (prior || expected<=80) && !ambiguous && nearest<=50) {
             var jump=(along-progress).abs();
             if (jump>150 && jump>expected+30+(now-matched)*0.006) {
-                ambiguous=true;
+                // 虽靠近另一段 GPX，里程跳变仍不可信。中断确认，但保留已发出的偏航。
+                uncertain=true;
+                since=null;
+                returned=null;
+                return;
             }
         }
         uncertain=ambiguous || nearest>50;
+        alert(nearest,now);
+        // 刚返回又离开、或进入重合路段时，不继续显示先前的成功提示。
+        if (nearest>25 || uncertain) { returned=null; }
         if (!uncertain) {
             recentPeak=reference!=null && reference>along ? reference : along;
             matched=now;
@@ -294,6 +300,7 @@ class Navigation {
 
     function label(now) {
         if (off) {
+            if (distance<=25 && uncertain) { return "ROUTE ?"; }
             if (distance>=251 || distance<=25) { return "OFF ROUTE"; }
             var direction="";
             if (backY.abs()>distance*0.383) { direction=backY>0 ? "S" : "N"; }

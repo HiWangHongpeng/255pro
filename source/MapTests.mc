@@ -158,6 +158,30 @@ function navigationTest(logger) {
     Test.assert(reverse.progress==5);
     reverse.missing();
     Test.assert(reverse.recentPeak==null);
+    // 已确认偏航时，九秒正确返回后的一次错误路段必须中断计时。
+    var detour = new Navigation();
+    detour.lines=[0,0,200,0,0,200,0,40,200,0,5000,200];
+    detour.matchPoint(100.0,0.0,0);
+    for (var i=1; i<=16; i++) {
+        detour.matchPoint(100.0,-60.0,i*1000);
+    }
+    Test.assert(detour.off);
+    for (var p=17; p<=26; p++) {
+        detour.matchPoint(100.0,0.0,p*1000);
+    }
+    Test.assert(detour.off && detour.since==17000);
+    detour.matchPoint(100.0,40.0,27000);
+    Test.assert(detour.off && detour.uncertain && detour.since==null);
+    Test.assertEqual("ROUTE ?",detour.label(27000));
+    for (var q=28; q<=38; q++) {
+        detour.matchPoint(100.0,0.0,q*1000);
+        Test.assert(detour.off==(q<38));
+    }
+    Test.assertEqual("ON ROUTE",detour.label(38000));
+    detour.matchPoint(100.0,-26.0,39000);
+    Test.assert(detour.returned==null && !detour.off);
+    detour.matchPoint(100.0,0.0,40000);
+    Test.assert(!detour.label(40000).equals("ON ROUTE"));
     return true;
 }
 

@@ -27,9 +27,19 @@ def marker(image):
     return 'other'
 
 
+def stored_drift(folder,tag,gpx,first):
+    from tools.activity_fit import read_activity,reference_points,timed_records,distance_m
+    # GPX 反复经过 6 个位置。这里只检查 FIT 是否包含漂移坐标，不指定第几次经过。
+    targets = reference_points(folder/gpx)[first:first+6]
+    _,messages,_,windows = read_activity(folder/(tag+'.fit'),compact=True)
+    samples = timed_records((m for m in messages if m.name=='record'),windows)
+    return [(m.timestamp-windows[0][0])/1000 for m in samples
+              if m.position_lat is not None and m.position_long is not None and
+              min(distance_m((m.position_lat,m.position_long),target) for target in targets)<=1]
+
+
 def evidence(folder,tag,times,screens):
     from tools.ahead_trial import screenshot
-    from tools.activity_fit import read_activity,reference_points,timed_records,distance_m
     states = []
     red_missing = []
     for i in range(SECONDS):
@@ -39,13 +49,7 @@ def evidence(folder,tag,times,screens):
             red_missing.append(i)
         if screens and i in SHOTS:
             image.save(screens/f'{tag}-{i}.png')
-    # GPX 反复经过 6 个位置。这里只检查 FIT 是否包含漂移坐标，不指定第几次经过。
-    targets = reference_points(folder/'drift.gpx')[13:19]
-    _,messages,_,windows = read_activity(folder/(tag+'.fit'),compact=True)
-    samples = timed_records((m for m in messages if m.name=='record'),windows)
-    stored = [(m.timestamp-windows[0][0])/1000 for m in samples
-              if m.position_lat is not None and m.position_long is not None and
-              min(distance_m((m.position_lat,m.position_long),target) for target in targets)<=1]
+    stored = stored_drift(folder,tag,'drift.gpx',13)
     return dict(states=states,red_missing=red_missing,frame_ms=times[::4],
                 screens_ms={str(i):times[4*i] for i in SHOTS},stored_drift_s=stored)
 
