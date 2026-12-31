@@ -20,3 +20,8 @@ field app: map
 	@command -v monkeyc >/dev/null || { echo "请安装 Connect IQ SDK 并将 bin 加入 PATH"; exit 1; }
 	@test -f "$(CIQ_KEY)" || { echo "请设置 CIQ_KEY 指向本地开发者 DER 私钥"; exit 1; }
 	monkeyc -f $@.jungle -d fr255 -y "$(CIQ_KEY)" -o build/$@.prg
+
+.PHONY: syntax
+syntax: map
+	npm install --cache build/npm-cache --prefix build/parser --ignore-scripts --no-audit --no-fund --no-save prettier@3.6.2 @markw65/prettier-plugin-monkeyc@1.0.71
+	node tests/parse.cjs source/*.mc app/*.mc field/*.mc build/generated/Offline.mc

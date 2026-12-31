@@ -33,6 +33,8 @@ make map GPX=local.gpx OSM=local.osm DEM=local.npz INTERVAL=20 SCALE=8
 - 局部等距近似以轨迹包围盒中心为原点，默认 8 米/像素，方形覆盖约 2.048 km。轨迹超界会报错。道路和等高线裁到地图内，数据缺失区域不会补全。等高线暂未编码高度值。
 - Douglas-Peucker 简化阈值 0.65 像素。4×4 块，每块 64 像素，边界允许坐标 64。每个 Number 从高到低为 2 位图层及四个 7 位坐标 x1、y1、x2、y2。限制全图 800 段、单块 200 段，仅为原型保护阈值。全部块常驻，绘图跳过屏外块。放大不增加细节。
 
+可选检查：安装 Node.js 和 npm 后运行 `make syntax`。此命令在 build 下安装固定版本的第三方 Monkey C 解析器并检查两个入口、共享绘图代码和生成地图的语法。仍需 Garmin SDK 验证 API 和编译结果。
+
 ## 手表构建与检查（待 SDK 实测）
 
 1. 按 [Garmin 入门文档](https://developer.garmin.com/connect-iq/connect-iq-basics/getting-started/) 安装 SDK Manager、Connect IQ SDK 和 fr255 设备包。将 SDK 的 bin 加入 PATH，检查 java -version、monkeyc -v。用官方工具生成开发者签名密钥，将 CIQ_KEY 设置为仓库外 DER 私钥路径，不上传密钥。
