@@ -9,7 +9,10 @@ out="$city/west"
 other=small
 seconds=200
 events=(--split middle)
-if [[ ${5:-} == --center ]];then
+if [[ ${5:-} == --summary ]];then
+    out="$city/summary-run"
+    seconds=78
+elif [[ ${5:-} == --center ]];then
     out="$city/center-run"
     other=plain
     events=(--ahead)
@@ -22,7 +25,9 @@ elif [[ ${5:-} == --labels || ${5:-} == --route-labels ]];then
 fi
 mkdir "$out"
 cp "$control" "$out/control.prg"
-if [[ ${5:-} == --center ]];then
+if [[ ${5:-} == --summary ]];then
+    cp "$gpx" "$out/map.gpx"
+elif [[ ${5:-} == --center ]];then
     python -m tools.center_trial "$city" "$gpx"
 elif [[ ${5:-} == --route-labels ]];then
     python -m tools.route_label_trial "$city" "$small" "$gpx"
@@ -34,6 +39,7 @@ fi
 image=$(sed -n 's/^image=//p' tests/simulator.sh)
 prefix=fr255-west-$(python -c 'import uuid;print(uuid.uuid4().hex)')-
 slots=(map control "$other")
+if [[ ${5:-} == --summary ]];then slots=({control,map}-{none,near,far,both});fi
 cleanup() {
     for name in "${slots[@]}"; do docker rm -f "$prefix$name" >/dev/null 2>&1 || true; done
 }
@@ -41,7 +47,7 @@ trap cleanup EXIT
 prepare() {
     local key=$1 c=$prefix$1 input="$out/map.gpx" prg="$city/field.prg"
     local opts=(--checked)
-    if [[ $key == control ]];then prg="$out/control.prg"; opts+=(--control); fi
+    if [[ $key == control || $key == control-* ]];then prg="$out/control.prg"; opts+=(--control); fi
     if [[ $key == "$other" ]];then prg="$small/field.prg"; fi
     if [[ $key == small ]];then input="$out/small.gpx"; fi
     docker run -d --rm --name "$c" --network none -e DISPLAY=:1 --entrypoint bash "$image" \
@@ -54,13 +60,17 @@ prepare() {
     docker exec -d "$c" bash -c 'simulator >/tmp/sim 2>&1'
     sleep 10
     docker exec -d "$c" bash -c 'monkeydo /tmp/f.prg fr255 >/tmp/program.log 2>&1'
-    if [[ $key == control ]];then sleep 16;else docker exec -i "$c" python3 - <tests/ready_field.py;fi
+    if [[ $key == control || $key == control-* ]];then sleep 16;else docker exec -i "$c" python3 - <tests/ready_field.py;fi
     docker exec "$c" python3 /tmp/stop_display.py prepare "${opts[@]}"
     docker cp "$c:/tmp/ready.z" "$out/$key.ready.z"
     echo "$key 准备完成 $(date -u)"
 }
 collect() {
     local key=$1 c=$prefix$1 file
+    if [[ $key == *-* ]];then
+        local events=()
+        if [[ ${key#*-} != none ]];then events=(--split "${key#*-}");fi
+    fi
     docker exec "$c" python3 /tmp/test.py "$start" field "$seconds" --memory --frames --defer-frames "${events[@]}" > "$out/$key.ui"
     sleep 3
     docker cp "$c:/tmp/samples" "$out/$key"

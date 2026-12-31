@@ -39,7 +39,7 @@ th:first-child,td:first-child{text-align:left;width:43%}thead{background:#e9f4f1
 <main>
 <header>FR255 PRO　/　离线 FIT 检查</header>
 <h1>原厂运动记录保留了什么？</h1>
-<p>选择原始 .fit 文件，核对计时、位置、分圈和高程。可单独查看一份，也可比较同一路线的两次活动。</p>
+<p>选择原始 .fit 文件，核对计时、位置、分圈、心率和高程。可单独查看一份，也可比较同一路线的两次活动。</p>
 <section class="card"><div class="row">
 <label>① 原厂无字段<input type="file" id="stock" accept=".fit"></label>
 <label>② 使用地图字段<input type="file" id="field" accept=".fit"></label>
@@ -62,6 +62,7 @@ th:first-child,td:first-child{text-align:left;width:43%}thead{background:#e9f4f1
 <details class="card"><summary>判断方法与限制</summary>
 <p>只支持单项活动、标准 FIT 时间戳和完整计时事件。检查文件 CRC。以开始至停止的整秒事件建立计时区间，扣除暂停，包含首尾至最近位置的间隔。间隔超过 5 秒会提示复核。智能记录、失锁、信号遮挡和路况均可能影响记录间隔。</p>
 <p>位置数只统计计时区间内有完整经纬度的 record。摘要与末条定位的距离不是到实际终点的误差。分圈重合只按 FIT 原始坐标精确判断，往返路线也可能出现重合。没有摘要坐标时保留未知。</p>
+<p>心率单位为次/分钟。正值记录数和逐条最高值只取计时内的 record，平均与最高摘要值取自 session，分圈有平均或最高值就计入含心率值的圈数。零和无效值视为缺失。数值为正也可能是模拟值或异常读数。</p>
 <p>相同区间的里程只比较同一段计时内相隔 1 至 5 秒的相邻记录。两端都要有坐标和累计里程，跳过重复时间戳和里程回退。定位连线按球面距离求和，不计算高度变化。覆盖时长以整秒计时事件为准。</p>
 <p>优先使用增强海拔，缺失时读取普通海拔。海拔超出 −500 至 9,000 米或相邻 1 至 5 秒的海拔相差超过 100 米会提示复核。分圈总数不符或某圈缺值时相应圈和显示未知。</p>
 <p>仅供初筛。文件结构有效不能证明每个采样都保留，也不能证明同步和真机验收通过。正式验证需结合现场标记、操作日志和两套解码器。不要把模拟记录上传为个人活动。</p>
@@ -69,7 +70,7 @@ th:first-child,td:first-child{text-align:left;width:43%}thead{background:#e9f4f1
 </main>
 <script>
 "use strict";
-const examples = null; // 演示包在本地构建时填入两组模拟器样本
+const examples = null; // 演示包在本地构建时填入模拟器样本
 function requireFit(test, message) {
     if (!test) throw new Error(message);
 }
@@ -93,7 +94,7 @@ function decode(bytes) {
     requireFit(!crc(bytes),'文件 CRC 不符，可能损坏或未传完');
     const output={0:[],18:[],19:[],20:[],21:[],34:[]};
     const formats={
-        0:{0:0},18:{8:6,9:6,22:4,23:4,26:4,38:5,39:5},19:{2:6,5:5,6:5,21:4,22:4,24:0,253:6},
+        0:{0:0},18:{8:6,9:6,16:2,17:2,22:4,23:4,26:4,38:5,39:5},19:{2:6,5:5,6:5,15:2,16:2,21:4,22:4,24:0,253:6},
         20:{0:5,1:5,2:4,3:2,4:2,5:6,78:6,253:6},21:{0:0,1:0,253:6},34:{1:4}
     };
     const widths={0:1,2:1,4:2,5:4,6:4};
@@ -311,7 +312,7 @@ function analyze(bytes,markers=null) {
             positions:0,max_departure_m:null,elapsed_s:spans.at(-1).end-boundary,
             timer_s:spans.reduce((s,w)=>s+Math.max(0,w.end-Math.max(w.start,boundary)),0)
         } : null;
-    let j=0,last=0,prev=-1,fix=null,maxGap=0,over=0,points=0,hr=0,cadence=0;
+    let j=0,last=0,prev=-1,fix=null,maxGap=0,over=0,points=0,hr=0,recordMax=0,cadence=0;
     let longest=null,previousSpan=0;
     function gapTo(t,p,span) {
         const diff=t-last;
@@ -330,7 +331,7 @@ function analyze(bytes,markers=null) {
         prev=t;
         while (j<spans.length && t>spans[j].end) j++;
         if (j===spans.length || t<spans[j].start) continue;
-        if (r[3]>0) hr++;
+        if (r[3]>0) { hr++; recordMax=Math.max(recordMax,r[3]); }
         if (r[4]>0) cadence++;
         const p=point(r,0);
         const altitude=r[78]??r[2];
@@ -350,7 +351,11 @@ function analyze(bytes,markers=null) {
     const lastGap=lastFix?spans.at(-1).end-lastFix.t:null;
     const height=elevation(active,session,laps);
     const profile=heightChart(active,spans.at(-1).end-spans[0].start,height);
-    return {marks,firstLag,lastGap,points,trace,height,profile,aligned:aligned(active,elapsed),longest:points?longest:null,over:points?over:null,maxGap:points?maxGap:null,hr,cadence,
+    const avg=session[16]||null,maximum=session[17]||null;
+    const withHR=laps.filter(l=>l[15]>0||l[16]>0).length;
+    const heart={session_avg:avg,session_max:maximum,laps_with_hr:withHR,positive_records:hr,
+        record_max:recordMax||null,summary_only:!hr && Boolean(avg||maximum||withHR)};
+    return {heart,avg,maximum,withHR,hrMax:heart.record_max,marks,firstLag,lastGap,points,trace,height,profile,aligned:aligned(active,elapsed),longest:points?longest:null,over:points?over:null,maxGap:points?maxGap:null,hr,cadence,
         distance:session[9]==null?null:session[9]/100,timer:session[8]==null?null:session[8]/1000,
         pauses:spans.length-1,laps:laps.length,declared:session[26]??null,
         manual:laps.filter(l=>l[24]===0).length,auto:laps.filter(l=>l[24]===2).length,
@@ -370,7 +375,9 @@ const rows=[
     ['净计时','timer',clock],['距离','distance',v=>fmt(v,' m')],['暂停恢复次数','pauses'],
     ['总圈数','laps'],['手动分圈','manual'],['按距离分圈','auto'],
     ['计时内定位数','points'],['最长定位间隔','maxGap',v=>fmt(v,' 秒')],
-    ['超过 5 秒的间隔','over'],['有效心率记录数','hr'],['有效步频记录数','cadence'],
+    ['超过 5 秒的间隔','over'],['有效步频记录数','cadence'],
+    ['心率正值记录数','hr'],['逐条最高心率','hrMax'],['摘要平均心率','avg'],
+    ['摘要最高心率','maximum'],['含心率值的圈数','withHR'],
     ['末条定位到末圈终点','recordLap',v=>fmt(v,' m')],
     ['末条定位到摘要终点','recordSummary',v=>fmt(v,' m')],
     ['末圈终点到摘要终点','lapSummary',v=>fmt(v,' m')]
@@ -387,6 +394,7 @@ function warnings(d) {
     if (d.lapSummary==null) list.push('缺少摘要或末圈终点坐标');
     if (d.lapSummary>30) list.push('末圈与摘要终点相距超过 30 米');
     if (!d.laps || d.declared!==d.laps) list.push('圈数缺失或不符');
+    if (d.heart.summary_only) list.push('摘要或分圈有心率数值，但计时内没有正值心率记录，无法确认心率已完整保存');
     if (!d.hr || !d.cadence) list.push('没有大于零的'+[!d.hr?'心率':'',!d.cadence?'步频':''].filter(Boolean).join('、')+'记录');
     return list;
 }
@@ -495,12 +503,13 @@ function show(buffers,mode,markers=null,buffer=false) {
     qs('result').innerHTML='<h2>'+caption+'</h2><p class="small">文件 CRC 通过。记录稀疏不等于字段导致丢点。</p>'+
         markerTable(groups,titles,mode,buffer)+'<table><thead><tr><th>记录项目</th>'+titles+'</tr></thead><tbody>'+cells+'</tbody></table>'+groups.map(detail).join('')+heights(groups)+distances(groups)+checks.join('');
 }
+const modes=examples?.summary?['no-lap','lap','far','both']:['lap','no-lap'];
 let revision=0;
 function reset(mode=null) {
     revision++;
     qs('markerDemo').hidden=true;
     for (const id of ['result','images','error','plot']) qs(id).replaceChildren();
-    for (const id of ['lap','no-lap']) qs(id).setAttribute('aria-pressed',String(id===mode));
+    for (const id of modes) qs(id).setAttribute('aria-pressed',String(id===mode));
 }
 function clearFiles() {
     for (const field of [...files,qs('markers')]) field.value='';
@@ -547,8 +556,21 @@ if (examples) {
         const note=document.querySelector('#example small');
         note.textContent=note.textContent.replace('90','121');
     }
+    if (examples.summary) {
+        document.querySelector('#example p').textContent='北京中心城 · 同一条步道连续回放 78 秒。选择分圈时刻，对比末条定位、末圈和活动摘要。两组均使用 Connect IQ，纯计时组也加载了字段。选择示例将清空上方文件。';
+        const row=qs('lap').parentNode;
+        row.replaceChildren();
+        const labels=['不分圈','第 13 秒','第 46 秒','第 13 和 46 秒'];
+        modes.forEach((id,i)=>{
+            const button=document.createElement('button');
+            button.id=id;
+            button.textContent=labels[i];
+            row.append(button);
+        });
+        document.querySelector('#example small').textContent='第 60 秒地图画面 · © OpenStreetMap 贡献者，ODbL · Geofabrik · AWS Terrain Tiles Skadi';
+    }
     qs('example').hidden=false;
-    for (const mode of ['lap','no-lap']) {
+    for (const mode of modes) {
         qs(mode).onclick=()=>{
             clearFiles();reset(mode);
             try {
@@ -571,12 +593,12 @@ if (examples) {
                 if (sample.readings) heightExample(sample.readings);
                 const frame=document.createElement('img');
                 frame.src='data:image/png;base64,'+sample.image;
-                frame.alt=examples.markers?'西山分圈附近的地图画面':examples.height?'西山回放第 85 秒':examples.mile?'全市四米版回放第 121 秒':'增强版回放第 90 秒';
+                frame.alt=examples.summary?'中心城回放第 60 秒':examples.markers?'西山分圈附近的地图画面':examples.height?'西山回放第 85 秒':examples.mile?'全市四米版回放第 121 秒':'增强版回放第 90 秒';
                 qs('images').append(frame);
             } catch(e) { qs('error').textContent=e.message; }
         };
     }
-    qs(examples.lap.chart||examples.markers?'no-lap':'lap').click();
+    qs(examples.summary?'both':examples.lap.chart||examples.markers?'no-lap':'lap').click();
 }
 </script>
 </html>

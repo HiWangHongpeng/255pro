@@ -36,6 +36,20 @@ def check_timing(decoded, messages):
                     raise ValueError(f'两套解码器第 {n} 条 {kind} 的 {name} 不一致')
 
 
+def check_summary_fields(decoded,messages):
+    """摘要和圈次的平均、最大心率与地理范围在两套解码器中应一致。"""
+    for kind in ('session','lap'):
+        left = decoded.get(kind+'_mesgs',[])
+        right = [m for m in messages if m.name==kind]
+        for i,(raw,msg) in enumerate(zip(left,right,strict=True),1):
+            for name in ('avg_heart_rate','max_heart_rate','nec_lat','nec_long','swc_lat','swc_long'):
+                value = raw.get(name)
+                if value is not None and name.endswith(('_lat','_long')):
+                    value = value*180/(2**31)
+                if value!=getattr(msg,name):
+                    raise ValueError(f'两套解码器第 {i} 条 {kind} 的 {name} 不一致')
+
+
 def check_source_fields(decoded, messages):
     """来源字段只核对一致性，不把原始序列号写入错误信息。"""
     for kind,fields in [('file_id',('type',)),('device_info',('device_index','software_version'))]:
@@ -62,6 +76,7 @@ def decode_checked(path):
     messages,events = decode_activity(data,compact=True)
     check_timing(decoded,messages)
     check_source_fields(decoded,messages)
+    check_summary_fields(decoded,messages)
     records = [m for m in messages if m.name=='record']
     raw = decoded.get('record_mesgs',[])
     lap_count = len(decoded.get('lap_mesgs',[]))

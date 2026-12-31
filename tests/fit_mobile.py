@@ -35,6 +35,7 @@ def verify(html,folder,long_folder=None,mile=False):
                                ('distance','distance_m'),('pauses','pauses'),('manual','manual_laps'),
                                ('auto','distance_laps'),('timer','timer_s')]:
                 assert actual[left]==stats[right],(path,left,actual[left],stats[right])
+            assert actual['heart']==stats['heart_summary']
             assert actual['height']==elevations(path),actual['height']
             assert actual['aligned']==expected,(actual['aligned'],expected)
             assert page.locator('.comparegrid:not(.heights)>div').count()==1
@@ -57,7 +58,7 @@ def verify(html,folder,long_folder=None,mile=False):
             page.set_viewport_size({'width':width,'height':840})
             for mode in ('lap','no-lap'):
                 page.locator('#'+mode).click()
-                assert page.locator('#result tbody tr').count()==14
+                assert page.locator('#result tbody tr').count()==18
                 assert not page.locator('#error').inner_text()
                 assert ('与第 1 圈重合' in page.locator('#result').inner_text())==(mile or mode=='lap')
                 assert page.evaluate('document.documentElement.scrollWidth<=innerWidth')

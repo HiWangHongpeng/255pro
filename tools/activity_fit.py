@@ -419,6 +419,20 @@ def sensor_coverage(records,windows):
     return result
 
 
+def heart_summary(session,laps,active):
+    """保留摘要与逐条证据的区别。零、缺省值和无效字节均不能作为心率样本。"""
+    def positive(bpm):
+        return bpm if bpm is not None and 0<bpm<255 else None
+    def fields(msg):
+        return [positive(getattr(msg,name,None)) for name in ('avg_heart_rate','max_heart_rate')]
+    average,maximum = fields(session)
+    lap_count = sum(any(fields(lap)) for lap in laps)
+    values = [v for m in active if (v:=positive(m.heart_rate)) is not None]
+    return dict(session_avg=average,session_max=maximum,laps_with_hr=lap_count,
+                positive_records=len(values),record_max=max(values,default=None),
+                summary_only=not values and bool(average or maximum or lap_count))
+
+
 def lap_summary(laps,session):
     """比较 FIT 圈次和 session。按原始字段精度给每圈及总计各留一个最小刻度。"""
     declared = session.num_laps
@@ -764,6 +778,7 @@ def inspect(path,markers=None,replay=None,prefix=None,after=None,*,source_batch=
         result['source'] = source_batch.add(messages,windows)
     result['recording_seconds'] = recording_seconds(records,windows)
     active = list(timed_records(records,windows))
+    result['heart_summary'] = heart_summary(session,lap_records,active)
     if capture is not None:
         capture(active,windows)
     result['timer_segments'] = timer_segments(active,windows)
