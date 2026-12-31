@@ -87,5 +87,9 @@ def export_navigation(folder,params,route):
     resources.append('</jsonDataResources>')
     (folder/'navigation.xml').write_text('\n'.join(resources))
     code = f' const LENGTH={round(distances[-1])};\n'
+    # 与导航页同一米制坐标系。终点独立于当前分块和活动摘要。
+    lon,lat,sx,sy = params
+    x,y = route[-1]
+    code += f' const END_X={round((x-lon)*sx*(111320/sy))}; const END_Y={round((lat-y)*111320)};\n'
     code += lookup('navigation',entries)
     return code,distances,indices

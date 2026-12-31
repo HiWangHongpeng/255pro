@@ -27,6 +27,8 @@
 
 ## 如何检查终点
 
+环线出发地可能就在终点附近。另用完整的规划 GPX [按顺序抽查计时定位](arrival.md#对照完整-gpx-和活动记录)。`python -m tools.course_check build/route.gpx build/outdoor/field01.fit` 会列出第一个未能按序核实的沿线位置。下方独立实测的起终点标记仍须保留。
+
 把多次原厂 FIT 和各自同名的独立实测 GPX 放在本地。按命令行顺序查看[终点核对页](laps.md)，每条活动可以展开查看所有圈末和活动摘要的距离。
 
 ```bash

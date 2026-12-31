@@ -270,6 +270,27 @@ class Navigation {
         return [x,y,dx*scale,dy*scale];
     }
 
+    // 只提示接近 GPX 末点。环线起点可能就在同一位置，还需匹配到最后一段。
+    function finalLeg() {
+        return !off && !uncertain && progress!=null && previousX!=null &&
+            progress>=Offline.LENGTH*0.75 && Offline.LENGTH-progress<=250;
+    }
+
+    function remainingText() {
+        var remaining=Offline.LENGTH-progress;
+        if (remaining<=20 && finalLeg()) {
+            var x=previousX-Offline.END_X;
+            var y=previousY-Offline.END_Y;
+            return x*x+y*y<=400 ? "NEAR END" : "END ?";
+        }
+        var pct=(100*progress/Offline.LENGTH).toNumber();
+        var prefix=pct.toString()+"% ";
+        if (remaining<1000) {
+            return prefix+(Math.ceil(remaining/10.0).toNumber()*10).toString()+"m";
+        }
+        return prefix+(remaining/1000.0).format("%.1f")+"km";
+    }
+
     function label(now) {
         if (off) {
             if (distance>=251 || distance<=25) { return "OFF ROUTE"; }
@@ -281,7 +302,6 @@ class Navigation {
         if (returned!=null && now-returned<5000) { return "ON ROUTE"; }
         if (recovered!=null && now-recovered<3000) { return "GPS OK"; }
         if (uncertain || progress==null) { return "ROUTE ?"; }
-        var pct=(100*progress/Offline.LENGTH).toNumber();
-        return pct.toString()+"% "+((Offline.LENGTH-progress)/1000.0).format("%.1f")+"km";
+        return remainingText();
     }
 }

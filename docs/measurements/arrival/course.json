@@ -1,0 +1,55 @@
+{
+  "course": "a668f55a2fa09d29874fcf240446669654ebf19829b794fc550fa29d4c2158b1",
+  "synthetic": "e01948229cf9aa28fae655ce225a1574ad77bf878cbda27c74e14b20f8b948ad",
+  "results": {
+    "full_fit": {
+      "route_m": 51649.99,
+      "radius_m": 30,
+      "spacing_m": 249.52,
+      "endpoints_m": 2.34,
+      "endpoint_zones_overlap": true,
+      "first_m": 0.0,
+      "last_m": 0.0,
+      "positions": 36001,
+      "stations": 208,
+      "matched_prefix": 208,
+      "first_missing_m": null,
+      "issues": [],
+      "max_matched_offset_m": 30.0
+    },
+    "reverse": {
+      "route_m": 51649.99,
+      "radius_m": 30,
+      "spacing_m": 249.52,
+      "endpoints_m": 2.34,
+      "endpoint_zones_overlap": true,
+      "first_m": 2.34,
+      "last_m": 2.34,
+      "positions": 36001,
+      "stations": 208,
+      "matched_prefix": 3,
+      "first_missing_m": 748.55,
+      "issues": [
+        "从 748.55 米处起，缺少可按顺序核实的定位"
+      ],
+      "max_matched_offset_m": 29.4
+    },
+    "missing": {
+      "route_m": 51649.99,
+      "radius_m": 30,
+      "spacing_m": 249.52,
+      "endpoints_m": 2.34,
+      "endpoint_zones_overlap": true,
+      "first_m": 0.0,
+      "last_m": 0.0,
+      "positions": 33001,
+      "stations": 208,
+      "matched_prefix": 87,
+      "first_missing_m": 21707.97,
+      "issues": [
+        "从 21708 米处起，缺少可按顺序核实的定位"
+      ],
+      "max_matched_offset_m": 29.99
+    }
+  }
+}

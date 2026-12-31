@@ -39,11 +39,8 @@ def press(a, b):
     x.XSync(display, False)
 
 
-def prepare(fit=False):
-    press(146, 11)
-    time.sleep(.25)
-    press(179, 61)
-    time.sleep(2)
+def move_activity_window():
+    """固定镜像无窗口标题，确认 Activity Data 出现后才移动它。"""
     children = c.POINTER(c.c_ulong)()
     count = c.c_uint()
     x.XQueryTree(display, root, c.byref(c.c_ulong()), c.byref(c.c_ulong()),
@@ -57,7 +54,32 @@ def prepare(fit=False):
             x.XMoveWindow(display, children[i], 600, 113)
             x.XSync(display, False)
             found = True
-    if not found:
+    if children:
+        x.XFree(children)
+    return found
+
+
+def prepare(fit=False):
+    # Xvfb、菜单和 SDK 在冷启动时可能尚未响应。只在播放前重试，
+    # 不改变操作或采样时钟，也不在计时中重放任何按键。
+    for attempt in range(4):
+        if attempt:
+            esc = x.XKeysymToKeycode(display, x.XStringToKeysym(b'Escape'))
+            for down in (1,0):
+                xt.XTestFakeKeyEvent(display,esc,down,0)
+            x.XSync(display,False)
+            time.sleep(.5)
+        press(146,11)
+        time.sleep(.6)
+        press(179,61)
+        for _ in range(12):
+            time.sleep(.25)
+            if move_activity_window():
+                break
+        else:
+            continue
+        break
+    else:
         raise RuntimeError('找不到 Activity Data 窗口')
     time.sleep(.5)
     for a, b in [(1058, 141), (964, 87), (916, 193)]:

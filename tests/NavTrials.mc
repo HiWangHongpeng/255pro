@@ -81,6 +81,8 @@ function courseClockTest(logger) {
     var idx = 1;
     var maxError = 0;
     var maxDistance = 0;
+    var nearCount = 0;
+    var firstNear = null;
     var uncertain = 0;
     var falseAlarms = 0;
     var jumps = 0;
@@ -100,6 +102,11 @@ function courseClockTest(logger) {
         var before = nav.off;
         nav.update(x+6*Math.sin(t*.17),y+6*Math.cos(t*.23),t*1000);
         reference.sample(nav,t,x,y);
+        if (nav.finalLeg() && nav.label(t*1000).equals("NEAR END")) {
+            if (firstNear==null) { firstNear=t; }
+            nearCount++;
+            Test.assert(Offline.LENGTH-at<=32);
+        }
         if (nav.key!=lastKey) { lastKey=nav.key; changes++; }
         if (!before && nav.off) { falseAlarms++; }
         if (nav.distance>maxDistance) { maxDistance=nav.distance; }
@@ -114,6 +121,8 @@ function courseClockTest(logger) {
             }
         }
     }
+    System.println("FINISH first="+firstNear+" count="+nearCount+" label="+nav.label(36000000));
+    Test.assert(nearCount>0 && nav.label(36000000).equals("NEAR END"));
     System.println("AHEAD compared="+reference.compared+" over10="+reference.over10+" worst="+reference.worst);
     Test.assert(reference.compared>0 && reference.worst<52);
     System.println("CLOCK fixes=36001 pages="+changes+" alarms="+falseAlarms+" ambiguous="+uncertain+" jumps="+jumps+" maxError="+maxError+" maxDistance="+maxDistance);

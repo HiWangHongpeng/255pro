@@ -167,6 +167,28 @@ class TrailMap {
         dc.setPenWidth(1);
     }
 
+    // 旗杆下端是 GPX 末点。向外展开旗面，避开中央定位点和上下两组文字。
+    function drawFinish(dc,w,h,mpp) {
+        if (!nav.finalLeg()) { return false; }
+        var dx=(Offline.END_X-nav.previousX)/mpp;
+        var dy=(Offline.END_Y-nav.previousY)/mpp;
+        if (dx.abs()>w/2-40 || dy< -h/2+91 || dy>h*72/100-h/2-28) { return false; }
+        var x=(w/2+dx).toNumber();
+        var y=(h/2+dy).toNumber();
+        var left=dx<0 ? x-12 : x;
+        dc.setColor(Graphics.COLOR_BLACK,Graphics.COLOR_BLACK);
+        dc.fillRectangle(x-2,y-19,5,21);
+        dc.fillRectangle(left-1,y-19,14,11);
+        dc.setColor(Graphics.COLOR_WHITE,Graphics.COLOR_BLACK);
+        dc.fillRectangle(x-1,y-18,3,19);
+        for (var i=0; i<3; i++) {
+            for (var j=i%2; j<4; j+=2) {
+                dc.fillRectangle(left+3*j,y-18+i*3,3,3);
+            }
+        }
+        return true;
+    }
+
     function drawScale(dc,w,h,scale) {
         if (w>=200 && h>=200) {
             var meters = (50 * Offline.MPP / zoom).toNumber();
@@ -180,30 +202,9 @@ class TrailMap {
         }
     }
 
-    function render(dc) {
-        var w = dc.getWidth();
-        var h = dc.getHeight();
-        if (rasterMode != (zoom==1)) {
-            rasterMode = zoom==1;
-            cache = {};
-            left = null;
-        }
-        var scale = zoom;
-        expire(Toybox.System.getTimer());
-        var inside = fix != null && covered(fix[0],fix[1]);
-        if (inside) {
-            centerX = fix[0];
-            centerY = fix[1];
-        }
-        // 无定位或超出地图时保留最后一次已绘制的区域，隐藏当前位置。
-        var cx = focusX==null ? centerX : focusX;
-        var cy = focusY==null ? centerY : focusY;
-        var ox = w/2 - cx*scale;
-        var oy = h/2 - cy*scale;
-        dc.setColor(Graphics.COLOR_WHITE, Graphics.COLOR_BLACK);
-        dc.clear();
+    // 把逐块绘制的局部变量限制在刷新之后，给字段载入资源留出栈空间。
+    function paintTiles(dc,w,h,scale,ox,oy) {
         var colors = [0xAA5500, 0xFFFFFF, 0x00FF00, 0x00FFFF];
-        refresh(cell(-ox/scale),cell(-oy/scale),cell((w-ox)/scale),cell((h-oy)/scale));
         for (var row=top; row<=bottom; row++) {
             for (var col=left; col<=right; col++) {
                 var key = row*10000+col;
@@ -236,6 +237,32 @@ class TrailMap {
                 drawContour(dc,key,x.toNumber(),y.toNumber(),w,h);
             }
         }
+    }
+
+    function render(dc) {
+        var w = dc.getWidth();
+        var h = dc.getHeight();
+        if (rasterMode != (zoom==1)) {
+            rasterMode = zoom==1;
+            cache = {};
+            left = null;
+        }
+        var scale = zoom;
+        expire(Toybox.System.getTimer());
+        var inside = fix != null && covered(fix[0],fix[1]);
+        if (inside) {
+            centerX = fix[0];
+            centerY = fix[1];
+        }
+        // 无定位或超出地图时保留最后一次已绘制的区域，隐藏当前位置。
+        var cx = focusX==null ? centerX : focusX;
+        var cy = focusY==null ? centerY : focusY;
+        var ox = w/2 - cx*scale;
+        var oy = h/2 - cy*scale;
+        dc.setColor(Graphics.COLOR_WHITE, Graphics.COLOR_BLACK);
+        dc.clear();
+        refresh(cell(-ox/scale),cell(-oy/scale),cell((w-ox)/scale),cell((h-oy)/scale));
+        paintTiles(dc,w,h,scale,ox,oy);
         dc.setPenWidth(1);
         drawScale(dc,w,h,scale);
         if (!covered(cx,cy)) {
@@ -251,7 +278,10 @@ class TrailMap {
         }
         if (focusX==null && !paused && inside && w>=230 && h>=230 && !nav.off && !nav.uncertain && nav.progress!=null) {
             // 先完成导航查询，再进入绘图函数，避免两层局部变量同时压在字段栈上。
-            drawAhead(dc,w,h,nav.ahead((Offline.MPP/scale).toFloat()));
+            var mpp=(Offline.MPP/scale).toFloat();
+            if (!drawFinish(dc,w,h,mpp) || Offline.LENGTH-nav.progress>36*mpp) {
+                drawAhead(dc,w,h,nav.ahead(mpp));
+            }
             plan.update(nav.progress);
             plan.draw(dc,(Toybox.System.getTimer()/4000)%4);
         }

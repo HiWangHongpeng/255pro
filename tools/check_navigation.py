@@ -63,5 +63,9 @@ def verify_navigation(build,params,route,retained):
         if error>1.000001:
             raise ValueError(f'第 {n} 个 GPX 点没有位置和里程均匹配的导航线段')
         worst = max(worst,error)
+    constants = re.findall(r'const END_X=(-?\d+); const END_Y=(-?\d+);',
+                           (build/'generated/Offline.mc').read_text())
+    if constants != [(str(round(x)),str(round(y)))]:
+        raise ValueError('导航终点与 GPX 末点不一致')
     return dict(pages=len(pages),max_page_segments=max(map(len,pages.values())),
                 retained_points=retained,checked_points=len(route),max_error_m=round(worst,4))

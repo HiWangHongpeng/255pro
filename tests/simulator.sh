@@ -36,9 +36,9 @@ docker run --rm -i --network none -e TRIALS="$trials" --entrypoint bash "$image"
         status=0
         timeout 600 monkeydo "$target.prg" fr255 -t >/tmp/result 2>&1 || status=$?
         cat /tmp/result
-        expected=11
-        if [[ "$target" == field ]]; then expected=14; fi
-        if [[ "$TRIALS" == 1 ]]; then expected=19; fi
+        expected=12
+        if [[ "$target" == field ]]; then expected=15; fi
+        if [[ "$TRIALS" == 1 ]]; then expected=20; fi
         if ((status>1)) || ! grep -Eq "^PASSED \(passed=$expected, failed=0, errors=0\)" /tmp/result; then
             tail -20 /tmp/sim.log
             exit 1

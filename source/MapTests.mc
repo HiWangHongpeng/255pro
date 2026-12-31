@@ -418,3 +418,41 @@ function aheadTest(logger) {
     Test.assert(nav.ahead(4.0)==null);
     return true;
 }
+
+// 进度接近末点但直线距离过远时，不能把投影当成到达。
+(:test)
+function finishTest(logger) {
+    var chart=new TrailMap();
+    var nav=chart.nav;
+    var buffer=Graphics.createBufferedBitmap({:width=>260,:height=>260});
+    var dc=buffer.get().getDc();
+    nav.previousX=Offline.END_X.toFloat();
+    nav.previousY=Offline.END_Y.toFloat();
+    nav.progress=0.0;
+    nav.uncertain=false;
+    Test.assert(!nav.finalLeg() && !nav.label(0).equals("NEAR END"));
+    nav.progress=Offline.LENGTH-42.0;
+    Test.assert(nav.label(0).find(" 50m")!=null);
+    nav.progress=Offline.LENGTH-20.0;
+    nav.previousX=Offline.END_X+20.0;
+    Test.assertEqual("NEAR END",nav.label(0));
+    for (var scale=1; scale<=4; scale*=2) {
+        Test.assert(chart.drawFinish(dc,260,260,4.0/scale));
+    }
+    nav.previousX=Offline.END_X+20.1;
+    Test.assertEqual("END ?",nav.label(0));
+    nav.previousX=Offline.END_X-120.0;
+    Test.assert(!chart.drawFinish(dc,260,260,1.0));
+    nav.progress=Offline.LENGTH.toFloat();
+    nav.previousX=Offline.END_X.toFloat();
+    nav.off=true;
+    nav.distance=0.0;
+    Test.assert(!nav.finalLeg() && !nav.label(0).equals("NEAR END"));
+    nav.off=false;
+    nav.recovered=1000;
+    Test.assertEqual("GPS OK",nav.label(3000));
+    Test.assertEqual("NEAR END",nav.label(4000));
+    chart.setPaused(true);
+    Test.assert(!nav.finalLeg() && !chart.drawFinish(dc,260,260,4.0));
+    return true;
+}
