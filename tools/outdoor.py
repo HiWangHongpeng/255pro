@@ -7,7 +7,7 @@ import math
 from pathlib import Path
 import re
 
-from tools.activity_fit import TimerSequenceError, inspect
+from tools.activity_fit import marker_issues, TimerSequenceError, inspect
 from tools.power import analyze
 from tools.gap_compare import Track, compare_runs
 from tools.fit_source import SourceBatch, firmware_issue
@@ -124,14 +124,7 @@ def review(row, fit):
         issues.append('FIT 单次活动不足 10 小时或 50 公里')
     if row['mode']!='long' and fit['timer_s']<3600:
         issues.append('FIT 短测不足 1 小时')
-    if not fit['ends_ok']:
-        issues.append('起点或终点偏差超过 30 米')
-    # 独立标记只校验实际位置，不用分圈或活动摘要替换缺失记录。
-    finish = fit.get('finish',{})
-    for key,label in [('lap_to_marker_m','末圈'),('session_to_marker_m','活动摘要')]:
-        delta = finish.get(key)
-        if delta is not None and delta>30:
-            issues.append(label+'终点距独立标记超过 30 米，请核对逐点位置与摘要')
+    issues.extend(marker_issues(fit))
     seconds = fit.get('recording_seconds')
     if seconds is not None:
         if seconds['missing_record_s']:

@@ -8,6 +8,8 @@
 
 [技术研究](docs/research.md) · [路线图](ROADMAP.md) · [验证记录](PROGRESS.md)
 
+[原厂 FIT 终点核对](docs/laps.md) · 对照末条定位、每圈终点和活动摘要，支持用实测 GPX 检查 30 米偏差。
+
 [离线现场记录页](docs/observer.html) · [使用与复核](docs/observer.md) · 观察员可独立记录分圈、暂停、恢复、停止和保存，再与同名 FIT 逐项核对。请先下载 HTML 到本地。
 
 [暂停时跳点与自动分圈对照](docs/step.md) · 模拟器未触发自动圈也会出现连续停止事件。[只读诊断命令](docs/fit-timing.md#计时事件无法配对时)可以保留无法配对的原始计时序列，严格复核仍会报错。

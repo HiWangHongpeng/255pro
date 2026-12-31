@@ -431,23 +431,61 @@ def event_samples(records, windows, actions):
     return rows
 
 
+def end_point(message):
+    if message is None:
+        return None
+    lat,lon = message.end_position_lat,message.end_position_long
+    if lat is None or lon is None:
+        return None
+    if not (-90<=lat<=90 and -180<=lon<=180):
+        raise ValueError('FIT 摘要终点坐标越界')
+    return lat,lon
+
+
+def separation(a,b):
+    if a is not None and b is not None:
+        return round(distance_m(a,b),2)
+    return None
+
+
+def lap_positions(laps,session):
+    """只比较 FIT 内部坐标。保留所有完全相同的圈次，不按最近距离猜测。"""
+    target = end_point(session)
+    points = [end_point(lap) for lap in laps]
+    missing = [i for i,p in enumerate(points,1) if p is None]
+    matches = [i for i,p in enumerate(points,1) if p is not None and p==target]
+    if target is None or not points:
+        status = 'unavailable'
+    elif missing:
+        status = 'incomplete'
+    elif not matches:
+        status = 'different'
+    elif len(matches)>1:
+        status = 'repeated'
+    elif matches[0]==len(points):
+        status = 'last'
+    else:
+        status = 'earlier'
+    return dict(status=status,matching_laps=matches,missing_laps=missing,
+                session_distances_m=[separation(p,target) for p in points])
+
+
+def marker_issues(fit):
+    """单次复核和批量户外复核共用独立标记规则。"""
+    issues = []
+    if not fit['ends_ok']:
+        issues.append('起点或终点偏差超过 30 米')
+    finish = fit.get('finish',{})
+    for key,label in [('lap_to_marker_m','末圈'),('session_to_marker_m','活动摘要')]:
+        delta = finish.get(key)
+        outside = fit.get('marker_exceeded',{}).get(key,delta is not None and delta>30)
+        if outside:
+            issues.append(label+'终点距独立标记超过 30 米，请核对逐点位置与摘要')
+    return issues
+
+
 def finish_summary(active,laps,session,stop,marker=None):
     """独立核对逐点位置、末圈和活动摘要。只输出距离和相对时间。"""
-    def end_point(message):
-        if message is None:
-            return None
-        lat,lon = message.end_position_lat,message.end_position_long
-        if lat is None or lon is None:
-            return None
-        if not (-90<=lat<=90 and -180<=lon<=180):
-            raise ValueError('FIT 摘要终点坐标越界')
-        return lat,lon
-
-    def separation(a,b):
-        if a is not None and b is not None:
-            return round(distance_m(a,b),2)
-        return None
-
     def offset(message):
         if message is not None and message.timestamp is not None:
             return (message.timestamp-stop)/1000
@@ -530,9 +568,17 @@ def inspect(path,markers=None,replay=None,prefix=None,after=None,*,source_batch=
             first = distance_m(fixes[0][1:],route[0])
             marker = route[-1]
             last = distance_m(fixes[-1][1:],marker)
+            # 比较未舍入值，避免 30.004 米显示为 30.00 后被判在范围内。
+            result['marker_exceeded'] = {}
+            for key,message in (('lap_to_marker_m',lap_records[-1] if lap_records else None),
+                                ('session_to_marker_m',session)):
+                position = end_point(message)
+                if position is not None:
+                    result['marker_exceeded'][key] = distance_m(position,marker)>30
             result.update(first_m=round(first,2),last_m=round(last,2),ends_ok=max(first,last)<=30)
         if replay:
             result['replay'] = replay_stats(fixes,windows[0][0],reference_points(replay))
+    result['lap_positions'] = lap_positions(lap_records,session)
     result['finish'] = finish_summary(active,lap_records,session,windows[-1][1],marker)
     return result
 
@@ -566,7 +612,9 @@ if __name__=='__main__':
         parser.exit(1,'未检出预期的手动分圈\n')
     if args.auto_lap and not result['distance_laps']:
         parser.exit(1,'未检出距离自动分圈\n')
-    if args.markers and not result['ends_ok']:
-        parser.exit(1,'首尾至少一处偏差超过 30 米\n')
+    if args.markers:
+        issues = marker_issues(result)
+        if issues:
+            parser.exit(1,'。'.join(issues)+'\n')
     if result['duration_sources']['issues']:
         parser.exit(1,'活动时长有待复核项，请检查 duration_sources。\n')

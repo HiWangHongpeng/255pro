@@ -1,6 +1,8 @@
 """将 outdoor 的短测位置对照导出为无外部依赖的中文复核页。"""
 from html import escape
 
+from tools import lap_report
+
 GROUPS = {
     'check_first': '优先核查',
     'nearby_gap': '基线也有间隔',
@@ -84,6 +86,7 @@ time{{font-variant-numeric:tabular-nums;white-space:nowrap}}b{{font-size:15px;co
 div{{padding:8px 0;border-top:1px solid #d8e2e4}}details p,div{{font-size:15px}}
 @media(max-width:680px){{body{{padding-top:20px}}section summary{{grid-template-columns:1fr auto}}h1{{font-size:26px}}}}
 {style}
+{lap_report.STYLE}
 </style>
 <header>FR255 Pro　/　{notice}</header>
 <h1>定位间隔对照</h1>
@@ -91,5 +94,6 @@ div{{padding:8px 0;border-top:1px solid #d8e2e4}}details p,div{{font-size:15px}}
 <aside>优先核查表示所有可比基线在该路段都未见长间隔，仍需查明原因。基线附近有长间隔也不能排除地图组的问题。</aside>
 {buttons}<section>{cards}</section>
 <p>点击条目查看各趟次的经过时间。时间从该趟启动计时算起，包含暂停。右侧秒数已扣除暂停。基线区间包含前后参照位置。</p>
+{lap_report.section((name,row['fit']) for name,row in records.items())}
 <details><summary>活动待核查项 · {len(warnings)} 趟</summary>{''.join(warnings)}</details>
 </html>'''

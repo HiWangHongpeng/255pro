@@ -23,6 +23,15 @@
 
 ## 如何检查终点
 
+把多次原厂 FIT 和各自同名的独立实测 GPX 放在本地。按命令行顺序查看[终点核对页](laps.md)，每条活动可以展开查看所有圈末和活动摘要的距离。
+
+```bash
+python -m tools.lap_report build/outdoor/stock01.fit build/outdoor/field01.fit --markers --html build/outdoor/ends.html
+```
+
+没有实测标记时去掉 `--markers` 可核对文件内部差异。这时生成网页成功只表示读取和导出成功。网页不会写入文件路径、坐标和绝对时间。带 `--gap-report` 的批量报告也会显示短测的终点对照。
+
+
 请记录**停止计时和保存两个时刻**，并标明停止后是原地等待还是继续移动。操作表的 `stop` 填停止计时的时间。保存时刻另记在现场笔记中。用同一份独立标记检查首尾定位和两种摘要。
 
 ```sh
@@ -30,7 +39,7 @@ python -m tools.activity_fit build/outdoor/field01.fit --markers build/outdoor/f
 ```
 
 - `last_m` 取计时内最后一条含经纬度的运动记录与实地终点的距离。`ends_ok` 要求起终点偏差都不超过 30 米。结合 `gap_context.edges.tail_timer_s` 查看最后定位到停止之间的计时空档。
-- `finish.lap_to_marker_m` 和 `finish.session_to_marker_m` 分别比较末圈终点、活动摘要终点与同一个标记。距离超过 30 米时批量报告提示复核。摘要坐标缺失时显示 `null`，不会用其中一个代替另一个。即使两项都为零，仍需检查逐点记录。
+- `finish.lap_to_marker_m` 和 `finish.session_to_marker_m` 分别比较末圈终点、活动摘要终点与同一个标记。距离超过 30 米时，单文件命令和批量报告都会提示复核并返回 1。按未舍入距离判断。摘要坐标缺失时显示 `null`，不会用其中一个代替另一个。即使两项都为零，仍需检查逐点记录。
 - `lap_minus_stop_s`、`session_minus_stop_s` 分别计算两条摘要的时间戳减去最后停止事件的时间，正值表示较晚。总计时与经过时间另行核查。多圈活动还可比较 `first_lap_to_session_m` 和 `lap_to_session_m`，确认摘要更接近哪一个圈的终点。
 - `distance_after_fix_m` 是活动总距离减去最后定位记录的累计距离，保留正负号。它与 `record_to_lap_m` 的两点直线距离含义不同。参见[模拟器配对复核](finish.md)。
 
