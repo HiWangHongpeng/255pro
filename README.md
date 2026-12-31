@@ -1,0 +1,48 @@
+# FR255 Pro
+
+面向普通版 Garmin Forerunner 255 的离线地形图实验。只使用 Connect IQ 应用接口，不修改固件、引导程序和升级流程。**当前可运行的是桌面地图编译器。手表源码尚未编译，不可依赖本原型导航。**
+
+[技术研究](docs/research.md) · [路线图](ROADMAP.md) · [验证记录](PROGRESS.md)
+
+![合成地形的桌面预览](docs/demo.png)
+
+棕色为等高线，白色为道路，绿色为山径，青色为 GPX。上北下南。示例数据完全虚构。图片来自 Python 渲染，不代表手表画面或性能。
+
+## 快速运行
+
+在仓库根目录使用 Python 3.12、GNU Make。可先用 python -m venv .venv 创建并激活虚拟环境。
+
+```sh
+python -m pip install -r requirements.txt
+make test
+```
+
+查看 build/preview.png 和 build/generated/Offline.mc。仅生成地图执行 make map。预览模拟圆屏裁切，不含动态位置和文字。
+
+## 更换路线
+
+使用同一区域的 WGS84 GPX、OSM XML 小型摘录和高程数据。下例坐标仅说明单瓦片裁剪，需配套自己的路线与道路。
+
+```sh
+python hgt.py N30E120.hgt 120.09 30.09 120.11 30.11 local.npz
+make map GPX=local.gpx OSM=local.osm DEM=local.npz INTERVAL=20 SCALE=8
+```
+
+- GPX 接受 trkseg 和 rte。OSM 解析 highway，path、footway、steps、bridleway 归入步道，缺失节点处分段。未处理通行权和桥隧，不能据此判定可通行。发布真实数据时遵守 [OSM 署名与 ODbL](https://www.openstreetmap.org/copyright) 及 DEM 来源条款。私有轨迹保存在仓库外，编译后的程序也包含路线。
+- 高程输入支持单个 1201 或 3601 边长的大端 SRTM HGT。也可直接提供 NPZ，z 为自北向南、从西到东的米制二维数组，缺测填 NaN，bounds 为西南和东北角采样点的经纬度。等高距单位米，默认 20。不跨日期变更线，不支持极区。
+- 局部等距近似以轨迹包围盒中心为原点，默认 8 米/像素，方形覆盖约 2.048 km。轨迹超界会报错。道路和等高线裁到地图内，数据缺失区域不会补全。等高线暂未编码高度值。
+- Douglas-Peucker 简化阈值 0.65 像素。4×4 块，每块 64 像素，边界允许坐标 64。每个 Number 从高到低为 2 位图层及四个 7 位坐标 x1、y1、x2、y2。限制全图 800 段、单块 200 段，仅为原型保护阈值。全部块常驻，绘图跳过屏外块。放大不增加细节。
+
+## 手表构建与检查（待 SDK 实测）
+
+1. 按 [Garmin 入门文档](https://developer.garmin.com/connect-iq/connect-iq-basics/getting-started/) 安装 SDK Manager、Connect IQ SDK 和 fr255 设备包。将 SDK 的 bin 加入 PATH，检查 java -version、monkeyc -v。用官方工具生成开发者签名密钥，将 CIQ_KEY 设置为仓库外 DER 私钥路径，不上传密钥。
+2. 在根目录运行以下命令。每次构建都会重新生成地图，使用真实路线时要把上一节的 GPX、OSM、DEM、INTERVAL、SCALE 传给对应 make 命令。
+```sh
+make field
+make app
+# 在图形环境另一个终端启动 connectiq，待其就绪后分别执行
+monkeydo build/field.prg fr255
+monkeydo build/app.prg fr255
+```
+3. Data Field 优先用原厂跑步活动单字段整页布局。设计为读取活动位置，不接管按键或启动第二份记录。独立 App 不记录活动，设计为 START 循环选择缩放、东西、南北，UP/DOWN 调整，缩放时重置平移。定位有效且在图内时以红点跟随，平移相对当前位置。无位置显示 NO GPS，越界显示 OUT。未做定位时效过滤。
+4. 模拟器先注入无位置、北纬 30 东经 120、沿示例轨迹移动、图外位置，检查状态、红点、缩放、裁切及峰值内存。真机再用本地路线核对五键、强光可读性、活动开始暂停保存、FIT 轨迹完整性和耗电。记录地区、固件、SDK 和设备包版本。

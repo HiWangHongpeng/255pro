@@ -1,0 +1,8 @@
+<iq:manifest xmlns:iq="http://www.garmin.com/xml/connectiq" version="3">
+  <iq:application id="32ec294545b34111a8c0452d713f8c64" type="watch-app" name="@Strings.AppName" entry="Explorer" launcherIcon="@Drawables.Icon" minApiLevel="4.0.0">
+    <iq:products><iq:product id="fr255"/></iq:products>
+    <iq:permissions><iq:uses-permission id="Positioning"/></iq:permissions>
+    <iq:languages><iq:language>eng</iq:language></iq:languages>
+    <iq:barrels/>
+  </iq:application>
+</iq:manifest>

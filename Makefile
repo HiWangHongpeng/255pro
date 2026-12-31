@@ -1,0 +1,22 @@
+PYTHON ?= python
+GPX ?= demo/route.gpx
+DEM ?= build/demo.npz
+OSM ?= demo/roads.osm
+SCALE ?= 8
+INTERVAL ?= 20
+
+.PHONY: map test field app
+map: $(DEM)
+	$(PYTHON) maps.py "$(GPX)" "$(DEM)" "$(OSM)" --scale $(SCALE) --interval $(INTERVAL)
+
+build/demo.npz: terrain.py
+	mkdir -p build
+	$(PYTHON) terrain.py
+
+test: map build/demo.npz
+	$(PYTHON) -m unittest discover -s tests -v
+
+field app: map
+	@command -v monkeyc >/dev/null || { echo "请安装 Connect IQ SDK 并将 bin 加入 PATH"; exit 1; }
+	@test -f "$(CIQ_KEY)" || { echo "请设置 CIQ_KEY 指向本地开发者 DER 私钥"; exit 1; }
+	monkeyc -f $@.jungle -d fr255 -y "$(CIQ_KEY)" -o build/$@.prg
