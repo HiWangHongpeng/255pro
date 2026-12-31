@@ -66,3 +66,62 @@ class ClimbTests(unittest.TestCase):
                 evaluate([report],[bad])
         with self.assertRaises(ValueError):
             evaluate([report,report],[row,row])
+
+    def test_noisy_flat_route(self):
+        x = np.arange(0,10001,25)
+        z = np.random.default_rng(42).normal(0,1,len(x))
+        stats = {}
+        h,up,_,hills = analyze(x,z,diagnostics=stats)
+        self.assertTrue(stats['low_relief'])
+        self.assertEqual(stats['filter_points'],11)
+        self.assertLess(up[0],stats['baseline_ascent_m']/2)
+        self.assertLess(up[0],30)
+        self.assertEqual(hills,[])
+        self.assertTrue((np.diff(up)<=0).all())
+        self.assertEqual(up[-1],0)
+        np.testing.assert_array_equal(h[[0,-1]],z[[0,-1]])
+
+    def test_gentle_rolling_route(self):
+        x = np.arange(0,10001,25)
+        for wave in (500,1000,2000):
+            z = 10*np.sin(2*np.pi*x/wave)
+            stats = {}
+            _,up,_,_ = analyze(x,z,diagnostics=stats)
+            self.assertTrue(stats['low_relief'])
+            self.assertEqual(stats['filter_points'],5)
+            expected = 20*10000/wave
+            self.assertLess(abs(up[0]-expected),expected*.1)
+
+    def test_filter_boundaries(self):
+        for length,rise in [(975,0),(1000,30),(2000,100)]:
+            x = np.arange(0,length+1,25)
+            z = x*rise/length + 5*(-1.)**np.arange(len(x))
+            z[0],z[-1] = 0,rise
+            stats = {}
+            h,_,_,_ = analyze(x,z,diagnostics=stats)
+            self.assertEqual(stats['filter_points'],5)
+            self.assertEqual(stats['low_relief'],rise<30)
+            old = np.convolve(np.pad(z,2,mode='edge'),np.array([1,2,3,2,1])/9,'valid')
+            np.testing.assert_array_equal(h[1:-1],old[1:-1])
+
+    def test_symmetric_filter(self):
+        x = np.arange(0,10001,25)
+        z = 10*np.sin(2*np.pi*x/2000)+np.random.default_rng(42).normal(0,2,len(x))
+        h,up,_,_ = analyze(x,z)
+        reverse,down,_,_ = analyze(x,z[::-1])
+        np.testing.assert_allclose(h,reverse[::-1])
+        self.assertAlmostEqual(up[0]-down[0],z[-1]-z[0])
+        self.assertLess(abs(up[0]-100),30)
+
+    def test_noisy_repeated_hills(self):
+        from tools.relief_benchmark import trials
+        for wave in (500,1000):
+            result = trials(wave,2)
+            self.assertEqual(result['wide'],0)
+            self.assertEqual(result['within'],[100,100])
+
+    def test_unsigned_descent(self):
+        stats = {}
+        x = np.arange(0,1001,25)
+        analyze(x,np.arange(len(x),0,-1,dtype=np.uint16),diagnostics=stats)
+        self.assertEqual(stats['raw_ascent_m'],0)

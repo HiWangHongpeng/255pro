@@ -47,5 +47,15 @@ if __name__=='__main__':
         rows = list(csv.DictReader(src))
     outcome = evaluate([json.loads(p.read_text(encoding='utf8')) for p in args.reports],rows)
     print(json.dumps(outcome,ensure_ascii=False,indent=2))
-    if len(outcome)<3 or any(r['low_relief'] or not r['within_all'] for r in outcome):
-        parser.exit(1,'路线不足三条、存在超差或低起伏路线无法显示累计值。\n')
+    problems = []
+    if len(outcome)<3:
+        problems.append('路线不足三条')
+    for result in outcome:
+        name = result['gpx'][:12]
+        failed = [str(c['percent'])+'%' for c in result['checks'] if not c['within']]
+        if failed:
+            problems.append(name+' 剩余爬升超差位置 '+', '.join(failed))
+        if result['low_relief']:
+            problems.append(name+' 低起伏路线，手表未显示累计值')
+    if problems:
+        parser.exit(1,'\n'.join(problems)+'\n')

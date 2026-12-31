@@ -24,12 +24,20 @@ def compare(folder,output=None):
         _,_,_,west,north,_ = image.tag_v2[33922]
         ref = interpolate(np.asarray(image),(lon-west)/dx,(north-lat)/dy)
     _,up,_,hills = analyze(x,z)
-    other = analyze(x,ref)[1]
+    # 冻结 v0.6 参考算法，避免调整制图算法时同步改变比较基准。
+    def baseline(values):
+        if not np.isfinite(values).all() or np.min(values)<-500 or np.max(values)>9000:
+            raise ValueError('参考高程缺测或无效')
+        h = np.convolve(np.pad(values,2,mode='edge'),np.array([1,2,3,2,1])/9,'valid')
+        h[0],h[-1] = values[0],values[-1]
+        return np.r_[np.cumsum(np.maximum(0,np.diff(h))[::-1])[::-1],0]
+
+    other = baseline(ref)
     points = ET.parse(folder/'route.gpx').findall('.//{*}trkpt')
     if len(points)!=len(route):
         raise ValueError('需要单段 GPX')
     ele = np.array([float(p.find('{*}ele').text) for p in points])
-    recorded = analyze(x,np.interp(x,distances,ele))[1]
+    recorded = baseline(np.interp(x,distances,ele))
     print(folder,round(x[-1]),'m, 爬坡段',len(hills),'Skadi / Copernicus / GPX')
     if output:
         # 读回和手表相同的整数资源。文件只供 DEM 交叉核对，不能替代现场基准。

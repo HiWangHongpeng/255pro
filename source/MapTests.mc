@@ -164,6 +164,13 @@ function climbTest(logger) {
         plan.update(plan.hills[j+1]);
         Test.assert(plan.active!=j);
     }
+    if (Offline.LOW_RELIEF) {
+        plan.update(0);
+        for (var phase=0; phase<4; phase++) {
+            Test.assertEqual("LOW RELIEF",plan.line(phase));
+            plan.draw(dc,phase);
+        }
+    }
     Toybox.System.println("climbs="+(plan.hills.size()/5)+" ascent="+Offline.ASCENT);
     return true;
 }

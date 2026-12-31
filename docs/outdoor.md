@@ -47,16 +47,16 @@ python -m tools.check_ascent build/reference.csv build/route-a/report.json build
 固定样本与 Copernicus 数据已按 [v0.6 的方法](v06.md) 准备好后，选择一个新的输出目录运行下列命令。
 
 ```sh
-python -m tools.compare_climbs --export build/review09
-python -m tools.check_ascent build/review09/ref.csv build/review09/*.json
+python -m tools.compare_climbs --export build/relief-check
+python -m tools.check_ascent docs/measurements/copernicus-v06.csv build/relief-check/*.json
 ```
 
-第一步重新生成爬坡分页资源并读回整数编码，核对报告与资源，生成参考 CSV 及三个仅用于对照的 JSON。第二步在现有样本上预期退出码为 1。每行列出四处打包估计值和另一套 DEM 的参考值，单位米。
+第一步重新生成爬坡分页资源并读回整数编码，核对报告与资源，生成参考 CSV 及三个仅用于对照的 JSON。第二步用调整前已保存的参考值复核。当前 12 点均在两套 DEM 的差值范围内，但西班牙路线仍显示 LOW RELIEF，因此预期退出码为 1。每行列出四处打包估计值和另一套 DEM 的参考值，单位米。
 
 |路线|手表整数资源|Copernicus GLO-30|容差内|
 |---|---|---|---:|
 |香港|2272、1656、1172、555|2221.02、1646.07、1165.20、556.45|4/4|
-|西班牙|216、151、105、71|97.78、70.98、39.12、27.93|0/4|
+|西班牙|111、80、55、38|97.78、70.98、39.12、27.93|4/4|
 |Mojstrovka|252、234、122、108|254.69、238.19、108.50、101.92|4/4|
 
-以上是两套 DEM 的交叉检查。参考值采用连续里程插值，手表取最近样本，因而与旧报告中的浮点值略有差异。Mojstrovka 的原始 GPX 高程与两套 DEM 有明显分歧。三条样本均未取得独立核准的现场爬升参考，A5 仍未通过。
+详见[低起伏回归和反例](relief.md)。以上是两套 DEM 的交叉检查。参考值采用连续里程插值，手表取最近样本，因而与旧报告中的浮点值略有差异。Mojstrovka 的原始 GPX 高程与两套 DEM 有明显分歧。三条样本均未取得独立核准的现场爬升参考，A5 仍未通过。
