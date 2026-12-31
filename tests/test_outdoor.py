@@ -34,6 +34,15 @@ class Outdoor(unittest.TestCase):
         self.assertTrue(review(self.row,dict(self.fit,ends_ok=False,
                         finish=dict(lap_to_marker_m=0,session_to_marker_m=0))))
 
+    def test_invalid_timer_names_the_activity(self):
+        from tools.activity_fit import TimerSequenceError
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            (root/'bad_timer.fit').write_bytes(b'sample')
+            with patch('tools.outdoor.inspect',side_effect=TimerSequenceError('事件顺序异常')):
+                with self.assertRaisesRegex(TimerSequenceError,'bad_timer .*--timer-events'):
+                    audit([dict(self.row,run_id='bad_timer')],root)
+
     def test_duplicate_activity(self):
         with tempfile.TemporaryDirectory() as folder, patch('tools.outdoor.inspect',return_value=self.fit):
             root = Path(folder)

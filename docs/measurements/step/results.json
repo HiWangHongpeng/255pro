@@ -1,0 +1,2079 @@
+{
+  "programs": {
+    "map": "4212bd74a639e7238bd3178d5a675ea16eb89d8888ebaea29c029734edcf04c0",
+    "control": "1a8323fdedbd7c96b474f339fe93f9805c7b6b1115c3fd8a3424997ef7b22305"
+  },
+  "inputs": {
+    "burst": "222b3833e8001a992c7179a5ce2939533e157181539d3b422f6151e4acb3c801",
+    "prior": "84d9982e2792648f5ec4582dff5928bf86cecc5c2d9c66c30c45df4ed4ce7619",
+    "both": "fe05c59085024ed8bde8909db687493c5bffb3342f9ea57e29d90f802105a347",
+    "steady": "ffa0994e7d2066e2ce3aa59160e277b92c5077eb88e1eb5b636fbe6eed3567a3"
+  },
+  "trials": {
+    "burst": {
+      "map": {
+        "commands_ms": {
+          "start": 22,
+          "play": 251,
+          "pause1": 24031,
+          "resume1": 32009,
+          "pause2": 44027,
+          "resume2": 52011,
+          "stop": 61025,
+          "save": 61501
+        },
+        "timer_audit": {
+          "sha256": "4b3fdb43752b8caa112af11308e65e3457cf5e18ecd96f1e61f915b96e110a55",
+          "timing_agrees": true,
+          "events": [
+            {
+              "at_s": 0.0,
+              "event_type": 0
+            },
+            {
+              "at_s": 36.0,
+              "event_type": 4
+            },
+            {
+              "at_s": 44.0,
+              "event_type": 0
+            },
+            {
+              "at_s": 53.0,
+              "event_type": 4
+            },
+            {
+              "at_s": 61.0,
+              "event_type": 4
+            }
+          ],
+          "laps": [
+            {
+              "at_s": 62.0,
+              "trigger": 7
+            }
+          ],
+          "issues": [
+            "计时事件缺失或不成对",
+            "第 4 和 5 条计时事件连续停止，中间没有启动"
+          ],
+          "session_end_s": 62.0,
+          "elapsed_s": 53.364,
+          "timer_s": 45.362
+        },
+        "alignment": {
+          "requests": [
+            {
+              "kind": "pause",
+              "at_s": 24.009,
+              "candidates": [],
+              "matched": false
+            },
+            {
+              "kind": "resume",
+              "at_s": 31.987,
+              "candidates": [],
+              "matched": false
+            },
+            {
+              "kind": "pause",
+              "at_s": 44.005,
+              "candidates": [
+                2
+              ],
+              "matched": false
+            },
+            {
+              "kind": "resume",
+              "at_s": 51.989,
+              "candidates": [
+                3
+              ],
+              "matched": false
+            },
+            {
+              "kind": "stop",
+              "at_s": 61.003,
+              "candidates": [
+                4
+              ],
+              "matched": true
+            }
+          ],
+          "unmatched_event_indices": [
+            1,
+            2,
+            3
+          ]
+        },
+        "issues": [
+          "计时事件缺失或不成对",
+          "第 4 和 5 条计时事件连续停止，中间没有启动"
+        ],
+        "strict": false
+      },
+      "control": {
+        "commands_ms": {
+          "start": 33,
+          "play": 251,
+          "pause1": 24032,
+          "resume1": 32013,
+          "pause2": 44053,
+          "resume2": 52014,
+          "stop": 61030,
+          "save": 61506
+        },
+        "timer_audit": {
+          "sha256": "172ee19386ce594d50c9509951ed5072f7842d3c9da87847b824fa696535266d",
+          "timing_agrees": true,
+          "events": [
+            {
+              "at_s": 0.0,
+              "event_type": 0
+            },
+            {
+              "at_s": 35.0,
+              "event_type": 4
+            },
+            {
+              "at_s": 44.0,
+              "event_type": 0
+            },
+            {
+              "at_s": 53.0,
+              "event_type": 4
+            },
+            {
+              "at_s": 61.0,
+              "event_type": 4
+            }
+          ],
+          "laps": [
+            {
+              "at_s": 61.0,
+              "trigger": 7
+            }
+          ],
+          "issues": [
+            "计时事件缺失或不成对",
+            "第 4 和 5 条计时事件连续停止，中间没有启动"
+          ],
+          "session_end_s": 61.0,
+          "elapsed_s": 53.582,
+          "timer_s": 44.583
+        },
+        "alignment": {
+          "requests": [
+            {
+              "kind": "pause",
+              "at_s": 23.999,
+              "candidates": [],
+              "matched": false
+            },
+            {
+              "kind": "resume",
+              "at_s": 31.98,
+              "candidates": [],
+              "matched": false
+            },
+            {
+              "kind": "pause",
+              "at_s": 44.02,
+              "candidates": [
+                2
+              ],
+              "matched": false
+            },
+            {
+              "kind": "resume",
+              "at_s": 51.981,
+              "candidates": [
+                3
+              ],
+              "matched": false
+            },
+            {
+              "kind": "stop",
+              "at_s": 60.997,
+              "candidates": [
+                4
+              ],
+              "matched": true
+            }
+          ],
+          "unmatched_event_indices": [
+            1,
+            2,
+            3
+          ]
+        },
+        "issues": [
+          "计时事件缺失或不成对",
+          "第 4 和 5 条计时事件连续停止，中间没有启动"
+        ],
+        "strict": false
+      }
+    },
+    "prior": {
+      "map": {
+        "commands_ms": {
+          "start": 13,
+          "play": 252,
+          "pause1": 24111,
+          "resume1": 32058,
+          "pause2": 44034,
+          "resume2": 52031,
+          "stop": 61013,
+          "save": 61573
+        },
+        "timer_audit": {
+          "sha256": "721c412ee04502553107642268e14e478e64d9ca13b0df2351d5262ef70dc8bb",
+          "timing_agrees": true,
+          "events": [
+            {
+              "at_s": 0.0,
+              "event_type": 0
+            },
+            {
+              "at_s": 26.0,
+              "event_type": 4
+            },
+            {
+              "at_s": 32.0,
+              "event_type": 0
+            },
+            {
+              "at_s": 45.0,
+              "event_type": 4
+            },
+            {
+              "at_s": 52.0,
+              "event_type": 0
+            },
+            {
+              "at_s": 61.0,
+              "event_type": 4
+            }
+          ],
+          "laps": [
+            {
+              "at_s": 5.0,
+              "trigger": 2
+            },
+            {
+              "at_s": 9.0,
+              "trigger": 2
+            },
+            {
+              "at_s": 62.0,
+              "trigger": 7
+            }
+          ],
+          "issues": [],
+          "session_end_s": 62.0,
+          "elapsed_s": 60.989,
+          "timer_s": 47.951
+        },
+        "alignment": {
+          "requests": [
+            {
+              "kind": "pause",
+              "at_s": 24.098,
+              "candidates": [
+                1
+              ],
+              "matched": true
+            },
+            {
+              "kind": "resume",
+              "at_s": 32.045,
+              "candidates": [
+                2
+              ],
+              "matched": true
+            },
+            {
+              "kind": "pause",
+              "at_s": 44.021,
+              "candidates": [
+                3
+              ],
+              "matched": true
+            },
+            {
+              "kind": "resume",
+              "at_s": 52.018,
+              "candidates": [
+                4
+              ],
+              "matched": true
+            },
+            {
+              "kind": "stop",
+              "at_s": 61.0,
+              "candidates": [
+                5
+              ],
+              "matched": true
+            }
+          ],
+          "unmatched_event_indices": []
+        },
+        "strict": true,
+        "decoded": {
+          "sha256": "721c412ee04502553107642268e14e478e64d9ca13b0df2351d5262ef70dc8bb",
+          "records": 21,
+          "laps": 3,
+          "timer_events": 6,
+          "pauses": 2,
+          "timing_agrees": true,
+          "issues": [],
+          "actions": {
+            "pause": [
+              26.0,
+              45.0
+            ],
+            "resume": [
+              32.0,
+              52.0
+            ],
+            "manual": [],
+            "distance": [
+              5.0,
+              9.0
+            ],
+            "stop": [
+              61.0
+            ]
+          },
+          "heart_rate": {
+            "present": 0,
+            "positive": 0
+          },
+          "cadence": {
+            "present": 0,
+            "positive": 0
+          }
+        },
+        "operations": {
+          "tolerance_s": 2,
+          "matched": [
+            {
+              "kind": "pause",
+              "observed_s": 24.098,
+              "fit_s": 26.0
+            },
+            {
+              "kind": "pause",
+              "observed_s": 44.021,
+              "fit_s": 45.0
+            },
+            {
+              "kind": "resume",
+              "observed_s": 32.045,
+              "fit_s": 32.0
+            },
+            {
+              "kind": "resume",
+              "observed_s": 52.018,
+              "fit_s": 52.0
+            },
+            {
+              "kind": "stop",
+              "observed_s": 61.0,
+              "fit_s": 61.0
+            }
+          ],
+          "missing": [],
+          "extra": []
+        },
+        "clock": {
+          "observed": {
+            "elapsed_s": 61.0,
+            "paused_s": 15.944,
+            "timer_s": 45.056,
+            "pauses_s": [
+              7.947,
+              7.997
+            ]
+          },
+          "events": {
+            "elapsed_s": 61.0,
+            "paused_s": 13.0,
+            "timer_s": 48.0,
+            "pauses_s": [
+              6.0,
+              7.0
+            ]
+          },
+          "summary": {
+            "elapsed_s": 60.989,
+            "timer_s": 47.951,
+            "paused_s": 13.038
+          },
+          "summary_minus_observed": {
+            "elapsed_s": -0.011,
+            "paused_s": -2.906,
+            "timer_s": 2.895
+          },
+          "summary_minus_events": {
+            "elapsed_s": -0.011,
+            "paused_s": 0.038,
+            "timer_s": -0.049
+          },
+          "pause_deltas_s": [
+            -1.947,
+            -0.997
+          ],
+          "outside_tolerance": [
+            "paused_s",
+            "timer_s"
+          ]
+        },
+        "pauses": [
+          {
+            "request_s": [
+              24.098,
+              32.045
+            ],
+            "overlap_s": [
+              [
+                26.0,
+                32.0
+              ]
+            ],
+            "within_tolerance": true,
+            "auto_before": 2,
+            "auto_during": 0
+          },
+          {
+            "request_s": [
+              44.021,
+              52.018
+            ],
+            "overlap_s": [
+              [
+                45.0,
+                52.0
+              ]
+            ],
+            "within_tolerance": true,
+            "auto_before": 2,
+            "auto_during": 0
+          }
+        ],
+        "issues": [
+          "活动摘要与操作表时长差超过 2 秒",
+          "计时内超过 5 秒的位置间隔",
+          "末圈与活动摘要终点缺失或相距超过 30 米"
+        ],
+        "distance_m": 3478.08,
+        "lap_check": {
+          "declared": 3,
+          "observed": 3,
+          "count_ok": true,
+          "ordered": true,
+          "timer_s_delta": 0.0,
+          "timer_s_ok": true,
+          "distance_m_delta": 0.0,
+          "distance_m_ok": true
+        },
+        "finish": {
+          "lap_minus_stop_s": 1.0,
+          "session_minus_stop_s": 1.0,
+          "distance_after_fix_m": 0.0,
+          "record_to_lap_m": 0.0,
+          "record_to_session_m": 166.8,
+          "lap_to_session_m": 166.8,
+          "first_lap_to_session_m": 0.0
+        },
+        "timer_gps": 20,
+        "matched": 20,
+        "fixes": [
+          [
+            2.0,
+            1
+          ],
+          [
+            3.0,
+            2
+          ],
+          [
+            4.0,
+            3
+          ],
+          [
+            5.0,
+            4
+          ],
+          [
+            6.0,
+            5
+          ],
+          [
+            7.0,
+            6
+          ],
+          [
+            8.0,
+            7
+          ],
+          [
+            9.0,
+            8
+          ],
+          [
+            10.0,
+            9
+          ],
+          [
+            11.0,
+            10
+          ],
+          [
+            18.0,
+            17
+          ],
+          [
+            25.0,
+            24
+          ],
+          [
+            26.0,
+            25
+          ],
+          [
+            32.0,
+            31
+          ],
+          [
+            37.0,
+            36
+          ],
+          [
+            44.0,
+            43
+          ],
+          [
+            45.0,
+            44
+          ],
+          [
+            52.0,
+            51
+          ],
+          [
+            59.0,
+            58
+          ],
+          [
+            61.0,
+            60
+          ]
+        ],
+        "unresolved": [],
+        "gaps": [
+          {
+            "start_s": 11.0,
+            "end_s": 18.0,
+            "timer_s": 7.0,
+            "paused_s": 0.0,
+            "records_inside": 0,
+            "heart_inside": 0,
+            "cadence_inside": 0,
+            "source_indices": [
+              10,
+              17
+            ],
+            "source_span_s": 7,
+            "timer_minus_source_s": 0.0
+          },
+          {
+            "start_s": 18.0,
+            "end_s": 25.0,
+            "timer_s": 7.0,
+            "paused_s": 0.0,
+            "records_inside": 0,
+            "heart_inside": 0,
+            "cadence_inside": 0,
+            "source_indices": [
+              17,
+              24
+            ],
+            "source_span_s": 7,
+            "timer_minus_source_s": 0.0
+          },
+          {
+            "start_s": 37.0,
+            "end_s": 44.0,
+            "timer_s": 7.0,
+            "paused_s": 0.0,
+            "records_inside": 0,
+            "heart_inside": 0,
+            "cadence_inside": 0,
+            "source_indices": [
+              36,
+              43
+            ],
+            "source_span_s": 7,
+            "timer_minus_source_s": 0.0
+          },
+          {
+            "start_s": 52.0,
+            "end_s": 59.0,
+            "timer_s": 7.0,
+            "paused_s": 0.0,
+            "records_inside": 0,
+            "heart_inside": 0,
+            "cadence_inside": 0,
+            "source_indices": [
+              51,
+              58
+            ],
+            "source_span_s": 7,
+            "timer_minus_source_s": 0.0
+          }
+        ]
+      },
+      "control": {
+        "commands_ms": {
+          "start": 38,
+          "play": 259,
+          "pause1": 24122,
+          "resume1": 32063,
+          "pause2": 44034,
+          "resume2": 52029,
+          "stop": 61021,
+          "save": 61558
+        },
+        "timer_audit": {
+          "sha256": "4d2bfd01615e20cdf191253b374d184931303c9f92628ccd47f796d5798fa05a",
+          "timing_agrees": true,
+          "events": [
+            {
+              "at_s": 0.0,
+              "event_type": 0
+            },
+            {
+              "at_s": 25.0,
+              "event_type": 4
+            },
+            {
+              "at_s": 32.0,
+              "event_type": 0
+            },
+            {
+              "at_s": 45.0,
+              "event_type": 4
+            },
+            {
+              "at_s": 52.0,
+              "event_type": 0
+            },
+            {
+              "at_s": 61.0,
+              "event_type": 4
+            }
+          ],
+          "laps": [
+            {
+              "at_s": 4.0,
+              "trigger": 2
+            },
+            {
+              "at_s": 8.0,
+              "trigger": 2
+            },
+            {
+              "at_s": 62.0,
+              "trigger": 7
+            }
+          ],
+          "issues": [],
+          "session_end_s": 62.0,
+          "elapsed_s": 60.915,
+          "timer_s": 46.913
+        },
+        "alignment": {
+          "requests": [
+            {
+              "kind": "pause",
+              "at_s": 24.084,
+              "candidates": [
+                1
+              ],
+              "matched": true
+            },
+            {
+              "kind": "resume",
+              "at_s": 32.025,
+              "candidates": [
+                2
+              ],
+              "matched": true
+            },
+            {
+              "kind": "pause",
+              "at_s": 43.996,
+              "candidates": [
+                3
+              ],
+              "matched": true
+            },
+            {
+              "kind": "resume",
+              "at_s": 51.991,
+              "candidates": [
+                4
+              ],
+              "matched": true
+            },
+            {
+              "kind": "stop",
+              "at_s": 60.983,
+              "candidates": [
+                5
+              ],
+              "matched": true
+            }
+          ],
+          "unmatched_event_indices": []
+        },
+        "strict": true,
+        "decoded": {
+          "sha256": "4d2bfd01615e20cdf191253b374d184931303c9f92628ccd47f796d5798fa05a",
+          "records": 21,
+          "laps": 3,
+          "timer_events": 6,
+          "pauses": 2,
+          "timing_agrees": true,
+          "issues": [],
+          "actions": {
+            "pause": [
+              25.0,
+              45.0
+            ],
+            "resume": [
+              32.0,
+              52.0
+            ],
+            "manual": [],
+            "distance": [
+              4.0,
+              8.0
+            ],
+            "stop": [
+              61.0
+            ]
+          },
+          "heart_rate": {
+            "present": 0,
+            "positive": 0
+          },
+          "cadence": {
+            "present": 0,
+            "positive": 0
+          }
+        },
+        "operations": {
+          "tolerance_s": 2,
+          "matched": [
+            {
+              "kind": "pause",
+              "observed_s": 24.084,
+              "fit_s": 25.0
+            },
+            {
+              "kind": "pause",
+              "observed_s": 43.996,
+              "fit_s": 45.0
+            },
+            {
+              "kind": "resume",
+              "observed_s": 32.025,
+              "fit_s": 32.0
+            },
+            {
+              "kind": "resume",
+              "observed_s": 51.991,
+              "fit_s": 52.0
+            },
+            {
+              "kind": "stop",
+              "observed_s": 60.983,
+              "fit_s": 61.0
+            }
+          ],
+          "missing": [],
+          "extra": []
+        },
+        "clock": {
+          "observed": {
+            "elapsed_s": 60.983,
+            "paused_s": 15.936,
+            "timer_s": 45.047,
+            "pauses_s": [
+              7.941,
+              7.995
+            ]
+          },
+          "events": {
+            "elapsed_s": 61.0,
+            "paused_s": 14.0,
+            "timer_s": 47.0,
+            "pauses_s": [
+              7.0,
+              7.0
+            ]
+          },
+          "summary": {
+            "elapsed_s": 60.915,
+            "timer_s": 46.913,
+            "paused_s": 14.002
+          },
+          "summary_minus_observed": {
+            "elapsed_s": -0.068,
+            "paused_s": -1.934,
+            "timer_s": 1.866
+          },
+          "summary_minus_events": {
+            "elapsed_s": -0.085,
+            "paused_s": 0.002,
+            "timer_s": -0.087
+          },
+          "pause_deltas_s": [
+            -0.941,
+            -0.995
+          ],
+          "outside_tolerance": []
+        },
+        "pauses": [
+          {
+            "request_s": [
+              24.084,
+              32.025
+            ],
+            "overlap_s": [
+              [
+                25.0,
+                32.0
+              ]
+            ],
+            "within_tolerance": true,
+            "auto_before": 2,
+            "auto_during": 0
+          },
+          {
+            "request_s": [
+              43.996,
+              51.991
+            ],
+            "overlap_s": [
+              [
+                45.0,
+                52.0
+              ]
+            ],
+            "within_tolerance": true,
+            "auto_before": 2,
+            "auto_during": 0
+          }
+        ],
+        "issues": [
+          "计时内超过 5 秒的位置间隔",
+          "末圈与活动摘要终点缺失或相距超过 30 米"
+        ],
+        "distance_m": 3478.08,
+        "lap_check": {
+          "declared": 3,
+          "observed": 3,
+          "count_ok": true,
+          "ordered": true,
+          "timer_s_delta": 0.0,
+          "timer_s_ok": true,
+          "distance_m_delta": 0.0,
+          "distance_m_ok": true
+        },
+        "finish": {
+          "lap_minus_stop_s": 1.0,
+          "session_minus_stop_s": 1.0,
+          "distance_after_fix_m": 0.0,
+          "record_to_lap_m": 0.0,
+          "record_to_session_m": 166.8,
+          "lap_to_session_m": 166.8,
+          "first_lap_to_session_m": 0.0
+        },
+        "timer_gps": 21,
+        "matched": 21,
+        "fixes": [
+          [
+            0.0,
+            0
+          ],
+          [
+            1.0,
+            1
+          ],
+          [
+            2.0,
+            2
+          ],
+          [
+            3.0,
+            3
+          ],
+          [
+            4.0,
+            4
+          ],
+          [
+            5.0,
+            5
+          ],
+          [
+            6.0,
+            6
+          ],
+          [
+            7.0,
+            7
+          ],
+          [
+            8.0,
+            8
+          ],
+          [
+            9.0,
+            9
+          ],
+          [
+            10.0,
+            10
+          ],
+          [
+            17.0,
+            17
+          ],
+          [
+            24.0,
+            24
+          ],
+          [
+            25.0,
+            25
+          ],
+          [
+            32.0,
+            31
+          ],
+          [
+            37.0,
+            36
+          ],
+          [
+            44.0,
+            43
+          ],
+          [
+            45.0,
+            44
+          ],
+          [
+            52.0,
+            51
+          ],
+          [
+            59.0,
+            58
+          ],
+          [
+            61.0,
+            60
+          ]
+        ],
+        "unresolved": [],
+        "gaps": [
+          {
+            "start_s": 10.0,
+            "end_s": 17.0,
+            "timer_s": 7.0,
+            "paused_s": 0.0,
+            "records_inside": 0,
+            "heart_inside": 0,
+            "cadence_inside": 0,
+            "source_indices": [
+              10,
+              17
+            ],
+            "source_span_s": 7,
+            "timer_minus_source_s": 0.0
+          },
+          {
+            "start_s": 17.0,
+            "end_s": 24.0,
+            "timer_s": 7.0,
+            "paused_s": 0.0,
+            "records_inside": 0,
+            "heart_inside": 0,
+            "cadence_inside": 0,
+            "source_indices": [
+              17,
+              24
+            ],
+            "source_span_s": 7,
+            "timer_minus_source_s": 0.0
+          },
+          {
+            "start_s": 37.0,
+            "end_s": 44.0,
+            "timer_s": 7.0,
+            "paused_s": 0.0,
+            "records_inside": 0,
+            "heart_inside": 0,
+            "cadence_inside": 0,
+            "source_indices": [
+              36,
+              43
+            ],
+            "source_span_s": 7,
+            "timer_minus_source_s": 0.0
+          },
+          {
+            "start_s": 52.0,
+            "end_s": 59.0,
+            "timer_s": 7.0,
+            "paused_s": 0.0,
+            "records_inside": 0,
+            "heart_inside": 0,
+            "cadence_inside": 0,
+            "source_indices": [
+              51,
+              58
+            ],
+            "source_span_s": 7,
+            "timer_minus_source_s": 0.0
+          }
+        ]
+      }
+    },
+    "both": {
+      "map": {
+        "commands_ms": {
+          "start": 4,
+          "play": 253,
+          "pause1": 24030,
+          "resume1": 32039,
+          "pause2": 44018,
+          "resume2": 52013,
+          "stop": 61025,
+          "save": 61503
+        },
+        "timer_audit": {
+          "sha256": "f15d663eea0cce136adb75773c63d2ef15bfe98d0575cc77895683b4547ec7f4",
+          "timing_agrees": true,
+          "events": [
+            {
+              "at_s": 0.0,
+              "event_type": 0
+            },
+            {
+              "at_s": 36.0,
+              "event_type": 4
+            },
+            {
+              "at_s": 44.0,
+              "event_type": 0
+            },
+            {
+              "at_s": 53.0,
+              "event_type": 4
+            },
+            {
+              "at_s": 61.0,
+              "event_type": 4
+            }
+          ],
+          "laps": [
+            {
+              "at_s": 4.0,
+              "trigger": 2
+            },
+            {
+              "at_s": 8.0,
+              "trigger": 2
+            },
+            {
+              "at_s": 62.0,
+              "trigger": 7
+            }
+          ],
+          "issues": [
+            "计时事件缺失或不成对",
+            "第 4 和 5 条计时事件连续停止，中间没有启动"
+          ],
+          "session_end_s": 62.0,
+          "elapsed_s": 53.321,
+          "timer_s": 45.319
+        },
+        "alignment": {
+          "requests": [
+            {
+              "kind": "pause",
+              "at_s": 24.026,
+              "candidates": [],
+              "matched": false
+            },
+            {
+              "kind": "resume",
+              "at_s": 32.035,
+              "candidates": [],
+              "matched": false
+            },
+            {
+              "kind": "pause",
+              "at_s": 44.014,
+              "candidates": [
+                2
+              ],
+              "matched": false
+            },
+            {
+              "kind": "resume",
+              "at_s": 52.009,
+              "candidates": [
+                3
+              ],
+              "matched": false
+            },
+            {
+              "kind": "stop",
+              "at_s": 61.021,
+              "candidates": [
+                4
+              ],
+              "matched": true
+            }
+          ],
+          "unmatched_event_indices": [
+            1,
+            2,
+            3
+          ]
+        },
+        "issues": [
+          "计时事件缺失或不成对",
+          "第 4 和 5 条计时事件连续停止，中间没有启动"
+        ],
+        "strict": false
+      },
+      "control": {
+        "commands_ms": {
+          "start": 3,
+          "play": 252,
+          "pause1": 24034,
+          "resume1": 32050,
+          "pause2": 44021,
+          "resume2": 52019,
+          "stop": 61015,
+          "save": 61510
+        },
+        "timer_audit": {
+          "sha256": "792ea3ceb9f981b3de906ce57b372efce37dc9422cf4766a6919216212cf2877",
+          "timing_agrees": true,
+          "events": [
+            {
+              "at_s": 0.0,
+              "event_type": 0
+            },
+            {
+              "at_s": 35.0,
+              "event_type": 4
+            },
+            {
+              "at_s": 44.0,
+              "event_type": 0
+            },
+            {
+              "at_s": 53.0,
+              "event_type": 4
+            },
+            {
+              "at_s": 61.0,
+              "event_type": 4
+            }
+          ],
+          "laps": [
+            {
+              "at_s": 4.0,
+              "trigger": 2
+            },
+            {
+              "at_s": 8.0,
+              "trigger": 2
+            },
+            {
+              "at_s": 62.0,
+              "trigger": 7
+            }
+          ],
+          "issues": [
+            "计时事件缺失或不成对",
+            "第 4 和 5 条计时事件连续停止，中间没有启动"
+          ],
+          "session_end_s": 62.0,
+          "elapsed_s": 53.493,
+          "timer_s": 44.491
+        },
+        "alignment": {
+          "requests": [
+            {
+              "kind": "pause",
+              "at_s": 24.031,
+              "candidates": [],
+              "matched": false
+            },
+            {
+              "kind": "resume",
+              "at_s": 32.047,
+              "candidates": [],
+              "matched": false
+            },
+            {
+              "kind": "pause",
+              "at_s": 44.018,
+              "candidates": [
+                2
+              ],
+              "matched": false
+            },
+            {
+              "kind": "resume",
+              "at_s": 52.016,
+              "candidates": [
+                3
+              ],
+              "matched": false
+            },
+            {
+              "kind": "stop",
+              "at_s": 61.012,
+              "candidates": [
+                4
+              ],
+              "matched": true
+            }
+          ],
+          "unmatched_event_indices": [
+            1,
+            2,
+            3
+          ]
+        },
+        "issues": [
+          "计时事件缺失或不成对",
+          "第 4 和 5 条计时事件连续停止，中间没有启动"
+        ],
+        "strict": false
+      }
+    },
+    "steady": {
+      "map": {
+        "commands_ms": {
+          "start": 319,
+          "play": 330,
+          "pause1": 24026,
+          "resume1": 32025,
+          "pause2": 44082,
+          "resume2": 52018,
+          "stop": 61023,
+          "save": 61502
+        },
+        "timer_audit": {
+          "sha256": "50cb5f8c027519db588ff84a23e3e076b9137d39ba75aeed8e591d5b88f1e199",
+          "timing_agrees": true,
+          "events": [
+            {
+              "at_s": 0.0,
+              "event_type": 0
+            },
+            {
+              "at_s": 25.0,
+              "event_type": 4
+            },
+            {
+              "at_s": 32.0,
+              "event_type": 0
+            },
+            {
+              "at_s": 45.0,
+              "event_type": 4
+            },
+            {
+              "at_s": 52.0,
+              "event_type": 0
+            },
+            {
+              "at_s": 61.0,
+              "event_type": 4
+            }
+          ],
+          "laps": [
+            {
+              "at_s": 61.0,
+              "trigger": 7
+            }
+          ],
+          "issues": [],
+          "session_end_s": 61.0,
+          "elapsed_s": 60.603,
+          "timer_s": 46.628
+        },
+        "alignment": {
+          "requests": [
+            {
+              "kind": "pause",
+              "at_s": 23.707,
+              "candidates": [
+                1
+              ],
+              "matched": true
+            },
+            {
+              "kind": "resume",
+              "at_s": 31.706,
+              "candidates": [
+                2
+              ],
+              "matched": true
+            },
+            {
+              "kind": "pause",
+              "at_s": 43.763,
+              "candidates": [
+                3
+              ],
+              "matched": true
+            },
+            {
+              "kind": "resume",
+              "at_s": 51.699,
+              "candidates": [
+                4
+              ],
+              "matched": true
+            },
+            {
+              "kind": "stop",
+              "at_s": 60.704,
+              "candidates": [
+                5
+              ],
+              "matched": true
+            }
+          ],
+          "unmatched_event_indices": []
+        },
+        "strict": true,
+        "decoded": {
+          "sha256": "50cb5f8c027519db588ff84a23e3e076b9137d39ba75aeed8e591d5b88f1e199",
+          "records": 12,
+          "laps": 1,
+          "timer_events": 6,
+          "pauses": 2,
+          "timing_agrees": true,
+          "issues": [],
+          "actions": {
+            "pause": [
+              25.0,
+              45.0
+            ],
+            "resume": [
+              32.0,
+              52.0
+            ],
+            "manual": [],
+            "distance": [],
+            "stop": [
+              61.0
+            ]
+          },
+          "heart_rate": {
+            "present": 0,
+            "positive": 0
+          },
+          "cadence": {
+            "present": 0,
+            "positive": 0
+          }
+        },
+        "operations": {
+          "tolerance_s": 2,
+          "matched": [
+            {
+              "kind": "pause",
+              "observed_s": 23.707,
+              "fit_s": 25.0
+            },
+            {
+              "kind": "pause",
+              "observed_s": 43.763,
+              "fit_s": 45.0
+            },
+            {
+              "kind": "resume",
+              "observed_s": 31.706,
+              "fit_s": 32.0
+            },
+            {
+              "kind": "resume",
+              "observed_s": 51.699,
+              "fit_s": 52.0
+            },
+            {
+              "kind": "stop",
+              "observed_s": 60.704,
+              "fit_s": 61.0
+            }
+          ],
+          "missing": [],
+          "extra": []
+        },
+        "clock": {
+          "observed": {
+            "elapsed_s": 60.704,
+            "paused_s": 15.935,
+            "timer_s": 44.769,
+            "pauses_s": [
+              7.999,
+              7.936
+            ]
+          },
+          "events": {
+            "elapsed_s": 61.0,
+            "paused_s": 14.0,
+            "timer_s": 47.0,
+            "pauses_s": [
+              7.0,
+              7.0
+            ]
+          },
+          "summary": {
+            "elapsed_s": 60.603,
+            "timer_s": 46.628,
+            "paused_s": 13.975
+          },
+          "summary_minus_observed": {
+            "elapsed_s": -0.101,
+            "paused_s": -1.96,
+            "timer_s": 1.859
+          },
+          "summary_minus_events": {
+            "elapsed_s": -0.397,
+            "paused_s": -0.025,
+            "timer_s": -0.372
+          },
+          "pause_deltas_s": [
+            -0.999,
+            -0.936
+          ],
+          "outside_tolerance": []
+        },
+        "pauses": [
+          {
+            "request_s": [
+              23.707,
+              31.706
+            ],
+            "overlap_s": [
+              [
+                25.0,
+                32.0
+              ]
+            ],
+            "within_tolerance": true,
+            "auto_before": 0,
+            "auto_during": 0
+          },
+          {
+            "request_s": [
+              43.763,
+              51.699
+            ],
+            "overlap_s": [
+              [
+                45.0,
+                52.0
+              ]
+            ],
+            "within_tolerance": true,
+            "auto_before": 0,
+            "auto_during": 0
+          }
+        ],
+        "issues": [
+          "计时内超过 5 秒的位置间隔"
+        ],
+        "distance_m": 144.16,
+        "lap_check": {
+          "declared": 1,
+          "observed": 1,
+          "count_ok": true,
+          "ordered": true,
+          "timer_s_delta": 0.0,
+          "timer_s_ok": true,
+          "distance_m_delta": 0.0,
+          "distance_m_ok": true
+        },
+        "finish": {
+          "lap_minus_stop_s": 0.0,
+          "session_minus_stop_s": 0.0,
+          "distance_after_fix_m": 3.15,
+          "record_to_lap_m": 3.0,
+          "record_to_session_m": 3.0,
+          "lap_to_session_m": 0.0,
+          "first_lap_to_session_m": null
+        },
+        "timer_gps": 12,
+        "matched": 12,
+        "fixes": [
+          [
+            0.0,
+            0
+          ],
+          [
+            1.0,
+            1
+          ],
+          [
+            3.0,
+            3
+          ],
+          [
+            10.0,
+            10
+          ],
+          [
+            17.0,
+            17
+          ],
+          [
+            24.0,
+            24
+          ],
+          [
+            25.0,
+            25
+          ],
+          [
+            32.0,
+            32
+          ],
+          [
+            38.0,
+            38
+          ],
+          [
+            45.0,
+            45
+          ],
+          [
+            52.0,
+            51
+          ],
+          [
+            59.0,
+            58
+          ]
+        ],
+        "unresolved": [],
+        "gaps": [
+          {
+            "start_s": 3.0,
+            "end_s": 10.0,
+            "timer_s": 7.0,
+            "paused_s": 0.0,
+            "records_inside": 0,
+            "heart_inside": 0,
+            "cadence_inside": 0,
+            "source_indices": [
+              3,
+              10
+            ],
+            "source_span_s": 7,
+            "timer_minus_source_s": 0.0
+          },
+          {
+            "start_s": 10.0,
+            "end_s": 17.0,
+            "timer_s": 7.0,
+            "paused_s": 0.0,
+            "records_inside": 0,
+            "heart_inside": 0,
+            "cadence_inside": 0,
+            "source_indices": [
+              10,
+              17
+            ],
+            "source_span_s": 7,
+            "timer_minus_source_s": 0.0
+          },
+          {
+            "start_s": 17.0,
+            "end_s": 24.0,
+            "timer_s": 7.0,
+            "paused_s": 0.0,
+            "records_inside": 0,
+            "heart_inside": 0,
+            "cadence_inside": 0,
+            "source_indices": [
+              17,
+              24
+            ],
+            "source_span_s": 7,
+            "timer_minus_source_s": 0.0
+          },
+          {
+            "start_s": 32.0,
+            "end_s": 38.0,
+            "timer_s": 6.0,
+            "paused_s": 0.0,
+            "records_inside": 0,
+            "heart_inside": 0,
+            "cadence_inside": 0,
+            "source_indices": [
+              32,
+              38
+            ],
+            "source_span_s": 6,
+            "timer_minus_source_s": 0.0
+          },
+          {
+            "start_s": 38.0,
+            "end_s": 45.0,
+            "timer_s": 7.0,
+            "paused_s": 0.0,
+            "records_inside": 0,
+            "heart_inside": 0,
+            "cadence_inside": 0,
+            "source_indices": [
+              38,
+              45
+            ],
+            "source_span_s": 7,
+            "timer_minus_source_s": 0.0
+          },
+          {
+            "start_s": 52.0,
+            "end_s": 59.0,
+            "timer_s": 7.0,
+            "paused_s": 0.0,
+            "records_inside": 0,
+            "heart_inside": 0,
+            "cadence_inside": 0,
+            "source_indices": [
+              51,
+              58
+            ],
+            "source_span_s": 7,
+            "timer_minus_source_s": 0.0
+          }
+        ]
+      },
+      "control": {
+        "commands_ms": {
+          "start": 262,
+          "play": 265,
+          "pause1": 24023,
+          "resume1": 32017,
+          "pause2": 44084,
+          "resume2": 52011,
+          "stop": 61020,
+          "save": 61501
+        },
+        "timer_audit": {
+          "sha256": "b1aa0970872478724c256df4e00bdd4bb4d9e90f608ab9ea49e105cd99ed06d4",
+          "timing_agrees": true,
+          "events": [
+            {
+              "at_s": 0.0,
+              "event_type": 0
+            },
+            {
+              "at_s": 24.0,
+              "event_type": 4
+            },
+            {
+              "at_s": 31.0,
+              "event_type": 0
+            },
+            {
+              "at_s": 44.0,
+              "event_type": 4
+            },
+            {
+              "at_s": 51.0,
+              "event_type": 0
+            },
+            {
+              "at_s": 60.0,
+              "event_type": 4
+            }
+          ],
+          "laps": [
+            {
+              "at_s": 61.0,
+              "trigger": 7
+            }
+          ],
+          "issues": [],
+          "session_end_s": 61.0,
+          "elapsed_s": 60.557,
+          "timer_s": 46.563
+        },
+        "alignment": {
+          "requests": [
+            {
+              "kind": "pause",
+              "at_s": 23.761,
+              "candidates": [
+                1
+              ],
+              "matched": true
+            },
+            {
+              "kind": "resume",
+              "at_s": 31.755,
+              "candidates": [
+                2
+              ],
+              "matched": true
+            },
+            {
+              "kind": "pause",
+              "at_s": 43.822,
+              "candidates": [
+                3
+              ],
+              "matched": true
+            },
+            {
+              "kind": "resume",
+              "at_s": 51.749,
+              "candidates": [
+                4
+              ],
+              "matched": true
+            },
+            {
+              "kind": "stop",
+              "at_s": 60.758,
+              "candidates": [
+                5
+              ],
+              "matched": true
+            }
+          ],
+          "unmatched_event_indices": []
+        },
+        "strict": true,
+        "decoded": {
+          "sha256": "b1aa0970872478724c256df4e00bdd4bb4d9e90f608ab9ea49e105cd99ed06d4",
+          "records": 14,
+          "laps": 1,
+          "timer_events": 6,
+          "pauses": 2,
+          "timing_agrees": true,
+          "issues": [],
+          "actions": {
+            "pause": [
+              24.0,
+              44.0
+            ],
+            "resume": [
+              31.0,
+              51.0
+            ],
+            "manual": [],
+            "distance": [],
+            "stop": [
+              60.0
+            ]
+          },
+          "heart_rate": {
+            "present": 0,
+            "positive": 0
+          },
+          "cadence": {
+            "present": 0,
+            "positive": 0
+          }
+        },
+        "operations": {
+          "tolerance_s": 2,
+          "matched": [
+            {
+              "kind": "pause",
+              "observed_s": 23.761,
+              "fit_s": 24.0
+            },
+            {
+              "kind": "pause",
+              "observed_s": 43.822,
+              "fit_s": 44.0
+            },
+            {
+              "kind": "resume",
+              "observed_s": 31.755,
+              "fit_s": 31.0
+            },
+            {
+              "kind": "resume",
+              "observed_s": 51.749,
+              "fit_s": 51.0
+            },
+            {
+              "kind": "stop",
+              "observed_s": 60.758,
+              "fit_s": 60.0
+            }
+          ],
+          "missing": [],
+          "extra": []
+        },
+        "clock": {
+          "observed": {
+            "elapsed_s": 60.758,
+            "paused_s": 15.921,
+            "timer_s": 44.837,
+            "pauses_s": [
+              7.994,
+              7.927
+            ]
+          },
+          "events": {
+            "elapsed_s": 60.0,
+            "paused_s": 14.0,
+            "timer_s": 46.0,
+            "pauses_s": [
+              7.0,
+              7.0
+            ]
+          },
+          "summary": {
+            "elapsed_s": 60.557,
+            "timer_s": 46.563,
+            "paused_s": 13.994
+          },
+          "summary_minus_observed": {
+            "elapsed_s": -0.201,
+            "paused_s": -1.927,
+            "timer_s": 1.726
+          },
+          "summary_minus_events": {
+            "elapsed_s": 0.557,
+            "paused_s": -0.006,
+            "timer_s": 0.563
+          },
+          "pause_deltas_s": [
+            -0.994,
+            -0.927
+          ],
+          "outside_tolerance": []
+        },
+        "pauses": [
+          {
+            "request_s": [
+              23.761,
+              31.755
+            ],
+            "overlap_s": [
+              [
+                24.0,
+                31.0
+              ]
+            ],
+            "within_tolerance": true,
+            "auto_before": 0,
+            "auto_during": 0
+          },
+          {
+            "request_s": [
+              43.822,
+              51.749
+            ],
+            "overlap_s": [
+              [
+                44.0,
+                51.0
+              ]
+            ],
+            "within_tolerance": true,
+            "auto_before": 0,
+            "auto_during": 0
+          }
+        ],
+        "issues": [
+          "计时内超过 5 秒的位置间隔"
+        ],
+        "distance_m": 144.2,
+        "lap_check": {
+          "declared": 1,
+          "observed": 1,
+          "count_ok": true,
+          "ordered": true,
+          "timer_s_delta": 0.0,
+          "timer_s_ok": true,
+          "distance_m_delta": 0.0,
+          "distance_m_ok": true
+        },
+        "finish": {
+          "lap_minus_stop_s": 1.0,
+          "session_minus_stop_s": 1.0,
+          "distance_after_fix_m": 0.0,
+          "record_to_lap_m": 0.0,
+          "record_to_session_m": 0.0,
+          "lap_to_session_m": 0.0,
+          "first_lap_to_session_m": null
+        },
+        "timer_gps": 14,
+        "matched": 14,
+        "fixes": [
+          [
+            0.0,
+            0
+          ],
+          [
+            1.0,
+            1
+          ],
+          [
+            3.0,
+            3
+          ],
+          [
+            5.0,
+            5
+          ],
+          [
+            6.0,
+            6
+          ],
+          [
+            13.0,
+            13
+          ],
+          [
+            17.0,
+            17
+          ],
+          [
+            24.0,
+            24
+          ],
+          [
+            31.0,
+            31
+          ],
+          [
+            38.0,
+            38
+          ],
+          [
+            44.0,
+            44
+          ],
+          [
+            51.0,
+            51
+          ],
+          [
+            58.0,
+            58
+          ],
+          [
+            60.0,
+            60
+          ]
+        ],
+        "unresolved": [],
+        "gaps": [
+          {
+            "start_s": 6.0,
+            "end_s": 13.0,
+            "timer_s": 7.0,
+            "paused_s": 0.0,
+            "records_inside": 0,
+            "heart_inside": 0,
+            "cadence_inside": 0,
+            "source_indices": [
+              6,
+              13
+            ],
+            "source_span_s": 7,
+            "timer_minus_source_s": 0.0
+          },
+          {
+            "start_s": 17.0,
+            "end_s": 24.0,
+            "timer_s": 7.0,
+            "paused_s": 0.0,
+            "records_inside": 0,
+            "heart_inside": 0,
+            "cadence_inside": 0,
+            "source_indices": [
+              17,
+              24
+            ],
+            "source_span_s": 7,
+            "timer_minus_source_s": 0.0
+          },
+          {
+            "start_s": 31.0,
+            "end_s": 38.0,
+            "timer_s": 7.0,
+            "paused_s": 0.0,
+            "records_inside": 0,
+            "heart_inside": 0,
+            "cadence_inside": 0,
+            "source_indices": [
+              31,
+              38
+            ],
+            "source_span_s": 7,
+            "timer_minus_source_s": 0.0
+          },
+          {
+            "start_s": 38.0,
+            "end_s": 44.0,
+            "timer_s": 6.0,
+            "paused_s": 0.0,
+            "records_inside": 0,
+            "heart_inside": 0,
+            "cadence_inside": 0,
+            "source_indices": [
+              38,
+              44
+            ],
+            "source_span_s": 6,
+            "timer_minus_source_s": 0.0
+          },
+          {
+            "start_s": 51.0,
+            "end_s": 58.0,
+            "timer_s": 7.0,
+            "paused_s": 0.0,
+            "records_inside": 0,
+            "heart_inside": 0,
+            "cadence_inside": 0,
+            "source_indices": [
+              51,
+              58
+            ],
+            "source_span_s": 7,
+            "timer_minus_source_s": 0.0
+          }
+        ]
+      }
+    }
+  }
+}

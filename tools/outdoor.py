@@ -7,7 +7,7 @@ import math
 from pathlib import Path
 import re
 
-from tools.activity_fit import inspect
+from tools.activity_fit import TimerSequenceError, inspect
 from tools.power import analyze
 from tools.gap_compare import Track, compare_runs
 from tools.fit_source import SourceBatch, firmware_issue
@@ -182,8 +182,12 @@ def audit(rows,folder,observations=None):
         seen.add(digest)
         if compare_short and row['mode'] in ('field','stock'):
             tracks[name] = Track(losses[name])
-        fit = inspect(path,markers=folder/(name+'.gpx'),source_batch=batch,losses=losses[name],
-                      capture=tracks[name].capture if name in tracks else None)
+        try:
+            fit = inspect(path,markers=folder/(name+'.gpx'),source_batch=batch,losses=losses[name],
+                          capture=tracks[name].capture if name in tracks else None)
+        except TimerSequenceError as error:
+            raise TimerSequenceError(f'{name} {error}。可用 python -m tools.fit_crosscheck '
+                                     f'--timer-events 复核该活动的原始事件') from error
         actions = folder/(name+'.events.csv')
         if actions.exists():
             with actions.open(encoding='utf-8-sig',newline='') as src:

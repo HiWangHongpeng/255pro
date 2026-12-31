@@ -7,15 +7,21 @@ import xml.etree.ElementTree as ET
 from pathlib import Path
 
 
+class TimerSequenceError(ValueError):
+    """计时事件无法建立可用于验收的时间窗。"""
+
+
 def timer_windows(events):
+    if any(t is None for t,_ in events):
+        raise TimerSequenceError('计时事件缺少时间戳')
     if not events or len(events)%2:
-        raise ValueError('计时事件缺失或不成对')
+        raise TimerSequenceError('计时事件缺失或不成对')
     windows = []
     for i in range(0,len(events),2):
         start,on = events[i]
         end,off = events[i+1]
         if on!=0 or off not in (1,4) or start>=end or (windows and windows[-1][1]>start):
-            raise ValueError('计时事件顺序异常')
+            raise TimerSequenceError('计时事件顺序异常')
         windows.append((start,end))
     return windows
 
@@ -93,10 +99,10 @@ def replay_stats(fixes,start,route):
                 max_m=round(max(errors),2),over_30m=sum(e>30 for e in errors))
 
 
-def read_activity(path):
+def decode_activity(data):
+    """校验并解码单次活动。时间窗由调用方另行严格核验。"""
     from fit_tool.fit_file import FitFile
     from fit_tool.utils.crc import crc16
-    data = path.read_bytes()
     if len(data)<14 or crc16(data)!=0:
         raise ValueError('FIT CRC 校验失败')
     messages = [r.message for r in FitFile.from_bytes(data).records if not r.is_definition]
@@ -104,8 +110,13 @@ def read_activity(path):
     if len(sessions)!=1 or sum(m.name=='activity' for m in messages)!=1:
         raise ValueError('仅支持包含一个 session 的单次活动')
     events = [(m.timestamp,m.event_type) for m in messages if m.name=='event' and m.event==0]
-    windows = timer_windows(events)
-    return len(data),messages,events,windows
+    return messages,events
+
+
+def read_activity(path):
+    data = path.read_bytes()
+    messages,events = decode_activity(data)
+    return len(data),messages,events,timer_windows(events)
 
 
 def timed_records(records,windows):
@@ -542,6 +553,8 @@ if __name__=='__main__':
     args = parser.parse_args()
     try:
         result = inspect(args.fit,args.markers,args.replay,args.prefix,args.after,losses=args.lost)
+    except TimerSequenceError as error:
+        parser.error(f'{error}。可用 python -m tools.fit_crosscheck --timer-events 复核原始事件')
     except (OSError,ValueError) as error:
         parser.error(str(error))
     print(json.dumps(result,indent=2))
