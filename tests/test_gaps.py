@@ -1,0 +1,103 @@
+import unittest
+from importlib.util import find_spec
+from pathlib import Path
+from random import Random
+from tempfile import TemporaryDirectory
+from types import SimpleNamespace
+from unittest import TestCase
+from unittest.mock import patch
+
+from tools.activity_fit import coverage, position_gaps, timed_records
+from tools.replay_gaps import compare, match, playback, report
+
+
+def sample(t, valid=True):
+    return SimpleNamespace(timestamp=t, position_lat=22, position_long=114 if valid else None,
+                           heart_rate=100, cadence=0)
+
+
+class Gaps(TestCase):
+    def test_timing_and_partial_records(self):
+        windows = [(1000,10000),(20000,30000)]
+        active = list(timed_records([sample(6000),sample(8000,False),sample(15000),
+                                     sample(22000),sample(25000)],windows))
+        self.assertEqual(position_gaps(active,windows),[
+            dict(start_s=5,end_s=21,timer_s=6,paused_s=10,
+                 records_inside=1,heart_inside=1,cadence_inside=0)])
+        self.assertEqual(position_gaps([sample(10000),sample(20000)],windows)[-1]['timer_s'],10)
+
+    def test_totals_against_coverage(self):
+        rng = Random(255)
+        windows = [(0,8000),(8000,15000),(18000,21500),(40000,56000)]
+        for _ in range(200):
+            times = sorted(rng.choices(range(0,56001,500),k=rng.randrange(20)))
+            records = list(timed_records(map(sample,times),windows))
+            gaps = position_gaps(records,windows)
+            stats = coverage(times,windows)
+            self.assertEqual(len(gaps),stats['over_5s'])
+            if gaps:
+                self.assertEqual(max(g['timer_s'] for g in gaps),stats['max_gap_s'])
+
+    def test_ambiguous_and_far(self):
+        route = [(0,0),(0,.001),(0,0),(0,.002),(0,.003)]
+        self.assertIsNone(match(route,0,(0,0)))
+        self.assertIsNone(match(route,0,(0,.003)))
+        self.assertIsNone(match(route,1,(0,.0011)))
+        self.assertEqual(match(route,0,(0,.002)),3)
+
+    def test_playback_timing(self):
+        with TemporaryDirectory() as d:
+            path = Path(d)/'test.gpx'
+            for step in [1,2]:
+                path.write_text('<gpx><trk><trkseg>'+''.join(
+                    f'<trkpt lat="0" lon="{i}"><time>2025-01-01T00:00:0{i}Z</time></trkpt>'
+                    for i in (0,step))+'</trkseg></trk></gpx>')
+                if step==1:
+                    self.assertEqual(len(playback(path)),2)
+                else:
+                    with self.assertRaises(ValueError):
+                        playback(path)
+
+    def test_same_endpoint_comparison(self):
+        def run(n,delta=0):
+            return dict(fit_sha256=n,source_points=[14,21] if n==0 else [14,15,21],gaps=[dict(start_s=14,end_s=21+delta,timer_s=7+delta,
+                                                source_indices=[14,21],source_span_s=7)])
+        with patch('tools.replay_gaps.playback'), patch('tools.replay_gaps.report') as mock:
+            mock.side_effect = [run(0,1),run(1)]
+            result = compare(Path(__file__),[0,1])
+            gap = result['runs'][0]['gaps'][0]
+            self.assertEqual(gap['all_controls_inside'],[15])
+            matched = gap['same_endpoints']
+            self.assertEqual(matched,[dict(run=1,start_s=14,end_s=21,timer_delta_s=1)])
+            mock.side_effect = [run(0),run(0)]
+            with self.assertRaisesRegex(ValueError,'复用'):
+                compare(Path(__file__),[0,1])
+
+    @patch('tools.replay_gaps.inspect')
+    @patch('tools.replay_gaps.read_activity')
+    def test_missing_endpoint_and_pause(self, read, inspect):
+        points = [sample(1000),sample(12000)]
+        for i,m in enumerate(points):
+            m.name = 'record'
+            m.position_long += i*.001
+        read.return_value = (0,points,[],[(1000,5000),(7000,20000)])
+        inspect.return_value = dict(timer_gps=2,gaps=[],position_gaps=[
+            dict(start_s=0,end_s=11,paused_s=2),dict(start_s=11,end_s=19,paused_s=0)])
+        route = [(22,114)]+[(0,0)]*10+[(22,114.001)]
+        data = report(Path(__file__),route)
+        self.assertEqual(data['matched'],2)
+        for g in data['gaps']:
+            self.assertNotIn('source_span_s',g)
+        with self.assertRaisesRegex(ValueError,'唯一匹配'):
+            report(Path(__file__),[(0,0)])
+
+    @unittest.skipUnless(find_spec('fit_tool'),'需要 fit-tool==0.10.0')
+    def test_fit(self):
+        from tools.heart_replay import write_fixture
+        with TemporaryDirectory() as d:
+            path = Path(d)/'fixture.fit'
+            route = [(22,114+i/20000) for i in range(401)]
+            write_fixture([(lon,lat,100) for lat,lon in route],path)
+            data = report(path,route)
+            self.assertEqual(data['matched'],401)
+            self.assertEqual(data['gaps'],[])

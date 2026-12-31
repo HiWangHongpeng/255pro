@@ -123,6 +123,42 @@ def timed_records(records,windows):
             yield record
 
 
+def position_gaps(active, windows):
+    """列出超过 5 秒的计时定位间隙。输入按时间排序且已排除暂停记录。"""
+    from bisect import bisect_left, bisect_right
+
+    start = windows[0][0]
+    end = windows[-1][1]
+    stamps = [m.timestamp for m in active]
+    previous = start
+    previous_elapsed = 0
+    i = 0
+    paused = 0
+    gaps = []
+    for record in [*active, None]:
+        if record is None:
+            t = end
+        elif record.position_lat is None or record.position_long is None:
+            continue
+        else:
+            t = record.timestamp
+        while t > windows[i][1]:
+            paused += windows[i+1][0] - windows[i][1]
+            i += 1
+        elapsed = t - start - paused
+        gap = elapsed - previous_elapsed
+        if gap > 5000:
+            inside = active[bisect_right(stamps,previous):bisect_left(stamps,t)]
+            gaps.append(dict(start_s=(previous-start)/1000, end_s=(t-start)/1000,
+                             timer_s=gap/1000, paused_s=(t-previous-gap)/1000,
+                             records_inside=len(inside),
+                             heart_inside=sum((m.heart_rate or 0)>0 for m in inside),
+                             cadence_inside=sum((m.cadence or 0)>0 for m in inside)))
+        previous = t
+        previous_elapsed = elapsed
+    return gaps
+
+
 def sensor_coverage(records,windows):
     """独立统计各传感器，避免 GPS 空白掩盖心率或步频。"""
     active = list(timed_records(records,windows))
@@ -173,6 +209,7 @@ def inspect(path,markers=None,replay=None,prefix=None,after=None):
                   **coverage(times,windows))
     if not result['timer_gps'] or not 0<result['timer_s']<=result['elapsed_s']:
         raise ValueError('计时或有效坐标缺失')
+    result['position_gaps'] = position_gaps(list(timed_records(records,windows)),windows)
     result['distance_m'] = session.total_distance
     result['lap_check'] = lap_summary(lap_records,session)
     result['laps'] = [dict(trigger=m.lap_trigger,distance_m=m.total_distance,timer_s=m.total_timer_time)
