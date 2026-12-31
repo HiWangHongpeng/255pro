@@ -5,10 +5,11 @@ OSM ?= demo/roads.osm
 SCALE ?= 8
 INTERVAL ?= 20
 TOLERANCE ?= .65
+CORRIDOR ?= 0
 
 .PHONY: map test field app
 map: $(DEM)
-	$(PYTHON) maps.py "$(GPX)" "$(DEM)" "$(OSM)" --scale $(SCALE) --interval $(INTERVAL) --tolerance $(TOLERANCE)
+	$(PYTHON) maps.py "$(GPX)" "$(DEM)" "$(OSM)" --scale $(SCALE) --interval $(INTERVAL) --tolerance $(TOLERANCE) --corridor $(CORRIDOR)
 
 build/demo.npz: terrain.py
 	mkdir -p build
@@ -36,3 +37,10 @@ REAL_ARGS = GPX=build/real/route.gpx DEM=build/real/map.npz OSM=build/real/roads
 real real-sim real-build:
 	bash tools/real-map.sh
 	$(if $(filter real-build,$@),bash tools/cloud-build.sh,$(MAKE) $(if $(filter real-sim,$@),sim,map)) $(REAL_ARGS)
+
+LONG_ARGS = GPX=build/long/route.gpx DEM=build/long/map.npz OSM=build/long/highways.osm SCALE=4 INTERVAL=40 TOLERANCE=1 CORRIDOR=250
+.PHONY: long long-sim long-build
+long long-sim long-build:
+	bash tools/long-map.sh
+	$(if $(filter long-build,$@),bash tools/cloud-build.sh,$(MAKE) $(if $(filter long-sim,$@),sim,map)) $(LONG_ARGS)
+	$(PYTHON) tools/check_corridor.py

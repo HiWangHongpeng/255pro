@@ -44,8 +44,8 @@ class MapTests(unittest.TestCase):
         params, tiles = compile_map('demo/route.gpx','build/demo.npz','demo/roads.osm',20,8)
         self.assertEqual(params[:2], (120, 30))
         self.assertEqual(len(tiles), 16)
-        self.assertEqual({w>>28 for tile in tiles for w in tile}, set(range(4)))
-        for tile in tiles:
+        self.assertEqual({w>>28 for tile in tiles.values() for w in tile}, set(range(4)))
+        for tile in tiles.values():
             for word in tile:
                 self.assertTrue(all(0<=x<=64 for x in unpack(word)[1]))
 
@@ -84,3 +84,28 @@ class MapTests(unittest.TestCase):
         self.assertAlmostEqual(17.5, interpolate(z, np.array([.25]), np.array([.5]))[0])
         with self.assertRaises(ValueError):
             interpolate(z, np.array([-.1]), np.array([0]))
+
+    def test_negative_cells_and_boundary(self):
+        from maps import cells
+        self.assertEqual(set(cells((-64,1),(-64,2))), {(-2,0),(-1,0)})
+        self.assertEqual(clip((-99,1),(-37,1),-128,0), [29,1,64,1])
+        self.assertEqual(clip((-99,1),(-37,1),-64,0), [0,1,27,1])
+
+    def test_corridor_outside_old_extent(self):
+        params, tiles = compile_map('demo/route.gpx','build/demo.npz','demo/roads.osm',20,4,1,250)
+        self.assertGreater(len(tiles),16)
+        self.assertLess(min(y for _,y in tiles),0)
+        lon,lat,sx,sy = params
+        for x,y in next(tracks('demo/route.gpx')):
+            for u in (-62.5,62.5):
+                for v in (-62.5,62.5):
+                    self.assertIn(((128+(x-lon)*sx+u)//64,(128+(lat-y)*sy+v)//64),tiles)
+        with self.assertRaisesRegex(ValueError, 'DEM'):
+            compile_map('demo/route.gpx','build/demo.npz','demo/roads.osm',20,4,1,1000)
+
+    def test_raster_seam(self):
+        from maps import raster
+        tiles = {(-1,0): [pack(3,[50,30,64,30])], (0,0): [pack(3,[0,30,14,30])]}
+        a,b = raster(tiles,-1,0), raster(tiles,0,0)
+        self.assertEqual(a.getpixel((63,30)), (0,255,255))
+        self.assertEqual(b.getpixel((0,30)), (0,255,255))
