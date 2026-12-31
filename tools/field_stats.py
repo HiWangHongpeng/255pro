@@ -5,6 +5,36 @@ import math
 from pathlib import Path
 
 
+def quality_stats(text,frames):
+    """核对诊断字段收到的位置质量和绘制时间。旧版没有 FIX19 行。"""
+    counts = {}
+    accepted = []
+    missing = []
+    last = None
+    for line in text.splitlines():
+        if not line.startswith('FIX19,'):
+            continue
+        _,tick,quality,has_position,used = line.split(',')
+        tick = int(tick)
+        if (quality not in ('null','0','1','2','3','4') or has_position not in ('0','1')
+                or used not in ('0','1') or (last is not None and tick<last)):
+            raise ValueError('定位诊断值无效或时间倒序')
+        last = tick
+        if (used=='1') != (has_position=='1' and quality not in ('0','1')):
+            raise ValueError('定位质量与接收状态不符')
+        counts[quality] = counts.get(quality,0)+1
+        if used=='1':
+            accepted.append(tick)
+        elif accepted and (not missing or missing[-1]!=len(accepted)):
+            missing.append(len(accepted))
+    if not counts:
+        return {}
+    if accepted!=[row[0]-row[2] for row in frames]:
+        raise ValueError('有效定位与绘制时间无法一一对应')
+    return dict(quality_counts=counts,losses=len(missing),
+                recovery_draw_ms=[frames[n][2] for n in missing if n<len(frames)])
+
+
 def summarize(text,expected):
     if any(mark in text.lower() for mark in ('app crash','error:', 'watchdog')):
         raise ValueError('日志中存在崩溃或异常')
@@ -45,7 +75,8 @@ def summarize(text,expected):
                 within_memory=peak<=205*1024,callback=metrics(r[2] for r in frames),
                 compute=metrics(r[3] for r in frames),render=metrics(r[4] for r in frames),
                 swap=metrics(swaps) if swaps else None,
-                lost_after=any(r[1]==expected and r[12]==0 for r in rows))
+                lost_after=any(r[1]==expected and r[12]==0 for r in rows),
+                **quality_stats(text,frames))
 
 
 if __name__=='__main__':

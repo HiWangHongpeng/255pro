@@ -38,5 +38,6 @@ class ReplayTarget {
             Test.assertEqual(0, chart.panY);
         }
     }
-    function finish() {}
+    function inject(location,quality) { view.accept(location,quality); }
+    function finish() { view.expiry.stop(); }
 }

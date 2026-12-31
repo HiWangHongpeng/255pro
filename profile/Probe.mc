@@ -18,6 +18,7 @@ class ProbeField extends TrailField {
     function compute(info) {
         var start = System.getTimer();
         TrailField.compute(info);
+        System.println("FIX19,"+start+","+info.currentLocationAccuracy+","+(info.currentLocation!=null ? 1 : 0)+","+(chart!=null && chart.fix!=null ? 1 : 0));
         if (chart!=null && chart.fix!=null) {
             if (pending) { skipped++; }
             arrived = start;

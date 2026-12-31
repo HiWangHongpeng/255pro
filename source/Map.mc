@@ -10,6 +10,8 @@ class TrailMap {
     var loads = 0;
     var rasterMode = true;
     var lastFix = 0;
+    var centerX = Offline.START_X;
+    var centerY = Offline.START_Y;
     var left;
     var right;
     var top;
@@ -23,6 +25,24 @@ class TrailMap {
     function initialize() {
         nav = new Navigation();
         plan = new ClimbPlan();
+    }
+
+    function receiveFix(location,quality) {
+        // null 表示字段没有质量信息，不能根据坐标未移动判断定位失效。
+        if (quality==Toybox.Position.QUALITY_NOT_AVAILABLE ||
+                quality==Toybox.Position.QUALITY_LAST_KNOWN) {
+            locate(null);
+        } else {
+            locate(location);
+        }
+    }
+
+    function expire(now) {
+        if (fix!=null && now-lastFix>=5000) {
+            locate(null);
+            return true;
+        }
+        return false;
     }
 
     function locate(location as Toybox.Position.Location or Null) as Void {
@@ -106,14 +126,15 @@ class TrailMap {
             left = null;
         }
         var scale = zoom;
-        if (fix != null && Toybox.System.getTimer()-lastFix >= 5000) { locate(null); }
-        var cx = Offline.START_X;
-        var cy = Offline.START_Y;
+        expire(Toybox.System.getTimer());
         var inside = fix != null && covered(fix[0],fix[1]);
         if (inside) {
-            cx = fix[0];
-            cy = fix[1];
+            centerX = fix[0];
+            centerY = fix[1];
         }
+        // 无定位或超出地图时保留最后一次已绘制的区域，隐藏当前位置。
+        var cx = centerX;
+        var cy = centerY;
         var ox = w/2 - (cx+panX)*scale;
         var oy = h/2 - (cy+panY)*scale;
         dc.setColor(Graphics.COLOR_WHITE, Graphics.COLOR_BLACK);

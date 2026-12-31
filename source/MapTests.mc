@@ -184,3 +184,53 @@ function climbTest(logger) {
     Toybox.System.println("climbs="+(plan.hills.size()/5)+" ascent="+Offline.ASCENT);
     return true;
 }
+
+(:test)
+function staleFixTest(logger) {
+    var target = new ReplayTarget();
+    var chart = target.chart;
+    var buffer = Graphics.createBufferedBitmap({:width=>260,:height=>260});
+    var dc = buffer.get().getDc();
+    var mid = ReplayData.count()/2;
+    var data = ReplayData.page(mid-mid%32) as Toybox.Lang.Array;
+    var point = data[mid%32] as Toybox.Lang.Array;
+    var loc = new Position.Location({:latitude=>point[1],:longitude=>point[0],:format=>:degrees});
+    var first = (ReplayData.page(0) as Toybox.Lang.Array)[0] as Toybox.Lang.Array;
+    var start = new Position.Location({:latitude=>first[1],:longitude=>first[0],:format=>:degrees});
+    target.inject(start,Position.QUALITY_LAST_KNOWN);
+    Test.assert(chart.fix==null && chart.nav.progress==null);
+    for (var zoom=1; zoom<=4; zoom*=2) {
+        chart.zoom=zoom;
+        target.inject(loc,Position.QUALITY_GOOD);
+        target.view.onUpdate(dc);
+        var x=chart.centerX;
+        var y=chart.centerY;
+        var loads=chart.loads;
+        Test.assert((x-point[2]).abs()<1 && (y-point[3]).abs()<1);
+        var stamp=chart.lastFix;
+        Test.assert(!chart.expire(stamp+4999) && chart.fix!=null);
+        Test.assert(chart.expire(stamp+5000) && chart.fix==null && chart.nav.lost);
+        Test.assert(!chart.expire(stamp+6000));
+        target.view.onUpdate(dc);
+        Test.assert(chart.centerX==x && chart.centerY==y && loads==chart.loads);
+        target.inject(start,Position.QUALITY_LAST_KNOWN);
+        target.inject(start,Position.QUALITY_NOT_AVAILABLE);
+        target.view.onUpdate(dc);
+        Test.assert(chart.fix==null && chart.lastFix==stamp && chart.nav.since==null);
+        Test.assert(chart.centerX==x && chart.centerY==y);
+        target.inject(start,Position.QUALITY_USABLE);
+        target.view.onUpdate(dc);
+        Test.assert(chart.fix!=null && !chart.nav.lost);
+        Test.assert((chart.centerX-first[2]).abs()<1 && (chart.centerY-first[3]).abs()<1);
+        Test.assertEqual("GPS OK",chart.nav.label(chart.lastFix));
+        target.inject(null,Position.QUALITY_GOOD);
+        Test.assert(chart.fix==null);
+        target.inject(loc,Position.QUALITY_POOR);
+        Test.assert(chart.fix!=null);
+        target.inject(loc,null);
+        Test.assert(chart.fix!=null);
+        target.inject(null,null);
+    }
+    target.finish();
+    return true;
+}

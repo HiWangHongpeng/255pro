@@ -99,3 +99,35 @@ class RecordedProbeTests(unittest.TestCase):
         self.assertEqual(result['fix_gaps_over_5s'],0)
         self.assertTrue(result['within_memory'])
         self.assertLessEqual(result['callback']['p95_ms'],2000)
+
+
+class QualityTests(unittest.TestCase):
+    def test_quality_and_recovery(self):
+        from tools.field_stats import quality_stats
+        frames = [[1008,1,8],[6009,2,9]]
+        text = ('FIX19,0,null,0,0\nFIX19,1000,4,1,1\nFIX19,2000,1,1,0\n'
+                'FIX19,3000,0,1,0\nFIX19,4000,null,0,0\nFIX19,6000,2,1,1\nFIX19,8000,1,1,0')
+        data = quality_stats(text,frames)
+        self.assertEqual(data['losses'],2)
+        self.assertEqual(data['recovery_draw_ms'],[9])
+        self.assertEqual(data['quality_counts']['null'],2)
+        for error in (text.replace('2000,1,1,0','2000,1,1,1'),text.replace('6000','5999'),
+                      text.replace('4000','2000'),text.replace('6000,2','6000,5')):
+            with self.assertRaises(ValueError):
+                quality_stats(error,frames)
+
+    def test_two_pass_stress(self):
+        import json
+        from pathlib import Path
+        folder = Path(__file__).resolve().parents[1]/'docs/measurements/gps'
+        saved = json.loads((folder/'stats.json').read_text())
+        stats = summarize((folder/'profile.csv').read_text(),190)
+        self.assertEqual(stats,{k:saved[k] for k in stats})
+        self.assertTrue(stats['within_memory'] and stats['lost_after'])
+        self.assertEqual(stats['recoveries'],2)
+        self.assertEqual(len(stats['recovery_draw_ms']),2)
+        self.assertLessEqual(max(stats['recovery_draw_ms']),3000)
+        activity = json.loads((folder/'activity.json').read_text())
+        self.assertEqual(activity['decoded']['timer_events'],2)
+        self.assertEqual(activity['activity']['pauses'],0)
+        self.assertTrue(activity['decoded']['issues'])

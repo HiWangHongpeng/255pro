@@ -6,6 +6,11 @@ class ReplayTarget {
     var chart;
     var timerTime = 0;
     var currentLocation;
+    var currentLocationAccuracy = Toybox.Position.QUALITY_GOOD;
+    function inject(location,quality) {
+        currentLocationAccuracy = quality;
+        step(location,-1);
+    }
     function initialize() {
         view = new TrailField();
         chart = view.chart;
@@ -46,6 +51,21 @@ function fallbackTest(logger) {
     var view = target.view;
     var bitmap = Toybox.Graphics.createBufferedBitmap({:width=>260,:height=>260});
     var dc = bitmap.get().getDc();
+    var point = (ReplayData.page(0) as Toybox.Lang.Array)[0] as Toybox.Lang.Array;
+    var loc = new Toybox.Position.Location({:latitude=>point[1],:longitude=>point[0],:format=>:degrees});
+    target.timerTime = 64000;
+    target.inject(loc,Toybox.Position.QUALITY_GOOD);
+    view.onTimerPause();
+    target.inject(loc,Toybox.Position.QUALITY_LAST_KNOWN);
+    view.onUpdate(dc);
+    Test.assert(view.chart!=null && view.chart.fix==null);
+    Test.assertEqual("00:01:04",view.timerText());
+    view.onTimerResume();
+    target.timerTime = 65000;
+    target.inject(loc,Toybox.Position.QUALITY_GOOD);
+    view.onUpdate(dc);
+    Test.assert(view.chart!=null && view.chart.fix!=null);
+    Test.assertEqual("00:01:05",view.timerText());
     view.chart = new BrokenMap();
     target.timerTime = null;
     view.compute(target);

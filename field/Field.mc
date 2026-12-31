@@ -34,7 +34,7 @@ class TrailField extends WatchUi.DataField {
         seconds = timer==null ? null : (timer/1000).toNumber();
         if (chart==null) { return; }
         try {
-            chart.locate(info.currentLocation);
+            chart.receiveFix(info.currentLocation,info.currentLocationAccuracy);
         } catch (e) {
             chart = null;
         }

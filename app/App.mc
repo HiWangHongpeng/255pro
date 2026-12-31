@@ -13,6 +13,7 @@ class Explorer extends Application.AppBase {
 
 class MapView extends WatchUi.View {
     var chart;
+    var expiry = new Toybox.Timer.Timer();
     function initialize(model) {
         View.initialize();
         chart = model;
@@ -21,11 +22,27 @@ class MapView extends WatchUi.View {
         Position.enableLocationEvents(Position.LOCATION_CONTINUOUS, method(:receive));
     }
     function onHide() {
+        expiry.stop();
+        chart.locate(null);
         Position.enableLocationEvents(Position.LOCATION_DISABLE, method(:receive));
     }
     function receive(info as Position.Info) as Void {
-        chart.locate(info.accuracy == Position.QUALITY_NOT_AVAILABLE ? null : info.position);
+        accept(info.position,info.accuracy);
+    }
+    function accept(location,quality) {
+        expiry.stop();
+        chart.receiveFix(location,quality);
+        if (chart.fix!=null) { expiry.start(method(:checkExpiry),5000,false); }
         WatchUi.requestUpdate();
+    }
+    // 只在定位流中断时触发，避免常驻刷新。
+    function checkExpiry() as Void {
+        if (chart.expire(Toybox.System.getTimer())) {
+            WatchUi.requestUpdate();
+        } else if (chart.fix!=null) {
+            // 计时回调提前到达，按定时器允许的最小间隔复核。
+            expiry.start(method(:checkExpiry),100,false);
+        }
     }
     function onUpdate(dc) {
         chart.render(dc);
