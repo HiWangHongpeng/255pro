@@ -1,8 +1,8 @@
 import Toybox.Graphics;
 
 class TrailMap {
-    var tiles;
-    var fix = null;
+    var tiles as Toybox.Lang.Array;
+    var fix as Toybox.Lang.Array or Null = null;
     var mode = 0;
     var zoom = 1;
     var panX = 0;
@@ -12,7 +12,7 @@ class TrailMap {
         tiles = Offline.tiles();
     }
 
-    function locate(location) {
+    function locate(location as Toybox.Position.Location or Null) as Void {
         fix = null;
         if (location != null) {
             var ll = location.toDegrees();
@@ -41,7 +41,7 @@ class TrailMap {
             var x = ox + (i%4)*64*scale;
             var y = oy + (i>>2)*64*scale;
             if (x>w || y>h || x+64*scale<0 || y+64*scale<0) { continue; }
-            var tile = tiles[i];
+            var tile = tiles[i] as Toybox.Lang.Array;
             var last = -1;
             for (var j=0; j<tile.size(); j++) {
                 var v = tile[j];

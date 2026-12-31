@@ -23,7 +23,7 @@ class MapView extends WatchUi.View {
     function onHide() {
         Position.enableLocationEvents(Position.LOCATION_DISABLE, method(:receive));
     }
-    function receive(info) {
+    function receive(info as Position.Info) as Void {
         chart.locate(info.accuracy == Position.QUALITY_NOT_AVAILABLE ? null : info.position);
         WatchUi.requestUpdate();
     }

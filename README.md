@@ -1,6 +1,6 @@
 # FR255 Pro
 
-面向普通版 Garmin Forerunner 255 的离线地形图实验。只使用 Connect IQ 应用接口，不修改固件、引导程序和升级流程。**当前可运行的是桌面地图编译器。手表源码尚未编译，不可依赖本原型导航。**
+面向普通版 Garmin Forerunner 255 的离线地形图实验。只使用 Connect IQ 应用接口，不修改固件、引导程序和升级流程。**两个入口均已针对 fr255 编译。示例地形虚构，未做真机验证，不可依赖本原型导航。**
 
 [技术研究](docs/research.md) · [路线图](ROADMAP.md) · [验证记录](PROGRESS.md)
 
@@ -35,7 +35,21 @@ make map GPX=local.gpx OSM=local.osm DEM=local.npz INTERVAL=20 SCALE=8
 
 可选检查：安装 Node.js 和 npm 后运行 `make syntax`。此命令在 build 下安装固定版本的第三方 Monkey C 解析器并检查两个入口、共享绘图代码和生成地图的语法。仍需 Garmin SDK 验证 API 和编译结果。
 
-## 手表构建与检查（待 SDK 实测）
+## 云端构建和模拟器测试
+
+在 /workspace/255pro 执行以下命令。需要 Java、OpenSSL、Docker 和上面的 Python 依赖。首次使用需下载数 GB 数据。云端使用的 Docker vfs 存储驱动建议预留 25 GB 空间。
+
+```sh
+bash tools/cloud-sdk.sh
+bash tools/cloud-build.sh
+make sim
+```
+
+第一条安装官方 Linux SDK 9.3.1 并从固定摘要的 [社区测试镜像](https://github.com/matco/connectiq-tester) 提取 fr255 设备资料。下载校验值来自本次官方 HTTPS 下载。第二条生成 build/field.prg 和 build/app.prg。未设置 CIQ_KEY 时每次使用新临时密钥，不能用于持续签名升级。需要稳定签名时指定自己的 DER 密钥。
+
+make sim 通过同一镜像中的 9.3.0 工具链独立编译带测试的程序，分别在 fr255 模拟器中运行。容器断网，不挂载私钥。测试检查坐标投影、失锁清除，以及 260×260 离屏画布在无定位、居中、放大平移和图外状态下能否完成绘制。没有做像素比对、物理按键或 GPS 信号测试。
+
+## 本机 SDK 与交互检查
 
 1. 按 [Garmin 入门文档](https://developer.garmin.com/connect-iq/connect-iq-basics/getting-started/) 安装 SDK Manager、Connect IQ SDK 和 fr255 设备包。将 SDK 的 bin 加入 PATH，检查 java -version、monkeyc -v。用官方工具生成开发者签名密钥，将 CIQ_KEY 设置为仓库外 DER 私钥路径，不上传密钥。
 2. 在根目录运行以下命令。每次构建都会重新生成地图，使用真实路线时要把上一节的 GPX、OSM、DEM、INTERVAL、SCALE 传给对应 make 命令。
