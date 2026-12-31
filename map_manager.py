@@ -17,7 +17,7 @@ INK = '#162f35'
 GREEN = '#086553'
 PAPER = '#f1f5f4'
 CJK_FONTS = ('Noto Sans CJK SC','Microsoft YaHei UI','PingFang SC','WenQuanYi Micro Hei')
-CHOICES = {'数据字段 · 原厂运动记录':'field', '个人 Beta · 数据字段 IQ':'beta', '独立看图应用':'app', '两个程序':'both', '只生成预览':'preview'}
+CHOICES = {'数据字段 · 原厂运动记录':'field', '个人 Beta · 数据字段 IQ':'beta', '北京四米底图 + GPX · Beta':'combined', '独立看图应用':'app', '两个程序':'both', '只生成预览':'preview'}
 
 
 class Manager:
@@ -133,9 +133,18 @@ class Manager:
             free = self.free.get().strip() if mode!='preview' else ''
             if free and not free.isdecimal():
                 raise ValueError('可用空间请填写非负整数 KiB 或留空')
+            basemap=None
+            if mode=='combined':
+                folder=filedialog.askdirectory(title='选择北京四米底图构建目录（包含 report.json 和 tiles）')
+                if not folder:
+                    return
+                basemap=Path(folder)
+                if not (basemap/'report.json').is_file() or not (basemap/'tiles/bitmaps.xml').is_file():
+                    raise ValueError('请先生成北京全市四米底图，再选取构建目录')
+                mode='beta'
             args = dict(gpx=gpx,corridor=int(self.width.get()),offline=self.offline.get(),
                         build=mode!='preview',target={'preview':'both','beta':'field'}.get(mode,mode),
-                        beijing=self.beijing.get(),beta=mode=='beta',
+                        beijing=self.beijing.get() or basemap is not None,beta=mode=='beta',basemap=basemap,
                         free_kib=int(free) if free else None,output=Path(self.output.get()).expanduser(),
                         progress=lambda msg:self.events.put(('progress',msg)))
         except ValueError as exc:

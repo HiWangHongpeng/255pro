@@ -47,23 +47,7 @@ docker exec -d "$c" bash -c 'simulator >/tmp/sim 2>&1'
 sleep 10
 docker exec -d "$c" bash -c 'monkeydo /tmp/f.prg fr255 >/tmp/program.log 2>&1'
 # 等待大包传输和屏幕初始化完成，再打开 Activity Data，避免对话框被重新定位。
-docker exec -i "$c" python3 - <<'PYREADY'
-import sys,time
-sys.path.insert(0,'/tmp')
-import stop_display as ui
-ui.display=ui.c.c_void_p(ui.x.XOpenDisplay(b':1'))
-ui.root=ui.x.XDefaultRootWindow(ui.display)
-stable=0
-for _ in range(150):
-    title=ui.capture(180,212,57,21)
-    yellow=sum(title[i:i+3]==bytes((0,170,255)) for i in range(0,len(title),4))
-    stable=stable+1 if yellow>=150 else 0
-    if stable>=3:
-        break
-    time.sleep(1)
-else:
-    raise SystemExit('未检测到稳定的 READY 标题')
-PYREADY
+docker exec -i "$c" python3 - <tests/ready_field.py
 docker exec "$c" python3 /tmp/stop_display.py prepare --checked
 docker cp "$c:/tmp/ready.z" "$d/bj-map.ready.z"
 start=$(python -c 'import time;print(time.monotonic()+4)')

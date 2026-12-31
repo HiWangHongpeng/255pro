@@ -26,7 +26,9 @@ class TrailMap {
     var focusX = null;
     var focusY = null;
 
-    function initialize() {
+    function initialize() { resetRoute(); }
+
+    function resetRoute() {
         nav = new Navigation();
         plan = new ClimbPlan();
     }
@@ -245,11 +247,13 @@ class TrailMap {
         }
     }
 
+    function useRaster() { return zoom==1; }
+
     function render(dc) {
         var w = dc.getWidth();
         var h = dc.getHeight();
-        if (rasterMode != (zoom==1)) {
-            rasterMode = zoom==1;
+        if (rasterMode != useRaster()) {
+            rasterMode = useRaster();
             cache = {};
             left = null;
         }

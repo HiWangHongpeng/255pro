@@ -18,10 +18,16 @@ class ReplayTarget {
         view.onTimerStart();
     }
     function step(location, index) {
-        if (index == 1) { view.onTimerPause(); }
-        if (index == 2) { view.onTimerResume(); }
-        if (index == 3) { view.onTimerLap(); }
         currentLocation = location;
+        if (index == 1) {
+            // 连续回放必须匹配每个拐点。暂停时冻结进度，恢复时仍在同一位置。
+            var saved = chart.nav.progress;
+            view.onTimerPause();
+            view.compute(self);
+            Test.assert(chart.paused && chart.nav.progress==saved);
+            view.onTimerResume();
+        }
+        if (index == 3) { view.onTimerLap(); }
         view.compute(self);
         Test.assert(currentLocation == location);
     }
@@ -185,6 +191,15 @@ function pauseNavigationTest(logger) {
     target.timerState=Toybox.Activity.TIMER_STATE_ON;
     target.inject(loc,Toybox.Position.QUALITY_GOOD);
     Test.assert(!map.paused && nav.last!=null && nav.recovered==null);
+    // 另测暂停时越过未观测的直角弯。不能按直线位移确认 1200 米路线进度。
+    nav = new Navigation();
+    map.nav = nav;
+    nav.lines = [0,0,600,0,0,600,600,0,0,600,600,600];
+    nav.matchPoint(0.0,0.0,0);
+    view.onTimerPause();
+    view.onTimerResume();
+    nav.matchPoint(600.0,600.0,2000);
+    Test.assert(nav.uncertain && nav.progress==0 && !nav.off);
     view.onTimerPause();
     view.onTimerReset();
     Test.assert(!view.chart.paused && view.chart.nav.progress==null);

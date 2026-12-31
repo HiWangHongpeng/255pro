@@ -17,7 +17,7 @@ def digest(path):
         return hashlib.file_digest(src,'sha256').hexdigest()
 
 
-def compile_programs(work,dest,target,*,beta=None):
+def compile_programs(work,dest,target,*,beta=None,combined=False):
     compiler = shutil.which('monkeyc')
     env = os.environ.copy()
     if not compiler and Path('/workspace/ciq/bin/monkeyc').is_file():
@@ -51,6 +51,9 @@ def compile_programs(work,dest,target,*,beta=None):
         filename = name+'.prg'
         out = dest/filename
         if beta is not None:
+            if combined:
+                from tools.combined_build import configure
+                configure(work,env)
             beta.update(export(work,dest,compiler,env))
         else:
             # 仅复制 PRG，编译器生成的调试文件留在临时目录。
@@ -80,6 +83,8 @@ def summary(report):
              f"{report['distance_m']/1000:.2f} 公里  ·  两侧各 {report['corridor_m']} 米",
              f"{report['tiles']} 个分块  ·  {len(height['climbs'])} 段爬坡  ·  {up}",
              f"已检查 {report['coverage']['probes']:,} 个位置，等高距 40 米，未发现 DEM 缺测。"]
+    if 'basemap' in report:
+        lines.append(f"北京四米底图 {report['basemap']['tiles']} 块，青线为规划路线，浅蓝点为最近轨迹。BJ MAP 时自由看图，首次匹配路线后开启偏航提醒。预览与路口统计仅对应路线走廊。")
     junctions = report['coverage'].get('junctions')
     if junctions:
         lines.append(f"已核对 {junctions['interior']:,} 个路口附近的 {junctions['first_segments']:,} 段道路和山径。")
@@ -176,6 +181,16 @@ def verify_map(report):
             or report['points']<2 or not 0<report['distance_m']<float('inf')
             or any(coverage[k]<=0 for k in ('probes','route_vertices','route_pixels'))):
         raise ValueError('图层、覆盖范围或分块清单不一致')
+    if 'basemap' in report:
+        base=report['basemap']
+        if (not isinstance(base,dict) or base.get('mpp')!=4 or base.get('interval_m')!=40
+                or base.get('overlay_segments')!=layers['route'] or 'beta' not in report
+                or type(base.get('tiles')) is not int or not 1<=base['tiles']<=2046
+                or not isinstance(base.get('resource_sha256'),str)
+                or len(base['resource_sha256'])!=64
+                or set(base['resource_sha256'])-set('0123456789abcdef')
+                or not {'beijing.osm.pbf','beijing.poly'}<=report['inputs'].keys()):
+            raise ValueError('北京底图与路线叠加报告不一致')
     if 'junctions' in coverage:
         j = coverage['junctions']
         if (not isinstance(j,dict) or any(type(j.get(k)) is not int for k in

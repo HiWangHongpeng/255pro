@@ -2,6 +2,7 @@
 # 相同输入的北京增强版与对照字段。--fault 使用独立故障字段，其余沿用两轮计时对照。
 set -euo pipefail
 folder=${1:?请提供北京增强版构建目录}
+seconds=96
 if [[ ${2:-} == --fault ]]; then
     other=fault
     program2="$folder/fault.prg"
@@ -20,7 +21,12 @@ test -s "$program2"
 if cmp -s "$program2" "$folder/field.prg"; then exit 2; fi
 mkdir "$out"
 cp "$program2" "$out/$other.prg"
-python -m tools.beijing_trial "$out/bj.gpx" --scenario "$scenario"
+if [[ ${3:-} == --combined ]]; then
+    modes=(combined)
+    seconds=$(python -m tools.combined_trial "$folder" "${4:?请指定 GPX}" "${5:?请指定目标米数}")
+else
+    python -m tools.beijing_trial "$out/bj.gpx" --scenario "$scenario"
+fi
 image=$(sed -n 's/^image=//p' tests/simulator.sh)
 prefix=fr255-bj-pair-$(python -c 'import uuid;print(uuid.uuid4().hex)')-
 slots=(map "$other")
@@ -63,7 +69,11 @@ for mode in "${modes[@]}"; do
     for slot in "${slots[@]}"; do
         docker exec -d "$prefix$slot" bash -c 'monkeydo /tmp/f.prg fr255 >/tmp/program.log 2>&1'
     done
-    sleep 32
+    if [[ $mode == combined ]]; then
+        docker exec -i "${prefix}map" python3 - <tests/ready_field.py
+    else
+        sleep 32
+    fi
     for slot in "${slots[@]}"; do
         opts=(--checked)
         if [[ $slot == control ]]; then opts+=(--control); fi
@@ -75,7 +85,7 @@ for mode in "${modes[@]}"; do
     echo "$mode 开始 $(date -u)"
     for slot in "${slots[@]}"; do
         docker cp "$prefix$slot:/tmp/ready.z" "$d/$slot.ready.z"
-        docker exec "$prefix$slot" python3 /tmp/test.py "$start" field 96 --memory --frames --ahead "${extra[@]}" > "$d/$slot.ui" &
+        docker exec "$prefix$slot" python3 /tmp/test.py "$start" field "$seconds" --memory --frames --ahead "${extra[@]}" > "$d/$slot.ui" &
         pids+=($!)
     done
     wait_all

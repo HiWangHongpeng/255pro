@@ -4,11 +4,6 @@ import Toybox.Attention;
 import Toybox.Graphics;
 import Toybox.WatchUi;
 
-class FieldApp extends Application.AppBase {
-    function initialize() { AppBase.initialize(); }
-    function getInitialView() { return [new TrailField()]; }
-}
-
 class TrailField extends WatchUi.DataField {
     var chart = null;
     var seconds = null;
@@ -19,12 +14,14 @@ class TrailField extends WatchUi.DataField {
         resetMap();
     }
 
+    function makeMap() { return new TrailMap(); }
+
     // 本次活动发生可捕获异常后释放地图。只在活动重置时重建，避免每帧重试。
     function resetMap() {
         chart = null;
         seconds = null;
         try {
-            chart = new TrailMap();
+            chart = makeMap();
             chart.waiting = true;
         } catch (e) {
             chart = null;
@@ -83,8 +80,7 @@ class TrailField extends WatchUi.DataField {
             if (state==Activity.TIMER_STATE_OFF) {
                 // 尚未开始或已退出活动。保留预览定位，不带入上次的匹配与偏航状态。
                 if (!chart.waiting) {
-                    chart.nav = new Navigation();
-                    chart.plan = new ClimbPlan();
+                    chart.resetRoute();
                     chart.paused = false;
                     chart.waiting = true;
                 }

@@ -100,7 +100,13 @@ def validate_osm(path):
             raise ValueError("OSM 道路缺少节点，拒绝生成断线地图")
 
 
-def prepare(gpx, corridor, offline, build, target='both', free_kib=None, output=None, progress=print, *, beijing=False, beta=False):
+def prepare(gpx, corridor, offline, build, target='both', free_kib=None, output=None, progress=print, *, beijing=False, beta=False, basemap=None):
+    if basemap is not None:
+        if not beta:
+            raise ValueError("合并北京全市底图需选 --beta")
+        if not (Path(basemap)/'report.json').is_file() or not (Path(basemap)/'tiles/bitmaps.xml').is_file():
+            raise ValueError('请选择含 report.json 和 tiles 的北京四米底图目录')
+        beijing=True
     if beta:
         from tools.route_beta import config
         config()
@@ -156,7 +162,7 @@ def prepare(gpx, corridor, offline, build, target='both', free_kib=None, output=
         shutil.copyfile(gpx,local)
         if digest(local)!=fingerprint:
             raise ValueError('GPX 在处理过程中已更改，请重试')
-        report = write_package(dest,local,corridor,build,route,bounds,files,osm,z,area,target,free_kib,progress,regional=regional,beta=beta)
+        report = write_package(dest,local,corridor,build,route,bounds,files,osm,z,area,target,free_kib,progress,regional=regional,beta=beta,basemap=basemap)
         final = root/f'FR255-{fingerprint[:8]}-{corridor}m-{Path(tmp).name[3:]}'
         dest.rename(final)
     progress('生成完成')
@@ -189,7 +195,7 @@ def gpx_profile(gpx,route,params,estimates):
                 quarter_remaining_m=refs.round(2).tolist(),outside_percent=mismatches)
 
 
-def write_package(dest,gpx,corridor,build,route,bounds,files,osm,z,area,target,free_kib,progress,*,regional=None,beta=False):
+def write_package(dest,gpx,corridor,build,route,bounds,files,osm,z,area,target,free_kib,progress,*,regional=None,beta=False,basemap=None):
     work = dest.parent
     dem = work/'dem.npz'
     np.savez(dem,z=z,bounds=area)
@@ -217,11 +223,15 @@ def write_package(dest,gpx,corridor,build,route,bounds,files,osm,z,area,target,f
     report['layers'] = {name:sum((line>>28)==kind for tile in tiles.values() for line in tile)
                         for kind,name in enumerate(('contour','road','trail','route'))}
     shutil.copyfile(generated/'preview.png',dest/'preview.png')
+    if basemap is not None:
+        from tools.combined_build import combine
+        progress('正在组合北京四米底图和 GPX 路线')
+        report['basemap']=combine(Path(basemap),work,report,tiles,params,route,dem)
     if build:
         progress('正在编译 fr255 程序')
         if beta:
             report['beta']={}
-            report['programs']=compile_programs(work,dest,target,beta=report['beta'])
+            report['programs']=compile_programs(work,dest,target,beta=report['beta'],combined=basemap is not None)
         else:
             report['programs'] = compile_programs(work,dest,target)
         report['signature'] = 'developer' if os.environ.get('CIQ_KEY') else 'temporary'
@@ -236,6 +246,7 @@ if __name__ == '__main__':
     parser.add_argument('gpx',type=Path)
     parser.add_argument('--corridor',type=int,default=250,help='单侧米数，默认 250')
     parser.add_argument('--offline',action='store_true',help='只读取已下载的数据')
+    parser.add_argument('--basemap',type=Path,help='与 --beta 同用，叠加 GPX 到指定北京全市四米构建目录，自动启用 --beijing')
     parser.add_argument('--beijing',action='store_true',help='从北京 Geofabrik 路网裁剪，复用全市地图的下载缓存')
     parser.add_argument('--build',action='store_true',help='编译并生成 ZIP，默认只预览')
     parser.add_argument('--beta',action='store_true',help='生成个人测试 IQ，自动选择 --build --target field，不上传')

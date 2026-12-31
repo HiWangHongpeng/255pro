@@ -224,7 +224,7 @@ def raster(tiles, col, row):
     return image
 
 
-def export(params, tiles, replay, dem, target=Path('build')):
+def export(params, tiles, replay, dem, target=Path('build'), *, overlay=False):
     target.mkdir(exist_ok=True)
     lon, lat, sx, sy = params
     code = f'module Offline {{\n const LON={lon}d; const LAT={lat}d; const SX={sx}d; const SY={sy}d;\n'
@@ -238,6 +238,13 @@ def export(params, tiles, replay, dem, target=Path('build')):
     nav,distances,indices = export_navigation(folder,params,replay)
     code += nav + export_climbs(folder,dem,replay,distances)
     for i, ((x,y), lines) in enumerate(tiles.items()):
+        if overlay:
+            lines=[word for word in lines if word>>28==3]
+            if not lines and (x,y) not in tiles.labels:
+                continue
+            resources.append(f'<jsonData id="tile{i}">{lines}</jsonData>')
+            index.append((y*10000+x,f'Rez.JsonData.tile{i}'))
+            continue
         resources.append(f'<jsonData id="tile{i}">{lines}</jsonData>')
         index.append((y*10000+x,f'vector ? Rez.JsonData.tile{i} : Rez.Drawables.b{i}'))
         raster(tiles, x, y).save(folder/f'b{i}.png')

@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none';style-src 'unsafe-inline';script-src 'unsafe-inline';img-src data:;base-uri 'none';form-action 'none'">
+<title>FR255 Pro · 北京导航回放</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#101b21;color:#ecf6f5;font:16px/1.6 system-ui,sans-serif;font-variant-numeric:tabular-nums}
+main{margin:auto;max-width:920px;padding:26px 20px}header{color:#88dfc9;font-size:14px;letter-spacing:2px}
+h1{font-size:clamp(22px,4vw,31px);margin:6px 0 16px}h2{font-size:19px;margin:0 0 10px}p{margin:10px 0}
+nav,.buttons{display:flex;gap:8px;flex-wrap:wrap}button,select{border:1px solid #476570;color:#e9f3f0;background:#19323b;padding:7px 12px;font:inherit;border-radius:8px;cursor:pointer}
+button:hover{border-color:#bef8eb}button[aria-pressed=true],#play{background:#8ce7ca;color:#0a3332;border-color:transparent;font-weight:600}
+section{border:1px solid #30505b;border-radius:16px;padding:20px;margin:14px 0;background:#172931}
+.run{display:grid;grid-template-columns:minmax(260px,1fr) 1.45fr;align-items:center;gap:28px}
+img{display:block;width:min(100%,260px);aspect-ratio:1;border-radius:50%;margin:auto;background:black}
+#state{color:#a8fce1;margin-top:0;font-size:23px;font-weight:600}#caption{min-height:52px}#read{display:flex;justify-content:space-between;align-items:center}
+#stamp{font-size:22px}#ram{color:#bcd7de}#range{width:100%;margin:8px 0 12px;height:26px;accent-color:#8ce7ca}
+#play{min-width:78px}#marks{margin-top:12px}#marks button{font-size:14px;padding:5px 10px}
+table{width:100%;border-collapse:collapse}th,td{font-weight:400;text-align:right;border-bottom:1px solid #33505b;padding:6px 0}th{color:#bdd2db;font-size:14px}th:first-child,td:first-child{text-align:left}td:last-child{color:#aaf5df}
+footer,small{color:#b1cbd5;font-size:14px}summary{cursor:pointer}strong{color:#ffbd75;font-weight:600}
+@media(max-width:680px){main{padding:15px 10px}section{padding:13px}.run{grid-template-columns:1fr;gap:14px}#state{font-size:20px;margin:0}#caption{font-size:14px;min-height:44px}nav button{font-size:14px;padding:6px 9px}td,th{font-size:14px}#stamp{font-size:20px}#ram{font-size:14px}}
+</style>
+<main>
+<header>FR255 PRO　/　断网模拟器</header>
+<h1>北京全市底图与路线导航</h1>
+<nav id="choices" aria-label="路线"></nav>
+<section class="run">
+<img id="watch" width="260" alt="当前时刻的普通版 FR255 数据字段截图">
+<div>
+<div id="state" aria-live="polite"></div>
+<p id="caption"></p>
+<div id="read"><span id="stamp"></span><span id="ram"></span></div>
+<input id="range" type="range" min="0" step="1" aria-label="回放位置">
+<div class="buttons"><button id="play">播放</button>
+<select id="speed" aria-label="回放速度"><option value="1">原速</option><option value="4" selected>4 倍速</option><option value="10">10 倍速</option></select>
+<button id="reset">从头看</button></div>
+<div class="buttons" id="marks"></div>
+</div>
+</section>
+<small>青线为规划路线，浅蓝点为最近轨迹，红点为模拟定位。仅回放每秒四帧的原始截图。暂停活动时，输入轨迹仍然移动。</small>
+<section>
+<h2>同一轨迹的原厂活动记录</h2>
+<table><thead><tr><th>观测项</th><th>纯计时字段</th><th>地图字段</th></tr></thead><tbody id="rows"></tbody></table>
+<p><strong>检查摘要终点。</strong> 两组均在原厂活动里运行，纯计时字段也使用 Connect IQ。请对照末圈和逐点位置，确认分圈后是否继续记录。</p>
+<details><summary>怎样理解这次测试</summary>
+<p>两台断网模拟器接收同一份每秒一点的合成 GPX。计划在第 13 秒分圈，第 26 秒暂停，第 35 秒恢复。先接近路线，然后沿线移动，横向偏离 72 米后返回。两次活动均需在真机复测。</p>
+<p>状态栏内存为抽样读数，可能遗漏瞬时峰值。应用显示的 RAM 数字来自字段自己的采样。两种测量时刻不同。模拟 FIT 不能证明真机心率、同步或长时间续航表现。</p>
+</details>
+</section>
+<footer>仅供查看模拟轨迹，切勿按模拟偏航方向出行。底图和步行路线 © OpenStreetMap 贡献者 · ODbL · openstreetmap.org/copyright。北京提取文件由 Geofabrik 提供。高程来自 AWS Terrain Tiles Skadi。所有数据保存在本页，可断网查看。</footer>
+</main>
+<script>
+'use strict';
+const runs=/*DATA*/[];
+const el=id=>document.getElementById(id), range=el('range');
+const labels=['计时内定位数','最长间隔（秒）','超过 5 秒的间隔','内存最高采样（kB）','末圈距摘要终点（米）','净计时（秒）'];
+const titles={
+    free:['自由看图','BJ MAP 表示尚未匹配路线。靠近规划线后自动显示进度。'],
+    pause:['活动已暂停','地图继续跟随位置，导航进度和偏航计时暂停。'],
+    off:['已确认偏航','橙色提示给出返回方向和距离。回到 25 米内后仍需连续确认。'],
+    back:['已回到路线','ON ROUTE 短暂显示，随后继续更新路线进度。'],
+    other:['路线跟随','顶部显示路线进度和剩余距离。低起伏路段会显示 LOW RELIEF。']
+};
+let run,frame,task=null;
+function show(i){
+    frame=i;range.value=i;
+    const [ms,id,kind,ram]=run.index[i];
+    el('watch').src='data:image/png;base64,'+run.images[id];
+    const [name,desc]=ms<3500?['开始活动','正在接收模拟器定位。']:titles[kind];
+    el('state').textContent=name;el('caption').textContent=desc;
+    el('stamp').textContent=(ms/1000).toFixed(2)+' 秒';
+    el('ram').textContent='内存 '+Number(ram).toFixed(1)+' kB';
+}
+function stop(){
+    if(task!==null)cancelAnimationFrame(task);
+    task=null;el('play').textContent='播放';
+}
+function start(){
+    if(frame===run.index.length-1)show(0);
+    let now=performance.now(),t=run.index[frame][0];
+    el('play').textContent='暂停';
+    function tick(at){
+        t+=(at-now)*Number(el('speed').value);now=at;
+        let i=frame;
+        while(i+1<run.index.length&&run.index[i+1][0]<=t)i++;
+        if(frame!==i)show(i);
+        if(frame===run.index.length-1)stop();
+        else task=requestAnimationFrame(tick);
+    }
+    task=requestAnimationFrame(tick);
+}
+function select(n){
+    stop();run=runs[n];range.max=run.index.length-1;
+    [...el('choices').children].forEach((b,i)=>b.setAttribute('aria-pressed',String(i===n)));
+    el('rows').replaceChildren();
+    labels.forEach((label,i)=>{
+        const tr=document.createElement('tr');
+        for(const value of [label,run.rows[0][i],run.rows[1][i]]){
+            const td=document.createElement('td');td.textContent=value;tr.append(td);
+        }
+        el('rows').append(tr);
+    });
+    el('marks').replaceChildren();
+    const marks=[['自由看图',80],['暂停活动',run.states.pause[0].first+2],['沿线',340],['偏航',run.states.off[0].first+3],['返回',run.states.back[0].first+3]];
+    for(const [title,idx] of marks){
+        const b=document.createElement('button');b.textContent=title;b.onclick=()=>{stop();show(idx)};el('marks').append(b);
+    }
+    show(80);
+}
+runs.forEach((data,n)=>{const b=document.createElement('button');b.textContent=data.title;b.onclick=()=>select(n);el('choices').append(b)});
+range.oninput=()=>{stop();show(range.valueAsNumber)};
+el('play').onclick=()=>task===null?start():stop();
+el('reset').onclick=()=>{stop();show(0)};
+document.addEventListener('visibilitychange',()=>{if(document.hidden)stop()});
+select(0);
+</script>
+</html>
