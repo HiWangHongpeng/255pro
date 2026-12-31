@@ -1,4 +1,4 @@
-"""由香港 GPX 生成一段含六秒漂移的模拟器输入，并对照两版普通地图字段的 FIT。"""
+"""由香港 GPX 生成一段含短时或持续漂移的模拟器输入，并对照两版普通地图字段的 FIT。"""
 import argparse
 from datetime import datetime, timedelta, timezone
 import json
@@ -21,7 +21,7 @@ KEYS = ('lap','pause','resume','stop')
 SCHEDULE = (('manual',26),('pause',34),('resume',43),('stop',59))
 
 
-def generate(path,target,*,extended=False):
+def generate(path,target,*,extended=False,sustained=False):
     if digest(path)!=SAMPLE:
         raise ValueError('需要固定的香港 GPX')
     pts = ET.parse(path).findall('.//{*}trkpt')
@@ -29,10 +29,11 @@ def generate(path,target,*,extended=False):
     route = geometry(coords[:,:2])
     distances = np.r_[0,np.cumsum(np.linalg.norm(np.diff(route,axis=0),axis=1))]
     start,other = JUMPS[0]
-    # 第 12 秒位于 375 米处。第 13–18 秒的位置来自终点附近，之后回到 377 米处。
-    seconds = np.arange(85 if extended else 65)
-    along = start+2*(seconds-12)-2*np.clip(seconds-12,0,6)
-    along[13:19] = other+2*np.arange(6)
+    # 第 12 秒位于 375 米处。漂移时沿终点附近的 10 米短段来回，结束后回到 377 米。
+    duration = 78 if sustained else 6
+    seconds = np.arange(128 if sustained else (85 if extended else 65))
+    along = start+2*(seconds-12)-2*np.clip(seconds-12,0,duration)
+    along[13:13+duration] = other+2*(5-np.abs(np.arange(duration)%10-5))
     points = np.stack([np.interp(along,distances,col) for col in coords.T],axis=1)
     root = ET.Element('gpx',version='1.1',creator='FR255Pro synthetic',
                       xmlns='http://www.topografix.com/GPX/1/1')

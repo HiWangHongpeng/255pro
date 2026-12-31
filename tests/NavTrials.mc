@@ -245,3 +245,37 @@ function branchSpikeTest(logger) {
     Test.assert(cases.size()==4 && wrong==0 && held==4 && returned==4);
     return true;
 }
+
+// 连续 5 分钟位于靠近另一段路线的错误坐标。失锁后的首次恢复定位不应改写圈次。
+(:test)
+function sustainedDriftTest(logger) {
+    var cases=TrialSites.jumps() as Toybox.Lang.Array;
+    var wrong=0;
+    var guarded=0;
+    var recovered=0;
+    for (var i=0; i<cases.size(); i++) {
+        var p=cases[i] as Toybox.Lang.Array;
+        var nav=new Navigation();
+        nav.update(p[2],p[3],0);
+        Test.assert(!nav.uncertain && (nav.progress-p[0]).abs()<=2);
+        var start=nav.progress;
+        var first=null;
+        for (var t=1; t<=301; t++) {
+            if (t==61) { nav.missing(); }
+            nav.update(p[4],p[5],t*1000);
+            if (nav.uncertain && nav.progress==start && nav.matched==0 && nav.ahead(4.0)==null && !nav.finalLeg()) {
+                guarded++;
+            } else if (!nav.uncertain && (nav.progress-start).abs()>150) {
+                if (first==null) { first=t; }
+                wrong++;
+            }
+            Test.assert(nav.distance<2 && !nav.off);
+        }
+        nav.update(p[6],p[7],302000);
+        if (!nav.uncertain && (nav.progress-p[0]-2).abs()<=2) { recovered++; }
+        System.println("DRIFT start="+p[0]+" firstWrong="+first+" after="+nav.progress+" uncertain="+nav.uncertain);
+    }
+    System.println("DRIFT wrong="+wrong+" hidden="+guarded+" recovered="+recovered);
+    Test.assert(cases.size()==4 && wrong==0 && guarded==1204 && recovered==4);
+    return true;
+}

@@ -160,7 +160,8 @@ class Navigation {
         // 近距离折返时，连续噪声可能让进度沿来路倒退。参考值随时间衰减。
         var reference = prior && recentPeak!=null ? recentPeak-(now-matched)*0.0003 : null;
         var expected = 0.0;
-        if (prior) {
+        // 分支评分与跳变过滤共用一次位移计算，避免增加字段调用栈上的局部变量。
+        if (matched!=null) {
             var mx=x-previousX;
             var my=y-previousY;
             expected=Math.sqrt(mx*mx+my*my);
@@ -214,9 +215,9 @@ class Navigation {
         } else {
             trial=null;
         }
-        // 相邻山径可能在里程上相隔数公里。一次横向漂移不应切换圈次。
-        // 保留原始定位和几何偏航判定，仅暂缓不可信的里程及爬坡更新。
-        if (prior && !ambiguous && nearest<=50) {
+        // 分支评分只用最近一分钟。更早的可靠里程仅用于拦截仍在原地附近、
+        // 按经过时间和直线位移无法解释的跳变，不用于优先选择旧路段。
+        if (matched!=null && (prior || expected<=80) && !ambiguous && nearest<=50) {
             var jump=(along-progress).abs();
             if (jump>150 && jump>expected+30+(now-matched)*0.006) {
                 ambiguous=true;

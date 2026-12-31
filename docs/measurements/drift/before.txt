@@ -1,0 +1,27 @@
+Connect IQ Compiler version: 9.3.0
+BUILD SUCCESSFUL
+------------------------------------------------------------------------------
+Executing test sustainedDriftTest...
+DRIFT start=375 firstWrong=60 after=51319.558594 uncertain=true
+DRIFT start=14815 firstWrong=60 after=17420.255859 uncertain=true
+DRIFT start=17340 firstWrong=60 after=14899.578125 uncertain=true
+DRIFT start=51315 firstWrong=60 after=390.284576 uncertain=true
+DRIFT wrong=968 hidden=236 recovered=0
+
+Error: Unhandled Exception
+Exception: ASSERTION FAILED
+Stack:
+  - API code 0x30000203
+  - API code 0x30000174
+  - sustainedDriftTest() at /tmp/project/source/NavTrials.mc:34 0x10000292
+  - evaluate_test_entries_0_to_1() at /tmp/project/gen/006-B3992-00/source/UnitTests.mcgen:51 0x10013098
+  - runTest() at /tmp/project/gen/006-B3992-00/source/UnitTests.mcgen:66 0x1001314a
+ERROR
+
+==============================================================================
+RESULTS
+Test:                               Status:
+sustainedDriftTest                  ERROR
+Ran 1 test
+
+FAILED (passed=0, failed=0, errors=1)

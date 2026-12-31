@@ -300,7 +300,7 @@ function coverageTest(logger) {
 // 同一路面对应相隔约四公里的去程和回程。先有一次可靠定位，再模拟中断。
 (:test)
 function branchHistoryTest(logger) {
-    // 接近另一条支路时保留最近一次可靠进度。持续停在新支路时，历史到期后允许重定位。
+    // 停在相邻支路不应仅因过了一分钟而跳到五公里之外。
     var spike=new Navigation();
     spike.lines=[0,0,200,0,0,200,0,40,200,0,5000,200];
     spike.matchPoint(100.0,0.0,0);
@@ -310,8 +310,23 @@ function branchHistoryTest(logger) {
         Test.assert(spike.distance==0 && !spike.off);
         Test.assertEqual("ROUTE ?",spike.label(sec*1000));
     }
-    spike.matchPoint(100.0,40.0,60000);
+    for (var hold=60; hold<=310; hold++) {
+        spike.matchPoint(100.0,40.0,hold*1000);
+        Test.assert(spike.uncertain && spike.progress==100 && spike.matched==0);
+    }
+    // 到达可能的里程时允许重定位。5000 米差值，直距 40 米，额外余量 30 米。
+    spike.matchPoint(100.0,40.0,821000);
+    Test.assert(spike.uncertain);
+    spike.matchPoint(100.0,40.0,822000);
     Test.assert(!spike.uncertain && spike.progress==5100);
+    // 一分钟以后仍在 80 米内才继续限制。明确远离旧位置后允许重新选择。
+    var shortcut=new Navigation();
+    shortcut.lines=[0,0,200,0,0,200,0,80,200,0,5000,200];
+    shortcut.matchPoint(100.0,0.0,0);
+    shortcut.matchPoint(100.0,80.0,60000);
+    Test.assert(shortcut.uncertain && shortcut.progress==100);
+    shortcut.matchPoint(100.0,81.0,61000);
+    Test.assert(!shortcut.uncertain && shortcut.progress==5100);
     // 里程与坐标位移一致时，稀疏定位的大步进和沿原路返回均可确认。
     var straight=new Navigation();
     straight.lines=[0,0,300,0,0,300];

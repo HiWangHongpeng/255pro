@@ -59,7 +59,12 @@ def move_activity_window():
     return found
 
 
-def prepare(fit=False):
+def selected():
+    # 固定镜像中 FIT/GPX Playable File 字样比默认数据源长。禁用的下拉框文字为浅灰。
+    return sum(g<128 for g in capture(905,132,145,21)[1::4])>260
+
+
+def prepare(fit=False,checked=False):
     # Xvfb、菜单和 SDK 在冷启动时可能尚未响应。只在播放前重试，
     # 不改变操作或采样时钟，也不在计时中重放任何按键。
     for attempt in range(4):
@@ -82,9 +87,22 @@ def prepare(fit=False):
     else:
         raise RuntimeError('找不到 Activity Data 窗口')
     time.sleep(.5)
-    for a, b in [(1058, 141), (964, 87), (916, 193)]:
-        press(a, b)
-        time.sleep(.3)
+    if checked:
+        for _ in range(4):
+            if selected():
+                break
+            press(1058,141)
+            time.sleep(.9)
+            press(964,87)
+            time.sleep(.9)
+        if not selected():
+            raise RuntimeError('未切换到可播放文件数据源，停止采集')
+        press(916,193)
+        time.sleep(1)
+    else:
+        for a, b in [(1058, 141), (964, 87), (916, 193)]:
+            press(a, b)
+            time.sleep(.3)
     suffix = b'f i t' if fit else b'g p x'
     for key in (b'slash t m p slash a period '+suffix+b' Return').split():
         code = x.XKeysymToKeycode(display, x.XStringToKeysym(key))
@@ -93,6 +111,14 @@ def prepare(fit=False):
         x.XFlush(display)
         time.sleep(.25)
     time.sleep(1)
+    if checked:
+        # 加载后进度条下方应有「当前 / 总时长」，排除选择框未退出或仍只有当前时刻。
+        for _ in range(32):
+            if selected() and sum(g<128 for g in capture(867,480,96,20)[1::4])>50:
+                break
+            time.sleep(.25)
+        else:
+            raise RuntimeError('未显示文件播放时长，停止采集')
     Path('/tmp/ready.z').write_bytes(zlib.compress(capture(0, 0, 1100, 630), 1))
 
 
@@ -102,7 +128,7 @@ if __name__ == '__main__':
         sys.exit('请检查测试环境和停止时间')
     root = x.XDefaultRootWindow(display)
     if sys.argv[1] == 'prepare':
-        prepare(fit='--fit' in sys.argv)
+        prepare(fit='--fit' in sys.argv,checked='--checked' in sys.argv)
         sys.exit()
     start, stop = float(sys.argv[1]), int(sys.argv[2])
     if stop not in (55, 59, 75):

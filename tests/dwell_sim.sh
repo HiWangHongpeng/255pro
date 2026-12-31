@@ -14,10 +14,16 @@ else
   test -s "${3:?请提供对照字段}"
   if cmp -s "$2" "$3"; then exit 2; fi
   mkdir -- "$root"
-  cp "$2" "$root/map.prg"
-  cp "$3" "$root/control.prg"
   scenario=${4:-}
-  slots=(still-map moving-map still-control moving-control)
+  if [[ "$scenario" == --drift ]]; then
+    slots=(old new)
+    cp "$2" "$root/new.prg"
+    cp "$3" "$root/old.prg"
+  else
+    slots=(still-map moving-map still-control moving-control)
+    cp "$2" "$root/map.prg"
+    cp "$3" "$root/control.prg"
+  fi
 fi
 extra=()
 prepare=()
@@ -30,13 +36,14 @@ case "$scenario" in
     module=tools.pulse_trial; seconds=163; extra=(--ahead --memory)
     cp "${5:?请提供对应的诊断字段}" "$root/probe.prg"
     ;;
+  --drift) module=tools.drift_trial; seconds=119; extra=(--ahead --memory); prepare=(--checked) ;;
   --turn) module=tools.turn_trial; seconds=151; extra=(--ahead --memory) ;;
   --arrival) module=tools.arrival_trial; seconds=120; extra=(--ahead --memory) ;;
   --laps) module=tools.lap_clock_trial; seconds=140; extra=(--laps) ;;
   --meter) module=tools.meter_trial; seconds=144; extra=(--meter --memory) ;;
   --tail) module=tools.tail_trial; seconds=84; extra=(--ahead --memory) ;;
   --repeat) module=tools.repeat_trial; seconds=84; ext=fit; prepare=(--fit) ;;
-  *) echo '写入试验请在第二个参数使用 --writes。其他试验的第四个参数只支持 --counter-check、--counter、--pulse、--turn、--arrival、--speed、--repeat、--tail、--laps 或 --meter' >&2; exit 2 ;;
+  *) echo '写入试验请在第二个参数使用 --writes。其他试验的第四个参数只支持 --counter-check、--counter、--pulse、--turn、--arrival、--speed、--drift、--repeat、--tail、--laps 或 --meter' >&2; exit 2 ;;
 esac
 python -m "$module" "$root" --generate
 prefix=fr255-dwell-$(python -c 'import uuid;print(uuid.uuid4().hex)')-
@@ -80,7 +87,7 @@ run_trials() {
     cmp <(awk '{print $1}' "$root/$tag.sha256") <(sha256sum "$program" "$input" | awk '{print $1}')
     docker exec -d "$c" bash -c 'monkeydo /tmp/f.prg fr255 >/tmp/program.log 2>&1'
   done
-  if [[ "$module" == tools.arrival_trial || "$module" == tools.turn_trial || "$module" == tools.pulse_trial ]]; then sleep 28; else sleep 18; fi
+  if [[ "$module" == tools.drift_trial || "$module" == tools.arrival_trial || "$module" == tools.turn_trial || "$module" == tools.pulse_trial ]]; then sleep 28; else sleep 18; fi
   for slot in "${slots[@]}"; do
     docker exec "$prefix$slot" python3 /tmp/stop_display.py prepare "${prepare[@]}" &
     workers+=($!)
@@ -98,12 +105,18 @@ run_trials() {
   for i in "${!slots[@]}"; do
     c=$prefix${slots[i]}
     tag=${tags[i]}
+    if [[ "$module" == tools.drift_trial ]]; then docker cp "$c:/tmp/ready.z" "$root/$tag.ready.z"; fi
     docker cp "$c:/tmp/samples" "$root/$tag"
     docker cp "$c:/tmp/program.log" "$root/$tag.log"
     file=$(docker exec "$c" bash -ec 'set -- /tmp/com.garmin.connectiq/GARMIN/Activities/*.fit;test "$#" = 1; test -s "$1"; echo "$1"')
     docker cp "$c:$file" "$root/$tag.fit"
   done
 }
+if [[ "$scenario" == --drift ]]; then
+  run_trials drift-old drift-new
+  python -m tools.drift_trial "$root" --screens "$root/screens" --html "$root/report.html" > "$root/report.json"
+  exit 0
+fi
 if [[ "$scenario" == --writes ]]; then
   run_trials pulse-permission pulse-register pulse-session pulse-record
   python -m tools.write_trial "$root" --screens "$root/screens" --html "$root/report.html" > "$root/report.json"
