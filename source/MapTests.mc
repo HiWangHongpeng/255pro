@@ -33,3 +33,39 @@ function renderTest(logger) {
     chart.render(dc);
     return true;
 }
+
+(:test)
+function replayTest(logger) {
+    var target = new ReplayTarget();
+    var samples = ReplayData.points() as Toybox.Lang.Array;
+    var buffer = Graphics.createBufferedBitmap({:width => 260, :height => 260});
+    var dc = buffer.get().getDc();
+    var high = 0;
+    var low = 0;
+    var changed = 0;
+    var prev = [0,0];
+    for (var i=0; i<samples.size(); i++) {
+        var p = samples[i] as Toybox.Lang.Array;
+        if (i == samples.size()/2) {
+            target.step(null, -1);
+            target.view.onUpdate(dc);
+            Test.assert(target.chart.fix == null);
+        }
+        target.step(new Position.Location({
+            :longitude => p[0], :latitude => p[1], :format => :degrees
+        }), i);
+        var fix = target.chart.fix as Toybox.Lang.Array;
+        Test.assert(fix != null && fix[0] >= p[2]-1 && fix[0] <= p[2]+1 &&
+                    fix[1] >= p[3]-1 && fix[1] <= p[3]+1);
+        if (i > 0 && (fix[0]!=prev[0] || fix[1]!=prev[1])) { changed++; }
+        prev = fix;
+        target.view.onUpdate(dc);
+        var stats = Toybox.System.getSystemStats();
+        if (stats.usedMemory > high) { high = stats.usedMemory; }
+        if (i==0 || stats.freeMemory < low) { low = stats.freeMemory; }
+    }
+    target.finish();
+    Toybox.System.println("frames="+samples.size()+" moves="+changed+" maxUsed="+high+" minFree="+low+" total="+Toybox.System.getSystemStats().totalMemory);
+    Test.assert(changed>0 && high>0 && low>0);
+    return true;
+}

@@ -20,7 +20,7 @@ for target in field app; do
             status=0
             timeout 90 monkeydo test.prg fr255 -t > /tmp/result 2>&1 || status=$?
             cat /tmp/result
-            if ((status>1)) || ! grep -Eq "^PASSED \(passed=[1-9][0-9]*, failed=0, errors=0\)" /tmp/result; then
+            if ((status>1)) || ! grep -Eq "^PASSED \(passed=3, failed=0, errors=0\)" /tmp/result; then
                 tail -20 /tmp/sim.log
                 exit 1
             fi

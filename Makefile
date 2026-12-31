@@ -4,10 +4,11 @@ DEM ?= build/demo.npz
 OSM ?= demo/roads.osm
 SCALE ?= 8
 INTERVAL ?= 20
+TOLERANCE ?= .65
 
 .PHONY: map test field app
 map: $(DEM)
-	$(PYTHON) maps.py "$(GPX)" "$(DEM)" "$(OSM)" --scale $(SCALE) --interval $(INTERVAL)
+	$(PYTHON) maps.py "$(GPX)" "$(DEM)" "$(OSM)" --scale $(SCALE) --interval $(INTERVAL) --tolerance $(TOLERANCE)
 
 build/demo.npz: terrain.py
 	mkdir -p build
@@ -29,3 +30,9 @@ syntax: map
 .PHONY: sim
 sim: map
 	bash tests/simulator.sh
+
+REAL_ARGS = GPX=build/real/route.gpx DEM=build/real/map.npz OSM=build/real/roads.osm SCALE=4 INTERVAL=40 TOLERANCE=1
+.PHONY: real real-sim real-build
+real real-sim real-build:
+	bash tools/real-map.sh
+	$(if $(filter real-build,$@),bash tools/cloud-build.sh,$(MAKE) $(if $(filter real-sim,$@),sim,map)) $(REAL_ARGS)

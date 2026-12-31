@@ -72,3 +72,15 @@ class MapTests(unittest.TestCase):
             self.assertTrue(np.isnan(z[0, 1]))
             with self.assertRaises(ValueError):
                 crop(path, (-2, -.01, -1.99, .01))
+
+    def test_real_tolerance(self):
+        for invalid in (-1, float('nan'), float('inf')):
+            with self.assertRaisesRegex(ValueError, '容差'):
+                compile_map('demo/route.gpx','build/demo.npz','demo/roads.osm',20,8,invalid)
+
+    def test_bilinear(self):
+        from tools.check_elevation import interpolate
+        z = np.array([[10, 20], [20, 30]])
+        self.assertAlmostEqual(17.5, interpolate(z, np.array([.25]), np.array([.5]))[0])
+        with self.assertRaises(ValueError):
+            interpolate(z, np.array([-.1]), np.array([0]))

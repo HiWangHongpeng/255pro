@@ -87,7 +87,9 @@ def unpack(word):
     return word >> 28, [(word >> shift) & 127 for shift in (21, 14, 7, 0)]
 
 
-def compile_map(gpx, dem, osm, interval, scale):
+def compile_map(gpx, dem, osm, interval, scale, tolerance=.65):
+    if not math.isfinite(tolerance) or tolerance < 0:
+        raise ValueError("无效简化容差")
     routes = list(tracks(gpx))
     if not routes or not scale > 0:
         raise ValueError("缺少连续轨迹点或比例尺无效")
@@ -108,7 +110,7 @@ def compile_map(gpx, dem, osm, interval, scale):
     for kind, line in layers:
         if len(line) < 2:
             continue
-        points = simplify(list(map(project, line)))
+        points = simplify(list(map(project, line)), tolerance)
         for a, b in zip(points, points[1:]):
             for i, tile in enumerate(tiles):
                 coords = clip(a, b, 64*(i%4), 64*(i//4))
@@ -121,12 +123,18 @@ def compile_map(gpx, dem, osm, interval, scale):
     return (lon, lat, sx, sy), tiles
 
 
-def export(params, tiles):
+def export(params, tiles, replay=()):
     target = Path('build')
     target.mkdir(exist_ok=True)
     lon, lat, sx, sy = params
     code = f'module Offline {{\n const LON={lon}d; const LAT={lat}d; const SX={sx}d; const SY={sy}d;\n'
     code += ' function tiles() { return [\n' + ',\n'.join(map(str, tiles)) + '\n]; }\n}\n'
+    # 测试构建专用，最多取第一段的前 200 点。期望坐标由 Python 独立计算。
+    samples = []
+    for x, y in replay[:200]:
+        px, py = round(128+(x-lon)*sx), round(128+(lat-y)*sy)
+        samples.append(f"[{x}d,{y}d,{px},{py}]")
+    code += "(:test)\nclass ReplayData { static function points() { return  [\n" + ",\n".join(samples) + "\n]; } }\n"
     (target/'generated').mkdir(exist_ok=True)
     (target/'generated/Offline.mc').write_text(code)
     image = Image.new('RGB', (260, 260), 'black')
@@ -150,4 +158,6 @@ if __name__ == '__main__':
         parser.add_argument(name)
     parser.add_argument('--interval', type=float, default=20)
     parser.add_argument('--scale', type=float, default=8)
-    export(*compile_map(**vars(parser.parse_args())))
+    parser.add_argument("--tolerance", type=float, default=.65)
+    args = parser.parse_args()
+    export(*compile_map(**vars(args)), replay=next(tracks(args.gpx)))
