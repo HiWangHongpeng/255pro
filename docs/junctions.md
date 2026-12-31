@@ -48,7 +48,7 @@
 
 两台断网 SDK 9.3.0 模拟器各加载一版 SDK 9.3.1 编译的普通 `app.prg`。在 Simulation → Activity Data 中按下列顺序载入 GPX。三个文件各 60 点，每秒一点，每 20 秒切换一次区域。位置为专门构造的观察点，离开了比赛路线，画面上可能出现偏航或进度不确定提示。各区域之间直接跳转，不用于验证偏航检出率或速度。
 
-- [静止点](measurements/junctions/positions.gpx)在每段内反复输入相同坐标，约第 12 秒两版均显示 `NO GPS`（[旧](measurements/junctions/old-still.png) / [新](measurements/junctions/new-still.png)）。无法确认是否有持续有效的位置回调。未把静止截图计入路口验证。
+- [静止点](measurements/junctions/positions.gpx)在每段内反复输入相同坐标，约第 12 秒两版均显示 `NO GPS`（[旧](measurements/junctions/old-still.png) / [新](measurements/junctions/new-still.png)）。[后续独立诊断](stationary.md)复测中，独立应用约第 20 秒才收到首次回调。未把静止截图计入路口验证。
 - [移动回放](measurements/junctions/walk.gpx)在每段内向南每秒约 2 米，第一段用于检查反例。移动回放同时调整了经纬度属性顺序和小数位数，无法单独判定上一步失锁的原因。
 - [岔路对照](measurements/junctions/forks.gpx)沿用相同移动方式。用 UP 和 DOWN 调整缩放，在启动后约 5、8、12 秒取第一处的 1×、2×、4× 画面，约 26、46 秒取另外两处的 4× 画面。三处的原始位置点均避开红色中心标记。两版使用相同的手表端源代码。数据字段固定使用 1×，两档放大属于独立应用。
 

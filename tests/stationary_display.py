@@ -1,0 +1,45 @@
+"""仅用于独立 SDK 镜像。配合 stop_display.py 的 prepare 步骤和 72 秒定位对照。"""
+import ctypes as c
+from pathlib import Path
+import subprocess
+import sys
+import time
+import zlib
+
+import stop_display as ui
+
+
+def run(start, target, seconds):
+    ui.display = c.c_void_p(ui.x.XOpenDisplay(b':1'))
+    if not ui.display or target not in ('field', 'app') or start < time.monotonic():
+        raise ValueError('需要独立 Xvfb、程序类型和将来时刻')
+    ui.root = ui.x.XDefaultRootWindow(ui.display)
+    folder = Path('/tmp/samples')
+    folder.mkdir()
+    events = [(0, 'play', 632, 447)]
+    if target == 'field':
+        events += [(-.4, 'start', 660, 295), (seconds, 'stop', 660, 295),
+                   (seconds+.4, 'save', 865, 297)]
+    events += [(i/4+.125, 'sample', 0, 0) for i in range(4*seconds)]
+    for at, name, a, b in sorted(events):
+        time.sleep(max(0, start+at-time.monotonic()))
+        if name != 'sample':
+            ui.press(a, b)
+            print(name, round(time.monotonic()*1000), flush=True)
+        else:
+            raw = ui.capture(80, 184, 260, 260)
+            now = round(time.monotonic()*1000)
+            offset = 4*(130*260+130)
+            print(name, now, int(raw[offset:offset+3]==bytes((0, 0, 255))), flush=True)
+            if at % 1 == .125:
+                (folder/f'{int(at)}.z').write_bytes(zlib.compress(raw, 1))
+
+
+if __name__ == '__main__':
+    if sys.argv[1] == 'log':
+        with subprocess.Popen(['monkeydo', '/tmp/f.prg', 'fr255'], stdout=subprocess.PIPE,
+                              stderr=subprocess.STDOUT, text=True) as program:
+            for line in program.stdout:
+                print(round(time.monotonic()*1000), line.strip(), flush=True)
+    else:
+        run(float(sys.argv[1]), sys.argv[2], int(sys.argv[3]))

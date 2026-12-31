@@ -64,7 +64,7 @@ class MapView extends WatchUi.View {
         stopTracking();
     }
     function receive(info as Position.Info) as Void {
-        accept(info.position,info.accuracy);
+        if (tracking) { accept(info.position,info.accuracy); }
     }
     function accept(location,quality) {
         if (failed) { return; }

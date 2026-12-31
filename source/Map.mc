@@ -10,6 +10,7 @@ class TrailMap {
     var loads = 0;
     var rasterMode = true;
     var lastFix = 0;
+    var stale = false;
     var paused = false;
     var centerX = Offline.START_X;
     var centerY = Offline.START_Y;
@@ -37,7 +38,7 @@ class TrailMap {
         // 暂停与失锁分开处理，不让恢复后的首点触发虚假的 GPS OK。
         nav.last = null;
         nav.lost = false;
-        if (!paused) { fix = null; }
+        if (!paused) { fix = null; stale = false; }
     }
 
     function receiveFix(location,quality) {
@@ -53,12 +54,15 @@ class TrailMap {
     function expire(now) {
         if (fix!=null && now-lastFix>=5000) {
             locate(null);
+            // 回调超时只能证明位置过期。静止与失锁均可能没有新回调。
+            stale = true;
             return true;
         }
         return false;
     }
 
     function locate(location as Toybox.Position.Location or Null) as Void {
+        stale = false;
         fix = null;
         if (location != null) {
             lastFix = Toybox.System.getTimer();
@@ -243,7 +247,8 @@ class TrailMap {
             }
         } else {
             dc.setColor(Graphics.COLOR_WHITE, Graphics.COLOR_BLACK);
-            dc.drawText(w/2, h/4, Graphics.FONT_XTINY, fix==null ? "NO GPS" : "OUT", Graphics.TEXT_JUSTIFY_CENTER);
+            var status = fix!=null ? "OUT" : (stale ? "GPS STALE" : "NO GPS");
+            dc.drawText(w/2, h/4, Graphics.FONT_XTINY, status, Graphics.TEXT_JUSTIFY_CENTER);
         }
     }
 }

@@ -207,16 +207,20 @@ function staleFixTest(logger) {
         var y=chart.centerY;
         var loads=chart.loads;
         Test.assert((x-point[2]).abs()<1 && (y-point[3]).abs()<1);
+        // 静止时只要再次收到合格位置，就不能借旧时刻使新坐标过期。
+        chart.lastFix -= 6000;
+        target.inject(loc,Position.QUALITY_POOR);
+        Test.assert(!chart.stale && !chart.expire(Toybox.System.getTimer()));
         var stamp=chart.lastFix;
         Test.assert(!chart.expire(stamp+4999) && chart.fix!=null);
         Test.assert(chart.expire(stamp+5000) && chart.fix==null && chart.nav.lost);
-        Test.assert(!chart.expire(stamp+6000));
+        Test.assert(!chart.expire(stamp+6000) && chart.stale);
         target.view.onUpdate(dc);
         Test.assert(chart.centerX==x && chart.centerY==y && loads==chart.loads);
         target.inject(start,Position.QUALITY_LAST_KNOWN);
         target.inject(start,Position.QUALITY_NOT_AVAILABLE);
         target.view.onUpdate(dc);
-        Test.assert(chart.fix==null && chart.lastFix==stamp && chart.nav.since==null);
+        Test.assert(chart.fix==null && chart.lastFix==stamp && !chart.stale && chart.nav.since==null);
         Test.assert(chart.centerX==x && chart.centerY==y);
         target.inject(start,Position.QUALITY_USABLE);
         target.view.onUpdate(dc);
