@@ -27,6 +27,8 @@
 
 ## 如何检查终点
 
+与活动放在一起的可选 `field01.course.gpx` 应包含完整规划路线。检测到后，批量工具会[自动增加弯道和折返抽查点](turn.md)，检查计时内定位的经过顺序。短测 HTML 中展开“规划路线与 FIT 经过顺序”，或查看 JSON 中每次活动的 `fit.course`。按序抽查中断会写入 `review`。原有 `field01.gpx` 仍用于独立实测的起终点标记，两者分开保存。
+
 环线出发地可能就在终点附近。另用完整的规划 GPX [按顺序抽查计时定位](arrival.md#对照完整-gpx-和活动记录)。`python -m tools.course_check build/route.gpx build/outdoor/field01.fit` 会列出第一个未能按序核实的沿线位置。下方独立实测的起终点标记仍须保留。
 
 把多次原厂 FIT 和各自同名的独立实测 GPX 放在本地。按命令行顺序查看[终点核对页](laps.md)，每条活动可以展开查看所有圈末和活动摘要的距离。

@@ -1,13 +1,20 @@
 """在本地按 GPX 顺序核查 FIT 中的计时定位，不用活动摘要坐标补点。"""
 import argparse
+from bisect import bisect_left,bisect_right
 import json
 import math
 from pathlib import Path
+from xml.etree.ElementTree import ParseError
 
 from tools.activity_fit import distance_m, read_activity, reference_points, timed_records
 
 RADIUS_M = 30
 SPACING_M = 250
+
+
+def interpolate(a,b,t):
+    delta_lon = (b[1]-a[1]+180)%360-180
+    return a[0]+t*(b[0]-a[0]),(a[1]+t*delta_lon+180)%360-180
 
 
 def stations(route):
@@ -23,10 +30,9 @@ def stations(route):
     for a,b,span in zip(route,route[1:],lengths):
         if span==0:
             continue
-        delta_lon = (b[1]-a[1]+180)%360-180
         while len(points)<count and step*len(points)<=start+span:
             t = (step*len(points)-start)/span
-            points.append((a[0]+t*(b[0]-a[0]),(a[1]+t*delta_lon+180)%360-180))
+            points.append(interpolate(a,b,t))
         start += span
     points.append(route[-1])
     if len(points)!=count+1:
@@ -34,7 +40,32 @@ def stations(route):
     return total,points
 
 
-def assess(route, fixes):
+def refine(route,marks):
+    """按里程在弦上插值，优先加入与弦上对应点相差最大的 GPX 顶点。"""
+    offsets = [0.0]
+    for a,b in zip(route,route[1:]):
+        offsets.append(offsets[-1]+distance_m(a,b))
+    work = list(zip(marks,marks[1:]))
+    extra = []
+    while work:
+        left,right = work.pop()
+        start,a = left
+        end,b = right
+        peak = RADIUS_M
+        split = None
+        for i in range(bisect_right(offsets,start),bisect_left(offsets,end)):
+            expected = interpolate(a,b,(offsets[i]-start)/(end-start))
+            error = distance_m(route[i],expected)
+            if error>peak:
+                peak = error
+                split = offsets[i],route[i]
+        if split is not None:
+            extra.append(split)
+            work.extend(((left,split),(split,right)))
+    return sorted(marks+extra)
+
+
+def assess(route, fixes, *, bends=False):
     """只核查有序前缀。首末分别使用第一条和最后一条定位，内部取最早的合格样本。"""
     total,points = stations(route)
     if len(fixes)<2:
@@ -44,6 +75,14 @@ def assess(route, fixes):
     separation = distance_m(points[0],points[-1])
     matched = []
     step = total/(len(points)-1)
+    marks = [(i*step,point) for i,point in enumerate(points)]
+    details = {}
+    if bends:
+        refined = refine(route,marks)
+        regular = {k for k,_ in marks}
+        details['added_stations_m'] = [round(m,2) for m,_ in refined if m not in regular]
+        marks = refined
+        points = [p for _,p in marks]
     for i,(when,fix) in enumerate(fixes):
         if matched and when<=matched[-1]['at_s']:
             continue
@@ -52,13 +91,13 @@ def assess(route, fixes):
             continue
         d = distance_m(fix,points[n])
         if d<=RADIUS_M:
-            matched.append(dict(at_s=when,course_m=round(n*step,2),offset_m=round(d,2)))
+            matched.append(dict(at_s=when,course_m=round(marks[n][0],2),offset_m=round(d,2)))
     issues = []
     if start>RADIUS_M or end>RADIUS_M:
         issues.append('首条或末条定位距 GPX 对应端点超过 30 米')
     first_missing = None
     if len(matched)!=len(points):
-        first_missing = round(len(matched)*step,2)
+        first_missing = round(marks[len(matched)][0],2)
         issues.append(f'从 {first_missing:g} 米处起，缺少可按顺序核实的定位')
     if all(distance_m(points[0],p)<=2*RADIUS_M for p in points):
         issues.append('抽查位置都在起点附近，无法区分停留与绕圈')
@@ -66,30 +105,47 @@ def assess(route, fixes):
                 endpoints_m=round(separation,2),endpoint_zones_overlap=separation<=2*RADIUS_M,
                 first_m=round(start,2),last_m=round(end,2),positions=len(fixes),
                 stations=len(points),matched_prefix=len(matched),first_missing_m=first_missing,
-                matched=matched,issues=issues)
+                matched=matched,issues=issues,**details)
 
 
-def check(course,activity):
+def fixes_from_fit(activity):
     _,messages,_,windows = read_activity(activity,compact=True)
     records = (m for m in messages if m.name=='record')
+    return active_fixes(timed_records(records,windows),windows[0][0])
+
+
+def active_fixes(records,start_ms):
     fixes = []
-    for m in timed_records(records,windows):
+    for m in records:
         lat,lon = m.position_lat,m.position_long
         if lat is None or lon is None:
             continue
         if not (-90<=lat<=90 and -180<=lon<=180):
             raise ValueError('FIT 计时定位超出坐标范围')
-        fixes.append(((m.timestamp-windows[0][0])/1000,(lat,lon)))
-    return assess(reference_points(course),fixes)
+        fixes.append(((m.timestamp-start_ms)/1000,(lat,lon)))
+    return fixes
+
+
+def check_fixes(course,fixes,*,bends=False):
+    try:
+        route = reference_points(course)
+    except (ParseError,KeyError,ValueError) as exc:
+        raise ValueError('规划路线须为有完整经纬度的单段 GPX') from exc
+    return assess(route,fixes,bends=bends)
+
+
+def check(course,activity,*,bends=False):
+    return check_fixes(course,fixes_from_fit(activity),bends=bends)
 
 
 if __name__=='__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('course',type=Path,help='已规划的单段 GPX')
     parser.add_argument('activity',type=Path,help='原始 FIT 活动')
+    parser.add_argument('--bends',action='store_true',help='在弯道和折返处增加按序核查点')
     args = parser.parse_args()
     try:
-        result = check(args.course,args.activity)
+        result = check(args.course,args.activity,bends=args.bends)
     except (OSError,ValueError) as exc:
         parser.error(str(exc))
     print(json.dumps(result,ensure_ascii=False,indent=2))

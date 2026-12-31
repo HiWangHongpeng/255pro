@@ -8,6 +8,7 @@ from pathlib import Path
 import re
 
 from tools.lap_clock import compare_laps
+from tools.course_check import active_fixes, check_fixes
 from tools.activity_fit import marker_issues, TimerSequenceError, inspect
 from tools.power import analyze
 from tools.gap_compare import Track, compare_runs
@@ -115,6 +116,7 @@ def review(row, fit):
         issues.append('已配对的操作顺序与 FIT 相反，请核对 order_conflicts')
     issues.extend(fit.get('observer',{}).get('issues',[]))
     issues.extend(fit.get('field_memory',{}).get('issues',[]))
+    issues.extend('规划路线抽查未通过，'+msg for msg in fit.get('course',{}).get('issues',[]))
     for key in fit.get('clock_check',{}).get('outside_tolerance',[]):
         label = {'elapsed_s':'经过时长','paused_s':'累计暂停','timer_s':'净计时'}[key]
         issues.append('活动摘要与现场操作表的'+label+'相差超过 2 秒，请核对 clock_check')
@@ -234,9 +236,25 @@ def audit(rows,folder,observations=None):
         seen.add(digest)
         if compare_short and row['mode'] in ('field','stock'):
             tracks[name] = Track(losses[name])
+        course = path.with_suffix('.course.gpx')
+        check_course = course.exists()
+        order = {}
+
+        def capture(records,windows):
+            if name in tracks:
+                tracks[name].capture(records,windows)
+            if check_course:
+                try:
+                    fixes = active_fixes(records,windows[0][0])
+                    order.update(check_fixes(course,fixes,bends=True))
+                except ValueError as exc:
+                    raise ValueError(f'{name} 规划路线核查失败，{exc}') from exc
+
         try:
             fit = inspect(path,markers=folder/(name+'.gpx'),source_batch=batch,losses=losses[name],
-                          capture=tracks[name].capture if name in tracks else None)
+                          capture=capture if check_course or name in tracks else None)
+            if check_course:
+                fit['course'] = order
         except TimerSequenceError as error:
             raise TimerSequenceError(f'{name} {error}。可用 python -m tools.fit_crosscheck '
                                      f'--timer-events 复核该活动的原始事件') from error

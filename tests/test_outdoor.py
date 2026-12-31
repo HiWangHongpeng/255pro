@@ -18,6 +18,38 @@ class Outdoor(unittest.TestCase):
                         lap_check=dict(count_ok=True,ordered=True,timer_s_ok=True,distance_m_ok=True),
                         sensors={'heart_rate':dict(missing_records=0,over_5s=0)})
 
+    def test_optional_course_uses_active_fixes(self):
+        from types import SimpleNamespace
+        from tools.gap_report import course_section
+        route = [0,.001,.002,.003,.004,.005,.004,.005]
+        parked = route[:-2]+[.005]*2
+
+        def inspect(*args,capture,**kwargs):
+            active = [SimpleNamespace(position_lat=0,position_long=x,timestamp=5000+i*1000)
+                      for i,x in enumerate(parked)]
+            capture(active,[(5000,12000)])
+            return dict(self.fit)
+
+        with tempfile.TemporaryDirectory() as folder, patch('tools.outdoor.inspect',side_effect=inspect):
+            root = Path(folder)
+            (root/'a.fit').write_bytes(b'fixture')
+            path = root/'a.course.gpx'
+            path.write_text('<gpx><trk><trkseg>'+''.join(f'<trkpt lat="0" lon="{x}"/>' for x in route)
+                            +'</trkseg></trk></gpx>')
+            run = audit([self.row],root)['runs'][0]
+            check = run['fit']['course']
+            self.assertEqual(check['matched'][0]['at_s'],0)
+            self.assertTrue(check['issues'])
+            self.assertTrue(any('规划路线抽查' in msg for msg in run['review']))
+            page = course_section({'<a>':run})
+            self.assertIn('&lt;a&gt;',page)
+            self.assertIn('按序核实',page)
+            self.assertNotIn('0.005',page)
+            self.assertFalse(course_section({'a':{'fit':{}}}))
+            path.write_text('<gpx>')
+            with self.assertRaisesRegex(ValueError,'a 规划路线核查失败'):
+                audit([self.row],root)
+
     def test_review(self):
         self.assertEqual(review(self.row,self.fit),[])
         for key,value in [('distance_m',49999),('timer_s',35999.5),('hr_samples',0),

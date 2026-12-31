@@ -65,10 +65,11 @@ def header(image):
     return np.all(np.asarray(image)[33:44,97:163]==255,axis=2)
 
 
-def frames(folder,tag,times,xy,distance,template,screens):
+def frames(folder,tag,times,xy,distance,template,screens,*,seconds=SECONDS,
+           offset=None,shots=SHOTS):
     from tools.ahead_trial import screenshot
     flags,near,red = [],[],[]
-    for i in range(SECONDS):
+    for i in range(seconds):
         shot = screenshot(folder,tag,i)
         if shot.getpixel((130,130))==(255,0,0):
             red.append(i)
@@ -76,18 +77,20 @@ def frames(folder,tag,times,xy,distance,template,screens):
             near.append(i)
         anchor = flag_position(shot)
         if anchor is not None:
-            at = distance[-1]+min(0,times[4*i]/1000-ARRIVAL)*SPEED
+            clock = times[4*i]/1000
+            delta = min(0,clock-ARRIVAL)*SPEED if offset is None else offset(clock)
+            at = distance[-1]+delta
             position = np.array([np.interp(at,distance,col) for col in xy.T])
             expected = 130+(xy[-1]-position)/4
             err = np.linalg.norm(expected-anchor)
             flags.append(dict(second=i,x=anchor[0],y=anchor[1],error_px=round(float(err),2)))
-        if screens and i in SHOTS:
+        if screens and i in shots:
             shot.save(screens/f'{tag}-{i}.png')
-    return dict(red_count=len(red),missing_red=[i for i in range(SECONDS) if i not in red],
-                near=near,flags=flags,screens_ms={str(i):times[4*i] for i in SHOTS})
+    return dict(red_count=len(red),missing_red=[i for i in range(seconds) if i not in red],
+                near=near,flags=flags,screens_ms={str(i):times[4*i] for i in shots})
 
 
-def screen_issues(tag,result):
+def screen_issues(tag,result,*,seconds=SECONDS,near_until=SECONDS):
     issues = []
     if any(i>=4 for i in result['missing_red']):
         issues.append(f'{tag} 稳定画面缺少中心定位点')
@@ -96,9 +99,9 @@ def screen_issues(tag,result):
         if near or flags:
             issues.append('出发时误显示终点旗或接近终点')
         return issues
-    if not near or min(near)<ARRIVAL-5 or not set(range(ARRIVAL+4,SECONDS))<=set(near):
+    if not near or min(near)<ARRIVAL-5 or not set(range(ARRIVAL+4,near_until))<=set(near):
         issues.append('接近终点字样过早出现或抵达后未稳定显示')
-    if not set(range(82,SECONDS))<={r['second'] for r in flags}:
+    if not set(range(82,seconds))<={r['second'] for r in flags}:
         issues.append('最后 120 米及抵达后未持续检出终点旗')
     if any(f['second']<ARRIVAL-51 or f['error_px']>6 for f in flags):
         issues.append('旗杆位置与按原始 GPX 计算的位置相差超过 6 像素或显示过早')
@@ -106,6 +109,12 @@ def screen_issues(tag,result):
 
 
 def review(folder,source,screens=None):
+    return compare_runs(folder,source,screens,trajectories,TAGS,PLAN,SECONDS,
+                        frames,screen_issues)
+
+
+def compare_runs(folder,source,screens,generate,tags,plan,seconds,read_frames,check_frames):
+    """对照同一香港环线上的整页地图字段和纯计时字段。"""
     import re
     from bundle import digest
     from tools.activity_fit import inspect
@@ -119,7 +128,7 @@ def review(folder,source,screens=None):
     if screens:
         screens.mkdir(parents=True,exist_ok=True)
     _,xy,distance = reference(source)
-    for name,data in trajectories(source):
+    for name,data in generate(source):
         if (folder/f'{name}.gpx').read_bytes()!=data:
             raise ValueError('回放路线与固定香港轨迹不符')
     path = Path('docs/measurements/arrival/near-reference.png')
@@ -128,19 +137,19 @@ def review(folder,source,screens=None):
     with Image.open(path) as reference_image:
         template = header(reference_image)
     issues,starts,runs = [],[],{}
-    for tag in TAGS:
+    for tag in tags:
         base = folder/tag
         gpx = folder/(tag.split('-')[0]+'.gpx')
         files = base.with_suffix('.sha256').read_text().splitlines()
         if (len(files)!=2 or not re.fullmatch(r'[0-9a-f]{64}  /tmp/f\.prg',files[0])
                 or files[1]!=digest(gpx)+'  /tmp/a.gpx'):
             raise ValueError('容器内程序或回放输入不符')
-        start,actions,times = read_schedule(base.with_suffix('.ui'),'field',plan=PLAN,seconds=SECONDS)
+        start,actions,times = read_schedule(base.with_suffix('.ui'),'field',plan=plan,seconds=seconds)
         starts.append(start)
         path = base.with_suffix('.fit')
         decoded = check(path)
         # 只在终点组用合成 GPX 两端对照，不能当作独立的真机完成证据。
-        target = gpx if tag.startswith('end-') else None
+        target = None if tag.startswith('out-') else gpx
         fit = inspect(path,markers=target,replay=gpx)
         ops,clocks = compare_clocks(observations(actions),fit)
         if (decoded['issues'] or fit['timeline']['issues'] or fit['duration_sources']['issues']
@@ -164,15 +173,16 @@ def review(folder,source,screens=None):
                        'crc','distance_m','timer_gps','max_gap_s','over_5s','position_gaps',
                        'lap_check','lap_positions','finish','first_m','last_m','replay') if k in fit})
         if tag.endswith('-map'):
-            run['screen'] = frames(folder,tag,times,xy,distance,template,screens)
-            issues.extend(screen_issues(tag,run['screen']))
+            run['screen'] = read_frames(folder,tag,times,xy,distance,template,screens)
+            issues.extend(check_frames(tag,run['screen']))
         runs[tag] = run
     skew = max(starts)-min(starts)
-    a,b,c = runs.values()
-    if (skew>250 or a['program']!=b['program'] or b['program']==c['program']
-            or len({run['decoded']['sha256'] for run in runs.values()})!=3):
+    maps = {r['program'] for k,r in runs.items() if k.endswith('-map')}
+    controls = {r['program'] for k,r in runs.items() if k.endswith('-control')}
+    if (skew>250 or len(maps)!=1 or len(controls)!=1 or maps==controls
+            or len({run['decoded']['sha256'] for run in runs.values()})!=len(tags)):
         raise ValueError('起播不同步、程序分组不符或活动文件重复')
-    memory = measure(folder,TAGS,SECONDS,screens)
+    memory = measure(folder,tags,seconds,screens)
     for tag,result in memory.items():
         if result['unknown']:
             issues.append(f'{tag} 含未核对的内存读数')

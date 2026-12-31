@@ -1,0 +1,2306 @@
+{
+  "skew_ms": 9,
+  "loop_gap_m": 2.34,
+  "runs": {
+    "stay-map": {
+      "program": "ae8935e37be94c0ebc7a73ad2e56c7ff7de42afc5de475a8233339bb2f86270b",
+      "gpx": "22ad123c0aa3d3979f3a5983689146a0120f7a9b26529b5ff7b43f8c2e2dfa76",
+      "actions_ms": {
+        "start": -396,
+        "play": 0,
+        "lap": 12999,
+        "pause": 26010,
+        "resume": 34991,
+        "stop": 151000,
+        "save": 151404
+      },
+      "decoded": {
+        "sha256": "570327d849251c9c065da80aabcc1ed50d22fc91ce18cfce04e9a6bb3ccfa35e",
+        "records": 39,
+        "laps": 2,
+        "timer_events": 4,
+        "pauses": 1,
+        "timing_agrees": true,
+        "issues": [],
+        "actions": {
+          "pause": [
+            28.0
+          ],
+          "resume": [
+            36.0
+          ],
+          "manual": [
+            14.0
+          ],
+          "distance": [],
+          "stop": [
+            152.0
+          ]
+        },
+        "heart_rate": {
+          "present": 0,
+          "positive": 0
+        },
+        "cadence": {
+          "present": 0,
+          "positive": 0
+        }
+      },
+      "operations": {
+        "tolerance_s": 2,
+        "matched": [
+          {
+            "kind": "pause",
+            "observed_s": 26.406,
+            "fit_s": 28.0
+          },
+          {
+            "kind": "resume",
+            "observed_s": 35.387,
+            "fit_s": 36.0
+          },
+          {
+            "kind": "manual",
+            "observed_s": 13.395,
+            "fit_s": 14.0
+          },
+          {
+            "kind": "stop",
+            "observed_s": 151.396,
+            "fit_s": 152.0
+          }
+        ],
+        "missing": [],
+        "extra": []
+      },
+      "clocks": {
+        "observed": {
+          "elapsed_s": 151.396,
+          "paused_s": 8.981,
+          "timer_s": 142.415,
+          "pauses_s": [
+            8.981
+          ]
+        },
+        "events": {
+          "elapsed_s": 152.0,
+          "paused_s": 8.0,
+          "timer_s": 144.0,
+          "pauses_s": [
+            8.0
+          ]
+        },
+        "summary": {
+          "elapsed_s": 151.367,
+          "timer_s": 143.367,
+          "paused_s": 8.0
+        },
+        "summary_minus_observed": {
+          "elapsed_s": -0.029,
+          "paused_s": -0.981,
+          "timer_s": 0.952
+        },
+        "summary_minus_events": {
+          "elapsed_s": -0.633,
+          "paused_s": 0.0,
+          "timer_s": -0.633
+        },
+        "pause_deltas_s": [
+          -0.981
+        ],
+        "outside_tolerance": []
+      },
+      "fit": {
+        "crc": true,
+        "distance_m": 512.21,
+        "timer_gps": 38,
+        "max_gap_s": 43.0,
+        "over_5s": 1,
+        "position_gaps": [
+          {
+            "start_s": 109.0,
+            "end_s": 152.0,
+            "timer_s": 43.0,
+            "paused_s": 0.0,
+            "records_inside": 0,
+            "heart_inside": 0,
+            "cadence_inside": 0
+          }
+        ],
+        "lap_check": {
+          "declared": 2,
+          "observed": 2,
+          "count_ok": true,
+          "ordered": true,
+          "timer_s_delta": 0.0,
+          "timer_s_ok": true,
+          "distance_m_delta": 0.0,
+          "distance_m_ok": true
+        },
+        "lap_positions": {
+          "status": "earlier",
+          "matching_laps": [
+            1
+          ],
+          "missing_laps": [],
+          "session_distances_m": [
+            0.0,
+            413.9
+          ]
+        },
+        "finish": {
+          "lap_minus_stop_s": 0.0,
+          "session_minus_stop_s": 0.0,
+          "distance_after_fix_m": 0.0,
+          "record_to_lap_m": 0.0,
+          "record_to_session_m": 413.9,
+          "lap_to_session_m": 413.9,
+          "first_lap_to_session_m": 0.0,
+          "lap_to_marker_m": 0.01,
+          "session_to_marker_m": 413.9
+        },
+        "first_m": 4.99,
+        "last_m": 0.01,
+        "replay": {
+          "compared": 38,
+          "outside": 0,
+          "p95_m": 5.0,
+          "max_m": 5.0,
+          "over_30m": 0
+        }
+      },
+      "screen": {
+        "red_count": 150,
+        "missing_red": [
+          0
+        ],
+        "near": [
+          105,
+          106,
+          107,
+          108,
+          109,
+          110,
+          111,
+          112,
+          113,
+          114,
+          115,
+          116,
+          117,
+          118,
+          119,
+          120,
+          121,
+          122,
+          123,
+          124,
+          125,
+          126,
+          127,
+          128,
+          129,
+          130,
+          131,
+          132,
+          133,
+          134,
+          135,
+          136,
+          137,
+          138,
+          139,
+          140,
+          141,
+          142,
+          143,
+          144,
+          145,
+          146,
+          147,
+          148,
+          149,
+          150
+        ],
+        "flags": [
+          {
+            "second": 72,
+            "x": 95,
+            "y": 158,
+            "error_px": 2.99
+          },
+          {
+            "second": 73,
+            "x": 96,
+            "y": 158,
+            "error_px": 3.21
+          },
+          {
+            "second": 74,
+            "x": 97,
+            "y": 157,
+            "error_px": 3.14
+          },
+          {
+            "second": 75,
+            "x": 98,
+            "y": 156,
+            "error_px": 3.1
+          },
+          {
+            "second": 76,
+            "x": 99,
+            "y": 156,
+            "error_px": 3.35
+          },
+          {
+            "second": 77,
+            "x": 100,
+            "y": 155,
+            "error_px": 3.27
+          },
+          {
+            "second": 78,
+            "x": 101,
+            "y": 154,
+            "error_px": 3.37
+          },
+          {
+            "second": 79,
+            "x": 102,
+            "y": 153,
+            "error_px": 3.2
+          },
+          {
+            "second": 80,
+            "x": 103,
+            "y": 153,
+            "error_px": 3.44
+          },
+          {
+            "second": 81,
+            "x": 104,
+            "y": 152,
+            "error_px": 3.35
+          },
+          {
+            "second": 82,
+            "x": 105,
+            "y": 151,
+            "error_px": 3.33
+          },
+          {
+            "second": 83,
+            "x": 107,
+            "y": 151,
+            "error_px": 2.65
+          },
+          {
+            "second": 84,
+            "x": 108,
+            "y": 150,
+            "error_px": 2.54
+          },
+          {
+            "second": 85,
+            "x": 109,
+            "y": 149,
+            "error_px": 2.35
+          },
+          {
+            "second": 86,
+            "x": 110,
+            "y": 148,
+            "error_px": 2.21
+          },
+          {
+            "second": 87,
+            "x": 110,
+            "y": 148,
+            "error_px": 3.4
+          },
+          {
+            "second": 88,
+            "x": 111,
+            "y": 147,
+            "error_px": 3.25
+          },
+          {
+            "second": 89,
+            "x": 112,
+            "y": 146,
+            "error_px": 3.1
+          },
+          {
+            "second": 90,
+            "x": 113,
+            "y": 145,
+            "error_px": 2.99
+          },
+          {
+            "second": 91,
+            "x": 114,
+            "y": 144,
+            "error_px": 2.82
+          },
+          {
+            "second": 92,
+            "x": 115,
+            "y": 143,
+            "error_px": 2.66
+          },
+          {
+            "second": 93,
+            "x": 116,
+            "y": 142,
+            "error_px": 2.53
+          },
+          {
+            "second": 94,
+            "x": 117,
+            "y": 142,
+            "error_px": 2.86
+          },
+          {
+            "second": 95,
+            "x": 118,
+            "y": 141,
+            "error_px": 2.71
+          },
+          {
+            "second": 96,
+            "x": 119,
+            "y": 140,
+            "error_px": 2.56
+          },
+          {
+            "second": 97,
+            "x": 119,
+            "y": 139,
+            "error_px": 3.28
+          },
+          {
+            "second": 98,
+            "x": 120,
+            "y": 138,
+            "error_px": 3.12
+          },
+          {
+            "second": 99,
+            "x": 121,
+            "y": 137,
+            "error_px": 2.98
+          },
+          {
+            "second": 100,
+            "x": 122,
+            "y": 136,
+            "error_px": 2.85
+          },
+          {
+            "second": 101,
+            "x": 123,
+            "y": 136,
+            "error_px": 3.21
+          },
+          {
+            "second": 102,
+            "x": 124,
+            "y": 135,
+            "error_px": 3.02
+          },
+          {
+            "second": 103,
+            "x": 125,
+            "y": 134,
+            "error_px": 2.84
+          },
+          {
+            "second": 104,
+            "x": 126,
+            "y": 133,
+            "error_px": 2.68
+          },
+          {
+            "second": 105,
+            "x": 127,
+            "y": 132,
+            "error_px": 2.54
+          },
+          {
+            "second": 106,
+            "x": 128,
+            "y": 131,
+            "error_px": 2.24
+          },
+          {
+            "second": 107,
+            "x": 128,
+            "y": 130,
+            "error_px": 2.0
+          },
+          {
+            "second": 108,
+            "x": 129,
+            "y": 129,
+            "error_px": 1.41
+          },
+          {
+            "second": 109,
+            "x": 129,
+            "y": 129,
+            "error_px": 1.41
+          },
+          {
+            "second": 110,
+            "x": 129,
+            "y": 129,
+            "error_px": 1.41
+          },
+          {
+            "second": 111,
+            "x": 129,
+            "y": 129,
+            "error_px": 1.41
+          },
+          {
+            "second": 112,
+            "x": 129,
+            "y": 129,
+            "error_px": 1.41
+          },
+          {
+            "second": 113,
+            "x": 129,
+            "y": 129,
+            "error_px": 1.41
+          },
+          {
+            "second": 114,
+            "x": 129,
+            "y": 129,
+            "error_px": 1.41
+          },
+          {
+            "second": 115,
+            "x": 129,
+            "y": 129,
+            "error_px": 1.41
+          },
+          {
+            "second": 116,
+            "x": 129,
+            "y": 129,
+            "error_px": 1.41
+          },
+          {
+            "second": 117,
+            "x": 129,
+            "y": 129,
+            "error_px": 1.41
+          },
+          {
+            "second": 118,
+            "x": 129,
+            "y": 129,
+            "error_px": 1.41
+          },
+          {
+            "second": 119,
+            "x": 129,
+            "y": 129,
+            "error_px": 1.41
+          },
+          {
+            "second": 120,
+            "x": 129,
+            "y": 129,
+            "error_px": 1.41
+          },
+          {
+            "second": 121,
+            "x": 129,
+            "y": 129,
+            "error_px": 1.41
+          },
+          {
+            "second": 122,
+            "x": 129,
+            "y": 129,
+            "error_px": 1.41
+          },
+          {
+            "second": 123,
+            "x": 129,
+            "y": 129,
+            "error_px": 1.41
+          },
+          {
+            "second": 124,
+            "x": 129,
+            "y": 129,
+            "error_px": 1.41
+          },
+          {
+            "second": 125,
+            "x": 129,
+            "y": 129,
+            "error_px": 1.41
+          },
+          {
+            "second": 126,
+            "x": 129,
+            "y": 129,
+            "error_px": 1.41
+          },
+          {
+            "second": 127,
+            "x": 129,
+            "y": 129,
+            "error_px": 1.41
+          },
+          {
+            "second": 128,
+            "x": 129,
+            "y": 129,
+            "error_px": 1.41
+          },
+          {
+            "second": 129,
+            "x": 129,
+            "y": 129,
+            "error_px": 1.41
+          },
+          {
+            "second": 130,
+            "x": 129,
+            "y": 129,
+            "error_px": 1.41
+          },
+          {
+            "second": 131,
+            "x": 129,
+            "y": 129,
+            "error_px": 1.41
+          },
+          {
+            "second": 132,
+            "x": 129,
+            "y": 129,
+            "error_px": 1.41
+          },
+          {
+            "second": 133,
+            "x": 129,
+            "y": 129,
+            "error_px": 1.41
+          },
+          {
+            "second": 134,
+            "x": 129,
+            "y": 129,
+            "error_px": 1.41
+          },
+          {
+            "second": 135,
+            "x": 129,
+            "y": 129,
+            "error_px": 1.41
+          },
+          {
+            "second": 136,
+            "x": 129,
+            "y": 129,
+            "error_px": 1.41
+          },
+          {
+            "second": 137,
+            "x": 129,
+            "y": 129,
+            "error_px": 1.41
+          },
+          {
+            "second": 138,
+            "x": 129,
+            "y": 129,
+            "error_px": 1.41
+          },
+          {
+            "second": 139,
+            "x": 129,
+            "y": 129,
+            "error_px": 1.41
+          },
+          {
+            "second": 140,
+            "x": 129,
+            "y": 129,
+            "error_px": 1.41
+          },
+          {
+            "second": 141,
+            "x": 129,
+            "y": 129,
+            "error_px": 1.41
+          },
+          {
+            "second": 142,
+            "x": 129,
+            "y": 129,
+            "error_px": 1.41
+          },
+          {
+            "second": 143,
+            "x": 129,
+            "y": 129,
+            "error_px": 1.41
+          },
+          {
+            "second": 144,
+            "x": 129,
+            "y": 129,
+            "error_px": 1.41
+          },
+          {
+            "second": 145,
+            "x": 129,
+            "y": 129,
+            "error_px": 1.41
+          },
+          {
+            "second": 146,
+            "x": 129,
+            "y": 129,
+            "error_px": 1.41
+          },
+          {
+            "second": 147,
+            "x": 129,
+            "y": 129,
+            "error_px": 1.41
+          },
+          {
+            "second": 148,
+            "x": 129,
+            "y": 129,
+            "error_px": 1.41
+          },
+          {
+            "second": 149,
+            "x": 129,
+            "y": 129,
+            "error_px": 1.41
+          },
+          {
+            "second": 150,
+            "x": 129,
+            "y": 129,
+            "error_px": 1.41
+          }
+        ],
+        "screens_ms": {
+          "94": 94124,
+          "108": 108118,
+          "112": 112148,
+          "119": 119154,
+          "125": 125124,
+          "131": 131116,
+          "137": 137126,
+          "143": 143128,
+          "148": 148121,
+          "150": 150120
+        }
+      },
+      "tail": [
+        {
+          "at_s": 107.0,
+          "from_end_m": 0.01,
+          "from_turn_m": 99.9
+        },
+        {
+          "at_s": 109.0,
+          "from_end_m": 0.01,
+          "from_turn_m": 99.9
+        }
+      ],
+      "regular": {
+        "route_m": 728.84,
+        "radius_m": 30,
+        "spacing_m": 242.95,
+        "endpoints_m": 419.57,
+        "endpoint_zones_overlap": false,
+        "first_m": 4.99,
+        "last_m": 0.01,
+        "positions": 38,
+        "stations": 4,
+        "matched_prefix": 4,
+        "first_missing_m": null,
+        "matched": [
+          {
+            "at_s": 2.0,
+            "course_m": 0.0,
+            "offset_m": 4.99
+          },
+          {
+            "at_s": 45.0,
+            "course_m": 242.95,
+            "offset_m": 23.45
+          },
+          {
+            "at_s": 95.0,
+            "course_m": 485.9,
+            "offset_m": 16.76
+          },
+          {
+            "at_s": 109.0,
+            "course_m": 728.84,
+            "offset_m": 0.01
+          }
+        ],
+        "issues": []
+      },
+      "bends": {
+        "route_m": 728.84,
+        "radius_m": 30,
+        "spacing_m": 242.95,
+        "endpoints_m": 419.57,
+        "endpoint_zones_overlap": false,
+        "first_m": 4.99,
+        "last_m": 0.01,
+        "positions": 38,
+        "stations": 7,
+        "matched_prefix": 5,
+        "first_missing_m": 628.95,
+        "matched": [
+          {
+            "at_s": 2.0,
+            "course_m": 0.0,
+            "offset_m": 4.99
+          },
+          {
+            "at_s": 27.0,
+            "course_m": 159.62,
+            "offset_m": 29.86
+          },
+          {
+            "at_s": 45.0,
+            "course_m": 242.95,
+            "offset_m": 23.45
+          },
+          {
+            "at_s": 95.0,
+            "course_m": 485.9,
+            "offset_m": 16.76
+          },
+          {
+            "at_s": 103.0,
+            "course_m": 529.06,
+            "offset_m": 19.97
+          }
+        ],
+        "issues": [
+          "从 628.95 米处起，缺少可按顺序核实的定位"
+        ],
+        "added_stations_m": [
+          159.62,
+          529.06,
+          628.95
+        ]
+      }
+    },
+    "turn-map": {
+      "program": "ae8935e37be94c0ebc7a73ad2e56c7ff7de42afc5de475a8233339bb2f86270b",
+      "gpx": "577225f5e856652d0991b0104d3fbe201985651c0af336f03bdbba8a061e865d",
+      "actions_ms": {
+        "start": -370,
+        "play": 0,
+        "lap": 12997,
+        "pause": 26012,
+        "resume": 34997,
+        "stop": 151000,
+        "save": 151413
+      },
+      "decoded": {
+        "sha256": "6592225c66e90a7fec03aa59f813585bc618954ad41832b6b5854326f19fa020",
+        "records": 53,
+        "laps": 2,
+        "timer_events": 4,
+        "pauses": 1,
+        "timing_agrees": true,
+        "issues": [],
+        "actions": {
+          "pause": [
+            27.0
+          ],
+          "resume": [
+            35.0
+          ],
+          "manual": [
+            13.0
+          ],
+          "distance": [],
+          "stop": [
+            151.0
+          ]
+        },
+        "heart_rate": {
+          "present": 0,
+          "positive": 0
+        },
+        "cadence": {
+          "present": 0,
+          "positive": 0
+        }
+      },
+      "operations": {
+        "tolerance_s": 2,
+        "matched": [
+          {
+            "kind": "pause",
+            "observed_s": 26.382,
+            "fit_s": 27.0
+          },
+          {
+            "kind": "resume",
+            "observed_s": 35.367,
+            "fit_s": 35.0
+          },
+          {
+            "kind": "manual",
+            "observed_s": 13.367,
+            "fit_s": 13.0
+          },
+          {
+            "kind": "stop",
+            "observed_s": 151.37,
+            "fit_s": 151.0
+          }
+        ],
+        "missing": [],
+        "extra": []
+      },
+      "clocks": {
+        "observed": {
+          "elapsed_s": 151.37,
+          "paused_s": 8.985,
+          "timer_s": 142.385,
+          "pauses_s": [
+            8.985
+          ]
+        },
+        "events": {
+          "elapsed_s": 151.0,
+          "paused_s": 8.0,
+          "timer_s": 143.0,
+          "pauses_s": [
+            8.0
+          ]
+        },
+        "summary": {
+          "elapsed_s": 151.361,
+          "timer_s": 143.361,
+          "paused_s": 8.0
+        },
+        "summary_minus_observed": {
+          "elapsed_s": -0.009,
+          "paused_s": -0.985,
+          "timer_s": 0.976
+        },
+        "summary_minus_events": {
+          "elapsed_s": 0.361,
+          "paused_s": 0.0,
+          "timer_s": 0.361
+        },
+        "pause_deltas_s": [
+          -0.985
+        ],
+        "outside_tolerance": []
+      },
+      "fit": {
+        "crc": true,
+        "distance_m": 715.75,
+        "timer_gps": 53,
+        "max_gap_s": 5.0,
+        "over_5s": 0,
+        "position_gaps": [],
+        "lap_check": {
+          "declared": 2,
+          "observed": 2,
+          "count_ok": true,
+          "ordered": true,
+          "timer_s_delta": 0.0,
+          "timer_s_ok": true,
+          "distance_m_delta": 0.0,
+          "distance_m_ok": true
+        },
+        "lap_positions": {
+          "status": "earlier",
+          "matching_laps": [
+            1
+          ],
+          "missing_laps": [],
+          "session_distances_m": [
+            0.0,
+            408.91
+          ]
+        },
+        "finish": {
+          "lap_minus_stop_s": 1.0,
+          "session_minus_stop_s": 1.0,
+          "distance_after_fix_m": 0.0,
+          "record_to_lap_m": 0.0,
+          "record_to_session_m": 408.91,
+          "lap_to_session_m": 408.91,
+          "first_lap_to_session_m": 0.0,
+          "lap_to_marker_m": 4.99,
+          "session_to_marker_m": 413.9
+        },
+        "first_m": 0.01,
+        "last_m": 4.99,
+        "replay": {
+          "compared": 53,
+          "outside": 0,
+          "p95_m": 5.0,
+          "max_m": 5.0,
+          "over_30m": 0
+        }
+      },
+      "screen": {
+        "red_count": 150,
+        "missing_red": [
+          0
+        ],
+        "near": [
+          105,
+          106,
+          107,
+          108,
+          109,
+          110,
+          111,
+          112,
+          113,
+          114,
+          115,
+          116,
+          150
+        ],
+        "flags": [
+          {
+            "second": 71,
+            "x": 95,
+            "y": 158,
+            "error_px": 1.9
+          },
+          {
+            "second": 72,
+            "x": 96,
+            "y": 158,
+            "error_px": 2.01
+          },
+          {
+            "second": 73,
+            "x": 97,
+            "y": 157,
+            "error_px": 1.99
+          },
+          {
+            "second": 74,
+            "x": 98,
+            "y": 156,
+            "error_px": 2.01
+          },
+          {
+            "second": 75,
+            "x": 99,
+            "y": 156,
+            "error_px": 2.14
+          },
+          {
+            "second": 76,
+            "x": 100,
+            "y": 155,
+            "error_px": 2.1
+          },
+          {
+            "second": 77,
+            "x": 101,
+            "y": 154,
+            "error_px": 2.11
+          },
+          {
+            "second": 78,
+            "x": 102,
+            "y": 153,
+            "error_px": 2.25
+          },
+          {
+            "second": 79,
+            "x": 103,
+            "y": 153,
+            "error_px": 2.22
+          },
+          {
+            "second": 80,
+            "x": 104,
+            "y": 152,
+            "error_px": 2.24
+          },
+          {
+            "second": 81,
+            "x": 105,
+            "y": 151,
+            "error_px": 2.25
+          },
+          {
+            "second": 82,
+            "x": 107,
+            "y": 151,
+            "error_px": 1.4
+          },
+          {
+            "second": 83,
+            "x": 108,
+            "y": 150,
+            "error_px": 1.34
+          },
+          {
+            "second": 84,
+            "x": 109,
+            "y": 149,
+            "error_px": 1.27
+          },
+          {
+            "second": 85,
+            "x": 110,
+            "y": 148,
+            "error_px": 1.16
+          },
+          {
+            "second": 86,
+            "x": 110,
+            "y": 148,
+            "error_px": 2.23
+          },
+          {
+            "second": 87,
+            "x": 111,
+            "y": 147,
+            "error_px": 2.09
+          },
+          {
+            "second": 88,
+            "x": 112,
+            "y": 146,
+            "error_px": 1.96
+          },
+          {
+            "second": 89,
+            "x": 113,
+            "y": 145,
+            "error_px": 1.82
+          },
+          {
+            "second": 90,
+            "x": 114,
+            "y": 144,
+            "error_px": 1.72
+          },
+          {
+            "second": 91,
+            "x": 115,
+            "y": 143,
+            "error_px": 1.59
+          },
+          {
+            "second": 92,
+            "x": 116,
+            "y": 142,
+            "error_px": 1.48
+          },
+          {
+            "second": 93,
+            "x": 117,
+            "y": 142,
+            "error_px": 1.63
+          },
+          {
+            "second": 94,
+            "x": 118,
+            "y": 141,
+            "error_px": 1.48
+          },
+          {
+            "second": 95,
+            "x": 119,
+            "y": 140,
+            "error_px": 1.34
+          },
+          {
+            "second": 96,
+            "x": 119,
+            "y": 139,
+            "error_px": 2.14
+          },
+          {
+            "second": 97,
+            "x": 120,
+            "y": 138,
+            "error_px": 2.04
+          },
+          {
+            "second": 98,
+            "x": 121,
+            "y": 137,
+            "error_px": 1.9
+          },
+          {
+            "second": 99,
+            "x": 122,
+            "y": 136,
+            "error_px": 1.79
+          },
+          {
+            "second": 100,
+            "x": 123,
+            "y": 136,
+            "error_px": 1.94
+          },
+          {
+            "second": 101,
+            "x": 124,
+            "y": 135,
+            "error_px": 1.85
+          },
+          {
+            "second": 102,
+            "x": 124,
+            "y": 135,
+            "error_px": 3.0
+          },
+          {
+            "second": 103,
+            "x": 125,
+            "y": 134,
+            "error_px": 2.85
+          },
+          {
+            "second": 104,
+            "x": 126,
+            "y": 133,
+            "error_px": 2.69
+          },
+          {
+            "second": 105,
+            "x": 127,
+            "y": 132,
+            "error_px": 2.53
+          },
+          {
+            "second": 106,
+            "x": 128,
+            "y": 130,
+            "error_px": 2.0
+          },
+          {
+            "second": 107,
+            "x": 128,
+            "y": 130,
+            "error_px": 2.0
+          },
+          {
+            "second": 108,
+            "x": 129,
+            "y": 129,
+            "error_px": 1.41
+          },
+          {
+            "second": 109,
+            "x": 129,
+            "y": 129,
+            "error_px": 1.41
+          },
+          {
+            "second": 110,
+            "x": 129,
+            "y": 129,
+            "error_px": 1.41
+          },
+          {
+            "second": 111,
+            "x": 129,
+            "y": 129,
+            "error_px": 1.42
+          },
+          {
+            "second": 112,
+            "x": 129,
+            "y": 129,
+            "error_px": 1.99
+          },
+          {
+            "second": 113,
+            "x": 129,
+            "y": 129,
+            "error_px": 2.98
+          },
+          {
+            "second": 114,
+            "x": 128,
+            "y": 130,
+            "error_px": 2.87
+          },
+          {
+            "second": 115,
+            "x": 128,
+            "y": 131,
+            "error_px": 3.1
+          },
+          {
+            "second": 116,
+            "x": 127,
+            "y": 132,
+            "error_px": 2.94
+          },
+          {
+            "second": 117,
+            "x": 126,
+            "y": 133,
+            "error_px": 2.76
+          },
+          {
+            "second": 118,
+            "x": 125,
+            "y": 134,
+            "error_px": 2.59
+          },
+          {
+            "second": 119,
+            "x": 124,
+            "y": 135,
+            "error_px": 2.42
+          },
+          {
+            "second": 120,
+            "x": 122,
+            "y": 136,
+            "error_px": 1.91
+          },
+          {
+            "second": 121,
+            "x": 122,
+            "y": 136,
+            "error_px": 2.99
+          },
+          {
+            "second": 122,
+            "x": 121,
+            "y": 137,
+            "error_px": 2.83
+          },
+          {
+            "second": 123,
+            "x": 120,
+            "y": 138,
+            "error_px": 2.66
+          },
+          {
+            "second": 124,
+            "x": 119,
+            "y": 139,
+            "error_px": 2.51
+          },
+          {
+            "second": 125,
+            "x": 119,
+            "y": 140,
+            "error_px": 2.84
+          },
+          {
+            "second": 126,
+            "x": 118,
+            "y": 141,
+            "error_px": 2.67
+          },
+          {
+            "second": 127,
+            "x": 117,
+            "y": 142,
+            "error_px": 2.5
+          },
+          {
+            "second": 128,
+            "x": 116,
+            "y": 142,
+            "error_px": 3.18
+          },
+          {
+            "second": 129,
+            "x": 115,
+            "y": 143,
+            "error_px": 3.02
+          },
+          {
+            "second": 130,
+            "x": 114,
+            "y": 144,
+            "error_px": 2.83
+          },
+          {
+            "second": 131,
+            "x": 113,
+            "y": 145,
+            "error_px": 2.36
+          },
+          {
+            "second": 132,
+            "x": 112,
+            "y": 146,
+            "error_px": 1.02
+          },
+          {
+            "second": 133,
+            "x": 111,
+            "y": 147,
+            "error_px": 3.26
+          },
+          {
+            "second": 134,
+            "x": 112,
+            "y": 146,
+            "error_px": 3.11
+          },
+          {
+            "second": 135,
+            "x": 113,
+            "y": 145,
+            "error_px": 2.97
+          },
+          {
+            "second": 136,
+            "x": 114,
+            "y": 144,
+            "error_px": 2.82
+          },
+          {
+            "second": 137,
+            "x": 115,
+            "y": 143,
+            "error_px": 2.67
+          },
+          {
+            "second": 138,
+            "x": 116,
+            "y": 142,
+            "error_px": 2.54
+          },
+          {
+            "second": 139,
+            "x": 117,
+            "y": 142,
+            "error_px": 2.86
+          },
+          {
+            "second": 140,
+            "x": 118,
+            "y": 141,
+            "error_px": 2.75
+          },
+          {
+            "second": 141,
+            "x": 119,
+            "y": 140,
+            "error_px": 2.54
+          },
+          {
+            "second": 142,
+            "x": 119,
+            "y": 139,
+            "error_px": 3.27
+          },
+          {
+            "second": 143,
+            "x": 120,
+            "y": 138,
+            "error_px": 3.13
+          },
+          {
+            "second": 144,
+            "x": 121,
+            "y": 137,
+            "error_px": 2.99
+          },
+          {
+            "second": 145,
+            "x": 122,
+            "y": 136,
+            "error_px": 2.89
+          },
+          {
+            "second": 146,
+            "x": 123,
+            "y": 136,
+            "error_px": 3.15
+          },
+          {
+            "second": 147,
+            "x": 124,
+            "y": 135,
+            "error_px": 3.0
+          },
+          {
+            "second": 148,
+            "x": 125,
+            "y": 134,
+            "error_px": 2.84
+          },
+          {
+            "second": 149,
+            "x": 126,
+            "y": 133,
+            "error_px": 2.74
+          },
+          {
+            "second": 150,
+            "x": 127,
+            "y": 132,
+            "error_px": 2.54
+          }
+        ],
+        "screens_ms": {
+          "94": 94128,
+          "108": 108123,
+          "112": 112141,
+          "119": 119123,
+          "125": 125141,
+          "131": 131140,
+          "137": 137124,
+          "143": 143124,
+          "148": 148126,
+          "150": 150130
+        }
+      },
+      "tail": [
+        {
+          "at_s": 106.0,
+          "from_end_m": 4.99,
+          "from_turn_m": 94.9
+        },
+        {
+          "at_s": 109.0,
+          "from_end_m": 0.01,
+          "from_turn_m": 99.9
+        },
+        {
+          "at_s": 113.0,
+          "from_end_m": 4.99,
+          "from_turn_m": 94.9
+        },
+        {
+          "at_s": 114.0,
+          "from_end_m": 9.98,
+          "from_turn_m": 89.91
+        },
+        {
+          "at_s": 118.0,
+          "from_end_m": 29.96,
+          "from_turn_m": 69.93
+        },
+        {
+          "at_s": 122.0,
+          "from_end_m": 49.94,
+          "from_turn_m": 49.95
+        },
+        {
+          "at_s": 126.0,
+          "from_end_m": 69.92,
+          "from_turn_m": 29.98
+        },
+        {
+          "at_s": 130.0,
+          "from_end_m": 89.89,
+          "from_turn_m": 10.0
+        },
+        {
+          "at_s": 133.0,
+          "from_end_m": 94.89,
+          "from_turn_m": 5.0
+        },
+        {
+          "at_s": 134.0,
+          "from_end_m": 89.89,
+          "from_turn_m": 10.0
+        },
+        {
+          "at_s": 135.0,
+          "from_end_m": 84.9,
+          "from_turn_m": 14.99
+        },
+        {
+          "at_s": 139.0,
+          "from_end_m": 64.92,
+          "from_turn_m": 34.97
+        },
+        {
+          "at_s": 143.0,
+          "from_end_m": 44.94,
+          "from_turn_m": 54.95
+        },
+        {
+          "at_s": 147.0,
+          "from_end_m": 24.97,
+          "from_turn_m": 74.92
+        },
+        {
+          "at_s": 151.0,
+          "from_end_m": 4.99,
+          "from_turn_m": 94.9
+        }
+      ],
+      "regular": {
+        "route_m": 728.84,
+        "radius_m": 30,
+        "spacing_m": 242.95,
+        "endpoints_m": 419.57,
+        "endpoint_zones_overlap": false,
+        "first_m": 0.01,
+        "last_m": 4.99,
+        "positions": 53,
+        "stations": 4,
+        "matched_prefix": 4,
+        "first_missing_m": null,
+        "matched": [
+          {
+            "at_s": 0.0,
+            "course_m": 0.0,
+            "offset_m": 0.01
+          },
+          {
+            "at_s": 45.0,
+            "course_m": 242.95,
+            "offset_m": 23.45
+          },
+          {
+            "at_s": 94.0,
+            "course_m": 485.9,
+            "offset_m": 21.75
+          },
+          {
+            "at_s": 151.0,
+            "course_m": 728.84,
+            "offset_m": 4.99
+          }
+        ],
+        "issues": []
+      },
+      "bends": {
+        "route_m": 728.84,
+        "radius_m": 30,
+        "spacing_m": 242.95,
+        "endpoints_m": 419.57,
+        "endpoint_zones_overlap": false,
+        "first_m": 0.01,
+        "last_m": 4.99,
+        "positions": 53,
+        "stations": 7,
+        "matched_prefix": 7,
+        "first_missing_m": null,
+        "matched": [
+          {
+            "at_s": 0.0,
+            "course_m": 0.0,
+            "offset_m": 0.01
+          },
+          {
+            "at_s": 27.0,
+            "course_m": 159.62,
+            "offset_m": 29.86
+          },
+          {
+            "at_s": 45.0,
+            "course_m": 242.95,
+            "offset_m": 23.45
+          },
+          {
+            "at_s": 94.0,
+            "course_m": 485.9,
+            "offset_m": 21.75
+          },
+          {
+            "at_s": 102.0,
+            "course_m": 529.06,
+            "offset_m": 24.97
+          },
+          {
+            "at_s": 126.0,
+            "course_m": 628.95,
+            "offset_m": 29.98
+          },
+          {
+            "at_s": 151.0,
+            "course_m": 728.84,
+            "offset_m": 4.99
+          }
+        ],
+        "issues": [],
+        "added_stations_m": [
+          159.62,
+          529.06,
+          628.95
+        ]
+      }
+    },
+    "stay-control": {
+      "program": "1a8323fdedbd7c96b474f339fe93f9805c7b6b1115c3fd8a3424997ef7b22305",
+      "gpx": "22ad123c0aa3d3979f3a5983689146a0120f7a9b26529b5ff7b43f8c2e2dfa76",
+      "actions_ms": {
+        "start": -395,
+        "play": 0,
+        "lap": 12995,
+        "pause": 26019,
+        "resume": 34991,
+        "stop": 150991,
+        "save": 151401
+      },
+      "decoded": {
+        "sha256": "088a955fd53da3a0ed83d5f2b4cce1ded9f8f6f1eeb171dbba62ddd5508abd8d",
+        "records": 39,
+        "laps": 2,
+        "timer_events": 4,
+        "pauses": 1,
+        "timing_agrees": true,
+        "issues": [],
+        "actions": {
+          "pause": [
+            27.0
+          ],
+          "resume": [
+            35.0
+          ],
+          "manual": [
+            13.0
+          ],
+          "distance": [],
+          "stop": [
+            151.0
+          ]
+        },
+        "heart_rate": {
+          "present": 0,
+          "positive": 0
+        },
+        "cadence": {
+          "present": 0,
+          "positive": 0
+        }
+      },
+      "operations": {
+        "tolerance_s": 2,
+        "matched": [
+          {
+            "kind": "pause",
+            "observed_s": 26.414,
+            "fit_s": 27.0
+          },
+          {
+            "kind": "resume",
+            "observed_s": 35.386,
+            "fit_s": 35.0
+          },
+          {
+            "kind": "manual",
+            "observed_s": 13.39,
+            "fit_s": 13.0
+          },
+          {
+            "kind": "stop",
+            "observed_s": 151.386,
+            "fit_s": 151.0
+          }
+        ],
+        "missing": [],
+        "extra": []
+      },
+      "clocks": {
+        "observed": {
+          "elapsed_s": 151.386,
+          "paused_s": 8.972,
+          "timer_s": 142.414,
+          "pauses_s": [
+            8.972
+          ]
+        },
+        "events": {
+          "elapsed_s": 151.0,
+          "paused_s": 8.0,
+          "timer_s": 143.0,
+          "pauses_s": [
+            8.0
+          ]
+        },
+        "summary": {
+          "elapsed_s": 151.374,
+          "timer_s": 143.375,
+          "paused_s": 7.999
+        },
+        "summary_minus_observed": {
+          "elapsed_s": -0.012,
+          "paused_s": -0.973,
+          "timer_s": 0.961
+        },
+        "summary_minus_events": {
+          "elapsed_s": 0.374,
+          "paused_s": -0.001,
+          "timer_s": 0.375
+        },
+        "pause_deltas_s": [
+          -0.972
+        ],
+        "outside_tolerance": []
+      },
+      "fit": {
+        "crc": true,
+        "distance_m": 512.21,
+        "timer_gps": 39,
+        "max_gap_s": 43.0,
+        "over_5s": 1,
+        "position_gaps": [
+          {
+            "start_s": 108.0,
+            "end_s": 151.0,
+            "timer_s": 43.0,
+            "paused_s": 0.0,
+            "records_inside": 0,
+            "heart_inside": 0,
+            "cadence_inside": 0
+          }
+        ],
+        "lap_check": {
+          "declared": 2,
+          "observed": 2,
+          "count_ok": true,
+          "ordered": true,
+          "timer_s_delta": 0.0,
+          "timer_s_ok": true,
+          "distance_m_delta": 0.0,
+          "distance_m_ok": true
+        },
+        "lap_positions": {
+          "status": "earlier",
+          "matching_laps": [
+            1
+          ],
+          "missing_laps": [],
+          "session_distances_m": [
+            0.0,
+            413.9
+          ]
+        },
+        "finish": {
+          "lap_minus_stop_s": 0.0,
+          "session_minus_stop_s": 0.0,
+          "distance_after_fix_m": 0.0,
+          "record_to_lap_m": 0.0,
+          "record_to_session_m": 413.9,
+          "lap_to_session_m": 413.9,
+          "first_lap_to_session_m": 0.0,
+          "lap_to_marker_m": 0.01,
+          "session_to_marker_m": 413.9
+        },
+        "first_m": 0.01,
+        "last_m": 0.01,
+        "replay": {
+          "compared": 39,
+          "outside": 0,
+          "p95_m": 0.01,
+          "max_m": 0.01,
+          "over_30m": 0
+        }
+      },
+      "tail": [
+        {
+          "at_s": 106.0,
+          "from_end_m": 0.01,
+          "from_turn_m": 99.9
+        },
+        {
+          "at_s": 108.0,
+          "from_end_m": 0.01,
+          "from_turn_m": 99.9
+        }
+      ],
+      "regular": {
+        "route_m": 728.84,
+        "radius_m": 30,
+        "spacing_m": 242.95,
+        "endpoints_m": 419.57,
+        "endpoint_zones_overlap": false,
+        "first_m": 0.01,
+        "last_m": 0.01,
+        "positions": 39,
+        "stations": 4,
+        "matched_prefix": 4,
+        "first_missing_m": null,
+        "matched": [
+          {
+            "at_s": 0.0,
+            "course_m": 0.0,
+            "offset_m": 0.01
+          },
+          {
+            "at_s": 44.0,
+            "course_m": 242.95,
+            "offset_m": 23.45
+          },
+          {
+            "at_s": 94.0,
+            "course_m": 485.9,
+            "offset_m": 16.76
+          },
+          {
+            "at_s": 108.0,
+            "course_m": 728.84,
+            "offset_m": 0.01
+          }
+        ],
+        "issues": []
+      },
+      "bends": {
+        "route_m": 728.84,
+        "radius_m": 30,
+        "spacing_m": 242.95,
+        "endpoints_m": 419.57,
+        "endpoint_zones_overlap": false,
+        "first_m": 0.01,
+        "last_m": 0.01,
+        "positions": 39,
+        "stations": 7,
+        "matched_prefix": 5,
+        "first_missing_m": 628.95,
+        "matched": [
+          {
+            "at_s": 0.0,
+            "course_m": 0.0,
+            "offset_m": 0.01
+          },
+          {
+            "at_s": 26.0,
+            "course_m": 159.62,
+            "offset_m": 29.86
+          },
+          {
+            "at_s": 44.0,
+            "course_m": 242.95,
+            "offset_m": 23.45
+          },
+          {
+            "at_s": 94.0,
+            "course_m": 485.9,
+            "offset_m": 16.76
+          },
+          {
+            "at_s": 102.0,
+            "course_m": 529.06,
+            "offset_m": 19.97
+          }
+        ],
+        "issues": [
+          "从 628.95 米处起，缺少可按顺序核实的定位"
+        ],
+        "added_stations_m": [
+          159.62,
+          529.06,
+          628.95
+        ]
+      }
+    },
+    "turn-control": {
+      "program": "1a8323fdedbd7c96b474f339fe93f9805c7b6b1115c3fd8a3424997ef7b22305",
+      "gpx": "577225f5e856652d0991b0104d3fbe201985651c0af336f03bdbba8a061e865d",
+      "actions_ms": {
+        "start": -389,
+        "play": 0,
+        "lap": 12988,
+        "pause": 26003,
+        "resume": 34988,
+        "stop": 151001,
+        "save": 151657
+      },
+      "decoded": {
+        "sha256": "1aa31aff4037b52cfada70ac50e64426a42db677b4fb152076d6d1f7831bdaba",
+        "records": 51,
+        "laps": 2,
+        "timer_events": 4,
+        "pauses": 1,
+        "timing_agrees": true,
+        "issues": [],
+        "actions": {
+          "pause": [
+            27.0
+          ],
+          "resume": [
+            35.0
+          ],
+          "manual": [
+            13.0
+          ],
+          "distance": [],
+          "stop": [
+            151.0
+          ]
+        },
+        "heart_rate": {
+          "present": 0,
+          "positive": 0
+        },
+        "cadence": {
+          "present": 0,
+          "positive": 0
+        }
+      },
+      "operations": {
+        "tolerance_s": 2,
+        "matched": [
+          {
+            "kind": "pause",
+            "observed_s": 26.392,
+            "fit_s": 27.0
+          },
+          {
+            "kind": "resume",
+            "observed_s": 35.377,
+            "fit_s": 35.0
+          },
+          {
+            "kind": "manual",
+            "observed_s": 13.377,
+            "fit_s": 13.0
+          },
+          {
+            "kind": "stop",
+            "observed_s": 151.39,
+            "fit_s": 151.0
+          }
+        ],
+        "missing": [],
+        "extra": []
+      },
+      "clocks": {
+        "observed": {
+          "elapsed_s": 151.39,
+          "paused_s": 8.985,
+          "timer_s": 142.405,
+          "pauses_s": [
+            8.985
+          ]
+        },
+        "events": {
+          "elapsed_s": 151.0,
+          "paused_s": 8.0,
+          "timer_s": 143.0,
+          "pauses_s": [
+            8.0
+          ]
+        },
+        "summary": {
+          "elapsed_s": 151.39,
+          "timer_s": 143.387,
+          "paused_s": 8.003
+        },
+        "summary_minus_observed": {
+          "elapsed_s": 0.0,
+          "paused_s": -0.982,
+          "timer_s": 0.982
+        },
+        "summary_minus_events": {
+          "elapsed_s": 0.39,
+          "paused_s": 0.003,
+          "timer_s": 0.387
+        },
+        "pause_deltas_s": [
+          -0.985
+        ],
+        "outside_tolerance": []
+      },
+      "fit": {
+        "crc": true,
+        "distance_m": 715.52,
+        "timer_gps": 51,
+        "max_gap_s": 4.0,
+        "over_5s": 0,
+        "position_gaps": [],
+        "lap_check": {
+          "declared": 2,
+          "observed": 2,
+          "count_ok": true,
+          "ordered": true,
+          "timer_s_delta": 0.0,
+          "timer_s_ok": true,
+          "distance_m_delta": 0.0,
+          "distance_m_ok": true
+        },
+        "lap_positions": {
+          "status": "earlier",
+          "matching_laps": [
+            1
+          ],
+          "missing_laps": [],
+          "session_distances_m": [
+            0.0,
+            408.91
+          ]
+        },
+        "finish": {
+          "lap_minus_stop_s": 1.0,
+          "session_minus_stop_s": 1.0,
+          "distance_after_fix_m": 0.0,
+          "record_to_lap_m": 0.0,
+          "record_to_session_m": 408.91,
+          "lap_to_session_m": 408.91,
+          "first_lap_to_session_m": 0.0,
+          "lap_to_marker_m": 4.99,
+          "session_to_marker_m": 413.9
+        },
+        "first_m": 0.01,
+        "last_m": 4.99,
+        "replay": {
+          "compared": 51,
+          "outside": 0,
+          "p95_m": 5.0,
+          "max_m": 5.0,
+          "over_30m": 0
+        }
+      },
+      "tail": [
+        {
+          "at_s": 107.0,
+          "from_end_m": 0.01,
+          "from_turn_m": 99.9
+        },
+        {
+          "at_s": 109.0,
+          "from_end_m": 0.01,
+          "from_turn_m": 99.9
+        },
+        {
+          "at_s": 113.0,
+          "from_end_m": 4.99,
+          "from_turn_m": 94.9
+        },
+        {
+          "at_s": 114.0,
+          "from_end_m": 9.98,
+          "from_turn_m": 89.91
+        },
+        {
+          "at_s": 118.0,
+          "from_end_m": 29.96,
+          "from_turn_m": 69.93
+        },
+        {
+          "at_s": 122.0,
+          "from_end_m": 49.94,
+          "from_turn_m": 49.95
+        },
+        {
+          "at_s": 126.0,
+          "from_end_m": 69.92,
+          "from_turn_m": 29.98
+        },
+        {
+          "at_s": 130.0,
+          "from_end_m": 89.89,
+          "from_turn_m": 10.0
+        },
+        {
+          "at_s": 133.0,
+          "from_end_m": 94.89,
+          "from_turn_m": 5.0
+        },
+        {
+          "at_s": 137.0,
+          "from_end_m": 74.91,
+          "from_turn_m": 24.98
+        },
+        {
+          "at_s": 141.0,
+          "from_end_m": 54.93,
+          "from_turn_m": 44.96
+        },
+        {
+          "at_s": 145.0,
+          "from_end_m": 34.95,
+          "from_turn_m": 64.94
+        },
+        {
+          "at_s": 149.0,
+          "from_end_m": 14.97,
+          "from_turn_m": 84.92
+        },
+        {
+          "at_s": 151.0,
+          "from_end_m": 4.99,
+          "from_turn_m": 94.9
+        }
+      ],
+      "regular": {
+        "route_m": 728.84,
+        "radius_m": 30,
+        "spacing_m": 242.95,
+        "endpoints_m": 419.57,
+        "endpoint_zones_overlap": false,
+        "first_m": 0.01,
+        "last_m": 4.99,
+        "positions": 51,
+        "stations": 4,
+        "matched_prefix": 4,
+        "first_missing_m": null,
+        "matched": [
+          {
+            "at_s": 0.0,
+            "course_m": 0.0,
+            "offset_m": 0.01
+          },
+          {
+            "at_s": 44.0,
+            "course_m": 242.95,
+            "offset_m": 23.45
+          },
+          {
+            "at_s": 95.0,
+            "course_m": 485.9,
+            "offset_m": 16.76
+          },
+          {
+            "at_s": 151.0,
+            "course_m": 728.84,
+            "offset_m": 4.99
+          }
+        ],
+        "issues": []
+      },
+      "bends": {
+        "route_m": 728.84,
+        "radius_m": 30,
+        "spacing_m": 242.95,
+        "endpoints_m": 419.57,
+        "endpoint_zones_overlap": false,
+        "first_m": 0.01,
+        "last_m": 4.99,
+        "positions": 51,
+        "stations": 7,
+        "matched_prefix": 7,
+        "first_missing_m": null,
+        "matched": [
+          {
+            "at_s": 0.0,
+            "course_m": 0.0,
+            "offset_m": 0.01
+          },
+          {
+            "at_s": 26.0,
+            "course_m": 159.62,
+            "offset_m": 29.86
+          },
+          {
+            "at_s": 44.0,
+            "course_m": 242.95,
+            "offset_m": 23.45
+          },
+          {
+            "at_s": 95.0,
+            "course_m": 485.9,
+            "offset_m": 16.76
+          },
+          {
+            "at_s": 103.0,
+            "course_m": 529.06,
+            "offset_m": 19.97
+          },
+          {
+            "at_s": 126.0,
+            "course_m": 628.95,
+            "offset_m": 29.98
+          },
+          {
+            "at_s": 151.0,
+            "course_m": 728.84,
+            "offset_m": 4.99
+          }
+        ],
+        "issues": [],
+        "added_stations_m": [
+          159.62,
+          529.06,
+          628.95
+        ]
+      }
+    }
+  },
+  "memory": {
+    "stay-map": {
+      "samples": 604,
+      "unknown": 0,
+      "used_kB": {
+        "115.8": 3,
+        "116.1": 175,
+        "117.2": 68,
+        "117.5": 214,
+        "117.7": 8,
+        "118.0": 84,
+        "118.1": 12,
+        "118.2": 8,
+        "118.5": 4,
+        "118.6": 8,
+        "118.7": 8,
+        "118.8": 4,
+        "119.0": 8
+      },
+      "max_displayed_kB": 119.0
+    },
+    "turn-map": {
+      "samples": 604,
+      "unknown": 0,
+      "used_kB": {
+        "115.8": 4,
+        "116.1": 24,
+        "117.2": 65,
+        "117.5": 331,
+        "117.7": 16,
+        "118.0": 84,
+        "118.1": 36,
+        "118.2": 8,
+        "118.5": 8,
+        "118.6": 8,
+        "118.7": 8,
+        "118.8": 4,
+        "119.0": 8
+      },
+      "max_displayed_kB": 119.0
+    },
+    "stay-control": {
+      "samples": 604,
+      "unknown": 0,
+      "used_kB": {
+        "5.3": 604
+      },
+      "max_displayed_kB": 5.3
+    },
+    "turn-control": {
+      "samples": 604,
+      "unknown": 0,
+      "used_kB": {
+        "5.3": 604
+      },
+      "max_displayed_kB": 5.3
+    }
+  },
+  "issues": [
+    "stay-map 有 1 个超过 5 秒的定位间隔",
+    "stay-map 活动摘要和末圈终点缺失或相距超过 30 米",
+    "turn-map 活动摘要和末圈终点缺失或相距超过 30 米",
+    "stay-control 有 1 个超过 5 秒的定位间隔",
+    "stay-control 活动摘要和末圈终点缺失或相距超过 30 米",
+    "turn-control 活动摘要和末圈终点缺失或相距超过 30 米"
+  ]
+}

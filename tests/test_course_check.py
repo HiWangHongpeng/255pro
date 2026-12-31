@@ -71,3 +71,33 @@ class Courses(TestCase):
             self.assertEqual(case['stations'],208)
             self.assertEqual(case['matched_prefix'],count)
             self.assertEqual(bool(case['issues']),tag!='full_fit')
+
+    def test_hidden_out_and_back(self):
+        line = [xy(x) for x in range(0,531,5)]
+        route = line+[line[-1]]*5+line[-2:-22:-1]+line[-20:]
+        parked = list(enumerate(line+[line[-1]]*45))
+        self.assertFalse(assess(route,parked)['issues'])
+        report = assess(route,parked,bends=True)
+        self.assertEqual(report['added_stations_m'],[530,630])
+        self.assertEqual(report['first_missing_m'],630)
+        full = assess(route,list(enumerate(route)),bends=True)
+        self.assertFalse(full['issues'])
+        self.assertEqual(full['stations'],6)
+        self.assertEqual(full['matched'][-2]['course_m'],630)
+
+    def test_regular_stations_retained_across_date_line(self):
+        route = [(0,179.998),(0,-179.998),(0,-179.998),(0,179.998)]
+        _,points = stations(route)
+        result = assess(route,list(enumerate(points)),bends=True)
+        self.assertFalse(result['issues'])
+        self.assertFalse(result['added_stations_m'])
+        self.assertTrue(all(abs(lon)>179 for _,lon in points))
+
+    def test_bend_at_short_diagonal(self):
+        route = [xy(0),xy(100),xy(100,100),xy(200,100)]
+        shortcut = [xy(0),xy(100,50),xy(200,100)]
+        self.assertFalse(assess(route,list(enumerate(shortcut)))['issues'])
+        full = assess(route,list(enumerate(route[:2]+[shortcut[1]]+route[2:])),bends=True)
+        self.assertEqual(full['added_stations_m'],[100,200])
+        self.assertFalse(full['issues'])
+        self.assertEqual(assess(route,list(enumerate(shortcut)),bends=True)['first_missing_m'],100)

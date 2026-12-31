@@ -14,12 +14,13 @@ ext=gpx
 case "${4:-}" in
   "") module=tools.dwell; seconds=84 ;;
   --speed) module=tools.speed_trial; seconds=160; extra=(--memory) ;;
+  --turn) module=tools.turn_trial; seconds=151; extra=(--ahead --memory) ;;
   --arrival) module=tools.arrival_trial; seconds=120; extra=(--ahead --memory) ;;
   --laps) module=tools.lap_clock_trial; seconds=140; extra=(--laps) ;;
   --meter) module=tools.meter_trial; seconds=144; extra=(--meter --memory) ;;
   --tail) module=tools.tail_trial; seconds=84; extra=(--ahead --memory) ;;
   --repeat) module=tools.repeat_trial; seconds=84; ext=fit; prepare=(--fit) ;;
-  *) echo '第四个参数只支持 --arrival、--speed、--repeat、--tail、--laps 或 --meter' >&2; exit 2 ;;
+  *) echo '第四个参数只支持 --turn、--arrival、--speed、--repeat、--tail、--laps 或 --meter' >&2; exit 2 ;;
 esac
 python -m "$module" "$root" --generate
 prefix=fr255-dwell-$(python -c 'import uuid;print(uuid.uuid4().hex)')-
@@ -63,7 +64,7 @@ run_trials() {
     cmp <(awk '{print $1}' "$root/$tag.sha256") <(sha256sum "$program" "$input" | awk '{print $1}')
     docker exec -d "$c" bash -c 'monkeydo /tmp/f.prg fr255 >/tmp/program.log 2>&1'
   done
-  if [[ "$module" == tools.arrival_trial ]]; then sleep 28; else sleep 18; fi
+  if [[ "$module" == tools.arrival_trial || "$module" == tools.turn_trial ]]; then sleep 28; else sleep 18; fi
   for slot in "${slots[@]}"; do
     docker exec "$prefix$slot" python3 /tmp/stop_display.py prepare "${prepare[@]}" &
     workers+=($!)
@@ -87,6 +88,11 @@ run_trials() {
     docker cp "$c:$file" "$root/$tag.fit"
   done
 }
+if [[ "$module" == tools.turn_trial ]]; then
+  run_trials stay-map turn-map stay-control turn-control
+  python -m "$module" "$root" --screens "$root/screens" --html "$root/report.html" > "$root/report.json"
+  exit 0
+fi
 if [[ "$module" == tools.arrival_trial ]]; then
   run_trials out-map end-map end-control
   python -m "$module" "$root" --screens "$root/screens" --html "$root/report.html" > "$root/report.json"

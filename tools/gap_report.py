@@ -72,6 +72,24 @@ def repeat_section(records):
             '里程增加的区段不能作为连续定位的依据。</p>'+''.join(lines)+'</details>')
 
 
+def course_section(records):
+    items = []
+    for name,run in records.items():
+        check = run['fit'].get('course')
+        if not check:
+            continue
+        summary = (f'<strong>{escape(name)}</strong>　按序核实 {check["matched_prefix"]} / '
+                   f'{check["stations"]} 点，含弯道和折返加查点 {len(check["added_stations_m"])} 个')
+        notes = ''.join(f'<p>{escape(msg)}</p>' for msg in check['issues'])
+        items.append(f'<div>{summary}{notes}</div>')
+    if not items:
+        return ''
+    return ('<details><summary>规划路线与 FIT 经过顺序</summary>'
+            '<p>每个抽查点需在 30 米内找到时间递增的位置。遇到首个缺口后停止配对。'
+            '暂停、失锁或走了另一条路都可能导致缺口。全部匹配仍可能漏掉短距离绕行。</p>'
+            +''.join(items)+'</details>')
+
+
 def ram_section(records):
     tables = []
     for name,run in records.items():
@@ -142,7 +160,7 @@ div{{padding:8px 0;border-top:1px solid #d8e2e4}}details p,div{{font-size:15px}}
 <h1>定位间隔对照</h1>
 <p>地图组 {len(data["field_runs"])} 趟，原厂基线 {len(data["control_runs"])} 趟。按地点比较超过 5 秒的计时内定位间隔。</p>
 <aside>优先核查表示所有可比基线在该路段都未见长间隔，仍需查明原因。基线附近有长间隔也不能排除地图组的问题。</aside>
-{repeat_section(records)}{ram_section(records)}
+{repeat_section(records)}{course_section(records)}{ram_section(records)}
 {buttons}<section>{cards}</section>
 <p>点击条目查看各趟次的经过时间。时间从该趟启动计时算起，包含暂停。右侧秒数已扣除暂停。基线区间包含前后参照位置。</p>
 {lap_report.section((name,row['fit']) for name,row in records.items())}
