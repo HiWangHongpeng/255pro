@@ -29,6 +29,19 @@ def check_timing(decoded, messages):
                     raise ValueError(f'两套解码器第 {n} 条 {kind} 的 {name} 不一致')
 
 
+def check_source_fields(decoded, messages):
+    """来源字段只核对一致性，不把原始序列号写入错误信息。"""
+    for kind,fields in [('file_id',('type',)),('device_info',('device_index','software_version'))]:
+        left = decoded.get(kind+'_mesgs',[])
+        right = [m for m in messages if m.name==kind]
+        if len(left)!=len(right):
+            raise ValueError(f'两套解码器 {kind} 条数不一致')
+        for n,(raw,msg) in enumerate(zip(left,right),1):
+            for field in ('manufacturer','product','serial_number',*fields):
+                if raw.get(field)!=getattr(msg,field):
+                    raise ValueError(f'两套解码器第 {n} 条 {kind} 的 {field} 不一致')
+
+
 def check(path):
     from garmin_fit_sdk import Decoder, Stream
     data = path.read_bytes()
@@ -41,6 +54,7 @@ def check(path):
         raise ValueError(f'Garmin FIT SDK 报告 {len(errors)} 个解码错误')
     _,messages,events,windows = read_activity(path)
     check_timing(decoded,messages)
+    check_source_fields(decoded,messages)
     records = [m for m in messages if m.name=='record']
     raw = decoded.get('record_mesgs',[])
     lap_count = len(decoded.get('lap_mesgs',[]))

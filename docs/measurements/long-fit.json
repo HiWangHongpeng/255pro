@@ -1,5 +1,19 @@
 {
   "source": "synthetic",
+  "source_check": {
+    "product_ids": [
+      0
+    ],
+    "creator_messages": 0,
+    "software_versions": [],
+    "has_serial": false,
+    "issues": [
+      "缺少记录设备信息，无法核对手表来源",
+      "文件或记录设备未一致标明 Garmin 普通版 FR255",
+      "缺少有效设备序列号，无法确认同一块手表",
+      "记录设备软件版本缺失或存在冲突"
+    ]
+  },
   "decoded": {
     "sha256": "fdc8d6a0d7f306a7d2fcbb456a67fbe5812d739f163efe63d51e17cd5fbd10e6",
     "records": 36001,
@@ -94,5 +108,10 @@
     "max_gap_s": 1.0
   },
   "matched_actions": 52,
-  "review": []
+  "review": [
+    "缺少记录设备信息，无法核对手表来源",
+    "文件或记录设备未一致标明 Garmin 普通版 FR255",
+    "缺少有效设备序列号，无法确认同一块手表",
+    "记录设备软件版本缺失或存在冲突"
+  ]
 }

@@ -9,9 +9,10 @@ from tools.power import COLUMNS
 
 class Outdoor(unittest.TestCase):
     def setUp(self):
-        self.row = dict(zip(COLUMNS,map(str,['a','device','firmware','settings','route','long',
+        self.row = dict(zip(COLUMNS,map(str,['a','device','19.18','settings','route','long',
                                            36000,30000,100,24,50,20,'dry'])))
-        self.fit = dict(timer_s=36000,timer_window_s=36000,distance_m=50000,
+        self.fit = dict(source=dict(issues=[],software_versions=[19.18]),
+                        timer_s=36000,timer_window_s=36000,distance_m=50000,
                         ends_ok=True,over_5s=0,hr_samples=35000,manual_laps=1,
                         distance_laps=48,pauses=1,timeline=dict(issues=[],actions=[]),
                         lap_check=dict(count_ok=True,ordered=True,timer_s_ok=True,distance_m_ok=True),
@@ -88,3 +89,10 @@ class Outdoor(unittest.TestCase):
             self.assertFalse(audit([self.row],root)['runs'][0]['review'])
             self.fit['timeline']['issues'].append('分圈异常')
             self.assertIn('分圈异常',review(self.row,self.fit))
+
+    def test_source_required(self):
+        self.assertTrue(review({**self.row,'firmware':'19.20'},self.fit))
+        self.fit['source']['issues'] = ['来源冲突']
+        self.assertIn('来源冲突',review(self.row,self.fit))
+        del self.fit['source']
+        self.assertTrue(review(self.row,self.fit))

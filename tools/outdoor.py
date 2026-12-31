@@ -9,6 +9,7 @@ import re
 
 from tools.activity_fit import inspect
 from tools.power import analyze
+from tools.fit_source import SourceBatch, firmware_issue
 
 
 def compare_actions(rows, actions, tolerance=2):
@@ -51,6 +52,14 @@ def compare_actions(rows, actions, tolerance=2):
 
 def review(row, fit):
     issues = list(fit['timeline']['issues'])
+    if 'source' not in fit:
+        issues.append('缺少 FIT 来源核查结果')
+    else:
+        source = fit['source']
+        issues.extend(source['issues'])
+        issue = firmware_issue(row['firmware'],source['software_versions'])
+        if issue:
+            issues.append(issue)
     comparison = fit.get('action_check')
     if comparison and (comparison['missing'] or comparison['extra']):
         issues.append('现场操作与 FIT 未逐一对应，请核对 action_check')
@@ -90,6 +99,7 @@ def review(row, fit):
 
 def audit(rows,folder):
     power = analyze(rows)
+    batch = SourceBatch()
     seen = set()
     runs = []
     for row in rows:
@@ -101,7 +111,7 @@ def audit(rows,folder):
         if digest in seen:
             raise ValueError('同一个 FIT 文件不能作为两次测试')
         seen.add(digest)
-        fit = inspect(path,markers=folder/(name+'.gpx'))
+        fit = inspect(path,markers=folder/(name+'.gpx'),source_batch=batch)
         actions = folder/(name+'.events.csv')
         if actions.exists():
             with actions.open(encoding='utf-8-sig',newline='') as src:

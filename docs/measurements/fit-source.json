@@ -1,0 +1,226 @@
+[
+  {
+    "case": "before",
+    "field": "map",
+    "sha256": "7e074425231b2e704ba66273add0774a5d258570c6a571b702eabc745ce32c79",
+    "product_ids": [
+      3992
+    ],
+    "creator_messages": 2,
+    "software_versions": [
+      1.0
+    ],
+    "has_serial": false,
+    "issues": [
+      "缺少有效设备序列号，无法确认同一块手表"
+    ]
+  },
+  {
+    "case": "short",
+    "field": "map",
+    "sha256": "8ecfd020eb1d40545576bc07c81920c3d176c281a29980d1d16cdc0c0729d892",
+    "product_ids": [
+      3992
+    ],
+    "creator_messages": 2,
+    "software_versions": [
+      1.0
+    ],
+    "has_serial": false,
+    "issues": [
+      "缺少有效设备序列号，无法确认同一块手表"
+    ]
+  },
+  {
+    "case": "during",
+    "field": "map",
+    "sha256": "a80bf52d4565bbb318998e40309b118de09a3791622f6d2ba9f7507112d46e16",
+    "product_ids": [
+      3992
+    ],
+    "creator_messages": 2,
+    "software_versions": [
+      1.0
+    ],
+    "has_serial": false,
+    "issues": [
+      "缺少有效设备序列号，无法确认同一块手表"
+    ]
+  },
+  {
+    "case": "smooth",
+    "field": "map",
+    "sha256": "3c6b4837f7b0b717a32843da4c79e5946b2c85636bb95d7ca626bcf3583a6d89",
+    "product_ids": [
+      3992
+    ],
+    "creator_messages": 2,
+    "software_versions": [
+      1.0
+    ],
+    "has_serial": false,
+    "issues": [
+      "缺少有效设备序列号，无法确认同一块手表"
+    ]
+  },
+  {
+    "case": "stress",
+    "field": "map",
+    "sha256": "de7fd23a6cacd7132fea737230bf28b699d2e7f5b162120a62d406ecb6f10dc1",
+    "product_ids": [
+      3992
+    ],
+    "creator_messages": 2,
+    "software_versions": [
+      1.0
+    ],
+    "has_serial": false,
+    "issues": [
+      "缺少有效设备序列号，无法确认同一块手表"
+    ]
+  },
+  {
+    "case": "repeat1",
+    "field": "map",
+    "sha256": "cbd189e1231493f111c18b8a1b5463e8b2cc7123b1c795686414d4534b58bbb7",
+    "product_ids": [
+      3992
+    ],
+    "creator_messages": 2,
+    "software_versions": [
+      1.0
+    ],
+    "has_serial": false,
+    "issues": [
+      "缺少有效设备序列号，无法确认同一块手表"
+    ]
+  },
+  {
+    "case": "continuous",
+    "field": "map",
+    "sha256": "715c42e81c14abaea10e2c712ff47314c67578a37a9e47fc71b99cdecfe4000e",
+    "product_ids": [
+      3992
+    ],
+    "creator_messages": 2,
+    "software_versions": [
+      1.0
+    ],
+    "has_serial": false,
+    "issues": [
+      "缺少有效设备序列号，无法确认同一块手表"
+    ]
+  },
+  {
+    "case": "before",
+    "field": "timer",
+    "sha256": "dd935de26a9fcb612fa44e325980f0ddf03bcc9a491c117cc7c63054d075c23f",
+    "product_ids": [
+      3992
+    ],
+    "creator_messages": 2,
+    "software_versions": [
+      1.0
+    ],
+    "has_serial": false,
+    "issues": [
+      "缺少有效设备序列号，无法确认同一块手表"
+    ]
+  },
+  {
+    "case": "short",
+    "field": "timer",
+    "sha256": "7b2ffaf8365c7235d4e970cacbc65353145e675325e2323b0fa35513bb3cf2a2",
+    "product_ids": [
+      3992
+    ],
+    "creator_messages": 2,
+    "software_versions": [
+      1.0
+    ],
+    "has_serial": false,
+    "issues": [
+      "缺少有效设备序列号，无法确认同一块手表"
+    ]
+  },
+  {
+    "case": "during",
+    "field": "timer",
+    "sha256": "9c83ad4436b6692112ed748a7f244eefcc874729c34d5e9497b673f8ff998133",
+    "product_ids": [
+      3992
+    ],
+    "creator_messages": 2,
+    "software_versions": [
+      1.0
+    ],
+    "has_serial": false,
+    "issues": [
+      "缺少有效设备序列号，无法确认同一块手表"
+    ]
+  },
+  {
+    "case": "smooth",
+    "field": "timer",
+    "sha256": "d3f18759f481696f2b081e768d4bdbba92afa285fca0b52be823df07343e314f",
+    "product_ids": [
+      3992
+    ],
+    "creator_messages": 2,
+    "software_versions": [
+      1.0
+    ],
+    "has_serial": false,
+    "issues": [
+      "缺少有效设备序列号，无法确认同一块手表"
+    ]
+  },
+  {
+    "case": "stress",
+    "field": "timer",
+    "sha256": "3eae8d9e708773e81c8c085bb7aa464808bbc47bb5969608825feda3f4f7a5bf",
+    "product_ids": [
+      3992
+    ],
+    "creator_messages": 2,
+    "software_versions": [
+      1.0
+    ],
+    "has_serial": false,
+    "issues": [
+      "缺少有效设备序列号，无法确认同一块手表"
+    ]
+  },
+  {
+    "case": "repeat1",
+    "field": "timer",
+    "sha256": "5540565598691030374675d3bdf06ba5ce908537d5c2c9820dc1f833e3d309a1",
+    "product_ids": [
+      3992
+    ],
+    "creator_messages": 2,
+    "software_versions": [
+      1.0
+    ],
+    "has_serial": false,
+    "issues": [
+      "缺少有效设备序列号，无法确认同一块手表"
+    ]
+  },
+  {
+    "case": "continuous",
+    "field": "timer",
+    "sha256": "dc4ea5ab85b66a19af51000b02e6c056547a045f1b48010f98fe222b6c64e1d2",
+    "product_ids": [
+      3992
+    ],
+    "creator_messages": 2,
+    "software_versions": [
+      1.0
+    ],
+    "has_serial": false,
+    "issues": [
+      "缺少有效设备序列号，无法确认同一块手表"
+    ]
+  }
+]

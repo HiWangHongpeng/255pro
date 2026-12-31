@@ -242,7 +242,7 @@ def event_timeline(laps, windows):
                          for k,t in sorted(actions,key=lambda item:item[1])])
 
 
-def inspect(path,markers=None,replay=None,prefix=None,after=None):
+def inspect(path,markers=None,replay=None,prefix=None,after=None,*,source_batch=None):
     size,messages,events,windows = read_activity(path)
     lap_records = [m for m in messages if m.name=='lap']
     laps = [m.lap_trigger for m in lap_records]
@@ -261,6 +261,8 @@ def inspect(path,markers=None,replay=None,prefix=None,after=None):
                   **coverage(times,windows))
     if not result['timer_gps'] or not 0<result['timer_s']<=result['elapsed_s']:
         raise ValueError('计时或有效坐标缺失')
+    if source_batch is not None:
+        result['source'] = source_batch.add(messages,windows)
     result['position_gaps'] = position_gaps(list(timed_records(records,windows)),windows)
     result['distance_m'] = session.total_distance
     result['lap_check'] = lap_summary(lap_records,session)
