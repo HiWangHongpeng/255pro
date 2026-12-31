@@ -1,5 +1,7 @@
 # FR255 Pro
 
+[1.0 目标与验收标准](docs/acceptance.md) · 普通版 FR255 离线完成 50 km 山地路线、连续运行 10 小时，并保留原厂运动记录。下一步以 10 km 跨块回放和真机对照验证 v0.3。
+
 面向普通版 Garmin Forerunner 255 的离线地形图实验。只使用 Connect IQ 应用接口，不修改固件、引导程序和升级流程。**两个入口均已针对 fr255 编译。示例地形虚构，未做真机验证，不可依赖本原型导航。**
 
 [技术研究](docs/research.md) · [路线图](ROADMAP.md) · [验证记录](PROGRESS.md)
