@@ -52,6 +52,16 @@ def prefix_coverage(times,windows,seconds):
                 **coverage(times,spans,details=True))
 
 
+def after_coverage(times,windows,seconds):
+    """从指定墙钟偏移开始统计计时窗口，保留至活动结束。"""
+    start = windows[0][0]+seconds*1000
+    if seconds<0 or start>=windows[-1][1]:
+        raise ValueError('复核起点超过活动范围')
+    spans = [(max(a,start),b) for a,b in windows if b>start]
+    return dict(from_s=seconds,timer_window_s=sum(b-a for a,b in spans)/1000,
+                **coverage(times,spans,details=True))
+
+
 def distance_m(a,b):
     lat,lon = map(math.radians,a)
     y,x = map(math.radians,b)
@@ -83,7 +93,7 @@ def replay_stats(fixes,start,route):
                 max_m=round(max(errors),2),over_30m=sum(e>30 for e in errors))
 
 
-def inspect(path,markers=None,replay=None,prefix=None):
+def inspect(path,markers=None,replay=None,prefix=None,after=None):
     from fit_tool.fit_file import FitFile
     from fit_tool.utils.crc import crc16
     data = path.read_bytes()
@@ -117,6 +127,13 @@ def inspect(path,markers=None,replay=None,prefix=None):
     result['timer_window_s'] = sum(b-a for a,b in windows)/1000
     if prefix is not None:
         result['prefix'] = prefix_coverage(times,windows,prefix)
+    if after is not None:
+        since = windows[0][0]+after*1000
+        result['after'] = after_coverage(times,windows,after)
+        result['after']['timer_events'] = [dict(offset_s=(t-windows[0][0])/1000,kind=k)
+                                           for t,k in events if t>=since]
+        result['after']['manual_at_s'] = [(m.timestamp-windows[0][0])/1000 for m in lap_records
+                                           if m.lap_trigger==0 and m.timestamp is not None and m.timestamp>=since]
     if markers or replay:
         it = iter(windows)
         a,b = next(it)
@@ -145,8 +162,9 @@ if __name__=='__main__':
     parser.add_argument('--markers',type=Path,help='以独立实测 GPX 首尾点核对 30 米门槛')
     parser.add_argument('--replay',type=Path,help='模拟器 1 Hz GPX，从计时启动时刻对齐')
     parser.add_argument('--prefix',type=int,help='另统计前 N 秒内的计时位置间隙，供等长对照')
+    parser.add_argument('--after',type=int,help='单独复核首次启动 N 秒后的计时、分圈和定位间隙')
     args = parser.parse_args()
-    result = inspect(args.fit,args.markers,args.replay,args.prefix)
+    result = inspect(args.fit,args.markers,args.replay,args.prefix,args.after)
     print(json.dumps(result,indent=2))
     if args.pause and not result['pauses']:
         parser.exit(1,'未检出预期的暂停与恢复事件\n')

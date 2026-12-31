@@ -48,6 +48,10 @@ class TrailMap {
             Offline.tile(cell(y)*10000+cell(x),!rasterMode)!=null;
     }
 
+    function loadTile(resource) {
+        return WatchUi.loadResource(resource);
+    }
+
     function refresh(l,t,r,b) {
         if (l==left && t==top && r==right && b==bottom) { return; }
         // 先移除已离开屏幕的资源，再载入新块，避免两套地图同时常驻。
@@ -65,7 +69,7 @@ class TrailMap {
                 if (!cache.hasKey(key)) {
                     var resource = Offline.tile(key,!rasterMode);
                     if (resource==null) { continue; }
-                    cache[key] = WatchUi.loadResource(resource);
+                    cache[key] = loadTile(resource);
                     loads++;
                 }
             }

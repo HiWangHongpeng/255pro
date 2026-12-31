@@ -18,7 +18,7 @@ class ProbeField extends TrailField {
     function compute(info) {
         var start = System.getTimer();
         TrailField.compute(info);
-        if (chart.fix!=null) {
+        if (chart!=null && chart.fix!=null) {
             if (pending) { skipped++; }
             arrived = start;
             computes = System.getTimer()-start;
@@ -31,9 +31,10 @@ class ProbeField extends TrailField {
     }
 
     function onUpdate(dc) {
-        var before = chart.loads;
+        var before = chart==null ? 0 : chart.loads;
         var tick = System.getTimer();
         TrailField.onUpdate(dc);
+        if (chart==null) { System.println("ERROR: MAP OFF"); return; }
         var end = System.getTimer();
         var stats = System.getSystemStats();
         var elapsed = pending && chart.fix!=null ? end-arrived : -1;

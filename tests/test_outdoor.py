@@ -47,3 +47,21 @@ class Outdoor(unittest.TestCase):
         for bad in (0,21):
             with self.assertRaises(ValueError):
                 prefix_coverage(times,windows,bad)
+
+    def test_after_coverage(self):
+        from tools.activity_fit import after_coverage
+        windows = [(5000,9000),(13000,25000)]
+        times = [6000,8000,11000,16000,24000]
+        stats = after_coverage(times,windows,3)
+        self.assertEqual(stats['timer_window_s'],13)
+        self.assertEqual(stats['timer_gps'],3)
+        self.assertEqual(stats['max_gap_s'],8)
+        self.assertEqual(stats['over_5s'],1)
+        for offset in (4,6,8):
+            resumed = after_coverage(times,windows,offset)
+            self.assertEqual(resumed['timer_window_s'],12)
+            self.assertEqual(resumed['timer_gps'],2)
+        self.assertEqual(after_coverage([],windows,10)['max_gap_s'],10)
+        for offset in (-1,20,30):
+            with self.assertRaises(ValueError):
+                after_coverage(times,windows,offset)
