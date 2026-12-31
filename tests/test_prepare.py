@@ -136,3 +136,34 @@ class PreparationTests(unittest.TestCase):
                         changed.writestr(name,b'y'*1025 if name=='field.prg' else original.read(name))
                 with self.assertRaisesRegex(ValueError,'程序校验'):
                     verify_archive('damaged.zip')
+                from bundle import verify_copy
+                original = folder/'FR255-Pro.zip'
+                checked = verify_archive(original,route)
+                self.assertEqual(checked['format_version'],2)
+                self.assertEqual(checked['coverage']['verified_tiles'],checked['tiles'])
+                self.assertEqual(checked['coverage']['verified_segments'],checked['segments'])
+                route.write_text(route.read_text()+'\n')
+                with self.assertRaisesRegex(ValueError,'GPX'):
+                    verify_archive(original,route)
+                copy = Path('RENAMED.PRG')
+                copy.write_bytes((folder/'field.prg').read_bytes())
+                self.assertEqual(verify_copy(checked,copy),'field.prg')
+                Path('app.prg').write_bytes(copy.read_bytes())
+                with self.assertRaisesRegex(ValueError,'类型'):
+                    verify_copy(checked,Path('app.prg'))
+                copy.write_bytes(b'y'*1025)
+                with self.assertRaisesRegex(ValueError,'不一致'):
+                    verify_copy(checked,copy)
+                with zipfile.ZipFile(original) as src:
+                    for name in ('preview.png','说明.txt','report.json'):
+                        with zipfile.ZipFile('mixed.zip','w') as mixed:
+                            for item in src.namelist():
+                                data = src.read(item)
+                                if item==name:
+                                    if name=='report.json':
+                                        data = json.dumps({**checked,'tiles':checked['tiles']+1})
+                                    else:
+                                        data += b'changed'
+                                mixed.writestr(item,data)
+                        with self.subTest(item=name),self.assertRaisesRegex(ValueError,'不一致'):
+                            verify_archive('mixed.zip')

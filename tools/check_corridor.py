@@ -36,18 +36,61 @@ def label_stats(coords,labels,dem):
                 max_m=round(float(errors.max()),2))
 
 
+def verify_resources(build,rows):
+    """从待编译 XML 重建位图，逐块核对资源映射和实际 PNG。"""
+    from maps import raster, unpack
+
+    folder = build/'tiles'
+    vectors = {name:int(key) for key,name,_ in rows}
+    bitmaps = {name:int(key) for key,_,name in rows}
+    if not rows or any(len(group)!=len(rows) for group in (vectors,bitmaps,set(vectors.values()))):
+        raise ValueError('分块编号、位置或资源映射重复或缺失')
+    definitions = ET.parse(folder/'bitmaps.xml').getroot()
+    if len(definitions)!=len(rows) or {m.get('id') for m in definitions}!=set(bitmaps):
+        raise ValueError('位图资源列表与分块索引不一致')
+    for item in definitions:
+        if item.tag!='bitmap' or item.get('filename')!=item.get('id')+'.png':
+            raise ValueError('位图文件名与资源编号不符')
+    tiles = {}
+    for item in ET.parse(folder/'tiles.xml').getroot():
+        name = item.get('id')
+        if item.tag!='jsonData' or name not in vectors:
+            raise ValueError('矢量资源未在分块索引声明')
+        key = vectors[name]
+        y = (key+5000)//10000
+        xy = (key-y*10000,y)
+        if xy in tiles:
+            raise ValueError('矢量分块重复')
+        words = json.loads(item.text or 'null')
+        if not isinstance(words,list) or len(words)>400:
+            raise ValueError('矢量分块格式或线段数量无效')
+        for word in words:
+            if type(word) is not int or not 0<=word<1<<30 or max(unpack(word)[1])>64:
+                raise ValueError('矢量线段编码越界')
+        tiles[xy] = words
+    if len(tiles)!=len(rows):
+        raise ValueError('矢量分块缺失')
+    for name,key in bitmaps.items():
+        y = (key+5000)//10000
+        expected = raster(tiles,key-y*10000,y)
+        with Image.open(folder/(name+'.png')) as actual:
+            if actual.mode!='RGB' or actual.size!=(64,64) or actual.tobytes()!=expected.tobytes():
+                raise ValueError(f'预绘分块 {name} 与矢量重绘结果不一致')
+    return tiles
+
+
 def check_route(build,route,corridor,minimum=0,dem=None):
     # 像素宽度固定为 4 米。验证独立于生成器的检查点及图块索引。
     pad = corridor/4 + min(.5,corridor*.01/4)
     source = (build/'generated/Offline.mc').read_text()
     coords = {name: float(value) for name, value in re.findall(r'const (\w+)=([^;]+)d;',source)}
     rows = re.findall(r'key==(-?\d+)\) \{ return vector \? Rez\.JsonData\.(tile\d+) : Rez\.Drawables\.(b\d+);',source)
-    index = {name:int(key) for key,name,_ in rows}
+    tiles = verify_resources(build,rows)
     bitmap_index = {name:int(key) for key,_,name in rows}
     encoded = re.findall(r'key==(-?\d+)\) \{ return (\d+);',source.split('const LABEL_COUNT=')[-1])
     labels = {int(key):int(code) for key,code in encoded}
     count = re.search(r'const LABEL_COUNT=(\d+);',source)
-    if not count or int(count[1])!=len(labels) or len(encoded)!=len(labels) or labels.keys()-set(index.values()):
+    if not count or int(count[1])!=len(labels) or len(encoded)!=len(labels) or labels.keys()-set(bitmap_index.values()):
         raise ValueError('高程标注索引不一致')
     pixels = set()
     for name,key in bitmap_index.items():
@@ -64,17 +107,12 @@ def check_route(build,route,corridor,minimum=0,dem=None):
                     raise ValueError('高程标注遮挡路线或道路')
             pixels.update((col*64+i%64, row*64+i//64) for i,rgb in enumerate(bitmap.get_flattened_data() if hasattr(bitmap,"get_flattened_data") else bitmap.getdata())
                           if rgb == (0,255,255))
-    if set(index.values()) != set(bitmap_index.values()) or not pixels:
+    if not pixels:
         raise ValueError('矢量和预绘资源索引不一致或缺少路线')
-    tiles = set()
     graph = defaultdict(set)
     layers = Counter()
-    for elem in ET.parse(build/'tiles/tiles.xml').getroot():
-        key = index[elem.get('id')]
-        y = (key+5000)//10000
-        x = key-y*10000
-        tiles.add((x,y))
-        words = json.loads(elem.text)
+    for (x,y),words in tiles.items():
+        key = y*10000+x
         if key in labels:
             code = labels[key]
             anchors = {(round((((v>>21)&127)+((v>>7)&127))/2),
@@ -128,11 +166,12 @@ def check_route(build,route,corridor,minimum=0,dem=None):
             seen.add(node)
             stack.extend(graph[node]-seen)
     if (not graph or seen!=set(graph) or tuple(map(round,projected[-1])) not in seen
-            or (minimum and set(layers)!={0,1,2,3}) or distance < minimum or len(index)!=len(tiles)):
+            or (minimum and set(layers)!={0,1,2,3}) or distance < minimum):
         raise ValueError('路线连通性、距离或图层不合格')
     delta = label_stats(coords,labels,dem) if dem else None
     if not minimum:
-        return dict(probes=checks,route_vertices=len(graph),route_pixels=len(pixels),label_dem_delta=delta)
+        return dict(verified_tiles=len(tiles),verified_segments=sum(layers.values()),
+                    probes=checks,route_vertices=len(graph),route_pixels=len(pixels),label_dem_delta=delta)
     print('标注锚点与制图 DEM 的高差',delta)
     print(f'{distance:.1f} m，{checks} 个走廊断面，{len(graph)} 个连通顶点，{len(pixels)} 个连通像素，{len(tiles)} 块，{len(labels)} 处高程标注，分层线段 {layers}')
 

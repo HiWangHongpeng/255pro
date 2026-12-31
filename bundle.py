@@ -56,6 +56,8 @@ def compile_programs(work,dest,target):
 
 
 def capacity(programs,free_kib):
+    if free_kib is not None and (type(free_kib) is not int or free_kib<0):
+        raise ValueError('可用空间应为非负整数 KiB')
     needed = sum(item['bytes'] for item in programs.values())
     if free_kib is not None and needed>free_kib*1024:
         raise ValueError(f'手表空间不足，需 {needed:,} 字节，输入可用量为 {free_kib:,} KiB')
@@ -107,6 +109,9 @@ app.prg 为独立看图应用。需要原厂活动记录时使用数据字段。
     else:
         instructions += '\n道路与山径 © OpenStreetMap contributors，ODbL，https://www.openstreetmap.org/copyright\n高程来自 AWS Terrain Tiles Skadi。\n'
     (dest/'说明.txt').write_text(instructions,encoding='utf-8')
+    if report['programs']:
+        report['format_version'] = 2
+        report['attachments'] = {name:digest(dest/name) for name in ('说明.txt','preview.png')}
     (dest/'report.json').write_text(json.dumps(report,indent=2,ensure_ascii=False)+'\n',encoding='utf-8')
     if report['programs']:
         path = dest/'FR255-Pro.zip'
@@ -116,12 +121,44 @@ app.prg 为独立看图应用。需要原厂活动记录时使用数据字段。
         verify_archive(path)
 
 
-def verify_archive(path):
+def verify_map(report):
+    coverage = report['coverage']
+    layers = report['layers']
+    if (set(layers)!={'contour','road','trail','route'}
+            or any(type(v) is not int or v<0 for v in layers.values())
+            or not layers['route'] or sum(layers.values())!=report['segments']
+            or report['segments']!=coverage['verified_segments']
+            or not 0<report['tiles']==coverage['verified_tiles']<=2000
+            or not 0<report['max_segments_per_tile']<=400
+            or not 0<=report['contour_labels']<=report['tiles']
+            or report['scale_m']!=4 or report['interval_m']!=40
+            or not 0<report['corridor_m']<=2000 or report['dem_missing']!=0
+            or report['points']<2 or not 0<report['distance_m']<float('inf')
+            or any(coverage[k]<=0 for k in ('probes','route_vertices','route_pixels'))):
+        raise ValueError('图层、覆盖范围或分块清单不一致')
+
+
+def verify_copy(report,program):
+    """安全弹出前，只读比对用户指定的单个程序，允许手表端重命名。"""
+    if program.suffix.lower()!='.prg':
+        raise ValueError('请指定已复制的 PRG 文件')
+    checksum = digest(program)
+    for name,info in report['programs'].items():
+        if checksum==info['sha256'] and program.stat().st_size==info['bytes']:
+            if program.name.lower() in ('field.prg','app.prg') and program.name.lower()!=name:
+                raise ValueError('文件名与实际程序类型不一致，原厂活动请使用 field.prg')
+            return name
+    raise ValueError('复制的程序与此安装包中的任何 PRG 都不一致')
+
+
+def verify_archive(path,gpx=None):
     """检查本工具生成的包和清单是否一致，不解压或安装。"""
     with zipfile.ZipFile(path) as archive:
         if archive.testzip() is not None:
             raise ValueError('压缩包校验失败')
         report = json.loads(archive.read('report.json'))
+        if gpx is not None and digest(gpx)!=report['gpx']:
+            raise ValueError('GPX 与打包输入不一致，请核对路线及文件版本')
         programs = report['programs']
         names = set(programs)
         expected = names | {'report.json','说明.txt','preview.png'}
@@ -134,6 +171,18 @@ def verify_archive(path):
                 raise ValueError('归档程序校验失败')
         if capacity(programs,report['capacity']['free_kib'])!=report['capacity']:
             raise ValueError('容量清单不符')
+        if ('format_version' in report or 'attachments' in report
+                or 'verified_tiles' in report.get('coverage',{})):
+            if report.get('format_version')!=2:
+                raise ValueError('未知或不完整的安装包版本')
+            verify_map(report)
+            expected_hashes = {name:hashlib.sha256(archive.read(name)).hexdigest()
+                               for name in ('说明.txt','preview.png')}
+            if report.get('attachments')!=expected_hashes:
+                raise ValueError('预览图或安装说明与清单不一致')
+            text = archive.read('说明.txt').decode('utf-8').replace('\r\n','\n')
+            if not text.startswith(summary(report)+'\n'):
+                raise ValueError('安装说明与路线或容量报告不一致')
         return report
 
 
@@ -142,10 +191,23 @@ if __name__=='__main__':
     parser = argparse.ArgumentParser(description='只读核对 FR255 Pro 安装包和可选的手表挂载盘剩余空间')
     parser.add_argument('archive',type=Path)
     parser.add_argument('--volume',type=Path,help='手表挂载盘的根目录')
+    parser.add_argument('--gpx',type=Path,help='核对生成此包时的原始 GPX 文件')
+    parser.add_argument('--copy',type=Path,help='只读比对复制后的单个 PRG 文件')
     args = parser.parse_args()
     try:
-        report = verify_archive(args.archive)
+        report = verify_archive(args.archive,args.gpx)
         print('文件列表、CRC、程序大小与 SHA-256 校验通过')
+        if report.get('format_version')==2:
+            print(f"已核对 {report['tiles']} 块的制图报告、预览图和说明文件")
+        else:
+            print('旧包未提供逐块重绘和附件摘要，仅执行基础包校验')
+        if args.gpx:
+            print('原始 GPX 与打包输入一致')
+        if args.copy:
+            name = verify_copy(report,args.copy)
+            print(f'复制文件与包内 {name} 字节一致')
+            if name=='app.prg':
+                print('当前为独立应用。保留原厂运动记录请使用 field.prg。')
         if args.volume:
             if not (args.volume/'GARMIN'/'APPS').is_dir():
                 raise ValueError('请提供包含 GARMIN/APPS 的挂载盘根目录')
