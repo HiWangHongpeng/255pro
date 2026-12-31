@@ -658,6 +658,37 @@ def lap_positions(laps,session):
                 session_distances_m=[separation(p,target) for p in points])
 
 
+def end_trace(positions,checks,laps,active,windows):
+    """摘要只命中较早圈时，单列最后一次命中之后的独立证据，不把位置重复解释为丢点。"""
+    matches = positions['matching_laps']
+    if (not matches or positions['missing_laps'] or len(laps) in matches):
+        return None
+    index = matches[-1]
+    row = dict(last_match=index,remaining_laps=len(laps)-index,
+               elapsed_s=None,timer_s=None,positions=None,max_departure_m=None,lap_distance_m=None)
+    boundary = laps[index-1].timestamp
+    stop = windows[-1][1]
+    if (not checks['ordered'] or not checks['count_ok'] or boundary is None
+            or not windows[0][0]<=boundary<=stop):
+        return row
+    target = end_point(laps[index-1])
+    # 同一秒的记录可能在按键之前。active 已经排除了暂停区间及计时范围外的样本。
+    distances = [distance_m(target,(r.position_lat,r.position_long)) for r in active
+                 if r.timestamp>boundary and r.position_lat is not None and r.position_long is not None]
+    running = sum(max(0,b-max(a,boundary)) for a,b in windows)
+    row.update(elapsed_s=(stop-boundary)/1000,timer_s=running/1000,positions=len(distances),
+               max_departure_m=round(max(distances),2) if distances else None)
+    if checks['distance_m_ok']:
+        row['lap_distance_m'] = round(sum(lap.total_distance for lap in laps[index:]),2)
+    return row
+
+
+def end_issues(fit):
+    if fit.get('end_trace') is not None:
+        return ['活动摘要终点仅重合于较早分圈，未与末圈重合，请复核其后的定位与里程']
+    return []
+
+
 def marker_issues(fit):
     """单次复核和批量户外复核共用独立标记规则。"""
     issues = []
@@ -770,6 +801,9 @@ def inspect(path,markers=None,replay=None,prefix=None,after=None,*,source_batch=
         if replay:
             result['replay'] = replay_stats(fixes,windows[0][0],reference_points(replay))
     result['lap_positions'] = lap_positions(lap_records,session)
+    trace = end_trace(result['lap_positions'],result['lap_check'],lap_records,active,windows)
+    if trace is not None:
+        result['end_trace'] = trace
     result['finish'] = finish_summary(active,lap_records,session,windows[-1][1],marker)
     return result
 
@@ -781,6 +815,7 @@ if __name__=='__main__':
     parser.add_argument('--pause',action='store_true',help='本次手动执行了暂停并恢复')
     parser.add_argument('--lap',action='store_true',help='本次手动分圈')
     parser.add_argument('--auto-lap',action='store_true',help='要求检出距离自动分圈')
+    parser.add_argument('--check-summary',action='store_true',help='摘要终点仅重合于较早分圈时返回 1')
     parser.add_argument('--markers',type=Path,help='以独立实测 GPX 首尾点核对 30 米门槛')
     parser.add_argument('--replay',type=Path,help='模拟器 1 Hz GPX，从计时启动时刻对齐')
     parser.add_argument('--prefix',type=int,help='另统计前 N 秒内的计时位置间隙，供等长对照')
@@ -803,9 +838,10 @@ if __name__=='__main__':
         parser.exit(1,'未检出预期的手动分圈\n')
     if args.auto_lap and not result['distance_laps']:
         parser.exit(1,'未检出距离自动分圈\n')
-    if args.markers:
-        issues = marker_issues(result)
-        if issues:
-            parser.exit(1,'。'.join(issues)+'\n')
+    issues = marker_issues(result) if args.markers else []
+    if args.check_summary:
+        issues.extend(end_issues(result))
+    if issues:
+        parser.exit(1,'。'.join(issues)+'\n')
     if result['duration_sources']['issues']:
         parser.exit(1,'活动时长有待复核项，请检查 duration_sources。\n')

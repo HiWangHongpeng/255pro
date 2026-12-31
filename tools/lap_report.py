@@ -3,7 +3,7 @@ import argparse
 from html import escape
 from pathlib import Path
 
-from tools.activity_fit import inspect, marker_issues, observed_parts
+from tools.activity_fit import inspect, end_issues, marker_issues, observed_parts
 
 LABELS = {
     'earlier': '只与较早一圈重合',
@@ -114,6 +114,20 @@ def step_detail(fit):
             '仅供复核，不能据此判定漂移、补轨迹或认定记录完整。</small></details>')
 
 
+def trace_detail(fit):
+    row = fit.get('end_trace')
+    if row is None:
+        return ''
+    head = f'<p class="alert">摘要未与末圈重合。最后一次匹配为第 {row["last_match"]} 圈，此后还有 {row["remaining_laps"]} 圈。</p>'
+    if row['timer_s'] is None:
+        return head+'<p>圈数或时序不足以核对后续定位。</p>'
+    distance = meters(row['lap_distance_m']) if row['lap_distance_m'] is not None else '无法核对'
+    far = meters(row['max_departure_m']) if row['positions'] else '无后续位置'
+    return (head+f'<p>到停止经过 {row["elapsed_s"]:g} 秒，扣除暂停后 {row["timer_s"]:g} 秒。'
+            f'此后计时内有 {row["positions"]} 条位置，最远距该圈终点 {far}。后续分圈里程合计 {distance}。</p>'
+            '<small>不计分圈同秒位置。重合只说明坐标相同，需结合实际路线核对，不据此断定丢点。</small>')
+
+
 def detail(name, fit):
     data = fit['lap_positions']
     finish = fit['finish']
@@ -130,7 +144,7 @@ def detail(name, fit):
                   ('末圈到实测终点',finish['lap_to_marker_m']),
                   ('摘要到实测终点',finish['session_to_marker_m'])]
     flag = ' class="alert"' if data['status']=='earlier' else ''
-    parts = [f'<article><h3>{escape(name)}</h3><p{flag}>活动摘要{label}</p>{tail_detail(fit)}{before_last(fit)}<dl>']
+    parts = [f'<article><h3>{escape(name)}</h3><p{flag}>活动摘要{label}</p>{trace_detail(fit)}{tail_detail(fit)}{before_last(fit)}<dl>']
     parts.extend(f'<div><dt>{k}</dt><dd>{meters(v)}</dd></div>' for k,v in items)
     parts.append('</dl>')
     if 'ends_ok' in fit:
@@ -198,6 +212,7 @@ header{{color:#176455;font-weight:700}}h2{{font-size:30px;margin:12px 0 0}}p{{ma
 if __name__=='__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('activities',nargs='+',type=Path)
+    parser.add_argument('--check-summary',action='store_true',help='摘要终点只匹配较早分圈时提示复核并返回 1')
     parser.add_argument('--markers',action='store_true',help='用同名 .gpx 的独立实测首尾标记核对偏差')
     parser.add_argument('--html',type=Path,required=True)
     args = parser.parse_args()
@@ -211,5 +226,10 @@ if __name__=='__main__':
         args.html.write_text(render(rows),encoding='utf-8')
     except (OSError,ValueError) as error:
         parser.error(str(error))
+    alerts = []
     if args.markers and any(marker_issues(fit) for _,fit in rows):
-        parser.exit(1,'独立标记对照存在超过 30 米的偏差，详见报告。\n')
+        alerts.append('独立标记对照存在超过 30 米的偏差')
+    if args.check_summary and any(end_issues(fit) for _,fit in rows):
+        alerts.append('活动摘要终点仅重合于较早分圈')
+    if alerts:
+        parser.exit(1,'。'.join(alerts)+'，详见报告。\n')

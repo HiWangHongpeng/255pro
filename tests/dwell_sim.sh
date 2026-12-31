@@ -36,6 +36,9 @@ case "$scenario" in
     module=tools.pulse_trial; seconds=163; extra=(--ahead --memory)
     cp "${5:?请提供对应的诊断字段}" "$root/probe.prg"
     ;;
+  --endpoint)
+    module=tools.endpoint_trial; seconds=88; extra=(--memory); prepare=(--checked)
+    slots=(near-map far-map near-control far-control) ;;
   --transition) module=tools.transition_trial; seconds=119; extra=(--ahead --memory); prepare=(--checked) ;;
   --return-guard) module=tools.return_guard_trial; seconds=119; extra=(--ahead --memory); prepare=(--checked) ;;
   --drift) module=tools.drift_trial; seconds=119; extra=(--ahead --memory); prepare=(--checked) ;;
@@ -45,7 +48,7 @@ case "$scenario" in
   --meter) module=tools.meter_trial; seconds=144; extra=(--meter --memory) ;;
   --tail) module=tools.tail_trial; seconds=84; extra=(--ahead --memory) ;;
   --repeat) module=tools.repeat_trial; seconds=84; ext=fit; prepare=(--fit) ;;
-  *) echo '写入试验请在第二个参数使用 --writes。其他试验的第四个参数只支持 --counter-check、--counter、--pulse、--turn、--arrival、--speed、--drift、--transition、--return-guard、--repeat、--tail、--laps 或 --meter' >&2; exit 2 ;;
+  *) echo '写入试验请在第二个参数使用 --writes。其他试验的第四个参数只支持 --counter-check、--counter、--pulse、--turn、--arrival、--speed、--drift、--transition、--endpoint、--return-guard、--repeat、--tail、--laps 或 --meter' >&2; exit 2 ;;
 esac
 python -m "$module" "$root" --generate
 prefix=fr255-dwell-$(python -c 'import uuid;print(uuid.uuid4().hex)')-
@@ -90,14 +93,14 @@ run_trials() {
     docker exec -d "$c" bash -c 'monkeydo /tmp/f.prg fr255 >/tmp/program.log 2>&1'
   done
   case "$module" in
-    tools.transition_trial|tools.return_guard_trial|tools.drift_trial|tools.arrival_trial|tools.turn_trial|tools.pulse_trial)
+    tools.endpoint_trial|tools.transition_trial|tools.return_guard_trial|tools.drift_trial|tools.arrival_trial|tools.turn_trial|tools.pulse_trial)
       sleep 28 ;;
     *) sleep 18 ;;
   esac
   local opts
   for slot in "${slots[@]}"; do
     opts=("${prepare[@]}")
-    if [[ "$module" == tools.transition_trial && "$slot" == *-control ]]; then opts+=(--control); fi
+    if [[ "${prepare[0]:-}" == --checked && "$slot" == *-control ]]; then opts+=(--control); fi
     docker exec "$prefix$slot" python3 /tmp/stop_display.py prepare "${opts[@]}" &
     workers+=($!)
   done
@@ -106,7 +109,9 @@ run_trials() {
   start=$(python -c 'import time;print(time.monotonic()+6)')
   echo "开始 ${tags[*]} $(date -u)"
   for i in "${!slots[@]}"; do
-    docker exec "$prefix${slots[i]}" python3 /tmp/test.py "$start" field "$seconds" "${extra[@]}" >"$root/${tags[i]}.ui" &
+    opts=("${extra[@]}")
+    if [[ "$scenario" == --endpoint ]]; then opts+=(--split "${tags[i]%-*}"); fi
+    docker exec "$prefix${slots[i]}" python3 /tmp/test.py "$start" field "$seconds" "${opts[@]}" >"$root/${tags[i]}.ui" &
     workers+=($!)
   done
   for pid in "${workers[@]}"; do wait "$pid"; done
@@ -121,8 +126,10 @@ run_trials() {
     docker cp "$c:$file" "$root/$tag.fit"
   done
 }
-if [[ "$scenario" == --transition || "$scenario" == --drift || "$scenario" == --return-guard ]]; then
-  if [[ "$scenario" == --transition ]]; then
+if [[ "$scenario" == --endpoint || "$scenario" == --transition || "$scenario" == --drift || "$scenario" == --return-guard ]]; then
+  if [[ "$scenario" == --endpoint ]]; then
+    run_trials "${slots[@]}"
+  elif [[ "$scenario" == --transition ]]; then
     run_trials jump-map ramp-map jump-control ramp-control
   elif [[ "$scenario" == --drift ]]; then
     run_trials drift-old drift-new

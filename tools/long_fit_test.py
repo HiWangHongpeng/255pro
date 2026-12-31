@@ -10,9 +10,11 @@ from tools.outdoor import audit
 from tools.power import COLUMNS
 
 
-def generate(folder,*,gaps=False,repeats=False,jumps=False):
+def generate(folder,*,gaps=False,repeats=False,jumps=False,endpoint=None):
     from garmin_fit_sdk import Encoder, Profile
 
+    if endpoint not in (None,'last','first') or endpoint and (gaps or jumps or repeats):
+        raise ValueError('终点对照请单独运行')
     encoder = Encoder()
     start = 1104624000  # FIT 纪元秒，固定时间便于复算
     pause = 15000
@@ -27,6 +29,13 @@ def generate(folder,*,gaps=False,repeats=False,jumps=False):
     send('FILE_ID',manufacturer='development',product=0,time_created=start,type='activity')
     event(0,0)
     end_lon = 50000/111320
+    def longitude(pos):
+        if endpoint:
+            # 去程 25,488 米后折返，终点位于第一个自动圈终点附近。
+            meters = 50000*pos/total
+            return round(min(meters,50976-meters)/111320*(2**31/180))
+        return round(end_lon*pos/total*(2**31/180))
+
     lateral = round(35/111320*(2**31/180))
     last = 0
     for i in range(total+1):
@@ -36,7 +45,7 @@ def generate(folder,*,gaps=False,repeats=False,jumps=False):
             # 第九小时末连续重复同一坐标，计时、传感器和累计里程继续更新。
             pos = 32400 if repeats and 32400<=i<=32418 else i
             record = dict(timestamp=start+t,position_lat=0,
-                          position_long=round(end_lon*pos/total*(2**31/180)),
+                          position_long=longitude(pos),
                           distance=50000*i/total,heart_rate=110+i%40,cadence=80+i%7)
             if jumps and i==18001:
                 record['position_lat'] = lateral
@@ -55,16 +64,20 @@ def generate(folder,*,gaps=False,repeats=False,jumps=False):
             if trigger!=7:
                 operations.append(('manual' if trigger==0 else 'distance',t))
             coords = {}
-            if jumps:
+            if jumps or endpoint:
                 # 第 25 圈手动分圈后，下一圈起点和首条定位向北偏移 35 米。
-                coords = dict(start_position_lat=lateral if i==18720 else 0,
-                              start_position_long=round(end_lon*(i-720)/total*(2**31/180)),
-                              end_position_lat=0,end_position_long=round(end_lon*i/total*(2**31/180)))
+                coords = dict(start_position_lat=lateral if jumps and i==18720 else 0,
+                              start_position_long=longitude(i-720),
+                              end_position_lat=0,end_position_long=longitude(i))
             send('LAP',**coords,timestamp=start+t,start_time=start+last,message_index=i//720-1,
                  lap_trigger=trigger,total_elapsed_time=t-last,total_timer_time=720,
                  total_distance=1000,event=9,event_type=1)
             last = t
-    send('SESSION',timestamp=start+t,start_time=start,total_elapsed_time=t,total_timer_time=total,
+    summary = {}
+    if endpoint:
+        end_lon = 976/111320
+        summary = dict(end_position_lat=0,end_position_long=longitude(720 if endpoint=='first' else total))
+    send('SESSION',**summary,timestamp=start+t,start_time=start,total_elapsed_time=t,total_timer_time=total,
          total_distance=50000,num_laps=50,first_lap_index=0,sport=1,event=8,event_type=1)
     send('ACTIVITY',timestamp=start+t,total_timer_time=total,num_sessions=1,event=26,event_type=1)
     path = folder/'synthetic.fit'
@@ -76,10 +89,10 @@ def generate(folder,*,gaps=False,repeats=False,jumps=False):
     return path
 
 
-def run(*,gaps=False,repeats=False,jumps=False):
+def run(*,gaps=False,repeats=False,jumps=False,endpoint=None):
     with TemporaryDirectory() as tmp:
         folder = Path(tmp)
-        path = generate(folder,gaps=gaps,repeats=repeats,jumps=jumps)
+        path = generate(folder,gaps=gaps,repeats=repeats,jumps=jumps,endpoint=endpoint)
         decoded = check(path)
         # 耗电字段仅填占位值，不将电量结果列入报告。
         row = dict(zip(COLUMNS,map(str,['synthetic','fixture','fixture','test','line','long',
@@ -127,7 +140,8 @@ def run(*,gaps=False,repeats=False,jumps=False):
         # 该文件由开发编码器生成，不应作为真机来源通过。
         source = fit['source']
         if (not source['issues'] or source['has_serial'] or source['creator_messages'] or
-                (not gaps and not repeats and not jumps and result['review']!=source['issues']) or len(fit['action_check']['matched'])!=52):
+                len(fit['action_check']['matched'])!=52 or
+                (not any((gaps,repeats,jumps,endpoint)) and result['review']!=source['issues'])):
             raise ValueError(f'合成活动核查异常 {result["review"]}')
         report = dict(source='synthetic',source_check=source,decoded=decoded,
                       activity={k:fit[k] for k in counts},recording_seconds=seconds,
@@ -137,6 +151,17 @@ def run(*,gaps=False,repeats=False,jumps=False):
         if (fit['repeated_positions']!=expected or
                 any('逐秒坐标相同' in r for r in result['review'])!=repeats):
             raise ValueError('逐秒重复位置与预设不符')
+        if endpoint:
+            from tools.activity_fit import end_issues,marker_issues
+            trace = fit.get('end_trace')
+            early = endpoint=='first'
+            if (marker_issues(fit) or fit['lap_positions']['matching_laps']!=([1] if early else [50])
+                    or bool(trace)!=early or result['review']!=source['issues']+end_issues(fit)
+                    or early and (trace['timer_s']!=35280 or trace['elapsed_s']!=35290
+                                  or trace['positions']!=35280 or trace['lap_distance_m']!=49000)):
+                raise ValueError('合成往返路线摘要与预设不符')
+            report.update(end_trace=trace,lap_positions=fit['lap_positions'],finish=fit['finish'],
+                          ends_ok=fit['ends_ok'],marker_exceeded=fit['marker_exceeded'])
         if repeats:
             report.update(repeated_positions=fit['repeated_positions'])
         if jumps:
@@ -175,5 +200,15 @@ if __name__=='__main__':
     parser.add_argument('--gaps',action='store_true',help='注入四段已知缺测并复核')
     parser.add_argument('--repeats',action='store_true',help='第九小时后重复同一坐标 18 秒并核对')
     parser.add_argument('--jumps',action='store_true',help='手动分圈后短时横移 35 米，核对相邻记录和分圈坐标')
+    parser.add_argument('--endpoints',action='store_true',help='往返路线只改变摘要终点，对照首圈与末圈')
     args = parser.parse_args()
-    print(json.dumps(run(gaps=args.gaps,repeats=args.repeats,jumps=args.jumps),indent=2,ensure_ascii=False))
+    if args.endpoints:
+        if args.gaps or args.repeats or args.jumps:
+            parser.error('终点对照请单独运行')
+        from concurrent.futures import ProcessPoolExecutor
+        with ProcessPoolExecutor(max_workers=2) as pool:
+            tasks = {mode:pool.submit(run,endpoint=mode) for mode in ('last','first')}
+            data = {mode:task.result() for mode,task in tasks.items()}
+    else:
+        data = run(gaps=args.gaps,repeats=args.repeats,jumps=args.jumps)
+    print(json.dumps(data,indent=2,ensure_ascii=False))

@@ -113,7 +113,7 @@ def review(folder,source,screens=None):
                         frames,screen_issues)
 
 
-def recorded_run(folder,tag,plan,seconds,issues):
+def recorded_run(folder,tag,plan,seconds,issues,*,include_end=False):
     """核实同一套起播、手动圈、暂停与保存操作及对应的回放输入。"""
     import re
     from bundle import digest
@@ -137,7 +137,7 @@ def recorded_run(folder,tag,plan,seconds,issues):
     fit = inspect(path,markers=target,replay=gpx)
     ops,clocks = compare_clocks(observations(actions),fit)
     if (decoded['issues'] or fit['timeline']['issues'] or fit['duration_sources']['issues']
-            or decoded['pauses']!=1 or decoded['laps']!=2
+            or decoded['pauses']!=int('pause' in plan) or decoded['laps']!=2
             or ops['extra'] or ops['missing'] or ops.get('order_conflicts')
             or not all(fit['lap_check'][k] for k in ('count_ok','ordered','distance_m_ok','timer_s_ok'))):
         issues.append(f'{tag} 事件、圈次或解码待复核')
@@ -156,6 +156,10 @@ def recorded_run(folder,tag,plan,seconds,issues):
                operations=ops,clocks=clocks,fit={k:fit[k] for k in (
                    'crc','distance_m','timer_gps','max_gap_s','over_5s','position_gaps',
                    'lap_check','lap_positions','finish','first_m','last_m','replay') if k in fit})
+    if include_end:
+        for key in ('end_trace','marker_exceeded','ends_ok'):
+            if key in fit:
+                run['fit'][key] = fit[key]
     return start,times,run
 
 

@@ -9,7 +9,7 @@ import re
 
 from tools.lap_clock import compare_laps
 from tools.course_check import active_fixes, check_fixes
-from tools.activity_fit import marker_issues, TimerSequenceError, inspect
+from tools.activity_fit import end_issues, marker_issues, TimerSequenceError, inspect
 from tools.power import analyze
 from tools import visibility
 from tools.gap_compare import Track, compare_runs
@@ -140,6 +140,7 @@ def review(row, fit):
     if row['mode']!='long' and fit['timer_s']<3600:
         issues.append('FIT 短测不足 1 小时')
     issues.extend(marker_issues(fit))
+    issues.extend(end_issues(fit))
     seconds = fit.get('recording_seconds')
     if seconds is not None:
         if seconds['missing_record_s']:

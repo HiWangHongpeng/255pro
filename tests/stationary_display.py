@@ -9,7 +9,7 @@ import zlib
 import stop_display as ui
 
 
-def run(start, target, seconds, *, memory=False, ahead=False, meter=False, laps=False):
+def run(start, target, seconds, *, memory=False, ahead=False, meter=False, laps=False, split=None):
     ui.display = c.c_void_p(ui.x.XOpenDisplay(b':1'))
     if not ui.display or target not in ('field', 'app') or start < time.monotonic():
         raise ValueError('需要独立 Xvfb、程序类型和将来时刻')
@@ -21,6 +21,10 @@ def run(start, target, seconds, *, memory=False, ahead=False, meter=False, laps=
     if target == 'field':
         events += [(-.4, 'start', 660, 295), (seconds, 'stop', 660, 295),
                    (seconds+.4, 'save', 865, 297)]
+    if split:
+        if split not in ('near','far') or target!='field' or laps or meter or ahead:
+            raise ValueError('单次分圈试验参数不符')
+        events.append((13 if split=='near' else 46,'lap',753,341))
     if laps:
         from lap_clock import commands
         for at, key in commands():
@@ -65,4 +69,5 @@ if __name__ == '__main__':
     else:
         run(float(sys.argv[1]), sys.argv[2], int(sys.argv[3]), memory='--memory' in sys.argv[4:],
             ahead='--ahead' in sys.argv[4:], meter='--meter' in sys.argv[4:],
-            laps='--laps' in sys.argv[4:])
+            laps='--laps' in sys.argv[4:],
+            split=sys.argv[sys.argv.index('--split')+1] if '--split' in sys.argv[4:] else None)
