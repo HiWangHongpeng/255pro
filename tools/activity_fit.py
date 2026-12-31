@@ -343,6 +343,45 @@ def event_timeline(laps, windows):
                          for k,t in sorted(actions,key=lambda item:item[1])])
 
 
+def event_samples(records, windows, actions):
+    """每次操作只查所在计时段内的 record。与事件同秒的样本另列，不猜发生先后。"""
+    from bisect import bisect_left, bisect_right
+
+    origin = windows[0][0]
+    fields = {'position': [], 'heart_rate': [], 'cadence': []}
+    for r in timed_records(records, windows):
+        if r.position_lat is not None and r.position_long is not None:
+            fields['position'].append(r.timestamp)
+        for key in ('heart_rate', 'cadence'):
+            if (getattr(r, key) or 0) > 0:
+                fields[key].append(r.timestamp)
+
+    def around(times, t, lo, hi):
+        a, b = bisect_left(times, t), bisect_right(times, t)
+        before = times[a-1] if a and times[a-1] >= lo else None
+        after = times[b] if b < len(times) and times[b] <= hi else None
+        return dict(before_s=(t-before)/1000 if before is not None else None,
+                    at_count=b-a, after_s=(after-t)/1000 if after is not None else None)
+
+    rows = []
+    for action in [dict(kind='start', at_s=0), *actions]:
+        kind = action['kind']
+        t = origin+round(action['at_s']*1000)
+        spans = [(i, lo, hi) for i, (lo, hi) in enumerate(windows, 1) if lo <= t <= hi
+                 and (kind not in ('pause', 'stop') or t == hi)
+                 and (kind not in ('start', 'resume') or t == lo)]
+        row = dict(action)
+        rows.append(row)
+        if len(spans) != 1:
+            # 同秒暂停恢复时，夹在两段之间的分圈无法唯一分配。
+            row['window'] = None
+            continue
+        row['window'], lo, hi = spans[0]
+        for name, times in fields.items():
+            row[name] = around(times, t, lo, hi)
+    return rows
+
+
 def finish_summary(active,laps,session,stop,marker=None):
     """独立核对逐点位置、末圈和活动摘要。只输出距离和相对时间。"""
     def end_point(message):
@@ -414,6 +453,7 @@ def inspect(path,markers=None,replay=None,prefix=None,after=None,*,source_batch=
     result['distance_m'] = session.total_distance
     result['lap_check'] = lap_summary(lap_records,session)
     result['timeline'] = event_timeline(lap_records,windows)
+    result['event_samples'] = event_samples(records,windows,result['timeline']['actions'])
     result['laps'] = [dict(trigger=m.lap_trigger,distance_m=m.total_distance,timer_s=m.total_timer_time)
                       for m in lap_records]
     result['timer_window_s'] = sum(b-a for a,b in windows)/1000

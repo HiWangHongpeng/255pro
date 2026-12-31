@@ -85,6 +85,16 @@ def run(*,gaps=False):
         for key,value in counts.items():
             if fit[key]!=value:
                 raise ValueError(f'{key} 实际 {fit[key]}，预期 {value}')
+        samples = fit['event_samples']
+        pause, resume = [s for s in samples if s['kind'] in ('pause', 'resume')]
+        delay = 4 if gaps else 1
+        if (len(samples)!=53 or any(s['window'] is None for s in samples)
+                or pause['position'] != dict(before_s=delay, at_count=int(not gaps), after_s=None)
+                or resume['position'] != dict(before_s=None, at_count=0, after_s=delay)
+                or pause['heart_rate']['at_count']!=1 or resume['heart_rate']['after_s']!=1
+                or not all(s['cadence']['at_count']==1 for s in samples
+                           if s['kind'] in ('manual','distance'))):
+            raise ValueError('合成活动的操作前后采样不符')
         seconds = fit['recording_seconds']
         missing = 7 if gaps else 0
         if seconds!=dict(interior_s=35998,recorded_s=35998-missing,missing_record_s=missing,

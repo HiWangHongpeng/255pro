@@ -1,0 +1,9 @@
+{
+  "archive_sha256": "a71981ab79fe1d61522787dd1850f731cfbbda4bfaa11c7c92baa1db9703b397",
+  "input": "a668f55a2fa09d29874fcf240446669654ebf19829b794fc550fa29d4c2158b1",
+  "simulator_files": {
+    "control.prg": "1a8323fdedbd7c96b474f339fe93f9805c7b6b1115c3fd8a3424997ef7b22305",
+    "map.prg": "656af2c4d6f8c58beec15af853141b39a86b7894904b5e3e3e5b15db20ff6877",
+    "slow.gpx": "a22f7b6675ab5e4d87854b28e4a42cc19f02ab9154e941d167781b48fe112d5e"
+  }
+}
