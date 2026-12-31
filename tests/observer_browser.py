@@ -11,7 +11,8 @@ from playwright.sync_api import sync_playwright, expect
 
 def check(browser,width,folder):
     html = Path('docs/observer.html').read_text()
-    page = browser.new_page(viewport={'width':width,'height':840},accept_downloads=True)
+    context = browser.new_context(viewport={'width':width,'height':840},accept_downloads=True)
+    page = context.new_page()
     errors = []
     page.on('pageerror',lambda e: errors.append(str(e)))
     url = 'https://fr255.test/observer.html'
@@ -117,8 +118,65 @@ def check(browser,width,folder):
     assert '重载' in selector('warning').inner_text()
     click('stop',10000)
     download('csv','field04.review.csv')
+    click('clear',20000)
+    assert selector('initial').input_value()==''
+    selector('run').fill('synthetic')
+    selector('initial').select_option('shown')
+    click('primary',0)
+    assert selector('phase').inner_text()=='计时中', selector('warning').inner_text()
+    click('shown',100)
+    assert selector('count').inner_text()=='1'
+    actions = [(i*720000+(10000 if i*720>15000 else 0),'manual' if i==25 else 'distance')
+               for i in range(1,50)]
+    actions += [(7200000,'away'),(9000000,'unknown'),(10800000,'shown'),
+                (15000000,'primary'),(15003000,'away'),(15010000,'primary'),
+                (18610000,'shown'),(36010000,'stop'),(36016125,'primary')]
+    for ms,kind in sorted(actions):
+        click(kind,ms)
+        if ms==9000000:
+            click('undo',ms)
+            assert selector('away').get_attribute('aria-pressed')=='true'
+            click('unknown',ms)
+        if ms==15003000:
+            assert '11400.000 秒' in selector('mapReadout').inner_text()
+            layout()
+    layout()
+    assert selector('shown').is_disabled()
+    assert '28800.000 秒 · 未确认 1800.000 秒 · 占比 80% 至 85%' in selector('mapReadout').inner_text()
+    if folder:
+        page.screenshot(path=folder/f'map-{width}.png',full_page=True)
+    csv_text=download('csv','synthetic.events.csv')
+    assert len(csv_text.splitlines())==53 and 'shown' not in csv_text
+    json_text=download('backup','synthetic.observer.json')
+    log=json.loads(json_text)
+    assert log['initial']=='shown' and log['version']==2 and len(log['events'])==59
+    if folder:
+        (folder/'synthetic.events.csv').write_text(csv_text)
+        (folder/'synthetic.observer.json').write_text(json_text)
+    page.reload()
+    assert '80% 至 85%' in selector('mapReadout').inner_text()
+    assert download('backup','synthetic.observer.json')==json_text
+    click('clear',40000000)
+    selector('run').fill('field05')
+    selector('initial').select_option('unknown')
+    click('primary',0)
+    click('primary',1000)
+    click('shown',2000)
+    click('stop',3000)
+    assert '未记录恢复' in selector('warning').inner_text()
+    assert '可见 0.000 秒 · 未确认 1.000 秒' in selector('mapReadout').inner_text()
+    download('csv','field05.review.csv')
+    # 另一页写入不能被过期的副本覆盖。即使刚从旧页重载，仍须发现真正的冲突。
+    other = page.context.new_page()
+    other.route('**/*',local)
+    other.goto(url)
+    other.on('dialog',lambda d:d.accept())
+    other.locator('#clear').click()
+    expect(selector('warning')).to_contain_text('其他页面')
+    assert page.evaluate("localStorage.getItem('fr255-observer-v1')===null")
+    other.close()
     assert not errors,errors
-    page.close()
+    context.close()
 
 
 if __name__=='__main__':

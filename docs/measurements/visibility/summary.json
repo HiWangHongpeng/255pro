@@ -1,0 +1,35 @@
+{
+  "source": "synthetic",
+  "matched": 52,
+  "recorded": 36001,
+  "map_visibility": {
+    "observer": {
+      "timer_s": 36000.0,
+      "shown_s": 28800.0,
+      "away_s": 5400.0,
+      "unknown_s": 1800.0,
+      "after_stop_s": 0.0,
+      "min_fraction": 0.8,
+      "max_fraction": 0.85,
+      "threshold": "at_least"
+    },
+    "fit": {
+      "timer_s": 36000.0,
+      "shown_s": 28800.0,
+      "away_s": 5400.0,
+      "unknown_s": 1800.0,
+      "after_stop_s": 0.0,
+      "min_fraction": 0.8,
+      "max_fraction": 0.85,
+      "threshold": "at_least"
+    },
+    "issues": [],
+    "declared_s": 28800.0
+  },
+  "review": [
+    "缺少记录设备信息，无法核对手表来源",
+    "文件或记录设备未一致标明 Garmin 普通版 FR255",
+    "缺少有效设备序列号，无法确认同一块手表",
+    "记录设备软件版本缺失或存在冲突"
+  ]
+}

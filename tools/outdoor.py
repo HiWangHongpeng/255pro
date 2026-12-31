@@ -11,6 +11,7 @@ from tools.lap_clock import compare_laps
 from tools.course_check import active_fixes, check_fixes
 from tools.activity_fit import marker_issues, TimerSequenceError, inspect
 from tools.power import analyze
+from tools import visibility
 from tools.gap_compare import Track, compare_runs
 from tools.fit_source import SourceBatch, firmware_issue
 
@@ -117,6 +118,12 @@ def review(row, fit):
     if comparison and comparison.get('order_conflicts'):
         issues.append('已配对的操作顺序与 FIT 相反，请核对 order_conflicts')
     issues.extend(fit.get('observer',{}).get('issues',[]))
+    issues.extend(fit.get('map_visibility',{}).get('issues',[]))
+    if row['mode']=='long':
+        if float(row['map_s'])*5<4*float(row['timer_s']):
+            issues.append('耗电表中长测地图可见时间不足净计时的 80%')
+        if float(row['start_pct'])!=100 or float(row['end_pct'])<20:
+            issues.append('耗电表中长测未满电出发或结束电量低于 20%')
     issues.extend(fit.get('field_memory',{}).get('issues',[]))
     for obs in fit.get('vibration',[]):
         issues.extend(f"偏航观察表第 {obs['line']} 行"+msg for msg in obs['issues'])
@@ -179,15 +186,21 @@ def read_observations(path):
     result = dict(issues=issues)
     if backup.exists():
         log = json.loads(backup.read_text(encoding='utf-8-sig'))
-        if (not isinstance(log,dict) or log.get('version')!=1 or log.get('run_id')!=path.stem or
+        if (not isinstance(log,dict) or type(log.get('version')) is not int or
+                log.get('version') not in (1,2) or log.get('run_id')!=path.stem or
                 not all(isinstance(log.get(k),list) for k in ('events','undo','warnings'))):
             raise ValueError('观察日志格式或活动编号不符')
         events = log['events']
+        valid = ('start','pause','resume','manual','distance','stop','save')
+        if log['version']==2:
+            valid += visibility.VIEWS
         if (not events or events[0]!=dict(kind='start',ms=0) or
                 any(not isinstance(e,dict) or type(e.get('ms')) is not int or e['ms']<0 or
-                    e.get('kind') not in ('start','pause','resume','manual','distance','stop','save')
+                    e.get('kind') not in valid
                     for e in events) or any(a['ms']>b['ms'] for a,b in zip(events,events[1:]))):
             raise ValueError('观察日志操作或时间异常')
+        if log['version']==2:
+            events,spans = visibility.split(log)
         saved = events[-1]['kind']=='save'
         body = events[1:-1] if saved else events[1:]
         if (not body or body[-1]['kind']!='stop' or log.get('state')!=('saved' if saved else 'stopped')
@@ -203,6 +216,8 @@ def read_observations(path):
             issues.append('观察日志没有记录 FIT 保存时刻')
         elif body and body[-1]['kind']=='stop':
             result['stop_to_save_s'] = (events[-1]['ms']-body[-1]['ms'])/1000
+        if log['version']==2 and not issues:
+            result['map_spans'] = spans
         result['undo_count'] = len(log['undo'])
         result['warning_count'] = len(log['warnings'])
     return rows,result
@@ -280,6 +295,9 @@ def audit(rows,folder,observations=None):
         actions,observer = read_observations(path)
         if actions is not None:
             fit['action_check'],fit['clock_check'] = compare_clocks(actions,fit)
+            view = visibility.compare(observer,actions,fit,row)
+            if view:
+                fit['map_visibility'] = view
             if 'duration_sources' in fit:
                 fit['lap_clock'] = compare_laps(actions,fit,fit['action_check'])
         if observer['issues'] or 'undo_count' in observer:

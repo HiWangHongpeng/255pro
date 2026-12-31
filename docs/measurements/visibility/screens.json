@@ -1,0 +1,100 @@
+{
+  "pulse-map": {
+    "sha256": "7d14e8556e6960f05e3dca91d9fb1059c9d4198475b69c25440a44b2397e6a35",
+    "frames": 163,
+    "map_frames": 163,
+    "other_frames": 0,
+    "intervals": [
+      {
+        "view": "unknown",
+        "start_ms": 0,
+        "end_ms": 554
+      },
+      {
+        "view": "shown",
+        "start_ms": 554,
+        "end_ms": 162497
+      },
+      {
+        "view": "unknown",
+        "start_ms": 162497,
+        "end_ms": 163374
+      }
+    ],
+    "estimated": {
+      "observer": {
+        "timer_s": 154.374,
+        "shown_s": 152.943,
+        "away_s": 0.0,
+        "unknown_s": 1.431,
+        "after_stop_s": 0.0,
+        "min_fraction": 0.990730304325858,
+        "max_fraction": 1.0,
+        "threshold": "at_least"
+      },
+      "fit": {
+        "timer_s": 155.0,
+        "shown_s": 153.943,
+        "away_s": 0.0,
+        "unknown_s": 1.057,
+        "after_stop_s": 0.0,
+        "min_fraction": 0.9931806451612903,
+        "max_fraction": 1.0,
+        "threshold": "at_least"
+      },
+      "issues": []
+    },
+    "max_frame_gap_ms": 1134,
+    "summary_gap_m": 32.96,
+    "gps_gap_s": 22.0
+  },
+  "pulse-control": {
+    "sha256": "435a86a40dfa74a27aec02bfd35784bdb584958b7ba5806f53456227cbc1c93a",
+    "frames": 163,
+    "map_frames": 0,
+    "other_frames": 163,
+    "intervals": [
+      {
+        "view": "unknown",
+        "start_ms": 0,
+        "end_ms": 656
+      },
+      {
+        "view": "away",
+        "start_ms": 656,
+        "end_ms": 162494
+      },
+      {
+        "view": "unknown",
+        "start_ms": 162494,
+        "end_ms": 163369
+      }
+    ],
+    "estimated": {
+      "observer": {
+        "timer_s": 154.36,
+        "shown_s": 0.0,
+        "away_s": 152.829,
+        "unknown_s": 1.531,
+        "after_stop_s": 0.0,
+        "min_fraction": 0.0,
+        "max_fraction": 0.00991837263539777,
+        "threshold": "below"
+      },
+      "fit": {
+        "timer_s": 155.0,
+        "shown_s": 0.0,
+        "away_s": 153.838,
+        "unknown_s": 1.162,
+        "after_stop_s": 0.0,
+        "min_fraction": 0.0,
+        "max_fraction": 0.007496774193548387,
+        "threshold": "below"
+      },
+      "issues": []
+    },
+    "max_frame_gap_ms": 1215,
+    "summary_gap_m": 35.96,
+    "gps_gap_s": 22.0
+  }
+}

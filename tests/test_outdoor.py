@@ -58,6 +58,14 @@ class Outdoor(unittest.TestCase):
             with self.subTest(key=key):
                 self.assertTrue(review(self.row,{**self.fit,key:value}))
 
+    def test_long_power_review(self):
+        row = dict(self.row,map_s='28800',end_pct='20')
+        self.assertFalse(review(row,self.fit))
+        for key,value in [('map_s','28799.999'),('start_pct','99'),('end_pct','19.9')]:
+            self.assertTrue(any('耗电表' in issue for issue in review({**row,key:value},self.fit)))
+        fit = dict(self.fit,map_visibility=dict(issues=['地图观察告警']))
+        self.assertIn('地图观察告警',review(row,fit))
+
     def test_record_contributions_need_review(self):
         for record in (0,127):
             source = dict(self.fit['source'],developer=dict(record=record,session=1))

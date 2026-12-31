@@ -68,6 +68,35 @@ def screen_table(run):
              '画面刷新时间不能代表内部计时器生效时间。</small></details></section>')
 
 
+def visibility_block(result):
+    view = result.get('map_visibility')
+    if not view:
+        return ''
+    labels = {'shown':'可见','away':'不可见','unknown':'未确认'}
+    colors = {'shown':'#147663','away':'#ccd7d8','unknown':'#efae53'}
+    status = {'below':'低于 80%','at_least':'至少 80%','unconfirmed':'无法确定'}
+    rows = []
+    for label,key in [('操作表','observer'),('FIT 事件','fit')]:
+        counts = view[key]
+        rows.append([label]+[f"{counts[k+'_s']:.3f}" for k in labels]+[status[counts['threshold']]])
+    spans = result['observer']['map_spans']
+    end = spans[-1]['end_ms']
+    bar = ''.join(f'<rect x="{s["start_ms"]}" width="{s["end_ms"]-s["start_ms"]}" '
+                  f'height="20" fill="{colors[s["view"]]}"/>'
+                  for s in spans)
+    detail = [[labels[s['view']],f'{s["start_ms"]/1000:.3f}',f'{s["end_ms"]/1000:.3f}']
+              for s in spans]
+    return ('<section><h2>地图页可见时长</h2><p>同一份现场观察，分别扣除两套计时中的暂停。'
+            '只将确定可见的秒数填入耗电表。未确认的时段可能影响 80% 判断。</p>'
+            +table(['计时','可见','不可见','未确认','占比判断'],rows)
+            +'<small>下图按现场经过时间排列，含暂停。绿色为可见，灰色为不可见，橙色为未确认。</small>'
+            +f'<svg width="100%" height="20" viewBox="0 0 {max(1,end)} 20" preserveAspectRatio="none" '
+            +f'role="img" aria-label="地图页观察时间轴">{bar}</svg>'
+            +'<details><summary>查看每次页面切换</summary>'
+            +table(['观察','开始 / 秒','结束 / 秒'],detail)
+            +'</details><small>仅代表人工观察。请另行核对地图内容、供电和活动记录。</small></section>')
+
+
 def render(result):
     trial = 'runs' in result
     if trial:
@@ -85,7 +114,7 @@ def render(result):
                     '纯计时字段也运行 Connect IQ，真机无字段基线需单独测试。</small></section>')
     else:
         caption = 'FR255 · 单次活动 / 操作表与 FIT'
-        content = block('分圈记录',result.get('clock_check'),result.get('lap_clock'))
+        content = visibility_block(result)+block('分圈记录',result.get('clock_check'),result.get('lap_clock'))
     warnings = ''
     if result['issues']:
         warnings = '<aside><strong>待核查</strong><br>'+'<br>'.join(map(escape,result['issues']))+'</aside>'

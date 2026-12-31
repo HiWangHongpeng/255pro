@@ -38,6 +38,14 @@ button:not(:disabled):active{transform:scale(.975)}button:disabled{opacity:.47;c
 #backup{width:100%;margin-top:9px}footer{margin:19px 0 5px;display:flex;align-items:center;justify-content:space-between;gap:10px}
 footer button{white-space:nowrap}details{margin-top:16px;padding-top:12px;border-top:1px solid #dce8e0;font-size:14px}
 summary{cursor:pointer;color:#315f56;font-weight:650}details p{margin:8px 0 0}
+#mapTrack{margin-top:14px;padding-top:12px;border-top:1px solid #dce8e0}
+#mapTrack select{font:inherit;color:#143e38;background:white;padding:8px;border:1px solid #a4bab2;border-radius:9px;max-width:55%}
+#mapTrack .actions{gap:5px}#mapTrack button{font-size:15px;padding:8px 2px;min-height:45px}
+#mapTrack [aria-pressed=true]{background:#164c45;color:white}
+#mapTrack [aria-pressed=true]::before{content:"✓ "}
+#mapReadout{font-size:14px;margin:8px 0 0;font-variant-numeric:tabular-nums}
+#mapBar{height:8px;margin-top:10px;border-radius:6px;background:#e1e8e6;overflow:hidden;display:flex}
+#known{background:#086353}#unseen{background:#d68a24}
 [hidden]{display:none!important}
 @media(max-width:760px){main{max-width:520px;padding:16px}.grid{grid-template-columns:1fr;gap:13px;margin-top:14px}
 header{padding-bottom:15px}h1{font-size:23px}.panel{padding:15px}#dial{padding:15px 17px}#total{font-size:clamp(34px,11.6vw,54px)}
@@ -68,6 +76,20 @@ header{padding-bottom:15px}h1{font-size:23px}.panel{padding:15px}#dial{padding:1
  </div>
  <div class="actions"><button id="primary">开始计时</button><button id="stop" hidden>停止计时</button></div>
  <div class="actions"><button id="distance" disabled>距离自动圈</button><button id="manual" disabled>手动分圈</button></div>
+ <div id="mapTrack">
+  <div class="row" id="setup"><label for="initial">起步时的地图页</label>
+   <select id="initial"><option value="">不记录</option><option value="shown">可见</option><option value="away">不可见</option><option value="unknown">未确认</option></select>
+  </div>
+  <div id="observing" hidden>
+   <div class="row"><label id="mapLabel">手表地图页</label><small>仅计运动时间</small></div>
+   <div class="actions" role="group" aria-labelledby="mapLabel">
+    <button id="shown">可见</button><button id="away">不可见</button><button id="unknown">未确认</button>
+   </div>
+   <div id="mapBar" aria-hidden="true"><div id="known"></div><div id="unseen"></div></div>
+   <p id="mapReadout"></p>
+   <small>绿色为可见，橙色为未确认。状态变化时点按，暂停期间可切换。</small>
+  </div>
+ </div>
  <p id="hint" class="status"></p>
  <div id="warning" role="alert" class="notice" hidden></div>
 </section>
@@ -80,7 +102,7 @@ header{padding-bottom:15px}h1{font-size:23px}.panel{padding:15px}#dial{padding:1
  <button id="backup" disabled>导出完整日志 JSON</button>
  <details><summary>如何复核</summary>
  <p>编号和活动文件名保持一致，例如 field01.fit。记录所有分圈、暂停、恢复与停止。原厂自动暂停请关闭。</p>
- <p>停止和保存分开记录。将导出的 events.csv 与同名 FIT 放在一起，使用项目的户外复核工具。完整日志另含保存时刻、撤销和计时提示。</p>
+ <p>停止和保存分开记录。将导出的 events.csv 与同名 FIT 放在一起，使用项目的户外复核工具。完整日志另含保存时刻、撤销、计时提示和可选的地图页观察。</p>
  <p>页面仅保留最近一次活动。开始后请保持前台，避免休眠、刷新和多开。时钟异常或未恢复即停止时，只导出待核查副本。</p>
  </details>
 </section>
@@ -93,6 +115,8 @@ header{padding-bottom:15px}h1{font-size:23px}.panel{padding:15px}#dial{padding:1
 const el = id => document.getElementById(id);
 const key="fr255-observer-v1";
 const labels={start:"开始",manual:"手动分圈",distance:"距离自动圈",pause:"暂停",resume:"恢复",stop:"停止",save:"已保存 FIT"};
+const views=["shown","away","unknown"];
+Object.assign(labels,{shown:"地图可见",away:"地图不可见",unknown:"地图未确认"});
 const allowed={idle:["start"],running:["manual","distance","pause","stop"],paused:["resume","stop"],stopped:["save"],saved:[]};
 const next={start:"running",pause:"paused",resume:"running",stop:"stopped",save:"saved"};
 const phases={idle:"待开始",running:"计时中",paused:"已暂停",stopped:"已停止",saved:"已记录保存"};
@@ -112,16 +136,22 @@ const warnings={
 };
 function blank(){return {id:"",rows:[],undo:[],flags:[],origin:0};}
 let data=blank(), state="idle", base=0, prior=0, frozen=null, held=0, since=null;
+let current="", boundary=0, totals={};
 let persistent=true, conflict=false, snapshot=null, restored=false;
 const validID=s=>typeof s==="string" && /^[A-Za-z0-9_-]{1,48}$/.test(s);
 function valid(d){
  if(!d || !validID(d.id) || !Array.isArray(d.rows) || !d.rows.length ||
     !Array.isArray(d.undo) || !Array.isArray(d.flags) || !Number.isSafeInteger(d.origin) ||
     d.flags.some(f=>!Object.hasOwn(warnings,f))) return false;
- let mode="idle",last=0;
+ let mode="idle",last=0,view=d.initial;
+ if(view!==undefined && !views.includes(view))return false;
  for (const r of d.rows) {
-  if(!r || !allowed[mode].includes(r.kind) || !Number.isSafeInteger(r.ms) || r.ms<last ||
+  if(!r || !Number.isSafeInteger(r.ms) || r.ms<last ||
      (mode==="idle" && r.ms!==0))return false;
+  if(views.includes(r.kind)){
+   if(!view || r.kind===view || !["running","paused"].includes(mode))return false;
+   view=r.kind;
+  }else if(!allowed[mode].includes(r.kind))return false;
   last=r.ms; mode=next[r.kind] || mode;
  }
  return true;
@@ -141,7 +171,10 @@ function clash(){
  showWarnings();
 }
 window.addEventListener("storage",e=>{
- if((e.key===key || e.key===null) && e.newValue!==snapshot)clash();
+ // 重载时旧页写入的事件可能在新页恢复后才送达。与当前存储再核对一次。
+ if((e.key===key || e.key===null) && e.newValue!==snapshot){
+  try {if(localStorage.getItem(key)!==snapshot)clash();}catch{persistent=false;showWarnings();}
+ }
 });
 function flag(name){
  if(!data.flags.includes(name)){
@@ -150,7 +183,8 @@ function flag(name){
 }
 function alerts(){
  const result=[...data.flags];
- if(data.rows.some((r,i)=>r.kind==="stop" && data.rows[i-1]?.kind==="pause"))result.push("pausedStop");
+ const actions=data.rows.filter(r=>!views.includes(r.kind));
+ if(actions.some((r,i)=>r.kind==="stop" && actions[i-1]?.kind==="pause"))result.push("pausedStop");
  return result;
 }
 function showWarnings(){
@@ -172,9 +206,19 @@ function duration(ms){
  const n=Math.floor(ms/1000);
  return [Math.floor(n/3600),Math.floor(n/60)%60,n%60].map(v=>String(v).padStart(2,"0")).join(":");
 }
+function drawMapTime(t,net){
+ const ms=key=>totals[key]+(state==="running" && current===key?t-boundary:0);
+ const visible=ms("shown"), unknown=ms("unknown");
+ const pct=value=>net?100*value/net:0;
+ el("known").style.width=pct(visible)+"%";
+ el("unseen").style.width=pct(unknown)+"%";
+ const range=net?Math.floor(1000*visible/net)/10+"%"+(unknown?" 至 "+Math.ceil(1000*(visible+unknown)/net)/10+"%":""):"—";
+ el("mapReadout").textContent="可见 "+(visible/1000).toFixed(3)+" 秒 · 未确认 "+(unknown/1000).toFixed(3)+" 秒 · 占比 "+range;
+}
 function tick(){
  const t=frozen ?? (state==="idle"?0:elapsed());
  const paused=held+(since===null?0:t-since);
+ if(current)drawMapTime(t,t-paused);
  el("total").firstChild.nodeValue=duration(t);
  el("total").lastElementChild.textContent="."+Math.floor(t/100)%10;
  el("net").textContent=duration(t-paused);el("paused").textContent=duration(paused);
@@ -183,7 +227,11 @@ function render(){
  state="idle";frozen=null;since=null;held=0;
  const history=el("history");
  history.replaceChildren();
+ current=data.initial||"";boundary=0;totals={shown:0,away:0,unknown:0};
  data.rows.forEach((r,i)=>{
+  if(current && state==="running")totals[current]+=r.ms-boundary;
+  boundary=r.ms;
+  if(views.includes(r.kind))current=r.kind;
   state=next[r.kind]||state;
   if(r.kind==="pause")since=r.ms;
   if(r.kind==="resume"){held+=r.ms-since;since=null;}
@@ -197,6 +245,13 @@ function render(){
  history.scrollTop=0;
  const idle=state==="idle", active=state==="running" || state==="paused";
  el("run").disabled=!idle;
+ el("setup").hidden=!idle;
+ el("mapTrack").hidden=!idle && !current;
+ el("observing").hidden=!current;
+ for(const view of views){
+  el(view).disabled=!active;
+  el(view).setAttribute("aria-pressed",String(view===current));
+ }
  el("phase").textContent=phases[state];el("phase").dataset.mode=state;
  el("hint").textContent=hints[state];
  el("primary").textContent=({idle:"开始计时",running:"暂停计时",paused:"恢复计时",stopped:"记录 FIT 已保存",saved:"保存时刻已记录"})[state];
@@ -208,7 +263,9 @@ function render(){
  showWarnings();tick();
 }
 function record(kind){
- if(!allowed[state].includes(kind))return;
+ if(views.includes(kind)){
+  if(!current || current===kind || !["running","paused"].includes(state))return;
+ }else if(!allowed[state].includes(kind))return;
  if(kind==="start"){
   const input=el("run");input.value=input.value.trim();
   input.setCustomValidity(validID(input.value)?"":"请输入 1 至 48 个英文字母、数字、短横线或下划线");
@@ -219,12 +276,13 @@ function record(kind){
   if(conflict){alert("另一个页面已有记录，请返回原页面，或刷新核对。");return;}
   restored=false;data=blank();data.id=input.value;data.origin=Date.now();base=performance.now();prior=0;
  }
+ if(kind==="start" && el("initial").value)data.initial=el("initial").value;
  data.rows.push({kind,ms:kind==="start"?0:elapsed()});
  save();render();
 }
 el("run").oninput=()=>el("run").setCustomValidity("");
 el("primary").onclick=()=>record(({idle:"start",running:"pause",paused:"resume",stopped:"save"})[state]);
-for(const kind of ["manual","distance","stop"])el(kind).onclick=()=>record(kind);
+for(const kind of ["manual","distance","stop",...views])el(kind).onclick=()=>record(kind);
 el("undo").onclick=()=>{
  const last=data.rows.at(-1);
  if(!last || !confirm(last.kind==="start"?"撤销本次开始并清空记录？":
@@ -238,7 +296,7 @@ el("undo").onclick=()=>{
 };
 el("clear").onclick=()=>{
  if(!confirm("确认已导出需要的文件？继续将清空本页活动。"))return;
- data=blank();save();el("run").value="";render();el("run").focus();
+ data=blank();save();el("initial").value="";el("run").value="";render();el("run").focus();
 };
 function download(name,type,text){
  const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([text],{type}));
@@ -246,13 +304,14 @@ function download(name,type,text){
 }
 el("csv").onclick=()=>{
  if(frozen===null)return;
- const rows=data.rows.filter(r=>!["start","save"].includes(r.kind));
+ const rows=data.rows.filter(r=>!["start","save",...views].includes(r.kind));
  const csv=["kind,at_s",...rows.map(r=>r.kind+","+(r.ms/1000).toFixed(3))].join("\r\n")+"\r\n";
  download(el("filename").textContent,"text/csv;charset=utf-8",csv);
 };
 el("backup").onclick=()=>{
  if(state==="running" || state==="paused")elapsed();
  const log={version:1,run_id:data.id,state,events:data.rows,undo:data.undo,warnings:alerts().map(k=>warnings[k])};
+ if(data.initial){log.version=2;log.initial=data.initial;}
  download(data.id+".observer.json","application/json",JSON.stringify(log,null,2)+"\n");
 };
 function hidden(){
@@ -265,7 +324,7 @@ try{
  if(snapshot){
   const candidate=JSON.parse(snapshot);
   if(!valid(candidate))throw Error("invalid");
-  restored=true;data=candidate;el("run").value=data.id;
+  restored=true;data=candidate;el("run").value=data.id;el("initial").value=data.initial||"";
   prior=Math.max(data.rows.at(-1).ms,Date.now()-data.origin);
   base=performance.now()-prior;
   if(!data.rows.some(r=>r.kind==="stop") && !data.flags.includes("restored")){

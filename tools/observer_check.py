@@ -4,6 +4,7 @@ import json
 from pathlib import Path
 
 from tools.lap_clock import compare_laps
+from tools import visibility
 from tools.activity_fit import inspect
 from tools.fit_crosscheck import timer_audit
 from tools.outdoor import compare_clocks, read_observations
@@ -26,6 +27,10 @@ def compare(path):
     operations,clocks = compare_clocks(observed,fit)
     result.update(action_check=operations,clock_check=clocks,
                   lap_clock=compare_laps(observed,fit,operations))
+    view = visibility.compare(log,observed,fit)
+    if view:
+        result['map_visibility'] = view
+        issues.extend(view['issues'])
     issues.extend(fit['timeline']['issues'])
     issues.extend(fit['duration_sources']['issues'])
     if operations['missing']:
