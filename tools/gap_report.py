@@ -16,7 +16,7 @@ REASONS = {
     'near_static':'间隔两端过近', 'ambiguous_inside':'区间内位置重复',
     'missing_inside':'无法确认经过间隔两端', 'continuous':'未见超过 5 秒的间隔',
     'nearby_gap':'附近也有超过 5 秒的间隔',
-    'jump':'相邻定位或分圈衔接出现短时间大位移',
+    'jump':'相邻定位、分圈衔接或路线里程出现跳变',
     'repeat':'逐秒坐标相同超过 5 秒且里程增加',
 }
 
@@ -82,6 +82,16 @@ def course_section(records):
         summary = (f'<strong>{escape(name)}</strong>　按序核实 {check["matched_prefix"]} / '
                    f'{check["stations"]} 点，含弯道和折返加查点 {len(check["added_stations_m"])} 个')
         notes = ''.join(f'<p>{escape(msg)}</p>' for msg in check['issues'])
+        branches = check.get('branches')
+        if branches:
+            jumps = branches['jumps']
+            checked = branches['checked_pairs']
+            notes += f'<p>路线里程跳变 {len(jumps)} 处 · 已检查 {checked} 对，跳过 {sum(branches["skipped"].values())} 对。</p>'
+            if jumps:
+                notes += '<ol>'+''.join(
+                    f'<li>第 {r["start_s"]:g}–{r["end_s"]:g} 秒 · 直线 {r["move_m"]:.2f} 米，'
+                    f'沿规划路线至少约 {r["min_course_m"]:,.2f} 米</li>' for r in jumps)+'</ol>'
+            notes += '<small>仅检查同一计时段、短时间且靠近 GPX 的定位对。请结合实地绕行和定位误差复核。</small>'
         items.append(f'<div>{summary}{notes}</div>')
     if not items:
         return ''

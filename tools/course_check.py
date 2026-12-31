@@ -108,10 +108,14 @@ def assess(route, fixes, *, bends=False):
                 matched=matched,issues=issues,**details)
 
 
-def fixes_from_fit(activity):
+def read_fixes(activity):
     _,messages,_,windows = read_activity(activity,compact=True)
     records = (m for m in messages if m.name=='record')
-    return active_fixes(timed_records(records,windows),windows[0][0])
+    return active_fixes(timed_records(records,windows),windows[0][0]),windows
+
+
+def fixes_from_fit(activity):
+    return read_fixes(activity)[0]
 
 
 def active_fixes(records,start_ms):
@@ -126,16 +130,24 @@ def active_fixes(records,start_ms):
     return fixes
 
 
-def check_fixes(course,fixes,*,bends=False):
+def check_fixes(course,fixes,*,bends=False,branch_windows=None):
     try:
         route = reference_points(course)
     except (ParseError,KeyError,ValueError) as exc:
         raise ValueError('规划路线须为有完整经纬度的单段 GPX') from exc
-    return assess(route,fixes,bends=bends)
+    result = assess(route,fixes,bends=bends)
+    if branch_windows is not None:
+        from tools.route_jumps import CourseIndex,screen
+        result['branches'] = screen(CourseIndex(route),fixes,branch_windows)
+        count = len(result['branches']['jumps'])
+        if count:
+            result['issues'].append(f'{count} 对相邻定位对应的路线里程差过大，请复核定位、捷径或绕行')
+    return result
 
 
-def check(course,activity,*,bends=False):
-    return check_fixes(course,fixes_from_fit(activity),bends=bends)
+def check(course,activity,*,bends=False,branches=False):
+    fixes,windows = read_fixes(activity)
+    return check_fixes(course,fixes,bends=bends,branch_windows=windows if branches else None)
 
 
 if __name__=='__main__':
@@ -143,9 +155,10 @@ if __name__=='__main__':
     parser.add_argument('course',type=Path,help='已规划的单段 GPX')
     parser.add_argument('activity',type=Path,help='原始 FIT 活动')
     parser.add_argument('--bends',action='store_true',help='在弯道和折返处增加按序核查点')
+    parser.add_argument('--branches',action='store_true',help='检查相邻定位在规划 GPX 上的里程跳变')
     args = parser.parse_args()
     try:
-        result = check(args.course,args.activity,bends=args.bends)
+        result = check(args.course,args.activity,bends=args.bends,branches=args.branches)
     except (OSError,ValueError) as exc:
         parser.error(str(exc))
     print(json.dumps(result,ensure_ascii=False,indent=2))

@@ -273,7 +273,7 @@ def audit(rows,folder,observations=None):
             if check_course:
                 try:
                     fixes = active_fixes(records,windows[0][0])
-                    order.update(check_fixes(course,fixes,bends=True))
+                    order.update(check_fixes(course,fixes,bends=True,branch_windows=windows))
                 except ValueError as exc:
                     raise ValueError(f'{name} 规划路线核查失败，{exc}') from exc
 
@@ -287,6 +287,8 @@ def audit(rows,folder,observations=None):
                                      f'--timer-events 复核该活动的原始事件') from error
         if name in tracks:
             tracks[name].mark_steps(fit.get('position_steps',{}))
+            tracks[name].jumps.extend((r['start_s'],r['end_s'])
+                                      for r in order.get('branches',{}).get('jumps',()))
             tracks[name].repeats = [(r['start_s'], r['end_s'])
                                     for r in fit.get('repeated_positions',())
                                     if (r['recorded_delta_m'] or 0)>0]

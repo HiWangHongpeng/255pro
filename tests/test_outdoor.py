@@ -50,6 +50,33 @@ class Outdoor(unittest.TestCase):
             with self.assertRaisesRegex(ValueError,'a 规划路线核查失败'):
                 audit([self.row],root)
 
+    def test_branch_review_with_local_course(self):
+        from types import SimpleNamespace
+        from tools.gap_report import course_section
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            (root/'a.fit').write_bytes(b'fixture')
+            coords = [(0,0),(0,.004),(.0003,.004),(.0003,0)]
+            p = root/'a.course.gpx'
+            p.write_text('<gpx><trk><trkseg>'+''.join(
+                f'<trkpt lat="{y}" lon="{x}"/>' for y,x in coords)+'</trkseg></trk></gpx>')
+
+            def simulated(*args,capture,**kwargs):
+                rows = [SimpleNamespace(timestamp=1000*i,position_lat=y,position_long=.001)
+                        for i,y in enumerate([0,.0003,0])]
+                capture(rows,[(0,2000)])
+                return dict(self.fit)
+
+            with patch('tools.outdoor.inspect',side_effect=simulated):
+                run = audit([self.row],root)['runs'][0]
+            data = run['fit']['course']['branches']
+            self.assertEqual(len(data['jumps']),2)
+            self.assertTrue(any('路线里程差' in m for m in run['review']))
+            page = course_section({'a':run})
+            self.assertIn('路线里程跳变 2 处',page)
+            self.assertIn('沿规划路线至少约',page)
+            self.assertNotIn('.0003',page)
+
     def test_review(self):
         self.assertEqual(review(self.row,self.fit),[])
         for key,value in [('distance_m',49999),('timer_s',35999.5),('hr_samples',0),
