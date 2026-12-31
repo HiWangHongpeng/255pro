@@ -72,6 +72,9 @@ def summary(report):
              f"{report['distance_m']/1000:.2f} 公里  ·  两侧各 {report['corridor_m']} 米",
              f"{report['tiles']} 个分块  ·  {len(height['climbs'])} 段爬坡  ·  {up}",
              f"已检查 {report['coverage']['probes']:,} 个位置，等高距 40 米，未发现 DEM 缺测。"]
+    nav = report.get('navigation')
+    if nav and nav['retained_points']<report['points']:
+        lines.append(f"导航索引从 {report['points']:,} 点压缩至 {nav['retained_points']:,} 点，已按原始里程逐点核对。")
     profile = report.get('gpx_profile')
     if profile and profile['status']=='different':
         places = '、'.join(f'{pct}%' for pct in profile['outside_percent'])
@@ -128,6 +131,14 @@ app.prg 为独立看图应用。需要原厂活动记录时使用数据字段。
 
 
 def verify_map(report):
+    if 'navigation' in report:
+        nav = report['navigation']
+        if (not isinstance(nav,dict)
+                or not all(type(nav[k]) is int for k in ('retained_points','checked_points','pages','max_page_segments'))
+                or not 2<=nav['retained_points']<=nav['checked_points']==report['points']
+                or not 0<nav['pages']<=2000 or not 0<nav['max_page_segments']<=128
+                or not 0<=nav['max_error_m']<=1):
+            raise ValueError('导航页核对报告不一致')
     coverage = report['coverage']
     layers = report['layers']
     if (set(layers)!={'contour','road','trail','route'}

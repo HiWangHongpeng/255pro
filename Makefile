@@ -56,6 +56,13 @@ hk hk-sim hk-build:
 hk-nav: hk
 	PYTHON="$(PYTHON)" bash tests/simulator.sh --hk-navigation
 
+.PHONY: hk-dense-nav
+hk-dense-nav:
+	bash tools/hk-map.sh
+	$(PYTHON) -m tools.dense_gpx
+	$(MAKE) map $(filter-out GPX=%,$(HK_ARGS)) GPX=build/hk/dense.gpx
+	PYTHON="$(PYTHON)" bash tests/simulator.sh --hk-navigation
+
 .PHONY: hill-check hill-sim
 hill-check:
 	$(PYTHON) -m tools.hill_trials $(HILL_ARGS)

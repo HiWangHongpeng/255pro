@@ -1,0 +1,196 @@
+{
+  "device": "fr255",
+  "coverage": {
+    "verified_tiles": 609,
+    "verified_segments": 12731,
+    "probes": 72000,
+    "route_vertices": 1324,
+    "route_pixels": 36148,
+    "label_dem_delta": {
+      "p95_m": 2.03,
+      "max_m": 4.21
+    }
+  },
+  "dem_missing": 0,
+  "navigation": {
+    "pages": 355,
+    "max_page_segments": 48,
+    "retained_points": 1912,
+    "checked_points": 36001,
+    "max_error_m": 0.9793
+  },
+  "sources": {
+    "osm": "https://overpass-api.de/api/interpreter",
+    "dem": "https://s3.amazonaws.com/elevation-tiles-prod/skadi/"
+  },
+  "gpx": "8dea5714b6aae15785d808248d308c335eeed14d4c754a92b332475d055fdebf",
+  "bounds": [
+    114.275,
+    22.354,
+    114.386,
+    22.457
+  ],
+  "corridor_m": 250,
+  "scale_m": 4,
+  "interval_m": 40,
+  "points": 36001,
+  "tiles": 609,
+  "contour_labels": 147,
+  "segments": 12731,
+  "inputs": {
+    "N22E114.hgt.gz": "18fb0d6bbe88c5032b36b197e9db9b3e933936b818fb666ec551b9be7e1c010e",
+    "8d3df3f4ac6d30d15259.osm": "87953afc142f3451d459b76fe53697d110b900068a05a6042be6d1a365d03ab5"
+  },
+  "programs": {
+    "field.prg": {
+      "bytes": 668652,
+      "sha256": "d9b155487f3ef38d3539cad9c8cfe184c9751296bf77bf176a3581ee9e8d63c4"
+    }
+  },
+  "distance_m": 51709.5,
+  "elevation": {
+    "low_relief": false,
+    "filter_mode": "triangle5",
+    "filter_points": 5,
+    "raw_ascent_m": 2722,
+    "baseline_ascent_m": 2272,
+    "quarter_remaining_m": [
+      2272,
+      1656,
+      1172,
+      555
+    ],
+    "ascent_m": 2272,
+    "sample_count": 2070,
+    "min_m": 2,
+    "max_m": 409,
+    "climbs": [
+      {
+        "start_m": 150,
+        "end_m": 1475,
+        "route_gain_after_m": 2178,
+        "avg_pct": 7,
+        "level": 2
+      },
+      {
+        "start_m": 4149,
+        "end_m": 5873,
+        "route_gain_after_m": 2045,
+        "avg_pct": 5,
+        "level": 2
+      },
+      {
+        "start_m": 9347,
+        "end_m": 10247,
+        "route_gain_after_m": 1960,
+        "avg_pct": 6,
+        "level": 1
+      },
+      {
+        "start_m": 10972,
+        "end_m": 12771,
+        "route_gain_after_m": 1656,
+        "avg_pct": 17,
+        "level": 5
+      },
+      {
+        "start_m": 14995,
+        "end_m": 16845,
+        "route_gain_after_m": 1500,
+        "avg_pct": 6,
+        "level": 2
+      },
+      {
+        "start_m": 18020,
+        "end_m": 19569,
+        "route_gain_after_m": 1407,
+        "avg_pct": 5,
+        "level": 2
+      },
+      {
+        "start_m": 22293,
+        "end_m": 23393,
+        "route_gain_after_m": 1214,
+        "avg_pct": 14,
+        "level": 3
+      },
+      {
+        "start_m": 24893,
+        "end_m": 28816,
+        "route_gain_after_m": 787,
+        "avg_pct": 10,
+        "level": 4
+      },
+      {
+        "start_m": 33165,
+        "end_m": 34090,
+        "route_gain_after_m": 687,
+        "avg_pct": 8,
+        "level": 2
+      },
+      {
+        "start_m": 35414,
+        "end_m": 36864,
+        "route_gain_after_m": 607,
+        "avg_pct": 5,
+        "level": 1
+      },
+      {
+        "start_m": 37239,
+        "end_m": 37914,
+        "route_gain_after_m": 555,
+        "avg_pct": 7,
+        "level": 1
+      },
+      {
+        "start_m": 40863,
+        "end_m": 44961,
+        "route_gain_after_m": 158,
+        "avg_pct": 8,
+        "level": 4
+      },
+      {
+        "start_m": 45861,
+        "end_m": 46336,
+        "route_gain_after_m": 90,
+        "avg_pct": 14,
+        "level": 2
+      },
+      {
+        "start_m": 47686,
+        "end_m": 49110,
+        "route_gain_after_m": 23,
+        "avg_pct": 4,
+        "level": 1
+      }
+    ]
+  },
+  "gpx_profile": {
+    "status": "within",
+    "quarter_remaining_m": [
+      2239.84,
+      1604.81,
+      1129.35,
+      534.53
+    ],
+    "outside_percent": []
+  },
+  "max_segments_per_tile": 99,
+  "layers": {
+    "contour": 6102,
+    "road": 834,
+    "trail": 4470,
+    "route": 1325
+  },
+  "signature": "temporary",
+  "capacity": {
+    "required_bytes": 668652,
+    "free_kib": 800,
+    "checked": true
+  },
+  "format_version": 2,
+  "attachments": {
+    "说明.txt": "914f9f020c324ec06b5e1b737db9cc26e28c83f16714aa8dc9356ec32d56e21a",
+    "preview.png": "208010029725f5911aa1406699b83292103ab860dd328ea4fdce130f66cef433"
+  }
+}

@@ -221,7 +221,7 @@ def export(params, tiles, replay, dem, target=Path('build')):
     bitmaps = ['<drawables>']
     folder = target/'tiles'
     folder.mkdir(exist_ok=True)
-    nav,distances = export_navigation(folder,params,replay)
+    nav,distances,indices = export_navigation(folder,params,replay)
     code += nav + export_climbs(folder,dem,replay,distances)
     for i, ((x,y), lines) in enumerate(tiles.items()):
         resources.append(f'<jsonData id="tile{i}">{lines}</jsonData>')
@@ -238,7 +238,9 @@ def export(params, tiles, replay, dem, target=Path('build')):
     code += f' const LABEL_COUNT={len(labels)};\n'
     code += lookup('contour',labels)+'}\n'
     samples = []
-    for (x, y),distance in zip(replay,distances):
+    # 密集路线只将保留点写入模拟器测试夹具，地图及高程仍使用全部点。
+    for i in indices:
+        (x,y),distance = replay[i],distances[i]
         px, py = round(128+(x-lon)*sx), round(128+(lat-y)*sy)
         samples.append(f"[{x}d,{y}d,{px},{py},{round(distance)}]")
     # 测试夹具分页，避免整条 GPX 坐标数组掩盖地图缓存的内存变化。
@@ -271,6 +273,7 @@ def export(params, tiles, replay, dem, target=Path('build')):
         image.putalpha(mask)
     image.save(target/'preview.png')
     print(len(tiles), '块，',sum(map(len,tiles.values())), '条线段，单块最多', max(map(len, tiles.values())))
+    return indices
 
 
 if __name__ == '__main__':

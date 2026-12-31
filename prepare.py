@@ -16,6 +16,7 @@ from hgt import crop
 from maps import compile_map, export, tracks
 from bundle import compile_programs, capacity, digest, publish, summary, TARGETS
 from tools.check_corridor import check_route
+from tools.check_navigation import verify_navigation
 
 
 def bounds_for(route, corridor):
@@ -106,8 +107,14 @@ def prepare(gpx, corridor, offline, build, target='both', free_kib=None, output=
     gpx = Path(gpx)
     fingerprint = digest(gpx)
     doc = ET.parse(gpx).getroot()
-    if doc.tag.split('}')[-1]!='gpx' or sum(p.tag.split('}')[-1] in ('trkseg','rte') for p in doc.iter())!=1:
+    segments = [p for p in doc.iter() if p.tag.split('}')[-1] in ('trkseg','rte')]
+    if doc.tag.split('}')[-1]!='gpx' or len(segments)!=1:
         raise ValueError("自动打包需要一个连续轨迹段，不会跨断点连线")
+    segment = segments[0]
+    expected = 'rtept' if segment.tag.split('}')[-1]=='rte' else 'trkpt'
+    valid = {p for p in segment if p.tag.split('}')[-1]==expected}
+    if any(p not in valid for p in doc.iter() if p.tag.split('}')[-1] in ('trkpt','rtept')):
+        raise ValueError('GPX 存在段外或混用的轨迹点，请检查 trkseg 与 trkpt、rte 与 rtept 的对应关系')
     try:
         routes = list(tracks(gpx))
     except (KeyError,ValueError) as exc:
@@ -176,9 +183,10 @@ def write_package(dest,gpx,corridor,build,route,bounds,files,osm,z,area,target,f
     np.savez(dem,z=z,bounds=area)
     params,tiles = compile_map(gpx,dem,osm,40,4,1,corridor)
     generated = work/'build'
-    export(params,tiles,route,dem,generated)
+    retained = export(params,tiles,route,dem,generated)
+    navigation = verify_navigation(generated,params,route,len(retained))
     coverage = check_route(generated,route,corridor,dem=dem)
-    report = dict(device="fr255",coverage=coverage,dem_missing=0,
+    report = dict(device="fr255",coverage=coverage,dem_missing=0,navigation=navigation,
                   sources=dict(osm='https://overpass-api.de/api/interpreter',
                                dem='https://s3.amazonaws.com/elevation-tiles-prod/skadi/'),
                   gpx=digest(gpx),bounds=bounds,corridor_m=corridor,scale_m=4,interval_m=40,
