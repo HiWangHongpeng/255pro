@@ -1,0 +1,5004 @@
+{
+  "program": "62e7f4c5d2ce23bc8c6093922d779ae6fd36c8757107f5cd6fb759c6d398adad",
+  "gpx": "cdd6910db962327952c2dcf594cd0ca2e2bf7feec550415efc569de2d35f4e54",
+  "actions_ms": {
+    "start": -385,
+    "play": 0,
+    "stop": 246003,
+    "save": 246401
+  },
+  "frames": 984,
+  "max_sample_gap_ms": 510,
+  "analysis": {
+    "points": [
+      {
+        "point": 0,
+        "meters": 0.0,
+        "cell": [
+          -2,
+          5
+        ],
+        "source_center": [
+          -123,
+          322
+        ],
+        "center": [
+          -123,
+          322
+        ],
+        "fit": true,
+        "first_ms": 132,
+        "frame": 0,
+        "score": 0.9861
+      },
+      {
+        "point": 1,
+        "meters": 110.4,
+        "cell": [
+          -2,
+          4
+        ],
+        "source_center": [
+          -103,
+          303
+        ],
+        "center": [
+          -103,
+          303
+        ],
+        "fit": true,
+        "first_ms": 4126,
+        "frame": 16,
+        "score": 0.9838
+      },
+      {
+        "point": 8,
+        "meters": 426.5,
+        "cell": [
+          -1,
+          4
+        ],
+        "source_center": [
+          -33,
+          275
+        ],
+        "center": [
+          -33,
+          275
+        ],
+        "fit": true,
+        "first_ms": 5126,
+        "frame": 20,
+        "score": 0.9744
+      },
+      {
+        "point": 14,
+        "meters": 664.7,
+        "cell": [
+          -1,
+          5
+        ],
+        "source_center": [
+          0,
+          321
+        ],
+        "center": [
+          0,
+          321
+        ],
+        "fit": true,
+        "first_ms": 6126,
+        "frame": 24,
+        "score": 0.9849
+      },
+      {
+        "point": 16,
+        "meters": 704.5,
+        "cell": [
+          0,
+          5
+        ],
+        "source_center": [
+          3,
+          331
+        ],
+        "center": [
+          3,
+          331
+        ],
+        "fit": true,
+        "first_ms": 7386,
+        "frame": 29,
+        "score": 0.9865
+      },
+      {
+        "point": 20,
+        "meters": 1018.7,
+        "cell": [
+          0,
+          6
+        ],
+        "source_center": [
+          57,
+          386
+        ],
+        "center": [
+          57,
+          386
+        ],
+        "fit": true,
+        "first_ms": 8126,
+        "frame": 32,
+        "score": 0.9916
+      },
+      {
+        "point": 25,
+        "meters": 1186.2,
+        "cell": [
+          1,
+          6
+        ],
+        "source_center": [
+          96,
+          399
+        ],
+        "center": [
+          96,
+          399
+        ],
+        "fit": true,
+        "first_ms": 9126,
+        "frame": 36,
+        "score": 0.9796
+      },
+      {
+        "point": 30,
+        "meters": 1412.4,
+        "cell": [
+          2,
+          6
+        ],
+        "source_center": [
+          130,
+          442
+        ],
+        "center": [
+          130,
+          442
+        ],
+        "fit": true,
+        "first_ms": 10126,
+        "frame": 40,
+        "score": 0.9699
+      },
+      {
+        "point": 35,
+        "meters": 1624.6,
+        "cell": [
+          2,
+          7
+        ],
+        "source_center": [
+          149,
+          490
+        ],
+        "center": [
+          149,
+          490
+        ],
+        "fit": true,
+        "first_ms": 11126,
+        "frame": 44,
+        "score": 0.9743
+      },
+      {
+        "point": 42,
+        "meters": 1817.9,
+        "cell": [
+          2,
+          8
+        ],
+        "source_center": [
+          176,
+          528
+        ],
+        "center": [
+          176,
+          528
+        ],
+        "fit": true,
+        "first_ms": 12128,
+        "frame": 48,
+        "score": 0.9779
+      },
+      {
+        "point": 46,
+        "meters": 2016.5,
+        "cell": [
+          3,
+          8
+        ],
+        "source_center": [
+          203,
+          564
+        ],
+        "center": [
+          203,
+          564
+        ],
+        "fit": true,
+        "first_ms": 13126,
+        "frame": 52,
+        "score": 0.9746
+      },
+      {
+        "point": 52,
+        "meters": 2209.6,
+        "cell": [
+          3,
+          9
+        ],
+        "source_center": [
+          229,
+          602
+        ],
+        "center": [
+          229,
+          602
+        ],
+        "fit": true,
+        "first_ms": 14397,
+        "frame": 57,
+        "score": 0.9521
+      },
+      {
+        "point": 56,
+        "meters": 2365.2,
+        "cell": [
+          4,
+          9
+        ],
+        "source_center": [
+          258,
+          627
+        ],
+        "center": [
+          258,
+          627
+        ],
+        "fit": true,
+        "first_ms": 15126,
+        "frame": 60,
+        "score": 0.9488
+      },
+      {
+        "point": 59,
+        "meters": 2538.3,
+        "cell": [
+          4,
+          10
+        ],
+        "source_center": [
+          265,
+          669
+        ],
+        "center": [
+          265,
+          669
+        ],
+        "fit": true,
+        "first_ms": 16127,
+        "frame": 64,
+        "score": 0.9435
+      },
+      {
+        "point": 66,
+        "meters": 2886.0,
+        "cell": [
+          3,
+          11
+        ],
+        "source_center": [
+          225,
+          745
+        ],
+        "center": [
+          225,
+          745
+        ],
+        "fit": true,
+        "first_ms": 17129,
+        "frame": 68,
+        "score": 0.9521
+      },
+      {
+        "point": 72,
+        "meters": 3040.9,
+        "cell": [
+          3,
+          12
+        ],
+        "source_center": [
+          247,
+          773
+        ],
+        "center": [
+          247,
+          773
+        ],
+        "fit": true,
+        "first_ms": 18128,
+        "frame": 72,
+        "score": 0.9585
+      },
+      {
+        "point": 77,
+        "meters": 3254.1,
+        "cell": [
+          4,
+          12
+        ],
+        "source_center": [
+          284,
+          809
+        ],
+        "center": [
+          284,
+          809
+        ],
+        "fit": true,
+        "first_ms": 19128,
+        "frame": 76,
+        "score": 0.9381
+      },
+      {
+        "point": 83,
+        "meters": 3478.5,
+        "cell": [
+          4,
+          13
+        ],
+        "source_center": [
+          310,
+          858
+        ],
+        "center": [
+          310,
+          858
+        ],
+        "fit": true,
+        "first_ms": 20128,
+        "frame": 80,
+        "score": 0.925
+      },
+      {
+        "point": 88,
+        "meters": 3608.2,
+        "cell": [
+          5,
+          13
+        ],
+        "source_center": [
+          338,
+          874
+        ],
+        "center": [
+          338,
+          874
+        ],
+        "fit": true,
+        "first_ms": 21128,
+        "frame": 84,
+        "score": 0.9386
+      },
+      {
+        "point": 96,
+        "meters": 3812.0,
+        "cell": [
+          5,
+          14
+        ],
+        "source_center": [
+          338,
+          918
+        ],
+        "center": [
+          338,
+          918
+        ],
+        "fit": true,
+        "first_ms": 22127,
+        "frame": 88,
+        "score": 0.9332
+      },
+      {
+        "point": 101,
+        "meters": 4093.3,
+        "cell": [
+          5,
+          15
+        ],
+        "source_center": [
+          373,
+          975
+        ],
+        "center": [
+          373,
+          975
+        ],
+        "fit": true,
+        "first_ms": 23135,
+        "frame": 92,
+        "score": 0.9709
+      },
+      {
+        "point": 102,
+        "meters": 4213.8,
+        "cell": [
+          6,
+          15
+        ],
+        "source_center": [
+          389,
+          1001
+        ],
+        "center": [
+          389,
+          1001
+        ],
+        "fit": true,
+        "first_ms": 24126,
+        "frame": 96,
+        "score": 0.978
+      },
+      {
+        "point": 105,
+        "meters": 4562.8,
+        "cell": [
+          6,
+          16
+        ],
+        "source_center": [
+          422,
+          1082
+        ],
+        "center": [
+          422,
+          1082
+        ],
+        "fit": true,
+        "first_ms": 25126,
+        "frame": 100,
+        "score": 0.9698
+      },
+      {
+        "point": 113,
+        "meters": 4837.1,
+        "cell": [
+          7,
+          17
+        ],
+        "source_center": [
+          467,
+          1120
+        ],
+        "center": [
+          467,
+          1120
+        ],
+        "fit": true,
+        "first_ms": 26380,
+        "frame": 105,
+        "score": 0.9629
+      },
+      {
+        "point": 119,
+        "meters": 5009.7,
+        "cell": [
+          7,
+          18
+        ],
+        "source_center": [
+          483,
+          1152
+        ],
+        "center": [
+          483,
+          1152
+        ],
+        "fit": true,
+        "first_ms": null,
+        "frame": null,
+        "score": null
+      },
+      {
+        "point": 124,
+        "meters": 5280.5,
+        "cell": [
+          8,
+          18
+        ],
+        "source_center": [
+          534,
+          1195
+        ],
+        "center": [
+          534,
+          1195
+        ],
+        "fit": true,
+        "first_ms": 28127,
+        "frame": 112,
+        "score": 1.0
+      },
+      {
+        "point": 131,
+        "meters": 5508.4,
+        "cell": [
+          8,
+          19
+        ],
+        "source_center": [
+          562,
+          1243
+        ],
+        "center": [
+          562,
+          1243
+        ],
+        "fit": true,
+        "first_ms": 29127,
+        "frame": 116,
+        "score": 0.9908
+      },
+      {
+        "point": 137,
+        "meters": 5660.3,
+        "cell": [
+          9,
+          19
+        ],
+        "source_center": [
+          581,
+          1260
+        ],
+        "center": [
+          581,
+          1260
+        ],
+        "fit": true,
+        "first_ms": null,
+        "frame": null,
+        "score": null
+      },
+      {
+        "point": 143,
+        "meters": 5913.3,
+        "cell": [
+          9,
+          20
+        ],
+        "source_center": [
+          614,
+          1311
+        ],
+        "center": [
+          614,
+          1311
+        ],
+        "fit": true,
+        "first_ms": 31126,
+        "frame": 124,
+        "score": 1.0
+      },
+      {
+        "point": 147,
+        "meters": 6099.4,
+        "cell": [
+          10,
+          20
+        ],
+        "source_center": [
+          647,
+          1341
+        ],
+        "center": [
+          647,
+          1341
+        ],
+        "fit": true,
+        "first_ms": 32128,
+        "frame": 128,
+        "score": 0.9917
+      },
+      {
+        "point": 149,
+        "meters": 6158.0,
+        "cell": [
+          10,
+          21
+        ],
+        "source_center": [
+          660,
+          1348
+        ],
+        "center": [
+          660,
+          1348
+        ],
+        "fit": true,
+        "first_ms": 33128,
+        "frame": 132,
+        "score": 0.9808
+      },
+      {
+        "point": 155,
+        "meters": 6316.7,
+        "cell": [
+          10,
+          20
+        ],
+        "source_center": [
+          688,
+          1331
+        ],
+        "center": [
+          688,
+          1331
+        ],
+        "fit": true,
+        "first_ms": 34127,
+        "frame": 136,
+        "score": 1.0
+      },
+      {
+        "point": 160,
+        "meters": 6433.5,
+        "cell": [
+          11,
+          20
+        ],
+        "source_center": [
+          704,
+          1343
+        ],
+        "center": [
+          704,
+          1343
+        ],
+        "fit": true,
+        "first_ms": null,
+        "frame": null,
+        "score": null
+      },
+      {
+        "point": 161,
+        "meters": 6456.0,
+        "cell": [
+          11,
+          21
+        ],
+        "source_center": [
+          709,
+          1346
+        ],
+        "center": [
+          709,
+          1346
+        ],
+        "fit": true,
+        "first_ms": 36188,
+        "frame": 144,
+        "score": 0.9951
+      },
+      {
+        "point": 167,
+        "meters": 6673.9,
+        "cell": [
+          11,
+          20
+        ],
+        "source_center": [
+          732,
+          1303
+        ],
+        "center": [
+          732,
+          1303
+        ],
+        "fit": true,
+        "first_ms": null,
+        "frame": null,
+        "score": null
+      },
+      {
+        "point": 175,
+        "meters": 7004.7,
+        "cell": [
+          12,
+          20
+        ],
+        "source_center": [
+          803,
+          1294
+        ],
+        "center": [
+          803,
+          1294
+        ],
+        "fit": true,
+        "first_ms": 38126,
+        "frame": 152,
+        "score": 0.9861
+      },
+      {
+        "point": 179,
+        "meters": 7250.1,
+        "cell": [
+          13,
+          20
+        ],
+        "source_center": [
+          849,
+          1335
+        ],
+        "center": [
+          849,
+          1335
+        ],
+        "fit": true,
+        "first_ms": 39128,
+        "frame": 156,
+        "score": 1.0
+      },
+      {
+        "point": 183,
+        "meters": 7489.8,
+        "cell": [
+          13,
+          21
+        ],
+        "source_center": [
+          872,
+          1390
+        ],
+        "center": [
+          872,
+          1390
+        ],
+        "fit": true,
+        "first_ms": 41128,
+        "frame": 164,
+        "score": 1.0
+      },
+      {
+        "point": 188,
+        "meters": 7632.6,
+        "cell": [
+          14,
+          21
+        ],
+        "source_center": [
+          901,
+          1397
+        ],
+        "center": [
+          901,
+          1397
+        ],
+        "fit": true,
+        "first_ms": null,
+        "frame": null,
+        "score": null
+      },
+      {
+        "point": 192,
+        "meters": 7791.3,
+        "cell": [
+          14,
+          22
+        ],
+        "source_center": [
+          935,
+          1413
+        ],
+        "center": [
+          935,
+          1413
+        ],
+        "fit": true,
+        "first_ms": 42126,
+        "frame": 168,
+        "score": 0.993
+      },
+      {
+        "point": 194,
+        "meters": 7864.4,
+        "cell": [
+          14,
+          21
+        ],
+        "source_center": [
+          943,
+          1397
+        ],
+        "center": [
+          943,
+          1397
+        ],
+        "fit": true,
+        "first_ms": 43126,
+        "frame": 172,
+        "score": 1.0
+      },
+      {
+        "point": 199,
+        "meters": 8038.3,
+        "cell": [
+          15,
+          21
+        ],
+        "source_center": [
+          984,
+          1395
+        ],
+        "center": [
+          984,
+          1395
+        ],
+        "fit": true,
+        "first_ms": 45127,
+        "frame": 180,
+        "score": 1.0
+      },
+      {
+        "point": 206,
+        "meters": 8345.0,
+        "cell": [
+          16,
+          21
+        ],
+        "source_center": [
+          1052,
+          1388
+        ],
+        "center": [
+          1052,
+          1388
+        ],
+        "fit": true,
+        "first_ms": null,
+        "frame": null,
+        "score": null
+      },
+      {
+        "point": 215,
+        "meters": 8617.2,
+        "cell": [
+          17,
+          21
+        ],
+        "source_center": [
+          1113,
+          1370
+        ],
+        "center": [
+          1113,
+          1370
+        ],
+        "fit": true,
+        "first_ms": 46126,
+        "frame": 184,
+        "score": 1.0
+      },
+      {
+        "point": 224,
+        "meters": 8879.4,
+        "cell": [
+          18,
+          21
+        ],
+        "source_center": [
+          1175,
+          1373
+        ],
+        "center": [
+          1175,
+          1373
+        ],
+        "fit": true,
+        "first_ms": 47128,
+        "frame": 188,
+        "score": 1.0
+      },
+      {
+        "point": 230,
+        "meters": 9097.9,
+        "cell": [
+          18,
+          20
+        ],
+        "source_center": [
+          1183,
+          1327
+        ],
+        "center": [
+          1183,
+          1327
+        ],
+        "fit": true,
+        "first_ms": 49128,
+        "frame": 196,
+        "score": 0.9919
+      },
+      {
+        "point": 235,
+        "meters": 9343.3,
+        "cell": [
+          18,
+          19
+        ],
+        "source_center": [
+          1205,
+          1270
+        ],
+        "center": [
+          1205,
+          1270
+        ],
+        "fit": true,
+        "first_ms": null,
+        "frame": null,
+        "score": null
+      },
+      {
+        "point": 240,
+        "meters": 9562.9,
+        "cell": [
+          19,
+          19
+        ],
+        "source_center": [
+          1245,
+          1235
+        ],
+        "center": [
+          1245,
+          1235
+        ],
+        "fit": true,
+        "first_ms": 50128,
+        "frame": 200,
+        "score": 0.9714
+      },
+      {
+        "point": 247,
+        "meters": 9807.0,
+        "cell": [
+          19,
+          18
+        ],
+        "source_center": [
+          1248,
+          1186
+        ],
+        "center": [
+          1248,
+          1186
+        ],
+        "fit": true,
+        "first_ms": 51126,
+        "frame": 204,
+        "score": 0.9748
+      },
+      {
+        "point": 256,
+        "meters": 10081.1,
+        "cell": [
+          19,
+          17
+        ],
+        "source_center": [
+          1260,
+          1120
+        ],
+        "center": [
+          1260,
+          1120
+        ],
+        "fit": true,
+        "first_ms": 53129,
+        "frame": 212,
+        "score": 0.9901
+      },
+      {
+        "point": 269,
+        "meters": 10392.2,
+        "cell": [
+          19,
+          16
+        ],
+        "source_center": [
+          1224,
+          1059
+        ],
+        "center": [
+          1224,
+          1059
+        ],
+        "fit": true,
+        "first_ms": null,
+        "frame": null,
+        "score": null
+      },
+      {
+        "point": 281,
+        "meters": 10711.8,
+        "cell": [
+          19,
+          15
+        ],
+        "source_center": [
+          1246,
+          992
+        ],
+        "center": [
+          1246,
+          992
+        ],
+        "fit": true,
+        "first_ms": 54129,
+        "frame": 216,
+        "score": 0.988
+      },
+      {
+        "point": 288,
+        "meters": 10893.9,
+        "cell": [
+          20,
+          15
+        ],
+        "source_center": [
+          1287,
+          989
+        ],
+        "center": [
+          1287,
+          989
+        ],
+        "fit": true,
+        "first_ms": null,
+        "frame": null,
+        "score": null
+      },
+      {
+        "point": 294,
+        "meters": 11189.6,
+        "cell": [
+          20,
+          14
+        ],
+        "source_center": [
+          1305,
+          922
+        ],
+        "center": [
+          1305,
+          922
+        ],
+        "fit": true,
+        "first_ms": 56126,
+        "frame": 224,
+        "score": 0.988
+      },
+      {
+        "point": 301,
+        "meters": 11392.7,
+        "cell": [
+          20,
+          13
+        ],
+        "source_center": [
+          1321,
+          888
+        ],
+        "center": [
+          1321,
+          888
+        ],
+        "fit": true,
+        "first_ms": 57127,
+        "frame": 228,
+        "score": 0.9904
+      },
+      {
+        "point": 314,
+        "meters": 11636.9,
+        "cell": [
+          21,
+          13
+        ],
+        "source_center": [
+          1369,
+          859
+        ],
+        "center": [
+          1369,
+          859
+        ],
+        "fit": true,
+        "first_ms": 59128,
+        "frame": 236,
+        "score": 0.9911
+      },
+      {
+        "point": 330,
+        "meters": 12002.9,
+        "cell": [
+          21,
+          12
+        ],
+        "source_center": [
+          1384,
+          799
+        ],
+        "center": [
+          1384,
+          799
+        ],
+        "fit": true,
+        "first_ms": 60127,
+        "frame": 240,
+        "score": 0.9772
+      },
+      {
+        "point": 340,
+        "meters": 12310.1,
+        "cell": [
+          21,
+          11
+        ],
+        "source_center": [
+          1349,
+          742
+        ],
+        "center": [
+          1349,
+          742
+        ],
+        "fit": true,
+        "first_ms": null,
+        "frame": null,
+        "score": null
+      },
+      {
+        "point": 348,
+        "meters": 12575.2,
+        "cell": [
+          21,
+          10
+        ],
+        "source_center": [
+          1351,
+          680
+        ],
+        "center": [
+          1351,
+          680
+        ],
+        "fit": true,
+        "first_ms": 61126,
+        "frame": 244,
+        "score": 0.9842
+      },
+      {
+        "point": 352,
+        "meters": 12744.6,
+        "cell": [
+          20,
+          10
+        ],
+        "source_center": [
+          1340,
+          641
+        ],
+        "center": [
+          1340,
+          641
+        ],
+        "fit": true,
+        "first_ms": 62136,
+        "frame": 248,
+        "score": 0.9767
+      },
+      {
+        "point": 358,
+        "meters": 12926.3,
+        "cell": [
+          20,
+          9
+        ],
+        "source_center": [
+          1323,
+          600
+        ],
+        "center": [
+          1323,
+          600
+        ],
+        "fit": true,
+        "first_ms": 64127,
+        "frame": 256,
+        "score": 0.9632
+      },
+      {
+        "point": 367,
+        "meters": 13179.2,
+        "cell": [
+          20,
+          8
+        ],
+        "source_center": [
+          1288,
+          563
+        ],
+        "center": [
+          1288,
+          563
+        ],
+        "fit": true,
+        "first_ms": null,
+        "frame": null,
+        "score": null
+      },
+      {
+        "point": 377,
+        "meters": 13365.2,
+        "cell": [
+          19,
+          8
+        ],
+        "source_center": [
+          1262,
+          551
+        ],
+        "center": [
+          1262,
+          551
+        ],
+        "fit": true,
+        "first_ms": 65129,
+        "frame": 260,
+        "score": 1.0
+      },
+      {
+        "point": 386,
+        "meters": 13637.1,
+        "cell": [
+          18,
+          8
+        ],
+        "source_center": [
+          1207,
+          569
+        ],
+        "center": [
+          1207,
+          569
+        ],
+        "fit": true,
+        "first_ms": 67126,
+        "frame": 268,
+        "score": 0.9903
+      },
+      {
+        "point": 394,
+        "meters": 13865.9,
+        "cell": [
+          18,
+          9
+        ],
+        "source_center": [
+          1175,
+          608
+        ],
+        "center": [
+          1175,
+          608
+        ],
+        "fit": true,
+        "first_ms": null,
+        "frame": null,
+        "score": null
+      },
+      {
+        "point": 404,
+        "meters": 14109.8,
+        "cell": [
+          17,
+          9
+        ],
+        "source_center": [
+          1125,
+          627
+        ],
+        "center": [
+          1125,
+          627
+        ],
+        "fit": true,
+        "first_ms": 68129,
+        "frame": 272,
+        "score": 0.9932
+      },
+      {
+        "point": 416,
+        "meters": 14415.9,
+        "cell": [
+          16,
+          9
+        ],
+        "source_center": [
+          1069,
+          601
+        ],
+        "center": [
+          1069,
+          601
+        ],
+        "fit": true,
+        "first_ms": 70127,
+        "frame": 280,
+        "score": 0.9857
+      },
+      {
+        "point": 430,
+        "meters": 14699.7,
+        "cell": [
+          16,
+          8
+        ],
+        "source_center": [
+          1045,
+          549
+        ],
+        "center": [
+          1045,
+          549
+        ],
+        "fit": true,
+        "first_ms": 71128,
+        "frame": 284,
+        "score": 0.9929
+      },
+      {
+        "point": 443,
+        "meters": 15041.9,
+        "cell": [
+          15,
+          8
+        ],
+        "source_center": [
+          986,
+          542
+        ],
+        "center": [
+          986,
+          542
+        ],
+        "fit": true,
+        "first_ms": 72389,
+        "frame": 289,
+        "score": 0.9919
+      },
+      {
+        "point": 454,
+        "meters": 15317.6,
+        "cell": [
+          14,
+          8
+        ],
+        "source_center": [
+          924,
+          561
+        ],
+        "center": [
+          924,
+          561
+        ],
+        "fit": true,
+        "first_ms": 73126,
+        "frame": 292,
+        "score": 0.9886
+      },
+      {
+        "point": 460,
+        "meters": 15477.9,
+        "cell": [
+          13,
+          8
+        ],
+        "source_center": [
+          894,
+          551
+        ],
+        "center": [
+          894,
+          551
+        ],
+        "fit": true,
+        "first_ms": 74129,
+        "frame": 296,
+        "score": 0.9775
+      },
+      {
+        "point": 466,
+        "meters": 15586.7,
+        "cell": [
+          14,
+          8
+        ],
+        "source_center": [
+          907,
+          532
+        ],
+        "center": [
+          907,
+          532
+        ],
+        "fit": true,
+        "first_ms": 75129,
+        "frame": 300,
+        "score": 1.0
+      },
+      {
+        "point": 471,
+        "meters": 15686.7,
+        "cell": [
+          14,
+          7
+        ],
+        "source_center": [
+          896,
+          510
+        ],
+        "center": [
+          896,
+          510
+        ],
+        "fit": true,
+        "first_ms": 76127,
+        "frame": 304,
+        "score": 0.9869
+      },
+      {
+        "point": 475,
+        "meters": 15765.6,
+        "cell": [
+          13,
+          7
+        ],
+        "source_center": [
+          885,
+          495
+        ],
+        "center": [
+          885,
+          495
+        ],
+        "fit": true,
+        "first_ms": 77131,
+        "frame": 308,
+        "score": 1.0
+      },
+      {
+        "point": 480,
+        "meters": 15911.1,
+        "cell": [
+          14,
+          7
+        ],
+        "source_center": [
+          908,
+          485
+        ],
+        "center": [
+          908,
+          485
+        ],
+        "fit": true,
+        "first_ms": 78130,
+        "frame": 312,
+        "score": 1.0
+      },
+      {
+        "point": 484,
+        "meters": 15989.1,
+        "cell": [
+          13,
+          7
+        ],
+        "source_center": [
+          891,
+          475
+        ],
+        "center": [
+          891,
+          475
+        ],
+        "fit": true,
+        "first_ms": 79126,
+        "frame": 316,
+        "score": 1.0
+      },
+      {
+        "point": 489,
+        "meters": 16133.6,
+        "cell": [
+          14,
+          7
+        ],
+        "source_center": [
+          908,
+          456
+        ],
+        "center": [
+          908,
+          456
+        ],
+        "fit": true,
+        "first_ms": null,
+        "frame": null,
+        "score": null
+      },
+      {
+        "point": 496,
+        "meters": 16299.9,
+        "cell": [
+          14,
+          6
+        ],
+        "source_center": [
+          907,
+          440
+        ],
+        "center": [
+          907,
+          440
+        ],
+        "fit": true,
+        "first_ms": 80380,
+        "frame": 321,
+        "score": 1.0
+      },
+      {
+        "point": 503,
+        "meters": 16479.7,
+        "cell": [
+          13,
+          6
+        ],
+        "source_center": [
+          881,
+          413
+        ],
+        "center": [
+          881,
+          413
+        ],
+        "fit": true,
+        "first_ms": 82130,
+        "frame": 328,
+        "score": 0.9913
+      },
+      {
+        "point": 514,
+        "meters": 16729.9,
+        "cell": [
+          14,
+          6
+        ],
+        "source_center": [
+          923,
+          417
+        ],
+        "center": [
+          923,
+          417
+        ],
+        "fit": true,
+        "first_ms": 83379,
+        "frame": 333,
+        "score": 1.0
+      },
+      {
+        "point": 524,
+        "meters": 16958.5,
+        "cell": [
+          14,
+          7
+        ],
+        "source_center": [
+          952,
+          455
+        ],
+        "center": [
+          952,
+          455
+        ],
+        "fit": true,
+        "first_ms": 84127,
+        "frame": 336,
+        "score": 1.0
+      },
+      {
+        "point": 533,
+        "meters": 17164.5,
+        "cell": [
+          15,
+          7
+        ],
+        "source_center": [
+          992,
+          482
+        ],
+        "center": [
+          992,
+          482
+        ],
+        "fit": true,
+        "first_ms": 85379,
+        "frame": 341,
+        "score": 0.9933
+      },
+      {
+        "point": 542,
+        "meters": 17340.8,
+        "cell": [
+          15,
+          8
+        ],
+        "source_center": [
+          1018,
+          515
+        ],
+        "center": [
+          1018,
+          515
+        ],
+        "fit": true,
+        "first_ms": 86133,
+        "frame": 344,
+        "score": 0.982
+      },
+      {
+        "point": 547,
+        "meters": 17459.8,
+        "cell": [
+          16,
+          8
+        ],
+        "source_center": [
+          1042,
+          518
+        ],
+        "center": [
+          1042,
+          518
+        ],
+        "fit": true,
+        "first_ms": 87126,
+        "frame": 348,
+        "score": 0.9922
+      },
+      {
+        "point": 557,
+        "meters": 17844.2,
+        "cell": [
+          17,
+          7
+        ],
+        "source_center": [
+          1116,
+          476
+        ],
+        "center": [
+          1116,
+          476
+        ],
+        "fit": true,
+        "first_ms": 88129,
+        "frame": 352,
+        "score": 0.9784
+      },
+      {
+        "point": 566,
+        "meters": 18099.7,
+        "cell": [
+          17,
+          6
+        ],
+        "source_center": [
+          1134,
+          418
+        ],
+        "center": [
+          1134,
+          418
+        ],
+        "fit": true,
+        "first_ms": 89125,
+        "frame": 356,
+        "score": 0.9884
+      },
+      {
+        "point": 571,
+        "meters": 18257.1,
+        "cell": [
+          17,
+          5
+        ],
+        "source_center": [
+          1148,
+          382
+        ],
+        "center": [
+          1148,
+          382
+        ],
+        "fit": true,
+        "first_ms": 90125,
+        "frame": 360,
+        "score": 0.9745
+      },
+      {
+        "point": 576,
+        "meters": 18421.7,
+        "cell": [
+          18,
+          5
+        ],
+        "source_center": [
+          1165,
+          347
+        ],
+        "center": [
+          1165,
+          347
+        ],
+        "fit": true,
+        "first_ms": 91126,
+        "frame": 364,
+        "score": 0.9756
+      },
+      {
+        "point": 584,
+        "meters": 18705.3,
+        "cell": [
+          17,
+          4
+        ],
+        "source_center": [
+          1140,
+          284
+        ],
+        "center": [
+          1140,
+          284
+        ],
+        "fit": true,
+        "first_ms": 92141,
+        "frame": 368,
+        "score": 0.9877
+      },
+      {
+        "point": 589,
+        "meters": 18857.4,
+        "cell": [
+          17,
+          3
+        ],
+        "source_center": [
+          1138,
+          248
+        ],
+        "center": [
+          1138,
+          248
+        ],
+        "fit": true,
+        "first_ms": 93377,
+        "frame": 373,
+        "score": 1.0
+      },
+      {
+        "point": 597,
+        "meters": 19119.7,
+        "cell": [
+          18,
+          3
+        ],
+        "source_center": [
+          1171,
+          216
+        ],
+        "center": [
+          1171,
+          216
+        ],
+        "fit": true,
+        "first_ms": 94130,
+        "frame": 376,
+        "score": 1.0
+      },
+      {
+        "point": 609,
+        "meters": 19373.7,
+        "cell": [
+          18,
+          2
+        ],
+        "source_center": [
+          1196,
+          170
+        ],
+        "center": [
+          1196,
+          170
+        ],
+        "fit": true,
+        "first_ms": 95127,
+        "frame": 380,
+        "score": 1.0
+      },
+      {
+        "point": 616,
+        "meters": 19539.5,
+        "cell": [
+          19,
+          2
+        ],
+        "source_center": [
+          1216,
+          140
+        ],
+        "center": [
+          1216,
+          140
+        ],
+        "fit": true,
+        "first_ms": 96128,
+        "frame": 384,
+        "score": 0.9831
+      },
+      {
+        "point": 626,
+        "meters": 19785.7,
+        "cell": [
+          19,
+          1
+        ],
+        "source_center": [
+          1230,
+          100
+        ],
+        "center": [
+          1230,
+          100
+        ],
+        "fit": true,
+        "first_ms": 97131,
+        "frame": 388,
+        "score": 0.9804
+      },
+      {
+        "point": 638,
+        "meters": 20051.4,
+        "cell": [
+          19,
+          0
+        ],
+        "source_center": [
+          1250,
+          49
+        ],
+        "center": [
+          1250,
+          49
+        ],
+        "fit": true,
+        "first_ms": 98126,
+        "frame": 392,
+        "score": 0.9872
+      },
+      {
+        "point": 642,
+        "meters": 20300.2,
+        "cell": [
+          20,
+          0
+        ],
+        "source_center": [
+          1285,
+          12
+        ],
+        "center": [
+          1285,
+          12
+        ],
+        "fit": true,
+        "first_ms": 99129,
+        "frame": 396,
+        "score": 1.0
+      },
+      {
+        "point": 649,
+        "meters": 20610.3,
+        "cell": [
+          20,
+          -1
+        ],
+        "source_center": [
+          1303,
+          -40
+        ],
+        "center": [
+          1303,
+          -40
+        ],
+        "fit": true,
+        "first_ms": 100129,
+        "frame": 400,
+        "score": 1.0
+      },
+      {
+        "point": 657,
+        "meters": 20788.2,
+        "cell": [
+          20,
+          -2
+        ],
+        "source_center": [
+          1285,
+          -69
+        ],
+        "center": [
+          1285,
+          -69
+        ],
+        "fit": true,
+        "first_ms": 101126,
+        "frame": 404,
+        "score": 1.0
+      },
+      {
+        "point": 660,
+        "meters": 20864.6,
+        "cell": [
+          19,
+          -2
+        ],
+        "source_center": [
+          1279,
+          -86
+        ],
+        "center": [
+          1279,
+          -86
+        ],
+        "fit": true,
+        "first_ms": 102127,
+        "frame": 408,
+        "score": 1.0
+      },
+      {
+        "point": 666,
+        "meters": 21013.1,
+        "cell": [
+          20,
+          -2
+        ],
+        "source_center": [
+          1299,
+          -113
+        ],
+        "center": [
+          1299,
+          -113
+        ],
+        "fit": true,
+        "first_ms": 103127,
+        "frame": 412,
+        "score": 1.0
+      },
+      {
+        "point": 673,
+        "meters": 21229.6,
+        "cell": [
+          21,
+          -2
+        ],
+        "source_center": [
+          1348,
+          -96
+        ],
+        "center": [
+          1348,
+          -96
+        ],
+        "fit": true,
+        "first_ms": 104126,
+        "frame": 416,
+        "score": 1.0
+      },
+      {
+        "point": 677,
+        "meters": 21547.9,
+        "cell": [
+          21,
+          -3
+        ],
+        "source_center": [
+          1371,
+          -161
+        ],
+        "center": [
+          1371,
+          -161
+        ],
+        "fit": true,
+        "first_ms": 105126,
+        "frame": 420,
+        "score": 1.0
+      },
+      {
+        "point": 683,
+        "meters": 21787.1,
+        "cell": [
+          20,
+          -3
+        ],
+        "source_center": [
+          1319,
+          -186
+        ],
+        "center": [
+          1319,
+          -186
+        ],
+        "fit": true,
+        "first_ms": 106247,
+        "frame": 424,
+        "score": 1.0
+      },
+      {
+        "point": 690,
+        "meters": 22088.2,
+        "cell": [
+          19,
+          -3
+        ],
+        "source_center": [
+          1247,
+          -176
+        ],
+        "center": [
+          1247,
+          -176
+        ],
+        "fit": true,
+        "first_ms": 107130,
+        "frame": 428,
+        "score": 1.0
+      },
+      {
+        "point": 694,
+        "meters": 22237.9,
+        "cell": [
+          19,
+          -4
+        ],
+        "source_center": [
+          1216,
+          -193
+        ],
+        "center": [
+          1216,
+          -193
+        ],
+        "fit": true,
+        "first_ms": 108130,
+        "frame": 432,
+        "score": 0.9899
+      },
+      {
+        "point": 701,
+        "meters": 22425.8,
+        "cell": [
+          18,
+          -4
+        ],
+        "source_center": [
+          1185,
+          -207
+        ],
+        "center": [
+          1185,
+          -207
+        ],
+        "fit": true,
+        "first_ms": 109381,
+        "frame": 437,
+        "score": 0.9897
+      },
+      {
+        "point": 709,
+        "meters": 22685.4,
+        "cell": [
+          18,
+          -5
+        ],
+        "source_center": [
+          1161,
+          -261
+        ],
+        "center": [
+          1161,
+          -261
+        ],
+        "fit": true,
+        "first_ms": 110128,
+        "frame": 440,
+        "score": 0.9888
+      },
+      {
+        "point": 715,
+        "meters": 22867.0,
+        "cell": [
+          17,
+          -5
+        ],
+        "source_center": [
+          1118,
+          -264
+        ],
+        "center": [
+          1118,
+          -264
+        ],
+        "fit": true,
+        "first_ms": 111127,
+        "frame": 444,
+        "score": 1.0
+      },
+      {
+        "point": 730,
+        "meters": 23238.0,
+        "cell": [
+          16,
+          -5
+        ],
+        "source_center": [
+          1074,
+          -311
+        ],
+        "center": [
+          1074,
+          -311
+        ],
+        "fit": true,
+        "first_ms": 112126,
+        "frame": 448,
+        "score": 0.9902
+      },
+      {
+        "point": 746,
+        "meters": 23560.6,
+        "cell": [
+          15,
+          -5
+        ],
+        "source_center": [
+          1005,
+          -304
+        ],
+        "center": [
+          1005,
+          -304
+        ],
+        "fit": true,
+        "first_ms": 113126,
+        "frame": 452,
+        "score": 1.0
+      },
+      {
+        "point": 759,
+        "meters": 23918.6,
+        "cell": [
+          14,
+          -5
+        ],
+        "source_center": [
+          926,
+          -306
+        ],
+        "center": [
+          926,
+          -306
+        ],
+        "fit": true,
+        "first_ms": 114127,
+        "frame": 456,
+        "score": 0.9909
+      },
+      {
+        "point": 772,
+        "meters": 24202.0,
+        "cell": [
+          13,
+          -6
+        ],
+        "source_center": [
+          863,
+          -322
+        ],
+        "center": [
+          863,
+          -322
+        ],
+        "fit": true,
+        "first_ms": 115376,
+        "frame": 461,
+        "score": 1.0
+      },
+      {
+        "point": 784,
+        "meters": 24470.6,
+        "cell": [
+          12,
+          -6
+        ],
+        "source_center": [
+          799,
+          -329
+        ],
+        "center": [
+          799,
+          -329
+        ],
+        "fit": true,
+        "first_ms": 116127,
+        "frame": 464,
+        "score": 0.9923
+      },
+      {
+        "point": 796,
+        "meters": 24754.6,
+        "cell": [
+          11,
+          -6
+        ],
+        "source_center": [
+          733,
+          -335
+        ],
+        "center": [
+          733,
+          -335
+        ],
+        "fit": true,
+        "first_ms": 117127,
+        "frame": 468,
+        "score": 1.0
+      },
+      {
+        "point": 808,
+        "meters": 25096.9,
+        "cell": [
+          10,
+          -6
+        ],
+        "source_center": [
+          658,
+          -355
+        ],
+        "center": [
+          658,
+          -355
+        ],
+        "fit": true,
+        "first_ms": 118127,
+        "frame": 472,
+        "score": 1.0
+      },
+      {
+        "point": 819,
+        "meters": 25384.5,
+        "cell": [
+          9,
+          -6
+        ],
+        "source_center": [
+          606,
+          -326
+        ],
+        "center": [
+          606,
+          -326
+        ],
+        "fit": true,
+        "first_ms": null,
+        "frame": null,
+        "score": null
+      },
+      {
+        "point": 832,
+        "meters": 25690.1,
+        "cell": [
+          8,
+          -6
+        ],
+        "source_center": [
+          545,
+          -346
+        ],
+        "center": [
+          545,
+          -346
+        ],
+        "fit": true,
+        "first_ms": 119473,
+        "frame": 477,
+        "score": 1.0
+      },
+      {
+        "point": 845,
+        "meters": 25983.4,
+        "cell": [
+          7,
+          -6
+        ],
+        "source_center": [
+          489,
+          -377
+        ],
+        "center": [
+          489,
+          -377
+        ],
+        "fit": true,
+        "first_ms": 121126,
+        "frame": 484,
+        "score": 0.991
+      },
+      {
+        "point": 851,
+        "meters": 26143.0,
+        "cell": [
+          7,
+          -7
+        ],
+        "source_center": [
+          453,
+          -388
+        ],
+        "center": [
+          453,
+          -388
+        ],
+        "fit": true,
+        "first_ms": 122138,
+        "frame": 488,
+        "score": 0.992
+      },
+      {
+        "point": 860,
+        "meters": 26385.6,
+        "cell": [
+          6,
+          -7
+        ],
+        "source_center": [
+          414,
+          -419
+        ],
+        "center": [
+          414,
+          -419
+        ],
+        "fit": true,
+        "first_ms": 123126,
+        "frame": 492,
+        "score": 0.992
+      },
+      {
+        "point": 871,
+        "meters": 26642.2,
+        "cell": [
+          5,
+          -7
+        ],
+        "source_center": [
+          353,
+          -412
+        ],
+        "center": [
+          353,
+          -412
+        ],
+        "fit": true,
+        "first_ms": 124379,
+        "frame": 497,
+        "score": 1.0
+      },
+      {
+        "point": 884,
+        "meters": 26974.7,
+        "cell": [
+          4,
+          -7
+        ],
+        "source_center": [
+          282,
+          -415
+        ],
+        "center": [
+          282,
+          -415
+        ],
+        "fit": true,
+        "first_ms": 125126,
+        "frame": 500,
+        "score": 0.9915
+      },
+      {
+        "point": 893,
+        "meters": 27152.0,
+        "cell": [
+          3,
+          -7
+        ],
+        "source_center": [
+          249,
+          -389
+        ],
+        "center": [
+          249,
+          -389
+        ],
+        "fit": true,
+        "first_ms": 126128,
+        "frame": 504,
+        "score": 1.0
+      },
+      {
+        "point": 900,
+        "meters": 27337.1,
+        "cell": [
+          3,
+          -6
+        ],
+        "source_center": [
+          216,
+          -359
+        ],
+        "center": [
+          216,
+          -359
+        ],
+        "fit": true,
+        "first_ms": 127127,
+        "frame": 508,
+        "score": 1.0
+      },
+      {
+        "point": 908,
+        "meters": 27536.5,
+        "cell": [
+          2,
+          -6
+        ],
+        "source_center": [
+          178,
+          -329
+        ],
+        "center": [
+          178,
+          -329
+        ],
+        "fit": true,
+        "first_ms": 128126,
+        "frame": 512,
+        "score": 1.0
+      },
+      {
+        "point": 915,
+        "meters": 27740.5,
+        "cell": [
+          2,
+          -5
+        ],
+        "source_center": [
+          143,
+          -300
+        ],
+        "center": [
+          143,
+          -300
+        ],
+        "fit": true,
+        "first_ms": 129126,
+        "frame": 516,
+        "score": 0.9905
+      },
+      {
+        "point": 924,
+        "meters": 27955.5,
+        "cell": [
+          1,
+          -6
+        ],
+        "source_center": [
+          113,
+          -336
+        ],
+        "center": [
+          113,
+          -336
+        ],
+        "fit": true,
+        "first_ms": 130126,
+        "frame": 520,
+        "score": 1.0
+      },
+      {
+        "point": 932,
+        "meters": 28422.9,
+        "cell": [
+          0,
+          -6
+        ],
+        "source_center": [
+          15,
+          -343
+        ],
+        "center": [
+          15,
+          -343
+        ],
+        "fit": true,
+        "first_ms": 131128,
+        "frame": 524,
+        "score": 1.0
+      },
+      {
+        "point": 941,
+        "meters": 28661.4,
+        "cell": [
+          -1,
+          -6
+        ],
+        "source_center": [
+          -39,
+          -343
+        ],
+        "center": [
+          -39,
+          -343
+        ],
+        "fit": true,
+        "first_ms": null,
+        "frame": null,
+        "score": null
+      },
+      {
+        "point": 952,
+        "meters": 28895.7,
+        "cell": [
+          -2,
+          -6
+        ],
+        "source_center": [
+          -93,
+          -345
+        ],
+        "center": [
+          -93,
+          -345
+        ],
+        "fit": true,
+        "first_ms": 132886,
+        "frame": 531,
+        "score": 1.0
+      },
+      {
+        "point": 961,
+        "meters": 29112.7,
+        "cell": [
+          -3,
+          -6
+        ],
+        "source_center": [
+          -142,
+          -364
+        ],
+        "center": [
+          -142,
+          -364
+        ],
+        "fit": true,
+        "first_ms": 134127,
+        "frame": 536,
+        "score": 0.9911
+      },
+      {
+        "point": 967,
+        "meters": 29278.2,
+        "cell": [
+          -3,
+          -7
+        ],
+        "source_center": [
+          -168,
+          -392
+        ],
+        "center": [
+          -168,
+          -392
+        ],
+        "fit": true,
+        "first_ms": null,
+        "frame": null,
+        "score": null
+      },
+      {
+        "point": 973,
+        "meters": 29539.4,
+        "cell": [
+          -4,
+          -7
+        ],
+        "source_center": [
+          -221,
+          -423
+        ],
+        "center": [
+          -221,
+          -423
+        ],
+        "fit": true,
+        "first_ms": 135628,
+        "frame": 542,
+        "score": 0.9762
+      },
+      {
+        "point": 978,
+        "meters": 29789.8,
+        "cell": [
+          -5,
+          -8
+        ],
+        "source_center": [
+          -274,
+          -448
+        ],
+        "center": [
+          -274,
+          -448
+        ],
+        "fit": true,
+        "first_ms": 137136,
+        "frame": 548,
+        "score": 0.9904
+      },
+      {
+        "point": 983,
+        "meters": 30111.0,
+        "cell": [
+          -6,
+          -8
+        ],
+        "source_center": [
+          -350,
+          -463
+        ],
+        "center": [
+          -350,
+          -463
+        ],
+        "fit": true,
+        "first_ms": 138130,
+        "frame": 552,
+        "score": 0.9901
+      },
+      {
+        "point": 986,
+        "meters": 30306.1,
+        "cell": [
+          -7,
+          -8
+        ],
+        "source_center": [
+          -385,
+          -495
+        ],
+        "center": [
+          -385,
+          -495
+        ],
+        "fit": true,
+        "first_ms": 139126,
+        "frame": 556,
+        "score": 1.0
+      },
+      {
+        "point": 989,
+        "meters": 30463.1,
+        "cell": [
+          -7,
+          -9
+        ],
+        "source_center": [
+          -411,
+          -524
+        ],
+        "center": [
+          -411,
+          -524
+        ],
+        "fit": true,
+        "first_ms": null,
+        "frame": null,
+        "score": null
+      },
+      {
+        "point": 994,
+        "meters": 30771.9,
+        "cell": [
+          -6,
+          -9
+        ],
+        "source_center": [
+          -335,
+          -526
+        ],
+        "center": [
+          -335,
+          -526
+        ],
+        "fit": true,
+        "first_ms": 140628,
+        "frame": 562,
+        "score": 1.0
+      },
+      {
+        "point": 998,
+        "meters": 30981.5,
+        "cell": [
+          -5,
+          -9
+        ],
+        "source_center": [
+          -304,
+          -566
+        ],
+        "center": [
+          -304,
+          -566
+        ],
+        "fit": true,
+        "first_ms": 142127,
+        "frame": 568,
+        "score": 1.0
+      },
+      {
+        "point": 1004,
+        "meters": 31151.4,
+        "cell": [
+          -5,
+          -10
+        ],
+        "source_center": [
+          -294,
+          -603
+        ],
+        "center": [
+          -294,
+          -603
+        ],
+        "fit": true,
+        "first_ms": 143377,
+        "frame": 573,
+        "score": 1.0
+      },
+      {
+        "point": 1009,
+        "meters": 31331.3,
+        "cell": [
+          -5,
+          -11
+        ],
+        "source_center": [
+          -282,
+          -641
+        ],
+        "center": [
+          -282,
+          -641
+        ],
+        "fit": true,
+        "first_ms": 144127,
+        "frame": 576,
+        "score": 1.0
+      },
+      {
+        "point": 1015,
+        "meters": 31615.8,
+        "cell": [
+          -4,
+          -11
+        ],
+        "source_center": [
+          -230,
+          -674
+        ],
+        "center": [
+          -230,
+          -674
+        ],
+        "fit": true,
+        "first_ms": 145130,
+        "frame": 580,
+        "score": 1.0
+      },
+      {
+        "point": 1021,
+        "meters": 31798.1,
+        "cell": [
+          -4,
+          -12
+        ],
+        "source_center": [
+          -215,
+          -708
+        ],
+        "center": [
+          -215,
+          -708
+        ],
+        "fit": true,
+        "first_ms": 146128,
+        "frame": 584,
+        "score": 1.0
+      },
+      {
+        "point": 1027,
+        "meters": 32115.9,
+        "cell": [
+          -3,
+          -12
+        ],
+        "source_center": [
+          -162,
+          -760
+        ],
+        "center": [
+          -162,
+          -760
+        ],
+        "fit": true,
+        "first_ms": 147628,
+        "frame": 590,
+        "score": 0.971
+      },
+      {
+        "point": 1033,
+        "meters": 32397.3,
+        "cell": [
+          -2,
+          -12
+        ],
+        "source_center": [
+          -96,
+          -755
+        ],
+        "center": [
+          -96,
+          -755
+        ],
+        "fit": true,
+        "first_ms": 148155,
+        "frame": 592,
+        "score": 0.9707
+      },
+      {
+        "point": 1037,
+        "meters": 32567.2,
+        "cell": [
+          -1,
+          -12
+        ],
+        "source_center": [
+          -54,
+          -759
+        ],
+        "center": [
+          -54,
+          -759
+        ],
+        "fit": true,
+        "first_ms": 149127,
+        "frame": 596,
+        "score": 0.9879
+      },
+      {
+        "point": 1041,
+        "meters": 32662.5,
+        "cell": [
+          -1,
+          -13
+        ],
+        "source_center": [
+          -36,
+          -774
+        ],
+        "center": [
+          -36,
+          -774
+        ],
+        "fit": true,
+        "first_ms": 150128,
+        "frame": 600,
+        "score": 0.9889
+      },
+      {
+        "point": 1044,
+        "meters": 32817.8,
+        "cell": [
+          -1,
+          -12
+        ],
+        "source_center": [
+          -1,
+          -766
+        ],
+        "center": [
+          -1,
+          -766
+        ],
+        "fit": true,
+        "first_ms": 151128,
+        "frame": 604,
+        "score": 0.9795
+      },
+      {
+        "point": 1046,
+        "meters": 32894.2,
+        "cell": [
+          0,
+          -12
+        ],
+        "source_center": [
+          5,
+          -748
+        ],
+        "center": [
+          5,
+          -748
+        ],
+        "fit": true,
+        "first_ms": 152126,
+        "frame": 608,
+        "score": 0.9888
+      },
+      {
+        "point": 1050,
+        "meters": 33145.9,
+        "cell": [
+          0,
+          -13
+        ],
+        "source_center": [
+          3,
+          -801
+        ],
+        "center": [
+          3,
+          -801
+        ],
+        "fit": true,
+        "first_ms": 153126,
+        "frame": 612,
+        "score": 1.0
+      },
+      {
+        "point": 1054,
+        "meters": 33442.0,
+        "cell": [
+          0,
+          -14
+        ],
+        "source_center": [
+          32,
+          -869
+        ],
+        "center": [
+          32,
+          -869
+        ],
+        "fit": true,
+        "first_ms": 154127,
+        "frame": 616,
+        "score": 1.0
+      },
+      {
+        "point": 1056,
+        "meters": 33608.1,
+        "cell": [
+          0,
+          -15
+        ],
+        "source_center": [
+          61,
+          -899
+        ],
+        "center": [
+          61,
+          -899
+        ],
+        "fit": true,
+        "first_ms": 155128,
+        "frame": 620,
+        "score": 1.0
+      },
+      {
+        "point": 1061,
+        "meters": 33734.1,
+        "cell": [
+          1,
+          -15
+        ],
+        "source_center": [
+          70,
+          -928
+        ],
+        "center": [
+          70,
+          -928
+        ],
+        "fit": true,
+        "first_ms": 156378,
+        "frame": 625,
+        "score": 1.0
+      },
+      {
+        "point": 1065,
+        "meters": 33837.4,
+        "cell": [
+          0,
+          -15
+        ],
+        "source_center": [
+          62,
+          -952
+        ],
+        "center": [
+          62,
+          -952
+        ],
+        "fit": true,
+        "first_ms": 157128,
+        "frame": 628,
+        "score": 0.9864
+      },
+      {
+        "point": 1071,
+        "meters": 34079.6,
+        "cell": [
+          0,
+          -16
+        ],
+        "source_center": [
+          30,
+          -1003
+        ],
+        "center": [
+          30,
+          -1003
+        ],
+        "fit": true,
+        "first_ms": 158128,
+        "frame": 632,
+        "score": 0.987
+      },
+      {
+        "point": 1078,
+        "meters": 34380.8,
+        "cell": [
+          0,
+          -17
+        ],
+        "source_center": [
+          27,
+          -1076
+        ],
+        "center": [
+          27,
+          -1076
+        ],
+        "fit": true,
+        "first_ms": 159130,
+        "frame": 636,
+        "score": 1.0
+      },
+      {
+        "point": 1081,
+        "meters": 34507.2,
+        "cell": [
+          0,
+          -18
+        ],
+        "source_center": [
+          8,
+          -1101
+        ],
+        "center": [
+          8,
+          -1101
+        ],
+        "fit": true,
+        "first_ms": 160126,
+        "frame": 640,
+        "score": 0.9921
+      },
+      {
+        "point": 1086,
+        "meters": 34700.3,
+        "cell": [
+          -1,
+          -18
+        ],
+        "source_center": [
+          -36,
+          -1119
+        ],
+        "center": [
+          -36,
+          -1119
+        ],
+        "fit": true,
+        "first_ms": 161126,
+        "frame": 644,
+        "score": 0.9922
+      },
+      {
+        "point": 1092,
+        "meters": 34877.8,
+        "cell": [
+          -2,
+          -18
+        ],
+        "source_center": [
+          -75,
+          -1126
+        ],
+        "center": [
+          -75,
+          -1126
+        ],
+        "fit": true,
+        "first_ms": 162127,
+        "frame": 648,
+        "score": 0.9843
+      },
+      {
+        "point": 1096,
+        "meters": 35030.6,
+        "cell": [
+          -2,
+          -19
+        ],
+        "source_center": [
+          -80,
+          -1158
+        ],
+        "center": [
+          -80,
+          -1158
+        ],
+        "fit": true,
+        "first_ms": 163126,
+        "frame": 652,
+        "score": 0.9866
+      },
+      {
+        "point": 1102,
+        "meters": 35207.5,
+        "cell": [
+          -2,
+          -18
+        ],
+        "source_center": [
+          -112,
+          -1127
+        ],
+        "center": [
+          -112,
+          -1127
+        ],
+        "fit": true,
+        "first_ms": 164143,
+        "frame": 656,
+        "score": 0.9671
+      },
+      {
+        "point": 1114,
+        "meters": 35510.7,
+        "cell": [
+          -3,
+          -17
+        ],
+        "source_center": [
+          -154,
+          -1080
+        ],
+        "center": [
+          -154,
+          -1080
+        ],
+        "fit": true,
+        "first_ms": 165125,
+        "frame": 660,
+        "score": 0.9616
+      },
+      {
+        "point": 1122,
+        "meters": 35687.4,
+        "cell": [
+          -4,
+          -17
+        ],
+        "source_center": [
+          -195,
+          -1086
+        ],
+        "center": [
+          -195,
+          -1086
+        ],
+        "fit": true,
+        "first_ms": 166125,
+        "frame": 664,
+        "score": 0.9666
+      },
+      {
+        "point": 1128,
+        "meters": 35836.2,
+        "cell": [
+          -4,
+          -18
+        ],
+        "source_center": [
+          -225,
+          -1105
+        ],
+        "center": [
+          -225,
+          -1105
+        ],
+        "fit": true,
+        "first_ms": null,
+        "frame": null,
+        "score": null
+      },
+      {
+        "point": 1138,
+        "meters": 36131.6,
+        "cell": [
+          -5,
+          -18
+        ],
+        "source_center": [
+          -293,
+          -1100
+        ],
+        "center": [
+          -293,
+          -1100
+        ],
+        "fit": true,
+        "first_ms": 167627,
+        "frame": 670,
+        "score": 0.9753
+      },
+      {
+        "point": 1149,
+        "meters": 36375.2,
+        "cell": [
+          -6,
+          -18
+        ],
+        "source_center": [
+          -348,
+          -1099
+        ],
+        "center": [
+          -348,
+          -1099
+        ],
+        "fit": true,
+        "first_ms": 169128,
+        "frame": 676,
+        "score": 1.0
+      },
+      {
+        "point": 1156,
+        "meters": 36530.2,
+        "cell": [
+          -6,
+          -17
+        ],
+        "source_center": [
+          -379,
+          -1084
+        ],
+        "center": [
+          -379,
+          -1084
+        ],
+        "fit": true,
+        "first_ms": 170126,
+        "frame": 680,
+        "score": 1.0
+      },
+      {
+        "point": 1163,
+        "meters": 36718.1,
+        "cell": [
+          -7,
+          -17
+        ],
+        "source_center": [
+          -413,
+          -1060
+        ],
+        "center": [
+          -413,
+          -1060
+        ],
+        "fit": true,
+        "first_ms": 171126,
+        "frame": 684,
+        "score": 0.9874
+      },
+      {
+        "point": 1175,
+        "meters": 37025.6,
+        "cell": [
+          -8,
+          -17
+        ],
+        "source_center": [
+          -476,
+          -1042
+        ],
+        "center": [
+          -476,
+          -1042
+        ],
+        "fit": true,
+        "first_ms": 172126,
+        "frame": 688,
+        "score": 1.0
+      },
+      {
+        "point": 1187,
+        "meters": 37287.4,
+        "cell": [
+          -9,
+          -17
+        ],
+        "source_center": [
+          -527,
+          -1043
+        ],
+        "center": [
+          -527,
+          -1043
+        ],
+        "fit": true,
+        "first_ms": 173127,
+        "frame": 692,
+        "score": 1.0
+      },
+      {
+        "point": 1194,
+        "meters": 37464.3,
+        "cell": [
+          -9,
+          -16
+        ],
+        "source_center": [
+          -562,
+          -1022
+        ],
+        "center": [
+          -562,
+          -1022
+        ],
+        "fit": true,
+        "first_ms": 174126,
+        "frame": 696,
+        "score": 1.0
+      },
+      {
+        "point": 1201,
+        "meters": 37690.8,
+        "cell": [
+          -10,
+          -16
+        ],
+        "source_center": [
+          -603,
+          -1015
+        ],
+        "center": [
+          -603,
+          -1015
+        ],
+        "fit": true,
+        "first_ms": 175128,
+        "frame": 700,
+        "score": 0.9891
+      },
+      {
+        "point": 1210,
+        "meters": 37953.0,
+        "cell": [
+          -11,
+          -16
+        ],
+        "source_center": [
+          -663,
+          -1002
+        ],
+        "center": [
+          -663,
+          -1002
+        ],
+        "fit": true,
+        "first_ms": 176126,
+        "frame": 704,
+        "score": 1.0
+      },
+      {
+        "point": 1222,
+        "meters": 38264.6,
+        "cell": [
+          -12,
+          -16
+        ],
+        "source_center": [
+          -736,
+          -991
+        ],
+        "center": [
+          -736,
+          -991
+        ],
+        "fit": true,
+        "first_ms": 177126,
+        "frame": 708,
+        "score": 1.0
+      },
+      {
+        "point": 1233,
+        "meters": 38501.7,
+        "cell": [
+          -13,
+          -16
+        ],
+        "source_center": [
+          -792,
+          -977
+        ],
+        "center": [
+          -792,
+          -977
+        ],
+        "fit": true,
+        "first_ms": 178128,
+        "frame": 712,
+        "score": 0.9923
+      },
+      {
+        "point": 1240,
+        "meters": 38649.5,
+        "cell": [
+          -13,
+          -15
+        ],
+        "source_center": [
+          -819,
+          -955
+        ],
+        "center": [
+          -819,
+          -955
+        ],
+        "fit": true,
+        "first_ms": 179130,
+        "frame": 716,
+        "score": 1.0
+      },
+      {
+        "point": 1248,
+        "meters": 38839.0,
+        "cell": [
+          -14,
+          -15
+        ],
+        "source_center": [
+          -864,
+          -949
+        ],
+        "center": [
+          -864,
+          -949
+        ],
+        "fit": true,
+        "first_ms": 180125,
+        "frame": 720,
+        "score": 1.0
+      },
+      {
+        "point": 1260,
+        "meters": 39099.3,
+        "cell": [
+          -15,
+          -15
+        ],
+        "source_center": [
+          -922,
+          -939
+        ],
+        "center": [
+          -922,
+          -939
+        ],
+        "fit": true,
+        "first_ms": 181385,
+        "frame": 725,
+        "score": 1.0
+      },
+      {
+        "point": 1270,
+        "meters": 39349.6,
+        "cell": [
+          -16,
+          -15
+        ],
+        "source_center": [
+          -971,
+          -926
+        ],
+        "center": [
+          -971,
+          -926
+        ],
+        "fit": true,
+        "first_ms": 182127,
+        "frame": 728,
+        "score": 1.0
+      },
+      {
+        "point": 1275,
+        "meters": 39592.2,
+        "cell": [
+          -16,
+          -14
+        ],
+        "source_center": [
+          -1020,
+          -892
+        ],
+        "center": [
+          -1020,
+          -892
+        ],
+        "fit": true,
+        "first_ms": 183126,
+        "frame": 732,
+        "score": 1.0
+      },
+      {
+        "point": 1276,
+        "meters": 39631.4,
+        "cell": [
+          -17,
+          -14
+        ],
+        "source_center": [
+          -1030,
+          -891
+        ],
+        "center": [
+          -1030,
+          -891
+        ],
+        "fit": true,
+        "first_ms": 184128,
+        "frame": 736,
+        "score": 0.9932
+      },
+      {
+        "point": 1280,
+        "meters": 39749.5,
+        "cell": [
+          -17,
+          -15
+        ],
+        "source_center": [
+          -1057,
+          -898
+        ],
+        "center": [
+          -1057,
+          -898
+        ],
+        "fit": true,
+        "first_ms": 185133,
+        "frame": 740,
+        "score": 0.992
+      },
+      {
+        "point": 1283,
+        "meters": 39813.9,
+        "cell": [
+          -17,
+          -14
+        ],
+        "source_center": [
+          -1072,
+          -893
+        ],
+        "center": [
+          -1072,
+          -893
+        ],
+        "fit": true,
+        "first_ms": 186130,
+        "frame": 744,
+        "score": 0.9912
+      },
+      {
+        "point": 1289,
+        "meters": 40025.4,
+        "cell": [
+          -18,
+          -14
+        ],
+        "source_center": [
+          -1114,
+          -863
+        ],
+        "center": [
+          -1114,
+          -863
+        ],
+        "fit": true,
+        "first_ms": 187127,
+        "frame": 748,
+        "score": 1.0
+      },
+      {
+        "point": 1300,
+        "meters": 40386.9,
+        "cell": [
+          -18,
+          -13
+        ],
+        "source_center": [
+          -1121,
+          -793
+        ],
+        "center": [
+          -1121,
+          -793
+        ],
+        "fit": true,
+        "first_ms": 188127,
+        "frame": 752,
+        "score": 0.9813
+      },
+      {
+        "point": 1309,
+        "meters": 40619.6,
+        "cell": [
+          -18,
+          -12
+        ],
+        "source_center": [
+          -1110,
+          -743
+        ],
+        "center": [
+          -1110,
+          -743
+        ],
+        "fit": true,
+        "first_ms": 189130,
+        "frame": 756,
+        "score": 0.983
+      },
+      {
+        "point": 1315,
+        "meters": 40805.1,
+        "cell": [
+          -17,
+          -12
+        ],
+        "source_center": [
+          -1081,
+          -710
+        ],
+        "center": [
+          -1081,
+          -710
+        ],
+        "fit": true,
+        "first_ms": 190128,
+        "frame": 760,
+        "score": 1.0
+      },
+      {
+        "point": 1318,
+        "meters": 40860.4,
+        "cell": [
+          -17,
+          -11
+        ],
+        "source_center": [
+          -1083,
+          -697
+        ],
+        "center": [
+          -1083,
+          -697
+        ],
+        "fit": true,
+        "first_ms": 191134,
+        "frame": 764,
+        "score": 0.9882
+      },
+      {
+        "point": 1326,
+        "meters": 41304.1,
+        "cell": [
+          -17,
+          -10
+        ],
+        "source_center": [
+          -1051,
+          -598
+        ],
+        "center": [
+          -1051,
+          -598
+        ],
+        "fit": true,
+        "first_ms": 192127,
+        "frame": 768,
+        "score": 1.0
+      },
+      {
+        "point": 1334,
+        "meters": 41479.5,
+        "cell": [
+          -17,
+          -9
+        ],
+        "source_center": [
+          -1035,
+          -563
+        ],
+        "center": [
+          -1035,
+          -563
+        ],
+        "fit": true,
+        "first_ms": 193126,
+        "frame": 772,
+        "score": 1.0
+      },
+      {
+        "point": 1342,
+        "meters": 41689.3,
+        "cell": [
+          -16,
+          -9
+        ],
+        "source_center": [
+          -992,
+          -545
+        ],
+        "center": [
+          -992,
+          -545
+        ],
+        "fit": true,
+        "first_ms": 194127,
+        "frame": 776,
+        "score": 1.0
+      },
+      {
+        "point": 1351,
+        "meters": 41938.5,
+        "cell": [
+          -15,
+          -9
+        ],
+        "source_center": [
+          -937,
+          -528
+        ],
+        "center": [
+          -937,
+          -528
+        ],
+        "fit": true,
+        "first_ms": 195127,
+        "frame": 780,
+        "score": 1.0
+      },
+      {
+        "point": 1360,
+        "meters": 42135.9,
+        "cell": [
+          -15,
+          -8
+        ],
+        "source_center": [
+          -925,
+          -490
+        ],
+        "center": [
+          -925,
+          -490
+        ],
+        "fit": true,
+        "first_ms": 196128,
+        "frame": 784,
+        "score": 1.0
+      },
+      {
+        "point": 1373,
+        "meters": 42422.7,
+        "cell": [
+          -14,
+          -8
+        ],
+        "source_center": [
+          -858,
+          -488
+        ],
+        "center": [
+          -858,
+          -488
+        ],
+        "fit": true,
+        "first_ms": 197126,
+        "frame": 788,
+        "score": 1.0
+      },
+      {
+        "point": 1385,
+        "meters": 42738.1,
+        "cell": [
+          -13,
+          -8
+        ],
+        "source_center": [
+          -805,
+          -489
+        ],
+        "center": [
+          -805,
+          -489
+        ],
+        "fit": true,
+        "first_ms": 198126,
+        "frame": 792,
+        "score": 0.9918
+      },
+      {
+        "point": 1393,
+        "meters": 42986.9,
+        "cell": [
+          -12,
+          -8
+        ],
+        "source_center": [
+          -746,
+          -500
+        ],
+        "center": [
+          -746,
+          -500
+        ],
+        "fit": true,
+        "first_ms": 199126,
+        "frame": 796,
+        "score": 1.0
+      },
+      {
+        "point": 1398,
+        "meters": 43145.7,
+        "cell": [
+          -12,
+          -9
+        ],
+        "source_center": [
+          -712,
+          -520
+        ],
+        "center": [
+          -712,
+          -520
+        ],
+        "fit": true,
+        "first_ms": 200126,
+        "frame": 800,
+        "score": 0.9887
+      },
+      {
+        "point": 1404,
+        "meters": 43299.1,
+        "cell": [
+          -11,
+          -9
+        ],
+        "source_center": [
+          -677,
+          -532
+        ],
+        "center": [
+          -677,
+          -532
+        ],
+        "fit": true,
+        "first_ms": 201378,
+        "frame": 805,
+        "score": 0.9887
+      },
+      {
+        "point": 1416,
+        "meters": 43604.9,
+        "cell": [
+          -10,
+          -9
+        ],
+        "source_center": [
+          -604,
+          -541
+        ],
+        "center": [
+          -604,
+          -541
+        ],
+        "fit": true,
+        "first_ms": 202126,
+        "frame": 808,
+        "score": 1.0
+      },
+      {
+        "point": 1425,
+        "meters": 43738.5,
+        "cell": [
+          -9,
+          -9
+        ],
+        "source_center": [
+          -575,
+          -549
+        ],
+        "center": [
+          -575,
+          -549
+        ],
+        "fit": true,
+        "first_ms": 203127,
+        "frame": 812,
+        "score": 1.0
+      },
+      {
+        "point": 1426,
+        "meters": 43758.1,
+        "cell": [
+          -10,
+          -9
+        ],
+        "source_center": [
+          -578,
+          -554
+        ],
+        "center": [
+          -578,
+          -554
+        ],
+        "fit": true,
+        "first_ms": 204128,
+        "frame": 816,
+        "score": 1.0
+      },
+      {
+        "point": 1431,
+        "meters": 43856.2,
+        "cell": [
+          -9,
+          -9
+        ],
+        "source_center": [
+          -562,
+          -543
+        ],
+        "center": [
+          -562,
+          -543
+        ],
+        "fit": true,
+        "first_ms": 205126,
+        "frame": 820,
+        "score": 1.0
+      },
+      {
+        "point": 1440,
+        "meters": 44262.3,
+        "cell": [
+          -8,
+          -9
+        ],
+        "source_center": [
+          -469,
+          -522
+        ],
+        "center": [
+          -469,
+          -522
+        ],
+        "fit": true,
+        "first_ms": 206126,
+        "frame": 824,
+        "score": 1.0
+      },
+      {
+        "point": 1450,
+        "meters": 44460.6,
+        "cell": [
+          -8,
+          -8
+        ],
+        "source_center": [
+          -467,
+          -483
+        ],
+        "center": [
+          -467,
+          -483
+        ],
+        "fit": true,
+        "first_ms": 207131,
+        "frame": 828,
+        "score": 1.0
+      },
+      {
+        "point": 1465,
+        "meters": 44808.1,
+        "cell": [
+          -8,
+          -7
+        ],
+        "source_center": [
+          -466,
+          -413
+        ],
+        "center": [
+          -466,
+          -413
+        ],
+        "fit": true,
+        "first_ms": 208126,
+        "frame": 832,
+        "score": 0.9778
+      },
+      {
+        "point": 1479,
+        "meters": 45083.2,
+        "cell": [
+          -8,
+          -6
+        ],
+        "source_center": [
+          -485,
+          -355
+        ],
+        "center": [
+          -485,
+          -355
+        ],
+        "fit": true,
+        "first_ms": 209126,
+        "frame": 836,
+        "score": 0.9881
+      },
+      {
+        "point": 1492,
+        "meters": 45416.2,
+        "cell": [
+          -8,
+          -5
+        ],
+        "source_center": [
+          -479,
+          -290
+        ],
+        "center": [
+          -479,
+          -290
+        ],
+        "fit": true,
+        "first_ms": 210126,
+        "frame": 840,
+        "score": 0.9856
+      },
+      {
+        "point": 1500,
+        "meters": 45617.6,
+        "cell": [
+          -8,
+          -4
+        ],
+        "source_center": [
+          -503,
+          -253
+        ],
+        "center": [
+          -503,
+          -253
+        ],
+        "fit": true,
+        "first_ms": 211126,
+        "frame": 844,
+        "score": 0.9869
+      },
+      {
+        "point": 1503,
+        "meters": 45706.3,
+        "cell": [
+          -9,
+          -4
+        ],
+        "source_center": [
+          -515,
+          -237
+        ],
+        "center": [
+          -515,
+          -237
+        ],
+        "fit": true,
+        "first_ms": 212126,
+        "frame": 848,
+        "score": 0.957
+      },
+      {
+        "point": 1507,
+        "meters": 45846.9,
+        "cell": [
+          -8,
+          -4
+        ],
+        "source_center": [
+          -501,
+          -206
+        ],
+        "center": [
+          -501,
+          -206
+        ],
+        "fit": true,
+        "first_ms": 213126,
+        "frame": 852,
+        "score": 0.9663
+      },
+      {
+        "point": 1510,
+        "meters": 45920.8,
+        "cell": [
+          -8,
+          -3
+        ],
+        "source_center": [
+          -503,
+          -189
+        ],
+        "center": [
+          -503,
+          -189
+        ],
+        "fit": true,
+        "first_ms": 214126,
+        "frame": 856,
+        "score": 0.9697
+      },
+      {
+        "point": 1517,
+        "meters": 46129.5,
+        "cell": [
+          -9,
+          -3
+        ],
+        "source_center": [
+          -545,
+          -162
+        ],
+        "center": [
+          -545,
+          -162
+        ],
+        "fit": true,
+        "first_ms": 215125,
+        "frame": 860,
+        "score": 0.986
+      },
+      {
+        "point": 1529,
+        "meters": 46386.9,
+        "cell": [
+          -10,
+          -3
+        ],
+        "source_center": [
+          -601,
+          -144
+        ],
+        "center": [
+          -601,
+          -144
+        ],
+        "fit": true,
+        "first_ms": 216382,
+        "frame": 865,
+        "score": 0.9822
+      },
+      {
+        "point": 1541,
+        "meters": 46667.0,
+        "cell": [
+          -11,
+          -3
+        ],
+        "source_center": [
+          -667,
+          -164
+        ],
+        "center": [
+          -667,
+          -164
+        ],
+        "fit": true,
+        "first_ms": 217127,
+        "frame": 868,
+        "score": 0.9912
+      },
+      {
+        "point": 1551,
+        "meters": 46925.8,
+        "cell": [
+          -12,
+          -3
+        ],
+        "source_center": [
+          -722,
+          -153
+        ],
+        "center": [
+          -722,
+          -153
+        ],
+        "fit": true,
+        "first_ms": 218126,
+        "frame": 872,
+        "score": 0.976
+      },
+      {
+        "point": 1560,
+        "meters": 47132.5,
+        "cell": [
+          -12,
+          -2
+        ],
+        "source_center": [
+          -722,
+          -103
+        ],
+        "center": [
+          -722,
+          -103
+        ],
+        "fit": true,
+        "first_ms": 219126,
+        "frame": 876,
+        "score": 0.9733
+      },
+      {
+        "point": 1571,
+        "meters": 47420.8,
+        "cell": [
+          -12,
+          -1
+        ],
+        "source_center": [
+          -727,
+          -33
+        ],
+        "center": [
+          -727,
+          -33
+        ],
+        "fit": true,
+        "first_ms": 220128,
+        "frame": 880,
+        "score": 0.9773
+      },
+      {
+        "point": 1581,
+        "meters": 47710.8,
+        "cell": [
+          -12,
+          0
+        ],
+        "source_center": [
+          -723,
+          36
+        ],
+        "center": [
+          -723,
+          36
+        ],
+        "fit": true,
+        "first_ms": 221126,
+        "frame": 884,
+        "score": 0.9609
+      },
+      {
+        "point": 1589,
+        "meters": 47883.1,
+        "cell": [
+          -11,
+          0
+        ],
+        "source_center": [
+          -684,
+          36
+        ],
+        "center": [
+          -684,
+          36
+        ],
+        "fit": true,
+        "first_ms": 222128,
+        "frame": 888,
+        "score": 0.9753
+      },
+      {
+        "point": 1593,
+        "meters": 48115.8,
+        "cell": [
+          -10,
+          0
+        ],
+        "source_center": [
+          -633,
+          58
+        ],
+        "center": [
+          -633,
+          58
+        ],
+        "fit": true,
+        "first_ms": 223125,
+        "frame": 892,
+        "score": 0.9773
+      },
+      {
+        "point": 1600,
+        "meters": 48317.4,
+        "cell": [
+          -10,
+          1
+        ],
+        "source_center": [
+          -611,
+          95
+        ],
+        "center": [
+          -611,
+          95
+        ],
+        "fit": true,
+        "first_ms": 224128,
+        "frame": 896,
+        "score": 0.977
+      },
+      {
+        "point": 1610,
+        "meters": 48612.9,
+        "cell": [
+          -9,
+          1
+        ],
+        "source_center": [
+          -553,
+          112
+        ],
+        "center": [
+          -553,
+          112
+        ],
+        "fit": true,
+        "first_ms": 225128,
+        "frame": 900,
+        "score": 1.0
+      },
+      {
+        "point": 1616,
+        "meters": 48736.8,
+        "cell": [
+          -9,
+          2
+        ],
+        "source_center": [
+          -550,
+          137
+        ],
+        "center": [
+          -550,
+          137
+        ],
+        "fit": true,
+        "first_ms": 226126,
+        "frame": 904,
+        "score": 1.0
+      },
+      {
+        "point": 1621,
+        "meters": 48844.3,
+        "cell": [
+          -9,
+          1
+        ],
+        "source_center": [
+          -538,
+          115
+        ],
+        "center": [
+          -538,
+          115
+        ],
+        "fit": true,
+        "first_ms": 227128,
+        "frame": 908,
+        "score": 1.0
+      },
+      {
+        "point": 1628,
+        "meters": 49114.9,
+        "cell": [
+          -8,
+          1
+        ],
+        "source_center": [
+          -474,
+          113
+        ],
+        "center": [
+          -474,
+          113
+        ],
+        "fit": true,
+        "first_ms": 228126,
+        "frame": 912,
+        "score": 1.0
+      },
+      {
+        "point": 1636,
+        "meters": 49336.0,
+        "cell": [
+          -7,
+          1
+        ],
+        "source_center": [
+          -420,
+          113
+        ],
+        "center": [
+          -420,
+          113
+        ],
+        "fit": true,
+        "first_ms": 229126,
+        "frame": 916,
+        "score": 0.9866
+      },
+      {
+        "point": 1642,
+        "meters": 49494.0,
+        "cell": [
+          -7,
+          2
+        ],
+        "source_center": [
+          -388,
+          132
+        ],
+        "center": [
+          -388,
+          132
+        ],
+        "fit": true,
+        "first_ms": 230128,
+        "frame": 920,
+        "score": 0.9884
+      },
+      {
+        "point": 1647,
+        "meters": 49690.0,
+        "cell": [
+          -6,
+          2
+        ],
+        "source_center": [
+          -343,
+          146
+        ],
+        "center": [
+          -343,
+          146
+        ],
+        "fit": true,
+        "first_ms": 231129,
+        "frame": 924,
+        "score": 1.0
+      },
+      {
+        "point": 1656,
+        "meters": 49933.2,
+        "cell": [
+          -5,
+          2
+        ],
+        "source_center": [
+          -289,
+          156
+        ],
+        "center": [
+          -289,
+          156
+        ],
+        "fit": true,
+        "first_ms": 232126,
+        "frame": 928,
+        "score": 1.0
+      },
+      {
+        "point": 1666,
+        "meters": 50266.7,
+        "cell": [
+          -4,
+          2
+        ],
+        "source_center": [
+          -215,
+          141
+        ],
+        "center": [
+          -216,
+          141
+        ],
+        "fit": true,
+        "first_ms": 233127,
+        "frame": 932,
+        "score": 1.0
+      },
+      {
+        "point": 1680,
+        "meters": 50612.2,
+        "cell": [
+          -3,
+          2
+        ],
+        "source_center": [
+          -161,
+          155
+        ],
+        "center": [
+          -161,
+          155
+        ],
+        "fit": true,
+        "first_ms": 234126,
+        "frame": 936,
+        "score": 1.0
+      },
+      {
+        "point": 1690,
+        "meters": 50839.4,
+        "cell": [
+          -2,
+          2
+        ],
+        "source_center": [
+          -118,
+          178
+        ],
+        "center": [
+          -118,
+          178
+        ],
+        "fit": true,
+        "first_ms": 235127,
+        "frame": 940,
+        "score": 1.0
+      },
+      {
+        "point": 1699,
+        "meters": 51027.9,
+        "cell": [
+          -2,
+          3
+        ],
+        "source_center": [
+          -91,
+          212
+        ],
+        "center": [
+          -91,
+          212
+        ],
+        "fit": true,
+        "first_ms": 236126,
+        "frame": 944,
+        "score": 0.9889
+      },
+      {
+        "point": 1707,
+        "meters": 51237.8,
+        "cell": [
+          -1,
+          3
+        ],
+        "source_center": [
+          -54,
+          245
+        ],
+        "center": [
+          -54,
+          245
+        ],
+        "fit": true,
+        "first_ms": 237129,
+        "frame": 948,
+        "score": 0.9852
+      },
+      {
+        "point": 1711,
+        "meters": 51358.1,
+        "cell": [
+          -1,
+          4
+        ],
+        "source_center": [
+          -52,
+          272
+        ],
+        "center": [
+          -52,
+          272
+        ],
+        "fit": true,
+        "first_ms": 238126,
+        "frame": 952,
+        "score": 0.9902
+      },
+      {
+        "point": 1714,
+        "meters": 51533.4,
+        "cell": [
+          -2,
+          4
+        ],
+        "source_center": [
+          -90,
+          294
+        ],
+        "center": [
+          -90,
+          294
+        ],
+        "fit": true,
+        "first_ms": 239126,
+        "frame": 956,
+        "score": 1.0
+      },
+      {
+        "point": 1716,
+        "meters": 51709.5,
+        "cell": [
+          -2,
+          5
+        ],
+        "source_center": [
+          -124,
+          322
+        ],
+        "center": [
+          -124,
+          322
+        ],
+        "fit": true,
+        "first_ms": 240127,
+        "frame": 960,
+        "score": 1.0
+      }
+    ],
+    "edges": [
+      112,
+      14,
+      9714
+    ],
+    "screen": 219,
+    "fit": 237,
+    "only_screen": [],
+    "only_fit": [
+      24,
+      27,
+      32,
+      34,
+      38,
+      42,
+      46,
+      50,
+      52,
+      57,
+      61,
+      64,
+      76,
+      115,
+      128,
+      131,
+      136,
+      163
+    ],
+    "neither": [],
+    "missing": [
+      24,
+      27,
+      32,
+      34,
+      38,
+      42,
+      46,
+      50,
+      52,
+      57,
+      61,
+      64,
+      76,
+      115,
+      128,
+      131,
+      136,
+      163
+    ],
+    "cells": 199,
+    "steps": 200,
+    "backwards": [],
+    "colors": {
+      "route": {
+        "edges": [
+          96,
+          9,
+          6907
+        ],
+        "comparable": 219,
+        "missing": [],
+        "weak": [],
+        "matched": 102847,
+        "reference": 103990,
+        "actual": 102847
+      },
+      "contour": {
+        "edges": [
+          15,
+          5,
+          1904
+        ],
+        "comparable": 219,
+        "missing": [],
+        "weak": [],
+        "matched": 84984,
+        "reference": 87966,
+        "actual": 85445
+      },
+      "trail": {
+        "edges": [
+          0,
+          0,
+          783
+        ],
+        "comparable": 207,
+        "missing": [],
+        "weak": [],
+        "matched": 34870,
+        "reference": 34893,
+        "actual": 34870
+      },
+      "road": {
+        "edges": [
+          1,
+          0,
+          120
+        ],
+        "comparable": 62,
+        "missing": [],
+        "weak": [],
+        "matched": 5557,
+        "reference": 5587,
+        "actual": 5557
+      }
+    },
+    "min_score": 0.925,
+    "with_red": 984,
+    "unrecognized": 0
+  },
+  "memory": {
+    "samples": 984,
+    "unknown": 0,
+    "used_kB": {
+      "116.3": 2,
+      "116.6": 4,
+      "116.7": 4,
+      "116.8": 12,
+      "116.9": 16,
+      "117.0": 19,
+      "117.1": 31,
+      "117.2": 63,
+      "117.3": 33,
+      "117.4": 16,
+      "117.5": 48,
+      "117.6": 48,
+      "117.7": 32,
+      "117.8": 28,
+      "117.9": 68,
+      "118.0": 40,
+      "118.1": 52,
+      "118.2": 45,
+      "118.3": 42,
+      "118.4": 64,
+      "118.5": 49,
+      "118.6": 36,
+      "118.7": 38,
+      "118.8": 29,
+      "118.9": 12,
+      "119.0": 38,
+      "119.1": 24,
+      "119.2": 4,
+      "119.4": 16,
+      "119.5": 12,
+      "119.6": 3,
+      "119.8": 12,
+      "119.9": 8,
+      "120.1": 4,
+      "120.3": 8,
+      "120.4": 12,
+      "120.5": 4,
+      "121.0": 4,
+      "121.3": 4
+    },
+    "max_displayed_kB": 121.3
+  },
+  "fit": {
+    "decoded": {
+      "sha256": "a34713d3cfa6855909c493b05916e41d84af80c00782746a47aa61a9719bd91e",
+      "records": 238,
+      "laps": 31,
+      "timer_events": 2,
+      "pauses": 0,
+      "timing_agrees": true,
+      "issues": [],
+      "actions": {
+        "pause": [],
+        "resume": [],
+        "manual": [],
+        "distance": [
+          11.0,
+          19.0,
+          27.0,
+          37.0,
+          45.0,
+          52.0,
+          59.0,
+          66.0,
+          73.0,
+          86.0,
+          94.0,
+          103.0,
+          110.0,
+          116.0,
+          122.0,
+          129.0,
+          136.0,
+          142.0,
+          151.0,
+          159.0,
+          167.0,
+          175.0,
+          182.0,
+          191.0,
+          198.0,
+          207.0,
+          216.0,
+          222.0,
+          231.0,
+          238.0
+        ],
+        "stop": [
+          246.0
+        ]
+      },
+      "heart_rate": {
+        "present": 0,
+        "positive": 0
+      },
+      "cadence": {
+        "present": 0,
+        "positive": 0
+      }
+    },
+    "fixes": 238,
+    "unresolved": 0,
+    "semicircle_matches": 237,
+    "position_gaps": [
+      {
+        "start_s": 240.0,
+        "end_s": 246.0,
+        "timer_s": 6.0,
+        "paused_s": 0.0,
+        "records_inside": 0,
+        "heart_inside": 0,
+        "cadence_inside": 0
+      }
+    ],
+    "crc": true,
+    "distance_m": 48506.33,
+    "timer_gps": 238,
+    "max_gap_s": 6.0,
+    "over_5s": 1,
+    "lap_check": {
+      "declared": 31,
+      "observed": 31,
+      "count_ok": true,
+      "ordered": true,
+      "timer_s_delta": 0.0,
+      "timer_s_ok": true,
+      "distance_m_delta": -0.0,
+      "distance_m_ok": true
+    }
+  },
+  "issues": [
+    "画面未确认 18 段",
+    "FIT 有超过 5 秒的定位间隔",
+    "缺少有效心率或步频"
+  ]
+}
